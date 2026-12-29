@@ -554,6 +554,17 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
     const rescueNpcRef = useRef({ tx: 12.5, ty: 8.5, rescued: false });
     const bountyNpcRef = useRef({ tx: 22.5, ty: 11.5, defeated: false });
 
+    // 조난자와 현상수배범은 늘 있지 않고 날짜·나라별로 가끔 나타난다 (같은 날에는 결과가 같다)
+    const eventKey = `${character.currentDate || '2026-01-01'}|${activeNation}`;
+    const rollEvent = (salt: string) => {
+        let h = 2166136261;
+        for (const ch of `${salt}|${eventKey}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        return (h >>> 0) % 100;
+    };
+    const rescueToday = rollEvent('rescue') < 20;
+    // 한 번 쫓아간 수배범은 그날 다시 나타나지 않는다
+    const bountyToday = rollEvent('bounty') < 12 && sessionStorage.getItem(`shinryoku_bounty_done|${eventKey}`) !== '1';
+
     const merchantPos = useMemo(() => ({ tx: 18.2, ty: 11.2, name: '유랑 상단장' }), []);
 
     // 야외 사냥터는 현재 탐험 중인 지역/도시 기준으로 항상 표시하고, 던전은 현재 위치 도시 기준으로 표시
@@ -853,7 +864,7 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
         }
         // 2-1. Check Stranded Traveler (Rescue - 1/day limit, +2 reputation)
         const todayDate = character.currentDate || '2026-01-01';
-        if (!rescueNpcRef.current.rescued && character.lastTravelRescueDate !== todayDate) {
+        if (rescueToday && !rescueNpcRef.current.rescued && character.lastTravelRescueDate !== todayDate) {
             const rx = (rescueNpcRef.current.tx + 0.5) * CITY_TILE_SIZE;
             const ry = (rescueNpcRef.current.ty + 0.5) * CITY_TILE_SIZE;
             if (Math.hypot(rx - p.x, ry - p.y) <= CITY_TILE_SIZE * 1.55) {
@@ -871,11 +882,12 @@ export const OverlandExploreCanvas: React.FC<OverlandExploreCanvasProps> = ({
             }
         }
         // 2-2. Check Bounty Target
-        if (!bountyNpcRef.current.defeated) {
+        if (bountyToday && !bountyNpcRef.current.defeated) {
             const bx = (bountyNpcRef.current.tx + 0.5) * CITY_TILE_SIZE;
             const by = (bountyNpcRef.current.ty + 0.5) * CITY_TILE_SIZE;
             if (Math.hypot(bx - p.x, by - p.y) <= CITY_TILE_SIZE * 1.55) {
                 bountyNpcRef.current.defeated = true;
+                sessionStorage.setItem(`shinryoku_bounty_done|${eventKey}`, '1');
                 try {
                     sessionStorage.setItem(
                         'shinryoku_overland_resume',
@@ -1210,14 +1222,14 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
                         found = { label: `🛒 ${merchantPos.name} 거래 [Space]`, kind: 'merchant' };
                     }
                 }
-                if (!found && !rescueNpcRef.current.rescued && character.lastTravelRescueDate !== (character.currentDate || '2026-01-01')) {
+                if (!found && rescueToday && !rescueNpcRef.current.rescued && character.lastTravelRescueDate !== (character.currentDate || '2026-01-01')) {
                     const rx = (rescueNpcRef.current.tx + 0.5) * CITY_TILE_SIZE;
                     const ry = (rescueNpcRef.current.ty + 0.5) * CITY_TILE_SIZE;
                     if (Math.hypot(rx - p.x, ry - p.y) <= CITY_TILE_SIZE * 1.55) {
                         found = { label: '🆘 조난당한 여행자 구조 [Space]', kind: 'gather' };
                     }
                 }
-                if (!found && !bountyNpcRef.current.defeated) {
+                if (!found && bountyToday && !bountyNpcRef.current.defeated) {
                     const bx = (bountyNpcRef.current.tx + 0.5) * CITY_TILE_SIZE;
                     const by = (bountyNpcRef.current.ty + 0.5) * CITY_TILE_SIZE;
                     if (Math.hypot(bx - p.x, by - p.y) <= CITY_TILE_SIZE * 1.55) {
@@ -1603,7 +1615,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
                 ctx.fillText(merchantPos.name, mx, my - 28);
 
                 // Rescue NPC & Bounty Target (Custom 2D Sprites)
-                if (!rescueNpcRef.current.rescued && character.lastTravelRescueDate !== (character.currentDate || '2026-01-01')) {
+                if (rescueToday && !rescueNpcRef.current.rescued && character.lastTravelRescueDate !== (character.currentDate || '2026-01-01')) {
                     const rx = (rescueNpcRef.current.tx + 0.5) * ts;
                     const ry = (rescueNpcRef.current.ty + 0.5) * ts;
                     const rImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('overland_npc_rescue'));
@@ -1622,7 +1634,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
                     ctx.textAlign = 'center';
                     ctx.fillText('조난 여행자', rx, ry - 26);
                 }
-                if (!bountyNpcRef.current.defeated) {
+                if (bountyToday && !bountyNpcRef.current.defeated) {
                     const bx = (bountyNpcRef.current.tx + 0.5) * ts;
                     const by = (bountyNpcRef.current.ty + 0.5) * ts;
                     const boardImg = getCachedCityAssetImage(getInteriorPropSpriteUrl('overland_obj_bounty_board'));
