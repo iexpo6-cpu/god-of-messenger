@@ -8,6 +8,7 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import { CITY_GATE_FLOOR_BLOCKS } from './cityGateFloorBlocks';
+import { CITY_GATE_BLENDER_BLOCKS } from './cityGateBlenderBlocks';
 
 export interface AreaRect {
     x0: number;
@@ -352,11 +353,17 @@ const baseCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
     if (cultureKey?.startsWith('shingye')) return skyGate(cultureKey);
     const rawGroup = cultureKey ? OVERLAND_GROUND_GROUP[cultureKey] : undefined;
     const group = rawGroup && CITY_GATE_GROUPS.has(rawGroup) ? rawGroup : 'europe';
-    const ov = CITY_GATE_OVERRIDES[group];
+    // 블렌더 뼈대로 다시 칠한 성문은 11곳의 자리가 같고, 막힘도 뼈대 좌표에서 뽑았다
+    const drawn = CITY_GATE_BLENDER_BLOCKS[group];
+    const ov: (typeof CITY_GATE_OVERRIDES)[string] = drawn
+        ? { spots: { ...CITY_GATE_BASE_SPOTS, ship: [18.2, 11.0] }, blocks: drawn, occluders: [] }
+        : CITY_GATE_OVERRIDES[group];
+    // 다시 그린 성문은 주소에 번호를 붙인다. 게임이 그림을 주소별로 저장해 두어, 같은 이름이면 옛 그림이 남는다
+    const v = drawn ? '?v=2' : '';
     return {
-        image: `maps/city_gate/gate_${group}.webp`,
+        image: `maps/city_gate/gate_${group}.webp${v}`,
         occ: CITY_GATE_OCC_GROUPS.has(group)
-            ? { image: `maps/city_gate/gate_${group}.webp`, occluderMask: `maps/city_gate/occ/gate_${group}.png`, depthMap: `maps/city_gate/occ/gate_${group}_depth.png` }
+            ? { image: `maps/city_gate/gate_${group}.webp${v}`, occluderMask: `maps/city_gate/occ/gate_${group}.png${v}`, depthMap: `maps/city_gate/occ/gate_${group}_depth.png${v}` }
             : undefined,
         cols: 24,
         rows: 16,

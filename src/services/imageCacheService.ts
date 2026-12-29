@@ -47,6 +47,8 @@ export async function getCachedBlob(url: string): Promise<Blob | null> {
   if (!url || url.startsWith('data:') || url.startsWith('blob:') || !url.startsWith('http')) {
     return null;
   }
+  // 개발 서버의 파일은 저장하지 않는다. 바꾼 그림 대신 처음 받은 그림이 계속 보인다
+  if ((import.meta as any).env?.DEV && url.startsWith(window.location.origin)) return null;
 
   try {
     const db = await getDB();

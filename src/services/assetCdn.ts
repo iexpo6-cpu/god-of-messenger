@@ -6,7 +6,8 @@ import config from '../asset-cdn.json';
 
 export const ensureAssetCdn = async (): Promise<void> => {
     if (!('serviceWorker' in navigator)) return;
-    if (!config.url) {
+    // 개발 서버에서는 쓰지 않는다. 방금 바꾼 그림 대신 배포돼 있는 옛 그림이 보인다
+    if (!config.url || (import.meta as any).env?.DEV) {
         // 껐다면 전에 등록한 워커를 지운다 (남아 있으면 계속 그림 서버로 돌린다)
         navigator.serviceWorker.getRegistrations()
             .then(list => list.filter(r => r.active?.scriptURL.includes('asset-sw.js')).forEach(r => r.unregister()))

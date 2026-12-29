@@ -5,6 +5,7 @@
 import json
 import math
 import os
+import shutil
 import sys
 import types
 
@@ -66,6 +67,25 @@ def is_platform(s):
     return s[4] == 'road' and s[3] == 'rock' and s[2] > 30 and s[1] == 0
 
 
+# 비행선 축대로 오르는 계단 (그림 좌표)
+STAIRS = [(330, 420), (452, 420), (480, 505), (372, 530), (330, 505)]
+
+
+def unstar(path):
+    """제미나이 웹 그림 오른쪽 아래의 별 표시를 걷어낸다 (원본은 .star 로 남긴다)"""
+    if os.path.exists(path + '.star'):
+        return
+    shutil.copy(path, path + '.star')
+    k = np.asarray(Image.open(os.path.join(HERE, 'gemini_star.png')), float)[..., None] / 255
+    n = k.shape[0] // 2
+    im = Image.open(path).convert('RGB')
+    w, h = im.size
+    box = (w - 120 - n, h - 120 - n, w - 120 + n, h - 120 + n)
+    a = np.asarray(im.crop(box), float)
+    im.paste(Image.fromarray(np.clip((a - 255 * k) / (1 - k), 0, 255).round().astype('uint8')), box)
+    im.save(path)
+
+
 def blocked_image(faces):
     img = Image.new('L', (W, H), 0)
     g = ImageDraw.Draw(img)
@@ -89,9 +109,8 @@ def blocked_image(faces):
     # 길은 축대 뒤 가장자리를 지나 올라간다
     for pts, key in faces['road']:
         g.polygon([(u, gy) for u, gy, _ in pts], fill=0)
-    # 계단: 비행선 축대 앞 계단, 선착장 축대에서 나무 선착장으로 내려가는 곳
+    # 비행선 축대 앞 계단
     g.polygon([(318, 440), (420, 440), (476, 500), (382, 520), (318, 500)], fill=0)
-    g.polygon([(1092, 662), (1160, 626), (1220, 724), (1146, 764)], fill=0)
     # 서 있는 것들: 밑자리만 막는다. 머리 위(상인방·지붕·팔)는 지나다닌다
     for s in SOLIDS:
         foot, z0, z, key, top = s
@@ -103,6 +122,8 @@ def blocked_image(faces):
     for pts, key in faces['rail']:
         a, b = pts[0], pts[1]
         g.line([(a[0], a[1]), (b[0], b[1])], fill=255, width=14)
+    # 계단은 맨 마지막에 통째로 연다 (축대 가장자리 띠나 다른 물체가 입구를 가로막지 않게)
+    g.polygon(STAIRS, fill=0)
     return np.asarray(img) > 0
 
 
@@ -142,6 +163,7 @@ def occlusion():
     for base, _, pts in sorted(items, key=lambda i: i[1]):
         b = max(0, min(H - 1, int(base)))
         g.polygon([(u, gy - z) for u, gy, z in pts], fill=(b >> 8, b & 255, 0, 255))
+    g.polygon(STAIRS, fill=(0, 0, 0, 0))  # 계단 위에서는 가려지지 않는다
     return depth
 
 
@@ -162,7 +184,7 @@ def reach(grid, start, goal, radius):
 
 # 24x16 기준 자리 (illustratedAreaMaps.ts 와 같다)
 SPAWN = [12.0, 5.4]
-SPOTS = dict(city_gate=[12.4, 4.2], airship=[5.2, 5.2], ship=[19.0, 12.2], portal=[3.4, 13.4], overland=[11.8, 14.3], hunting=[20.2, 7.2])
+SPOTS = dict(city_gate=[12.4, 4.2], airship=[5.2, 5.2], ship=[18.2, 11.0], portal=[3.4, 13.4], overland=[11.8, 14.3], hunting=[20.2, 7.2])
 DUNGEON = dict(europe=[10.0, 8.2], southern_europe=[8.4, 9.6], northern_europe=[8.4, 6.4], east_asia=[11.2, 6.6], arid=[9.4, 7.4],
                south_asia=[8.4, 6.0], africa=[9.4, 7.4], americas=[9.4, 7.4], sylvanar=[8.4, 7.4], feraldia=[10.4, 6.8], abyssalon=[10.6, 5.2])
 
@@ -201,6 +223,7 @@ for name in ONLY or list(ns['STYLES']):
     raw = f'{D}/sky_{name}_raw.png'
     art = f'{OUT}/gate_{name}.webp'
     if os.path.exists(raw):
+        unstar(raw)
         Image.open(raw).convert('RGB').resize((W, H), Image.LANCZOS).save(art, quality=90, method=6)
     look = Image.open(art).convert('RGB').resize((W, H))
     tint = Image.new('RGB', (W, H), (255, 0, 0))
