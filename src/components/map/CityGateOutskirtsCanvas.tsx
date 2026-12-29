@@ -1,6 +1,7 @@
 import { installMarkIcons } from '../../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../../services/mapTilt';
 import { getPublicUrl } from '../../services/illustratedCityMaps';
+import { SEASONAL_BOSS_CONFIG, SEASONAL_BOSSES } from '../../mythicbossmonsters';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -134,6 +135,10 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
 
     // 신계 성문 앞에는 도시로 돌아가는 성문, 차원 포탈, 성스러운 사냥터, 던전만 둔다
     const isDivine = region === '신계';
+    // 이달의 신화 보스가 머무는 곳은 던전 입구가 차원의 균열로 바뀐다 (도시 화면과 같은 판정)
+    const month = character.currentDate ? parseInt(character.currentDate.split('-')[1], 10) : 3;
+    const riftConfig = SEASONAL_BOSS_CONFIG[month]?.find(cfg => cfg.nation === nation && cfg.city === city);
+    const riftBoss = riftConfig ? SEASONAL_BOSSES[riftConfig.bossKey]?.name ?? riftConfig.bossKey : undefined;
 
     const spots = useMemo<GateHubSpot[]>(
         () => {
@@ -211,21 +216,22 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                           id: 'dungeon' as const,
                           tx: sp.dungeon[0],
                           ty: sp.dungeon[1],
-                          icon: '🏛️',
-                          label: '던전 입구',
-                          sublabel: `${city} 인근 던전`,
-                          color: '#a78bfa'
+                          icon: riftBoss ? '🌀' : '🏛️',
+                          label: riftBoss ? '차원의 균열' : '던전 입구',
+                          sublabel: riftBoss ? `신화 보스 ${riftBoss}` : `${city} 인근 던전`,
+                          color: riftBoss ? '#e879f9' : '#a78bfa'
                       }
                   ]
                 : [])
             ];
             return isDivine ? all.filter(s => s.id === 'city_gate' || s.id === 'portal' || s.id === 'hunting' || s.id === 'dungeon') : all;
         },
-        [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon, isDivine]
+        [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon, isDivine, riftBoss]
     );
 
     // 신계 성문 그림에는 던전 입구가 그려져 있어 소품을 덧그리지 않는다
-    const dungeonSpriteUrl = useMemo(() => region === '신계' ? undefined : getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey, region]);
+    const dungeonSpriteUrl = useMemo(() => riftBoss ? getPublicUrl('assets/visuals/city_tiles/special/dimensional_rift.png')
+        : region === '신계' ? undefined : getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey, region, riftBoss]);
     // 신계 성문 그림에는 포탈이 없어 소품으로 세운다
     const portalSpriteUrl = region === '신계' ? getPublicUrl('assets/visuals/city_tiles/interior_props/overland_station_portal.png') : undefined;
     const propUrlFor = (id: GateHubSpot['id']) => id === 'dungeon' ? dungeonSpriteUrl : id === 'portal' ? portalSpriteUrl : undefined;
@@ -241,7 +247,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 ty: (sp?.city_gate[1] ?? 4.2) + 0.5 * CITY_GATE_SCALE,
                 dir: 'down' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'gate_captain', name: '성문 경비대장', role: '경비대장', gender: 'male' }, region, nation).url,
-                line: isDivine ? `${city} 성문 밖입니다. 차원 포탈, 성스러운 사냥터, 던전으로 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
+                line: isDivine ? `${city} 성문 밖입니다. 차원 포탈, 성스러운 사냥터, ${riftBoss ? '차원의 균열로' : '던전으로'} 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
             },
             {
                 id: 'harbor_guide',
@@ -747,7 +753,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
             <div className="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                 <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1324]/92 border border-amber-500/40 shadow-xl backdrop-blur-md">
                     <span className="text-xs font-black text-amber-300">🏰 {city} 성문 외곽</span>
-                    <span className="hidden sm:inline text-[11px] text-slate-300">· {isDivine ? '차원 포탈, 성스러운 사냥터, 던전' : '도보 탐험, 항구, 비행선 공항을 선택하세요'}</span>
+                    <span className="hidden sm:inline text-[11px] text-slate-300">· {isDivine ? `차원 포탈, 성스러운 사냥터, ${riftBoss ? '차원의 균열' : '던전'}` :'도보 탐험, 항구, 비행선 공항을 선택하세요'}</span>
                 </div>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
@@ -811,7 +817,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                             className="px-2.5 py-1.5 rounded-xl bg-violet-800/90 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1 border border-violet-400/40 shadow-lg cursor-pointer"
                         >
                             <Skull size={13} />
-                            <span>던전</span>
+                            <span>{riftBoss ? '차원의 균열' : '던전'}</span>
                         </button>
                     )}
                     <button
