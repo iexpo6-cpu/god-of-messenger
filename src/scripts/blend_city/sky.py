@@ -170,10 +170,53 @@ def ornament(x, y, z, s, base):
     elif t == 'void':
         ball(x, y, z + s, s * .5, yellow, base, 1.0); spiral(x, y + 2, z + s, s * .95, s * .09, orange, base, 1.6, 30)
 
+def ella(x, y, z, b, q=1.6):
+    """절대신 엘라 동상: 금관, 흰 긴 머리, 넓은 소매, 양손의 불·물 구슬, 뒤의 우주 고리."""
+    n0 = len(objs)
+    robe, gd, white, face = col('f2ead6'), col('e6b840'), col('f8f6ee'), col('eec4a0')
+    fire, water = col('ff7a1a', True), col('3ab8ff', True)
+    for i in range(48):  # 우주 고리: 왼쪽은 불, 오른쪽은 물
+        a = math.pi * 2 * i / 48; ball(x + math.cos(a) * 66, y - 20, z + 112 + math.sin(a) * 66, 7, fire if math.cos(a) < 0 else water, b, 1.0)
+    cyl(x, y, 40, z, z + 70, robe, b, 13, 16); cyl(x, y, 41, z + 2, z + 9, gd, b, 40, 16)
+    tri((x - 9, y + 36, z + 8), (x, y + 17, z + 68), (x + 9, y + 36, z + 8), white, b)
+    cyl(x, y, 13, z + 66, z + 102, gd, b, 18, 12)
+    for c_, dx, dz in (('ff5a5a', -5, 0), ('5ab8ff', 5, 0), ('8fe06a', 0, -7), ('ffe060', 0, 7)): ball(x + dx, y + 17, z + 86 + dz, 4.5, col(c_, True), b, 1.0)
+    for s_ in (-1, 1):
+        h_ = (x + s_ * 62, y + 16, z + 96)
+        tube([(x + s_ * 16, y + 2, z + 98), (x + s_ * 38, y + 8, z + 86), h_], 8, 5, robe, b, .6); ball(*h_, 6, face, b, 1.0)
+        poly([(x + s_ * 18, y + 1, z + 100), (x + s_ * 56, y + 8, z + 92), (x + s_ * 48, y + 4, z + 44), (x + s_ * 22, y, z + 62)], robe, b)
+        ball(x + s_ * 21, y + 3, z + 101, 10, gd, b, .8); tri((x + s_ * 22, y + 4, z + 106), (x + s_ * 40, y + 4, z + 126), (x + s_ * 30, y + 4, z + 100), gd, b)
+        orb = fire if s_ < 0 else water
+        ball(h_[0] + s_ * 8, y + 22, z + 116, 15, orb, b, 1.0); spiral(h_[0] + s_ * 8, y + 32, z + 116, s_ * 26, 3, orb, b, 1.6, 26)
+    for dx in (-13, 0, 13): tube([(x + dx * .5, y - 8, z + 122), (x + dx * 2, y - 11, z + 72)], 8, 5, white, b, .5)
+    ball(x, y + 2, z + 117, 12, face, b, 1.1); ball(x, y - 2, z + 124, 13.5, white, b, .85)
+    for dx, h_ in ((-13, 14), (-6, 22), (0, 34), (6, 22), (13, 14)): tri((x + dx - 4, y + 9, z + 127), (x + dx * 1.4, y + 9, z + 127 + h_), (x + dx + 4, y + 9, z + 127), gd, b)
+    for ob, _ in objs[n0:]:
+        ob.scale = (q, q, q); ob.location = (x / S * (1 - q), -y / S * (1 - q), z / S * (1 - q))
+
+def cloister():
+    """신의 거처: 섬 전체 폭으로 뻗은 대회랑과 탑 (가장 광활한 신전)."""
+    w_, f, k = L['w'], 104, 56
+    for x0, x1 in ((24, w_ / 2 - 250), (w_ / 2 + 250, w_ - 24)):
+        box(x0, k - 8, x1, f + 8, 0, 12, marble, f); box(x0 + 10, k, x1 - 10, f - 26, 12, 152, red, f)
+        n = int((x1 - x0) / 34)
+        for i in range(n + 1): px = x0 + 6 + (x1 - x0 - 12) * i / n; cyl(px, f - 8, 6.5, 12, 152, marble, f, 5.5); box(px - 8, f - 15, px + 8, f - 1, 145, 154, gold, f)
+        box(x0 - 4, k - 4, x1 + 4, f + 2, 154, 170, marble, f); box(x0 - 5, f + 1, x1 + 5, f + 4, 158, 165, gold, f)
+        for i in range(4):
+            px = x0 + (x1 - x0) * (i + .5) / 4; cyl(px, k + 20, 30, 170, 196, marble, f, n=18); ball(px, k + 20, 196, 34, red, f, 1.0); arc(px, k + 22, 254, 17, 3.5, yellow, f); cyl(px, k + 20, 3, 228, 244, gold, f)
+    for px in (28, w_ / 2 - 250, w_ / 2 + 250, w_ - 28):
+        cyl(px, k + 24, 26, 0, 240, marble, f, 22, 16); cyl(px, k + 24, 30, 232, 244, gold, f, n=16); cyl(px, k + 24, 26, 244, 318, red, f, .5, 16); ball(px, k + 24, 322, 7, yellow, f, 1.0)
+        for s_ in (-1, 1): wing(px + s_ * 20, k + 24, 222, s_, 62, marble, f, 8)
+
 def backdrop(x, y, z, b):
     """대신전 뒤의 거대한 상징."""
     t = THEME
     if t == 'sun': return sun(x, y, z, 128, b, 16, 1.5)
+    if t == 'abode':
+        for s_ in (-1, 1):
+            wing(x + s_ * 70, y - 8, z - 8, s_, 330, col('fff6dc'), b, 6); wing(x + s_ * 84, y + 2, z - 62, s_, 250, marble, b, -14)
+        arc(x, y - 12, z + 34, 150, 7, gold, b, n=64); arc(x, y - 14, z + 34, 182, 3.5, yellow, b, n=90)
+        return
     if t == 'flora':  # 세계수
         tube([(x, y, z - 90), (x + 6, y, z + 30)], 40, 24, col('6b4a2c'), b)
         for s_ in (-1, 1): tube([(x, y, z), (x + s_ * 90, y, z + 66), (x + s_ * 150, y, z + 74)], 17, 7, col('6b4a2c'), b)
@@ -217,6 +260,7 @@ def roof(x, w, f, k, z, ro, b):
         box(X0 + 6, Y0, X1 - 6, Y1 - 6, z, z + 9, marble, b)
         for dx, q in ((-w * .3, .17), (w * .3, .17), (0, .28)): ball(x + dx, cy, z + 9, w * q, red, b, 1.0); cyl(x + dx, cy, 4, z + 9 + w * q * .9, z + 9 + w * q * 1.5, gold, b, .5)
         arc(x, cy + 4, z + w * .5, 16, 3.5, yellow, b)
+        for s_ in (-1, 1): wing(x + s_ * w * .1, f + 6, z + 14, s_, w * .34, col('fff6dc'), b, 6)
     elif t == 'flora':
         hip(X0, X1, Y0, Y1, z, ro * .7, red, 6)
         for i in range(9): ball(x + random.uniform(-w * .38, w * .38), cy + random.uniform(-14, 14), z + ro * .55, random.uniform(14, 24), red if i % 2 else col('6aa83a'), b)
@@ -472,7 +516,8 @@ def grand(h):
     z += 103
     colonnade(x, 380, f - 30, k + 4, z, 56, 11, b); z += 67
     backdrop(x, k + 4, z + 86, b)
-    beast(x, cy - 4, z, b)
+    if THEME == 'abode': ella(x, cy - 4, z, b)
+    else: beast(x, cy - 4, z, b)
     for s_ in (-1, 1):
         obelisk(x + s_ * 226, f - 40, 116, 17, b, 139)
         obelisk(x + s_ * 286, f - 6, 196, 21, b)
@@ -494,7 +539,15 @@ def temple(h):
 
 def centerpiece(x, y):
     """분수 자리: 단 위의 신의 사자 동상."""
-    b = y + 60; o = HERO[THEME]
+    b = y + 60
+    if THEME == 'abode':
+        water = col('bfe8ff', True)
+        cyl(x, y, 62, 0, 18, marble, b, n=28); cyl(x, y, 63, 18, 21, gold, b, n=28); cyl(x, y, 54, 21, 22, water, b, n=28)
+        cyl(x, y, 9, 18, 60, marble, b); cyl(x, y, 30, 58, 66, gold, b, 14, 20); cyl(x, y, 26, 66, 67, water, b, n=20); cyl(x, y, 5, 66, 92, marble, b)
+        ball(x, y, 108, 16, yellow, b, 1.0); arc(x, y + 2, 108, 27, 3, gold, b)
+        for s_ in (-1, 1): wing(x + s_ * 14, y - 2, 100, s_, 50, marble, b, 10)
+        return
+    o = HERO[THEME]
     cyl(x, y, 62, 0, 16, marble, b, n=28); cyl(x, y, 63, 16, 19, gold, b, n=28); cyl(x, y, 54, 19, 20, red2, b, n=28)
     for i in range(12): a = 2 * math.pi * i / 12; ornament(x + math.cos(a) * 46, y + math.sin(a) * 46, 20, 9, b)
     cyl(x, y, 30, 16, 52, marble, b, 24, 8); cyl(x, y, 28, 52, 58, gold, b, n=8); z = 58
@@ -563,7 +616,10 @@ def islet(x, y, r, z):
     cloud(x + r * .3, y + 10, z - r * 1.5, r * .6, 0)
 
 def sky_setting():
+    global red
+    red = mats['sred']  # scene.py가 가로등 색으로 다시 묶은 것을 되돌린다
     gx, gy, gw = L['gate']; ry = L['rampart'][0]
+    if THEME == 'abode': cloister()
     for a, c in ((40, gx - gw / 2), (gx + gw / 2, L['w'] - 40)):  # 섬 가장자리 난간
         box(a, ry - 8, c, ry, 24, 30, gold, ry); n = int((c - a) / 34)
         for i in range(n + 1): cyl(a + (c - a) * i / n, ry - 4, 5, 0, 24, marble, ry)

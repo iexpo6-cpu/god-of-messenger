@@ -11,7 +11,7 @@ if os.path.exists(W + '/jobs_gpt.json'):
     jobs += [dict(j, gpt=True) for j in json.load(open(W + '/jobs_gpt.json', encoding='utf-8'))]
 if os.path.exists(W + '/jobs_api.json'):
     jobs += [dict(j, api=True) for j in json.load(open(W + '/jobs_api.json', encoding='utf-8'))]
-LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital')}
+LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital', 'sky')}
 
 def edges(a):
     a = np.asarray(Image.fromarray(a.astype('uint8')).convert('L').filter(ImageFilter.GaussianBlur(2)), float)
@@ -99,12 +99,30 @@ for key, items in sorted(sets.items()):
         if im is None: continue
         im.save(dst, quality=84, method=6)
     have[name] = (tier, fam)
+# 신계 신전 (paint_sky.py): 신전마다 뼈대·가림 정보가 따로인 한 장짜리. 옛 신계 그림을 덮어쓴다
+SKY = {t: 'sacred_shingye_' + t for t in ('sun', 'light', 'flora', 'flame', 'ocean', 'thunder', 'moon', 'wind', 'ice', 'steel', 'earth', 'abyss', 'void')}
+SKY['abode'] = 'sacred_shingye'
+for t, name in SKY.items():
+    src, d = f'{W}/paint/sky_{t}.png', f'{W}/sky_{t}_sky'
+    if os.path.exists(src):
+        cl = np.asarray(Image.open(d + '/clay.png').convert('RGB'), float)
+        a = np.asarray(Image.open(src).convert('RGB'), float)
+        sc, x, y = shift(edges(cl), edges(a))
+        if sc < MIN: x, y = 0, 0
+        print('  sky', t, 'score', round(float(sc), 2), 'shift', (x, y))
+        H_, W_ = a.shape[:2]
+        Image.fromarray(a[np.clip(np.arange(H_) + y, 0, H_ - 1)][:, np.clip(np.arange(W_) + x, 0, W_ - 1)].astype('uint8')).save(f'{OUT}/{name}_belt.webp', quality=84, method=6)
+        base_png('sky_' + t, 'sky')
+        have[name] = ('sky', 'sky_' + t)
+    elif os.path.exists(f'{OUT}/base_sky_{t}_sky.png'):
+        have[name] = ('sky', 'sky_' + t)
+
 for tier, fam in {v for v in have.values()}:
     if not os.path.exists(f'{OUT}/base_{fam}_{tier}.png'): base_png(fam, tier)
 
 def layout_ts(tier):
     L = LAY[tier]; K = L['scale']; hs = L['houses']
-    B = [(0, 0, L['w'], 30)]
+    B = [(0, 0, L['w'], 112 if tier == 'sky' else 30)]  # sky: 섬 뒤쪽은 구름
     gx, _, gw = L['gate']; ry = L['rampart'][0]
     B += [(0, ry - 46, gx - gw // 2, 93), (gx + gw // 2, ry - 46, L['w'] - gx - gw // 2, 93), (gx - gw // 2, ry - 18, gw, 65)]
     for h in hs:
@@ -137,7 +155,7 @@ for name, (tier, fam) in sorted(have.items()):
     rows.append(f"    '{name}': {{ tier: '{tier}', image: 'maps/city/blend/{name}_belt.webp', base: 'maps/city/blend/base_{fam}_{tier}.png' }},")
 ts = """// 자동 생성 파일 (scripts/blend_city). 블렌더 배치에 제미나이로 색을 입힌 도시 그림 목록과 등급별 배치.
 // 좌표는 배치 단위(1 = 1.3px). 같은 등급은 문화권이 달라도 배치가 같다.
-export type BlendTier = 'capital' | 'city' | 'town';
+export type BlendTier = 'capital' | 'city' | 'town' | 'sky';
 
 interface Spot { tx: number; ty: number }
 
@@ -156,6 +174,6 @@ export const BLEND_TIERS: Record<BlendTier, BlendTierLayout> = {
 export const BLEND_CITY_ART: Record<string, { tier: BlendTier; image: string; base: string }> = {
 %s
 };
-""" % (',\n'.join(layout_ts(t) for t in ('capital', 'city', 'town')), '\n'.join(rows))
+""" % (',\n'.join(layout_ts(t) for t in ('capital', 'city', 'town', 'sky')), '\n'.join(rows))
 open(R + '/services/blendCityData.ts', 'w', encoding='utf-8', newline='\n').write(ts)
 print('installed', len(have), 'of', len(sets))
