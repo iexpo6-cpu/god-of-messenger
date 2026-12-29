@@ -90,49 +90,13 @@ def house(h):
         box(ax - 34, f + 12, ax + 34, f + 30, 0, 18, wood, b + 34)
 _mat = mat
 def mat(name, rgb=None, emit=False): return mats[name] if name in mats else _mat(name, rgb, emit)
-def temple(h):
-    x, f, w, d = h['x'], h['front'], h['w'], h['d']; b = f; k = f - d
-    main = h.get('red'); wa = h['wall'] + (22 if main else 6); ro = h['roof']
-    marble, gold = mat('marble', srgb('eeeadc')), mat('gold', srgb('d8b04a'))
-    roofm = mat('sroof', srgb('6f9fc8')); dome = mat('sdome', srgb('e0bb55'))
-    box(x - w / 2 - 8, k - 6, x + w / 2 + 8, f + 6, 0, 8, marble, b); box(x - w / 2 - 3, k - 2, x + w / 2 + 3, f + 3, 8, 15, marble, b)
-    box(x - w / 2 + 14, k + 6, x + w / 2 - 14, f - 16, 15, 15 + wa, marble, b); box(x - 15, f - 17, x + 15, f - 14, 15, 15 + wa - 10, dark, b)
-    n = 8 if main else 6
-    for i in range(n):
-        px = x - w / 2 + 8 + (w - 16) * i / (n - 1)
-        cyl(px, f - 6, 6, 15, 15 + wa, marble, b, 5); box(px - 8, f - 13, px + 8, f + 1, 15 + wa - 5, 15 + wa, gold, b)
-    z = 15 + wa; box(x - w / 2 - 6, k - 2, x + w / 2 + 6, f + 6, z, z + 9, marble, b); box(x - w / 2 - 7, f + 5, x + w / 2 + 7, f + 7, z + 3, z + 6, gold, b)
-    z += 9; cy = (k + f) / 2
-    if main or h['kind'] == 'thatch':
-        r = min(w * .28, d * .62) * (1.25 if main else 1)
-        cyl(x, cy, r, z, z + r * .55, marble, b, n=24)
-        for i in range(10): a = math.pi * i / 9; cyl(x + math.cos(a) * r, cy + math.sin(a) * r, 3.5, z, z + r * .55, gold, b)
-        ball(x, cy, z + r * .55, r * 1.04, dome, b, 1.0); cyl(x, cy, 4, z + r * 1.5, z + r * 2.1, gold, b, .5)
-        if main:
-            for s in (-1, 1):
-                ox = x + s * (w / 2 - 18); cyl(ox, cy, 16, z, z + 34, marble, b); ball(ox, cy, z + 34, 17, dome, b, 1.0); cyl(ox, cy, 2.5, z + 48, z + 70, gold, b, .5)
-                for j in range(5):  # 지붕 위 날개
-                    bx = x + s * (r + 8 + j * 15); mesh([(bx - s * 8, cy, z), (bx + s * 20, cy, z + 58 - j * 9), (bx + s * 12, cy, z - 2)], [(0, 1, 2)], marble, b)
-    else:
-        rr = ro * .8
-        mesh([(x - w / 2 - 10, f + 8, z), (x + w / 2 + 10, f + 8, z), (x, f + 8, z + rr), (x - w / 2 - 10, k - 4, z), (x + w / 2 + 10, k - 4, z), (x, k - 4, z + rr)],
-             [(0, 1, 2), (3, 4, 5), (0, 2, 5, 3), (1, 2, 5, 4), (0, 1, 4, 3)], roofm, b)
-        mesh([(x - w * .3, f + 9, z + 5), (x + w * .3, f + 9, z + 5), (x, f + 9, z + rr * .68)], [(0, 1, 2)], marble, b)
-        cyl(x, f + 6, 6, z + rr - 2, z + rr + 14, gold, b, .5)
-def cloud(x, y, z, r, base):
-    c = mat('cloud', srgb('ffffff'))
-    for dx, dy, s in ((0, 0, 1), (-.9, .15, .7), (.95, .1, .75), (-1.65, .3, .45), (1.7, .25, .42), (.35, -.35, .65)):
-        ball(x + dx * r, y + dy * r, z, r * s, c, base, .42)
-def islet(x, y, r, z):
-    rock, grass = mat('rock', srgb('8d7b70')), mat('leaf2')
-    cyl(x, y, 3, z - r * 1.5, z, rock, 0, r * .95, 9); cyl(x, y, r, z, z + 9, grass, 0, n=18); cyl(x, y, r * .72, z + 9, z + 14, mat('marble', srgb('eeeadc')), 0, n=18)
-    for i in range(6): a = 2 * math.pi * i / 6; cyl(x + math.cos(a) * r * .5, y + math.sin(a) * r * .5, 4, z + 14, z + 56, mat('marble'), 0)
-    ball(x, y, z + 56, r * .62, mat('sdome', srgb('e0bb55')), 0, .6); cyl(x, y, 3, z + 56 + r * .3, z + 56 + r * .75, mat('gold', srgb('d8b04a')), 0, .5)
-    cloud(x + r * .3, y + 10, z - r * 1.4, r * .6, 0)
-SKY = FAM == 'sky'
+SKY = FAM.startswith('sky_'); THEME = FAM[4:]
+if SKY: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky.py'), encoding='utf-8').read())
 for h in L['houses']: (temple if SKY else house)(h)
 x, y = L['fountain']; water = mat('water', srgb('7fc4d8'))
-cyl(x, y, 62, 0, 18, stone, y + 60, n=28); cyl(x, y, 54, 18, 19, water, y + 60, n=28); cyl(x, y, 9, 18, 60, stone, y + 60); cyl(x, y, 12, 44, 50, stone, y + 60, 32); cyl(x, y, 29, 50, 51, water, y + 60); cyl(x, y, 5, 50, 80, stone, y + 60); cyl(x, y, 6, 74, 79, stone, y + 60, 17); cyl(x, y, 4, 80, 96, water, y + 60, 1)
+if SKY: centerpiece(x, y)
+else:
+    cyl(x, y, 62, 0, 18, stone, y + 60, n=28); cyl(x, y, 54, 18, 19, water, y + 60, n=28); cyl(x, y, 9, 18, 60, stone, y + 60); cyl(x, y, 12, 44, 50, stone, y + 60, 32); cyl(x, y, 29, 50, 51, water, y + 60); cyl(x, y, 5, 50, 80, stone, y + 60); cyl(x, y, 6, 74, 79, stone, y + 60, 17); cyl(x, y, 4, 80, 96, water, y + 60, 1)
 for x, y, w, d, h in L['corr']:
     box(x, y - d, x + w, y, 0, h, plaster, y)
     for i in range(9): px = x + w * i / 8; box(px - 2.5, y - 1, px + 2.5, y + 2, 0, h, mats['redw'], y)
@@ -166,17 +130,7 @@ for x, y, w, d, h in L['fences']:
     for z in (8, h - 4): box(x, y - 3, x + w, y - 1, z, z + 4, wood, y)
 for x, y in L['barrels']: cyl(x, y, 9, 0, 20, wood, y + 8)
 for x, y in L['benches']: box(x - 22, y - 6, x + 22, y + 6, 10, 14, wood, y + 6); [box(x + s - 2, y - 5, x + s + 2, y + 5, 0, 10, wood, y + 6) for s in (-16, 16)]
-if SKY:
-    marble, gold = mat('marble', srgb('eeeadc')), mat('gold', srgb('d8b04a'))
-    for a, c in ((40, gx - gw / 2), (gx + gw / 2, L['w'] - 40)):  # 섬 가장자리 난간
-        box(a, ry - 8, c, ry, 24, 30, marble, ry); n = int((c - a) / 34)
-        for i in range(n + 1): cyl(a + (c - a) * i / n, ry - 4, 5, 0, 24, marble, ry)
-    for s in (-1, 1):  # 빛의 문
-        px = gx + s * 52; cyl(px, ry - 20, 13, 0, 112, marble, ry, 11); ball(px, ry - 20, 124, 13, gold, ry, 1.0)
-    for i in range(13): a = math.pi * i / 12; ball(gx + math.cos(a) * 52, ry - 20, 112 + math.sin(a) * 40, 7, gold, ry, 1.0)
-    for i in range(46): cloud(random.uniform(-150, L['w'] + 150), random.uniform(-230, 20), -20, random.uniform(34, 62), 0)
-    for i in range(30): cloud(-100 + i * (L['w'] + 200) / 29, L['h'] + random.uniform(20, 60), -10, random.uniform(30, 48), 0)
-    for x, y, r, z in ((150, -60, 70, 46), (470, -120, 46, 70), (L['w'] / 2, -170, 90, 60), (L['w'] - 470, -110, 50, 76), (L['w'] - 160, -55, 68, 42)): islet(x, y, r, z)
+if SKY: sky_setting()
 for i in range(0 if SKY else int((L['w'] + 240) / 42) + 2): x = -120 + i * 42 + random.uniform(-10, 10); y = -60 - random.uniform(0, 70); r = random.uniform(30, 44); ball(x, y, r * .9, r, leaf if i % 2 else leaf2, y + 6, 1.1)
 hill = mat('hill', srgb('7f9a86'))
 for x, r in ((L['w'] * q, r) for q, r in (() if SKY else ((.03, 400), (.3, 500), (.6, 480), (.89, 430)))): ball(x, -560, -40, r, hill, 0, .55)

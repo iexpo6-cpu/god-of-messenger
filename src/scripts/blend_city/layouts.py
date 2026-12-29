@@ -60,7 +60,13 @@ def city():
                  [[228, 452, 1], [428, 448, 0], [1358, 448, 1], [1558, 452, 0]], [[228, 214], [424, 404], [1360, 214], [1556, 404]],
                  [[814, 420], [970, 420], [892, 552]], [34, 590, 1195, 1751], [[216, 320, 70, 6, 18], [1500, 320, 70, 6, 18]], [[640, 232], [1060, 232]])
 
-for name, fn in (('capital', capital), ('city', city), ('town', town)):
+def sky():
+    # 신계: 도시 배치에 대신전 폭만 넓히고, 위쪽 하늘을 늘린 21:9 한 장
+    L = city()
+    L['houses'][0].update(w=520, d=140)
+    return dict(L, rise=323, out=[2220, 952], tiles={'xs': [0], 'ys': [0], 'tw': 2220, 'th': 952})
+
+for name, fn in (('capital', capital), ('city', city), ('town', town), ('sky', sky)):
     with open(f'{D}/layout_{name}.json', 'w', encoding='utf-8') as f:
         json.dump(fn(), f)
     print(name, 'ok')
