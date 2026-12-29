@@ -283,8 +283,39 @@ const CITY_GATE_OVERRIDES: Partial<Record<string, Partial<Pick<IllustratedCityGa
     }
 };
 
+/**
+ * 신계 성문 3종 (scripts/blend_city/sky_gate.py 뼈대): 성문, 던전 입구(왼쪽), 성스러운 사냥터(오른쪽)만 있다.
+ * 비행선·선착장·차원문·도보 탐험 자리는 쓰지 않는다.
+ */
+const SKY_GATE_YIN: ReadonlySet<string> = new Set(['shingye_moon', 'shingye_wind', 'shingye_ice', 'shingye_steel', 'shingye_earth', 'shingye_abyss', 'shingye_void']);
+const SKY_GATE_BLOCKS: AreaRect[] = [
+    // 섬 바깥과 성벽 뒤
+    R(0, 0, 24, 6.5), R(0, 0, 1.3, 11), R(22.7, 0, 24, 11), R(0, 11, 2, 14), R(22, 11, 24, 14), R(0, 14, 24, 16),
+    R(0, 12.6, 2.4, 14), R(2.4, 13.4, 4.4, 14), R(21.6, 12.6, 24, 14), R(19.6, 13.4, 21.6, 14),
+    // 던전 바위 언덕
+    R(1.6, 9.2, 7.9, 11.6),
+    // 신목과 사냥터 기둥
+    R(15.8, 8.6, 22.2, 10.2), R(15.8, 10.2, 16.7, 11.2), R(21.3, 10.2, 22.2, 11.2), R(17.5, 11.3, 18.0, 11.8), R(20.0, 11.3, 20.5, 11.8)
+];
+
+const skyGate = (cultureKey: string): IllustratedCityGate => {
+    const kind = cultureKey === 'shingye' ? 'abode' : SKY_GATE_YIN.has(cultureKey) ? 'yin' : 'yang';
+    const image = `maps/city_gate/gate_shingye_${kind}.webp`;
+    return {
+        image,
+        occ: { image, occluderMask: `maps/city_gate/occ/gate_shingye_${kind}.png`, depthMap: `maps/city_gate/occ/gate_shingye_${kind}_depth.png` },
+        cols: 24,
+        rows: 16,
+        spawn: [12.0, 8.0],
+        spots: { ...CITY_GATE_BASE_SPOTS, city_gate: [12.0, 6.9], dungeon: [4.85, 12.0], hunting: [19.0, 11.3] },
+        blocks: SKY_GATE_BLOCKS,
+        occluders: []
+    };
+};
+
 export const findIllustratedCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
     if (readIllusFlag() === 'off') return undefined;
+    if (cultureKey?.startsWith('shingye')) return skyGate(cultureKey);
     const rawGroup = cultureKey ? OVERLAND_GROUND_GROUP[cultureKey] : undefined;
     const group = rawGroup && CITY_GATE_GROUPS.has(rawGroup) ? rawGroup : 'europe';
     const ov = CITY_GATE_OVERRIDES[group];

@@ -222,7 +222,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
         [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon, isDivine]
     );
 
-    const dungeonSpriteUrl = useMemo(() => getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey]);
+    // 신계 성문 그림에는 던전 입구가 그려져 있어 소품을 덧그리지 않는다
+    const dungeonSpriteUrl = useMemo(() => region === '신계' ? undefined : getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey, region]);
 
     const ambientNpcs = useMemo(
         () => {
