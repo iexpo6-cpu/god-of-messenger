@@ -1,5 +1,6 @@
 import { installMarkIcons } from '../../services/markIcons';
 import { mapRect, tiltMap, untiltMap } from '../../services/mapTilt';
+import { getPublicUrl } from '../../services/illustratedCityMaps';
 import { beltCamera, beltPick, drawBeltFront, drawBeltGround, flatCam, getBeltMap, standUp } from '../../services/beltView';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../../services/canvasDash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -131,7 +132,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     encounterRef.current = encounter;
     const [nearEncounter, setNearEncounter] = useState(false);
 
-    // 신계 성문 앞에는 도시로 돌아가는 성문, 성스러운 사냥터, 던전만 둔다
+    // 신계 성문 앞에는 도시로 돌아가는 성문, 차원 포탈, 성스러운 사냥터, 던전만 둔다
     const isDivine = region === '신계';
 
     const spots = useMemo<GateHubSpot[]>(
@@ -218,13 +219,16 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                   ]
                 : [])
             ];
-            return isDivine ? all.filter(s => s.id === 'city_gate' || s.id === 'hunting' || s.id === 'dungeon') : all;
+            return isDivine ? all.filter(s => s.id === 'city_gate' || s.id === 'portal' || s.id === 'hunting' || s.id === 'dungeon') : all;
         },
         [gateIllus, city, nation, character.level, onOpenHuntingGround, onOpenDungeon, isDivine]
     );
 
     // 신계 성문 그림에는 던전 입구가 그려져 있어 소품을 덧그리지 않는다
     const dungeonSpriteUrl = useMemo(() => region === '신계' ? undefined : getBuildingSpriteUrl(cultureKey, 'divine_dungeon'), [cultureKey, region]);
+    // 신계 성문 그림에는 포탈이 없어 소품으로 세운다
+    const portalSpriteUrl = region === '신계' ? getPublicUrl('assets/visuals/city_tiles/interior_props/overland_station_portal.png') : undefined;
+    const propUrlFor = (id: GateHubSpot['id']) => id === 'dungeon' ? dungeonSpriteUrl : id === 'portal' ? portalSpriteUrl : undefined;
 
     const ambientNpcs = useMemo(
         () => {
@@ -237,7 +241,7 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
                 ty: (sp?.city_gate[1] ?? 4.2) + 0.5 * CITY_GATE_SCALE,
                 dir: 'down' as SpriteDirection,
                 spriteUrl: resolveNpcRpgSprite({ id: 'gate_captain', name: '성문 경비대장', role: '경비대장', gender: 'male' }, region, nation).url,
-                line: isDivine ? `${city} 성문 밖입니다. 성스러운 사냥터와 던전으로 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
+                line: isDivine ? `${city} 성문 밖입니다. 차원 포탈, 성스러운 사냥터, 던전으로 가는 길입니다.` : `${city} 성문 밖입니다. 도보 탐험이나 항구·비행선 공항으로 이동할 수 있습니다.`
             },
             {
                 id: 'harbor_guide',
@@ -265,10 +269,11 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     useEffect(() => {
         if (gateIllusUrl) void loadCityAssetImage(gateIllusUrl);
         if (dungeonSpriteUrl) void loadCityAssetImage(dungeonSpriteUrl);
+        if (portalSpriteUrl) void loadCityAssetImage(portalSpriteUrl);
         loadRpgSpriteImage(playerSpriteUrl);
         partyFollowers.forEach(f => loadRpgSpriteImage(f.spriteUrl));
         ambientNpcs.forEach(n => loadRpgSpriteImage(n.spriteUrl));
-    }, [gateIllusUrl, dungeonSpriteUrl, playerSpriteUrl, partyFollowers, ambientNpcs]);
+    }, [gateIllusUrl, dungeonSpriteUrl, portalSpriteUrl, playerSpriteUrl, partyFollowers, ambientNpcs]);
 
     const playerRef = useRef({
         x: (gateIllus?.spawn[0] ?? 12.0) * TILE,
@@ -504,8 +509,9 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                     spots.forEach(s => {
                         const sx = s.tx * TILE;
                         const sy = s.ty * TILE;
-                        const dngImg = s.id === 'dungeon' && dungeonSpriteUrl ? getCachedCityAssetImage(dungeonSpriteUrl) : null;
-                        // 던전 건물은 인물과 함께 앞뒤를 가려 그린다 (아래 actors)
+                        const propUrl = propUrlFor(s.id);
+                        const dngImg = propUrl ? getCachedCityAssetImage(propUrl) : null;
+                        // 던전·포탈 건물은 인물과 함께 앞뒤를 가려 그린다 (아래 actors)
                         if (!(dngImg && dngImg.complete && dngImg.naturalWidth > 0)) {
                             ctx.save();
                             ctx.strokeStyle = s.color;
@@ -543,7 +549,8 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         { kind: 'player', y: p.y },
                         ...ambientNpcs.map(n => ({ kind: 'npc' as const, y: n.ty * TILE, n })),
                         ...spots.flatMap(s => {
-                            const img = s.id === 'dungeon' && dungeonSpriteUrl ? getCachedCityAssetImage(dungeonSpriteUrl) : null;
+                            const propUrl = propUrlFor(s.id);
+                            const img = propUrl ? getCachedCityAssetImage(propUrl) : null;
                             return img && img.complete && img.naturalWidth > 0
                                 ? [{ kind: 'prop' as const, y: s.ty * TILE - 6, x: s.tx * TILE, base: s.ty * TILE, img }]
                                 : [];
@@ -715,7 +722,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
 
         rafId = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(rafId);
-    }, [gateIllus, gateIllusUrl, dungeonSpriteUrl, spots, ambientNpcs, playerSpriteUrl, character.name, character.currentTime]);
+    }, [gateIllus, gateIllusUrl, dungeonSpriteUrl, portalSpriteUrl, spots, ambientNpcs, playerSpriteUrl, character.name, character.currentTime]);
 
     const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
@@ -740,7 +747,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
             <div className="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                 <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1324]/92 border border-amber-500/40 shadow-xl backdrop-blur-md">
                     <span className="text-xs font-black text-amber-300">🏰 {city} 성문 외곽</span>
-                    <span className="hidden sm:inline text-[11px] text-slate-300">· {isDivine ? '성스러운 사냥터와 던전' : '도보 탐험, 항구, 비행선 공항을 선택하세요'}</span>
+                    <span className="hidden sm:inline text-[11px] text-slate-300">· {isDivine ? '차원 포탈, 성스러운 사냥터, 던전' : '도보 탐험, 항구, 비행선 공항을 선택하세요'}</span>
                 </div>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
@@ -769,6 +776,7 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         <Plane size={13} />
                         <span>비행선 공항</span>
                     </button>
+                    </>)}
                     <button
                         type="button"
                         onClick={() => {
@@ -783,7 +791,6 @@ if (!encounterRef.current.openRef.current) blinkJump(p, vx, vy, isBlocked);
                         <Sparkles size={13} />
                         <span>신계 포탈</span>
                     </button>
-                    </>)}
                     {onOpenHuntingGround && (
                         <button
                             type="button"

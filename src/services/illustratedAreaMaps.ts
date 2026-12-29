@@ -293,6 +293,8 @@ const SKY_GATE_BLOCKS: AreaRect[] = [
     // 섬 바깥과 성벽 뒤
     R(0, 0, 24, 6.5), R(0, 0, 1.3, 11), R(22.7, 0, 24, 11), R(0, 11, 2, 14), R(22, 11, 24, 14), R(0, 14, 24, 16),
     R(0, 12.6, 2.4, 14), R(2.4, 13.4, 4.4, 14), R(21.6, 12.6, 24, 14), R(19.6, 13.4, 21.6, 14),
+    // 차원 포탈(게임이 얹는 소품) 몸통
+    R(7.4, 7.4, 9.2, 8.3),
     // 던전 바위 언덕
     R(1.6, 9.2, 7.9, 11.6),
     // 신목과 사냥터 기둥
@@ -308,7 +310,7 @@ const skyGate = (cultureKey: string): IllustratedCityGate => {
         cols: 24,
         rows: 16,
         spawn: [12.0, 8.0],
-        spots: { ...CITY_GATE_BASE_SPOTS, city_gate: [12.0, 6.9], dungeon: [4.85, 12.0], hunting: [19.0, 11.3] },
+        spots: { ...CITY_GATE_BASE_SPOTS, city_gate: [12.0, 6.9], dungeon: [4.85, 12.0], hunting: [19.0, 11.3], portal: [8.3, 8.6] },
         blocks: SKY_GATE_BLOCKS,
         occluders: []
     };
