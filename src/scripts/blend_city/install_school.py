@@ -139,6 +139,10 @@ def reachable(grid):
     return walk
 
 
+# 그림이 뼈대보다 크게 그려진 곳을 그 그림에만 더 막는다 (게임 px [x, y, w, h])
+EXTRA = dict(europe_plaza=[[1130, 250, 120, 300]])  # 고급 학관 왼쪽에 덧붙여 그려진 별채
+
+
 def install(stem, clay_name, geo):
     rects, grid, depth = geo
     art = Image.open(f'{D}/paint/{stem.replace("in_", "", 1) if stem.startswith("in_") else stem}.png').convert('RGB')
@@ -176,6 +180,9 @@ for c in ASK:
         for s in stems:
             install(s, kind, geo)
         blocks[kind] = geo[0]
+        for s in stems:
+            if s in EXTRA:
+                blocks[s] = geo[0] + EXTRA[s]
     groups.add(c)
 
 data = dict(k=K, groups=sorted(groups), rooms=rooms, blocks=blocks)
