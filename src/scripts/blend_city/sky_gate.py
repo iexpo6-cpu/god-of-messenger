@@ -1,7 +1,8 @@
 """신계 도시 외곽(성문) 뼈대 3종: 양의 기운 / 음의 기운 / 신의 거처.
 사용: blender -b --factory-startup -P sky_gate.py -- <출력 폴더>
 
-자리(성문, 비행선 탑, 차원문, 아래 문, 선착장)는 기존 성문 그림과 같게 두어 게임 좌표를 그대로 쓴다.
+신계에는 성문(도시로 돌아가기), 성스러운 사냥터, 던전 입구만 둔다 (비행선·선착장·차원문·아래 문 없음).
+게임 칸은 24x16(60px): 성문 (12, 6.9) · 던전 (5, 11.6) · 성스러운 사냥터 (19, 11.6).
 좌표: (u, gy, z). 게임 그림에서는 (u, gy - z) 에 보인다. 화면 1440x960."""
 import math
 import sys
@@ -20,12 +21,12 @@ PALETTE = {
 P = PALETTE['yang']
 
 
-# 성문 무리만 아래로 내리고(DY) 높이를 줄여(ZS) 지붕과 후광이 화면 안에 들게 한다
-DY, ZS = 0, 1.0
+# 성문 무리는 옮기고(DX, DY) 높이를 줄여(ZS) 가운데에 지붕과 후광까지 들게 한다
+DX, DY, ZS = 0, 0, 1.0
 
 
 def face(pts, key):
-    FACES.append(([(u, gy + DY, z * ZS) for u, gy, z in pts], P[key]))
+    FACES.append(([(u + DX, gy + DY, z * ZS) for u, gy, z in pts], P[key]))
 
 
 def prism(foot, z, z0=0, key='wall', top=None):
@@ -125,20 +126,91 @@ def road(p0, p1, width, z=.6):
 
 
 def common():
-    """세 곳이 같이 쓰는 땅과 길, 자리"""
-    island([(20, 250), (220, 190), (520, 215), (720, 200), (1000, 205), (1250, 215), (1420, 290), (1405, 520), (1425, 640),
-            (1320, 800), (1090, 860), (860, 830), (680, 880), (480, 845), (260, 885), (60, 820), (30, 620), (10, 430)])
-    center = (770, 525)
-    for end, w in (((863, 262), 104), ((250, 400), 70), ((666, 830), 76), ((260, 812), 54), ((1080, 700), 82), ((1400, 420), 64)):
-        road(center, end, w, z=.6 + w / 1000)
-    flat(ring_pts(*center, 135, .6, 24), 'road', 1.2)
+    """세 곳이 같이 쓰는 땅과 길"""
+    island([(30, 300), (250, 236), (520, 262), (720, 246), (930, 260), (1190, 240), (1410, 320), (1400, 520), (1430, 700),
+            (1310, 850), (1080, 892), (880, 846), (720, 900), (540, 850), (330, 890), (90, 840), (38, 640), (14, 460)])
+    center = (720, 590)
+    road((720, 380), center, 132, z=.7)
+    road(center, (300, 704), 88, z=.65)
+    road(center, (1140, 704), 88, z=.62)
+    road(center, (720, 850), 70, z=.6)
+    flat(ring_pts(*center, 160, .6, 24), 'road', 1.2)
+    for u, gy in ((636, 486), (804, 486), (545, 655), (895, 655), (636, 712), (804, 712)):
+        round_(u, gy, 5, 56, sides=6)
+        shard(u, gy, 11, 34, z0=56)
+
+
+def steps(cx, gy, half, n=3):
+    for i in range(n):
+        box(cx - half - i * 22, cx + half + i * 22, gy + i * 20, (n - i) * 8, thick=20, key='road')
+
+
+def rock_mound(cx, cy):
+    """던전이 파고든 바위 언덕"""
+    for dx, dy, r, h in ((-108, -26, 72, 112), (108, -26, 72, 104), (-52, -60, 80, 168), (56, -62, 80, 150), (0, -82, 86, 196)):
+        ring = ring_pts(cx + dx, cy + dy, r, .55, 7, dx * .03)
+        for i in range(7):
+            (a, b), (c, d) = ring[i], ring[(i + 1) % 7]
+            face([(a, b, 0), (c, d, 0), (cx + dx + (8 if i % 2 else -6), cy + dy, h)], 'rock')
+
+
+def mouth(cx, gy, half, h):
+    """어두운 입구와 안쪽 빛"""
+    arch = [(cx - half, gy, 0)] + [(cx - half * math.cos(math.pi * i / 10), gy, h - half + half * math.sin(math.pi * i / 10)) for i in range(11)] + [(cx + half, gy, 0)]
+    FACES.append(([(a, b, c) for a, b, c in arch], (.04, .03, .07)))
+    halo(cx, gy + 1, h - half, half + 13, 15, a0=0, a1=math.pi)
+    shard(cx, gy + 2, half * .22, h * .42, z0=h * .2)
+
+
+def dungeon(kind):
+    cx, gy = 290, 690
+    rock_mound(cx, gy)
+    mouth(cx, gy, 58, 128)
+    for s_ in (-1, 1):
+        x = cx + s_ * 92
+        round_(x, gy + 6, 17, 132, sides=8)
+        if kind == 'yang':
+            dome(x, gy + 6, 23, 132, steps=3)
+        elif kind == 'yin':
+            cone(x, gy + 6, 24, 132, 206, sides=6)
+        else:
+            dome(x, gy + 6, 23, 132, steps=3)
+            shard(x, gy + 6, 9, 40, z0=158)
+    steps(cx, gy + 24, 62)
+
+
+def tree(cx, cy, trunk, crown, kind):
+    round_(cx, cy, 8, trunk, key='rock', sides=6)
+    if kind == 'yin':
+        for dx, h in ((-18, .5), (16, .75), (0, 1.0)):
+            shard(cx + dx, cy + 2, crown * .3, crown * 1.5 * h + 26, z0=trunk - 16)
+        return
+    key = 'roof' if kind == 'yang' else 'wall'
+    for dx, dz, r in ((-20, 0, .72), (22, 6, .66), (0, 26, 1.0)):
+        dome(cx + dx, cy, crown * r, trunk + dz - 8, key=key, steps=3)
+
+
+def hunting(kind):
+    """성스러운 사냥터: 신목이 둘러선 숲 입구"""
+    cx, gy = 1140, 688
+    round_(cx, gy - 40, 178, 5, key='road')
+    for dx, dy, h, r in ((-168, -40, 80, 46), (-104, -104, 104, 54), (0, -130, 126, 66), (108, -102, 98, 54), (170, -36, 76, 46)):
+        tree(cx + dx, gy + dy, h, r, kind)
+    for s_ in (-1, 1):
+        x = cx + s_ * 76
+        round_(x, gy + 6, 15, 138, sides=8)
+        shard(x, gy + 6, 13, 46, z0=138)
+    halo(cx, gy + 4, 112, 90, 14, a0=0, a1=math.pi)
+    halo(cx, gy + 3, 214, 24, 7)
+    for u, gy_ in ((cx - 150, gy + 56), (cx + 152, gy + 50), (cx - 40, gy - 40), (cx + 46, gy - 30)):
+        shard(u, gy_, 10, 38, z0=4)
 
 
 def yang():
-    global DY, ZS
+    global DX, DY, ZS
     common()
-    DY, ZS = 150, 1.0
     # 태양 성문: 둥근 지붕 탑 둘, 높은 아치 위의 햇살 고리
+    DX, DY, ZS = -143, 150, 1.0
     for cx in (740, 986):
         round_(cx, 232, 58, 190)
         round_(cx, 232, 68, 206, z0=190, key='roof')
@@ -149,28 +221,21 @@ def yang():
     box(798, 928, 246, 196, z0=150)
     halo(863, 248, 236, 92, 16)
     rays(863, 249, 236, 92, 138, 16)
-    for u0, u1 in ((480, 690), (1040, 1250)):
+    for u0, u1 in ((380, 690), (1040, 1350)):
         box(u0, u1, 232, 70)
         for u in range(u0 + 20, u1, 52):
             round_(u, 236, 10, 112)
             dome(u, 236, 13, 112, steps=3)
-    DY = 0
-    # 비행선 자리: 흰 원형 단과 금빛 정자
-    round_(228, 410, 190, 40, key='wall', top='road')
-    for i in range(8):
-        a = 2 * math.pi * i / 8
-        round_(228 + 118 * math.cos(a), 392 + 70 * math.sin(a), 10, 205, z0=40, sides=8)
-    round_(228, 392, 132, 222, z0=205, key='roof')
-    dome(228, 392, 100, 222)
-    halo(228, 392, 336, 34, 10)
-    pillars_and_gates(sun=True)
+    DX, DY, ZS = 0, 0, 1.0
+    dungeon('yang')
+    hunting('yang')
 
 
 def yin():
-    global DY, ZS
+    global DX, DY, ZS
     common()
-    DY, ZS = 150, 1.0
     # 달 성문: 뾰족한 첨탑 둘, 위에 초승달
+    DX, DY, ZS = -143, 150, 1.0
     for cx in (740, 986):
         round_(cx, 232, 46, 226, sides=8)
         round_(cx, 232, 58, 242, z0=226, key='roof', sides=8)
@@ -183,28 +248,22 @@ def yin():
     for a, b, z in ((786, 863, 232), (940, 863, 232)):
         face([(a, 247, 150), (b, 247, z), (b, 247, z - 40), (a, 247, 120)], 'roof')
     halo(863, 249, 292, 74, 26, a0=math.radians(115), a1=math.radians(385))
-    for u0, u1 in ((470, 682), (1046, 1262)):
+    for u0, u1 in ((370, 682), (1046, 1360)):
         box(u0, u1, 232, 82, key='roof')
         for u in range(u0 + 14, u1, 40):
             cone(u, 236, 12, 82, 134, key='wall', sides=6)
-    DY = 0
-    # 비행선 자리: 각진 흑요석 단과 달 관측탑
-    round_(228, 410, 188, 48, key='roof', sides=6, top='road')
-    round_(228, 390, 50, 250, z0=48, sides=6)
-    round_(228, 390, 96, 270, z0=250, key='roof', sides=8)
-    halo(228, 392, 312, 62, 18, a0=math.radians(60), a1=math.radians(330))
-    for u, gy, h in ((96, 402, 130), (360, 402, 130), (150, 480, 90), (312, 480, 90)):
-        shard(u, gy, 17, h, z0=48)
-    for u, gy, h, z in ((600, 320, 60, 70), (1135, 330, 74, 92), (1340, 560, 52, 46), (60, 700, 66, 60)):
+    DX, DY, ZS = 0, 0, 1.0
+    dungeon('yin')
+    hunting('yin')
+    for u, gy, h, z in ((470, 520, 60, 70), (970, 500, 74, 92), (1350, 800, 52, 46), (90, 780, 66, 60)):
         shard(u, gy, 18, h, z0=z)     # 떠다니는 수정
-    pillars_and_gates(sun=False)
 
 
 def abode():
-    global DY, ZS
+    global DX, DY, ZS
     common()
-    DY, ZS = 150, .77
     # 신의 거처: 가장 크고 겹겹인 성문, 날개와 큰 후광
+    DX, DY, ZS = -143, 150, .77
     for cx, r, z in ((712, 56, 208), (1014, 56, 208), (624, 34, 150), (1102, 34, 150)):
         round_(cx, 232, r, z)
         round_(cx, 232, r * 1.16, z + 16, z0=z, key='roof')
@@ -218,60 +277,16 @@ def abode():
     halo(863, 214, 318, 122, 18)
     halo(863, 215, 318, 92, 7)
     wings(863, 219, 262, 200)
-    for u0, u1 in ((440, 590), (1136, 1290)):
+    for u0, u1 in ((370, 590), (1136, 1356)):
         box(u0, u1, 232, 64)
         for u in range(u0 + 18, u1, 44):
             round_(u, 236, 9, 118, sides=8)
         box(u0, u1, 238, 134, z0=118, key='roof')
-    # 성문 앞 계단
     for i, (half, gy, z) in enumerate(((150, 276, 26), (176, 302, 14), (204, 326, 6))):
         box(863 - half, 863 + half, gy, z, thick=26, key='road')
-    DY, ZS = 0, 1.0
-    # 비행선 자리: 구름 위 삼단 원형 제단
-    round_(228, 412, 196, 30, key='wall', top='road')
-    round_(228, 406, 150, 58, z0=30, key='wall', top='road')
-    round_(228, 400, 104, 86, z0=58, key='roof', top='road')
-    for i in range(10):
-        a = 2 * math.pi * i / 10
-        round_(228 + 168 * math.cos(a), 410 + 98 * math.sin(a), 8, 112, z0=30, sides=8)
-        shard(228 + 168 * math.cos(a), 410 + 98 * math.sin(a), 9, 30, z0=112)
-    halo(228, 396, 236, 112, 12)
-    halo(228, 397, 236, 76, 6)
-    pillars_and_gates(sun=True, grand=True)
-
-
-def pillars_and_gates(sun, grand=False):
-    """아래 문, 차원문, 선착장, 길가 등"""
-    top = 150 if grand else 116
-    for u in (600, 732):
-        round_(u, 830, 15, top, sides=8)
-        if sun:
-            dome(u, 830, 19, top, steps=3)
-        else:
-            cone(u, 830, 19, top, top + 52, sides=6)
-    halo(666, 828, top - 8, 66, 12, a0=0, a1=math.pi)
-    for u0, u1 in ((470, 584), (748, 900)):
-        box(u0, u1, 828, 36, thick=18)
-    # 차원문
-    round_(252, 815, 92, 14, key='road')
-    for u in (204, 300):
-        box(u - 13, u + 13, 800, 108)
-    halo(252, 795, 108, 62, 18, a0=0, a1=math.pi)
-    halo(252, 794, 88, 40, 40, key='glow')
-    for u, gy in ((140, 750), (150, 852), (352, 748), (356, 856)):
-        shard(u, gy, 14, 74)
-    # 하늘 선착장
-    prism([(980, 700), (1100, 770), (1330, 650), (1210, 580)], 44, key='wall', top='road')
-    for u, gy in ((1000, 700), (1100, 758), (1310, 646), (1212, 590)):
-        round_(u, gy, 9, 96 if grand else 78, z0=44, sides=8)
-        shard(u, gy, 10, 34, z0=96 if grand else 78)
-    for u, gy in ((1180, 770), (1262, 728), (1344, 686)):
-        round_(u, gy + 60, 44, 6, z0=-6, key='wall', sides=8)
-    # 길가 등
-    for u, gy in ((770, 462), (958, 462), (676, 462), (866, 462), (684, 604), (858, 606)):
-        round_(u, gy, 5, 56, sides=6)
-        shard(u, gy, 11, 34, z0=56)
-
+    DX, DY, ZS = 0, 0, 1.0
+    dungeon('abode')
+    hunting('abode')
 
 def render(name, build):
     global P, FACES
