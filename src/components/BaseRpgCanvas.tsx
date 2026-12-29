@@ -1,5 +1,5 @@
 import { installMarkIcons } from '../services/markIcons';
-import { mapRect, tiltMap } from '../services/mapTilt';
+import { mapRect, untiltMap } from '../services/mapTilt';
 import { blinkJump, dashBoost, dashInput, drawWithDash } from '../services/canvasDash';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BaseDecorationItem, Character, FacilityInstance, JobType } from '../types';
@@ -498,6 +498,38 @@ const BaseRpgCanvas: React.FC<BaseRpgCanvasProps> = ({
             cache.set(key, cached);
         }
         ctx.drawImage(cached, Math.round(dx), Math.round(dy));
+    };
+
+    /** 시설 그림의 검은 실루엣을 뒤로 눕혀 그린 그림자 (해는 왼쪽 앞) */
+    const shadowSilhouetteRef = useRef(new Map<string, HTMLCanvasElement>());
+    const drawCastShadow = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, url: string, dx: number, dy: number, dw: number, dh: number) => {
+        const cache = shadowSilhouetteRef.current;
+        const key = `${url}|${dw}x${dh}`;
+        let sil = cache.get(key);
+        if (!sil) {
+            sil = document.createElement('canvas');
+            sil.width = dw; sil.height = dh;
+            const g = sil.getContext('2d');
+            if (!g) return;
+            g.drawImage(img, 0, 0, dw, dh);
+            g.globalCompositeOperation = 'source-in';
+            g.fillStyle = '#10151f';
+            g.fillRect(0, 0, dw, dh);
+            if (cache.size >= 80) cache.delete(cache.keys().next().value as string);
+            cache.set(key, sil);
+        }
+        ctx.save();
+        // 밑동 접지 그늘
+        ctx.fillStyle = 'rgba(12, 18, 24, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(dx + dw / 2 + 5, dy + dh * 0.82, dw * 0.47, dh * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 오른쪽 뒤로 길게 눕는 그림자
+        ctx.globalAlpha *= 0.3;
+        ctx.translate(dx, dy + dh * 0.86);
+        ctx.transform(1, 0, -0.55, 0.5, 0, 0);
+        ctx.drawImage(sil, 0, -dh * 0.86);
+        ctx.restore();
     };
 
     const selectedFacilitySpaceVal = useMemo(() => {
@@ -1906,7 +1938,7 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
             const canvas = canvasRef.current;
             const ctx = canvas?.getContext('2d');
             if (ctx) installMarkIcons(ctx);
-            tiltMap(canvas, playerRef.current.x * fitZoomRef.current - cameraRef.current.x);
+            untiltMap(canvas); // 기지는 눕히지 않는다 (시설 그림이 이미 비스듬히 그려져 있다)
             if (canvas && ctx) {
                 ctx.clearRect(0, 0, curViewport.w, curViewport.h);
                 ctx.save();
@@ -2235,6 +2267,8 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
                 );
 
                 // Draw visible facilities
+                // 뒤로 걸어간 인물을 다시 덮을 시설
+                const tallFacs: { img: HTMLImageElement; url: string; dx: number; dy: number; dw: number; dh: number; base: number }[] = [];
                 for (let i = 0; i < visibleFacs.length; i++) {
                     const f = visibleFacs[i];
                     const fx = f.tileX * BASE_TILE_SIZE;
@@ -2296,7 +2330,9 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
                         const dh = Math.round((fh + 18) * scale);
                         const dx = Math.round(fx + fw / 2 - dw / 2);
                         const dy = Math.round(fy + fh - dh + 4);
+                        drawCastShadow(ctx, loadedFacilityImg, f.spriteUrl, dx, dy, dw, dh);
                         drawScaledImg(ctx, loadedFacilityImg, f.spriteUrl, dx, dy, dw, dh);
+                        tallFacs.push({ img: loadedFacilityImg, url: f.spriteUrl, dx, dy, dw, dh, base: dy + dh * 0.72 });
                     } else {
                         const lv = f.level || 1;
                         const tierWall = lv >= 8 ? '#312e81' : lv >= 5 ? '#1e3a5f' : lv >= 3 ? '#334155' : '#292524';
@@ -2820,6 +2856,25 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
                         ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 3, 3);
                     }
                     ctx.globalAlpha = 1;
+                }
+
+                // 시설 밑동보다 뒤에 선 인물은 시설에 가려진다 (주인공은 비쳐 보이게)
+                if (tallFacs.length) {
+                    const behind = [
+                        { x: p.x, y: p.y + 4, player: true },
+                        ...residentsRef.current.map(r => ({ x: r.px, y: r.py + 4, player: false })),
+                        ...monstersRef.current.map(mon => ({ x: mon.px, y: mon.py + 4, player: false }))
+                    ];
+                    for (const t of tallFacs) for (const a of behind) {
+                        if (a.y >= t.base || a.x < t.dx - 16 || a.x > t.dx + t.dw + 16 || a.y < t.dy) continue;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(a.x - 24, a.y - 50, 48, 54);
+                        ctx.clip();
+                        if (a.player) ctx.globalAlpha = 0.62;
+                        drawScaledImg(ctx, t.img, t.url, t.dx, t.dy, t.dw, t.dh);
+                        ctx.restore();
+                    }
                 }
 
                 // 기지 그림의 성벽·망루·나무 뒤로 지나가면 그 부분을 그림에서 따로 만든 마스크로 다시 덮는다

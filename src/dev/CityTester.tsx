@@ -59,6 +59,9 @@ const CityTester: React.FC = () => {
             });
             baseData = { ...seed, gridSize: grid, layout };
         }
+        // ?size=40 : 기지 시험 화면의 영지를 그 크기로
+        const sizeQ = Number(new URLSearchParams(window.location.search).get('size') || 0);
+        if (sizeQ) baseData = { ...(baseData || INITIAL_BASE), mapWidth: sizeQ, mapHeight: sizeQ };
         const ch = {
             ...base,
             id: 'city_tester',
