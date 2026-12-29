@@ -9,6 +9,8 @@ os.makedirs(W + '/rejected', exist_ok=True)
 jobs = json.load(open(W + '/jobs.json', encoding='utf-8'))
 if os.path.exists(W + '/jobs_gpt.json'):
     jobs += [dict(j, gpt=True) for j in json.load(open(W + '/jobs_gpt.json', encoding='utf-8'))]
+if os.path.exists(W + '/jobs_api.json'):
+    jobs += [dict(j, api=True) for j in json.load(open(W + '/jobs_api.json', encoding='utf-8'))]
 LAY = {t: json.load(open(f'{W}/layout_{t}.json')) for t in ('town', 'city', 'capital')}
 
 def edges(a):
@@ -49,12 +51,14 @@ def join(key, items):
         tag = j['id'].rsplit('_', 1)[1]; i, k = int(tag[0]), int(tag[1])
         cl = np.asarray(Image.open(j['clay']).convert('RGB'), float)
         im = Image.open(j['out']).convert('RGB')
-        if not j.get('gpt'): im = clean(im)  # ChatGPT 그림에는 별 표시가 없다
+        if not (j.get('gpt') or j.get('api')): im = clean(im)  # ChatGPT·API 그림에는 별 표시가 없다
         a = np.asarray(im.resize((TW, TH), Image.LANCZOS), float)
         s, x, y = shift(edges(cl), edges(a))
         mark = f"{W}/rejected/{j['id']}.png"
         if j.get('gpt'):
             x, y = 0, 0  # 촘촘한 그림은 계산이 안 먹힌다. 자리는 뼈대 그대로 두고 눈으로 확인한다
+        elif j.get('api') and s < MIN:
+            x, y = 0, 0
         elif s < MIN and not os.path.exists(mark):
             shutil.move(j['out'], mark); print('reject', j['id'], round(float(s), 3)); return None
         tiles[i, k] = a[np.clip(np.arange(TH) + y, 0, TH - 1)][:, np.clip(np.arange(TW) + x, 0, TW - 1)]  # 밀린 자리는 가장자리로 채운다
