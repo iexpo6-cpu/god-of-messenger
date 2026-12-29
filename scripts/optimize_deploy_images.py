@@ -12,6 +12,7 @@ import io
 import os
 import shutil
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -67,9 +68,35 @@ def recompress(cache, path):
                 fh.write(out)
     if len(out) >= len(data):
         return 0
-    with open(path, 'wb') as fh:
-        fh.write(out)
+    replace_file(path, out)
     return len(data) - len(out)
+
+
+def replace_file(path, out):
+    """임시 파일에 다 쓴 뒤 바꿔 넣는다. 윈도우에서 백신 등이 잠깐 잡고 있으면 다시 시도하고, 실패해도 원본은 그대로다"""
+    tmp = path + '.tmp'
+    try:
+        for attempt in range(5):
+            try:
+                with open(tmp, 'wb') as fh:
+                    fh.write(out)
+                os.replace(tmp, path)
+                return
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.5 * (attempt + 1))
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def try_recompress(cache, path):
+    """(줄어든 바이트, 실패 내용). 한 파일이 실패해도 나머지는 계속 압축한다"""
+    try:
+        return recompress(cache, path), None
+    except OSError as err:
+        return 0, f'{path}: {err}'
 
 
 def main():
@@ -80,8 +107,14 @@ def main():
     drop_unused(dist)
     files = glob.glob(os.path.join(glob.escape(dist), '**', '*.png'), recursive=True)
     with ProcessPoolExecutor() as pool:
-        saved = sum(pool.map(partial(recompress, cache), files, chunksize=16))
+        results = list(pool.map(partial(try_recompress, cache), files, chunksize=16))
+    saved = sum(n for n, _ in results)
+    failed = [err for _, err in results if err]
     print(f'  PNG {len(files)}개 무손실 압축: {saved / 1e6:.0f}MB 절약')
+    if failed:
+        print(f'  압축하지 못해 원본 그대로 둔 파일 {len(failed)}개:')
+        for err in failed[:10]:
+            print(f'    {err}')
 
 
 if __name__ == '__main__':
