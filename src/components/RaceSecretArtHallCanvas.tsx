@@ -328,10 +328,11 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
                 }
             ];
             actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
-            if (belt) drawBeltFront(ctx, belt, WORLD_W, [{ x: p.x, y: p.y, ghost: true }, { x: cfg.master.at[0] * SCALE, y: cfg.master.at[1] * SCALE }], SPRITE);
+            // 사부는 단상 위에 서 있다: 가림을 적용하면 단상에 덮여 지워지므로 주인공만 가린다
+            if (belt) drawBeltFront(ctx, belt, WORLD_W, [{ x: p.x, y: p.y, ghost: true }], SPRITE);
 
             if (occDef && !belt && bg && bg.complete && bg.naturalWidth > 0) {
-                drawSacredDepthOcclusion(ctx, bg, occDef, 1, [{ x: p.x, y: p.y }, { x: cfg.master.at[0] * SCALE, y: cfg.master.at[1] * SCALE }], SPRITE, { x: 0, y: 0, w: WORLD_W, h: WORLD_H });
+                drawSacredDepthOcclusion(ctx, bg, occDef, 1, [{ x: p.x, y: p.y }], SPRITE, { x: 0, y: 0, w: WORLD_W, h: WORLD_H });
             }
 
             // 이름표
