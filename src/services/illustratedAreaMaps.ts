@@ -358,7 +358,7 @@ const baseCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
     // 블렌더 뼈대로 다시 칠한 성문은 11곳의 자리가 같고, 막힘도 뼈대 좌표에서 뽑았다
     const drawn = CITY_GATE_BLENDER_BLOCKS[group];
     const ov: (typeof CITY_GATE_OVERRIDES)[string] = drawn
-        ? { spots: { ...CITY_GATE_BASE_SPOTS, ship: [18.2, 11.0] }, blocks: drawn, occluders: [] }
+        ? { spots: { ...CITY_GATE_BASE_SPOTS, ship: [18.2, 11.0], dungeon: [10.0, 8.2] }, blocks: drawn, occluders: [] }
         : CITY_GATE_OVERRIDES[group];
     // 다시 그린 성문은 주소에 번호를 붙인다. 게임이 그림을 주소별로 저장해 두어, 같은 이름이면 옛 그림이 남는다
     const v = drawn ? '?v=2' : '';
@@ -370,7 +370,7 @@ const baseCityGate = (cultureKey?: string): IllustratedCityGate | undefined => {
         cols: 24,
         rows: 16,
         spawn: ov?.spawn ?? [12.0, 5.4],
-        spots: { ...(ov?.spots ?? CITY_GATE_BASE_SPOTS), ...(CITY_GATE_DUNGEON[group] ? { dungeon: CITY_GATE_DUNGEON[group]! } : {}) },
+        spots: { ...(ov?.spots ?? CITY_GATE_BASE_SPOTS), ...(!drawn && CITY_GATE_DUNGEON[group] ? { dungeon: CITY_GATE_DUNGEON[group]! } : {}) },
         // 그림마다 따로 만든 "걸을 수 있는 바닥" 마스크로 계산한 막힘 (물·절벽·성벽·울타리). 없으면 공용 한 벌
         blocks: ov?.blocks ?? CITY_GATE_FLOOR_BLOCKS[group] ?? CITY_GATE_BASE_BLOCKS,
         occluders: ov?.occluders ?? [

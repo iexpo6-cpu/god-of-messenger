@@ -70,6 +70,10 @@ def is_platform(s):
 # 비행선 축대로 오르는 계단 (그림 좌표)
 STAIRS = [(330, 420), (452, 420), (480, 505), (372, 530), (330, 505)]
 
+# 석축에서 나무 선착장으로 내려가는 계단. 계단이 그려진 그림만 연다
+DOCK_STAIRS = [(1076, 692), (1176, 624), (1246, 694), (1122, 760)]
+OPEN = [STAIRS]
+
 
 def unstar(path):
     """제미나이 웹 그림 오른쪽 아래의 별 표시를 걷어낸다 (원본은 .star 로 남긴다)"""
@@ -123,7 +127,8 @@ def blocked_image(faces):
         a, b = pts[0], pts[1]
         g.line([(a[0], a[1]), (b[0], b[1])], fill=255, width=14)
     # 계단은 맨 마지막에 통째로 연다 (축대 가장자리 띠나 다른 물체가 입구를 가로막지 않게)
-    g.polygon(STAIRS, fill=0)
+    for poly in OPEN:
+        g.polygon(poly, fill=0)
     return np.asarray(img) > 0
 
 
@@ -163,7 +168,8 @@ def occlusion():
     for base, _, pts in sorted(items, key=lambda i: i[1]):
         b = max(0, min(H - 1, int(base)))
         g.polygon([(u, gy - z) for u, gy, z in pts], fill=(b >> 8, b & 255, 0, 255))
-    g.polygon(STAIRS, fill=(0, 0, 0, 0))  # 계단 위에서는 가려지지 않는다
+    for poly in OPEN:
+        g.polygon(poly, fill=(0, 0, 0, 0))  # 계단 위에서는 가려지지 않는다
     return depth
 
 
@@ -185,8 +191,7 @@ def reach(grid, start, goal, radius):
 # 24x16 기준 자리 (illustratedAreaMaps.ts 와 같다)
 SPAWN = [12.0, 5.4]
 SPOTS = dict(city_gate=[12.4, 4.2], airship=[5.2, 5.2], ship=[18.2, 11.0], portal=[3.4, 13.4], overland=[11.8, 14.3], hunting=[20.2, 7.2])
-DUNGEON = dict(europe=[10.0, 8.2], southern_europe=[8.4, 9.6], northern_europe=[8.4, 6.4], east_asia=[11.2, 6.6], arid=[9.4, 7.4],
-               south_asia=[8.4, 6.0], africa=[9.4, 7.4], americas=[9.4, 7.4], sylvanar=[8.4, 7.4], feraldia=[10.4, 6.8], abyssalon=[10.6, 5.2])
+DUNGEON = {name: [10.0, 8.2] for name in ns['STYLES']}  # 뼈대가 같아 11곳 모두 같은 자리
 
 ts_path = 'services/cityGateBlenderBlocks.ts'
 json_path = os.path.join(HERE, 'gate_bl_blocks.json')
@@ -195,6 +200,7 @@ done = json.load(open(json_path, encoding='utf-8')) if os.path.exists(json_path)
 for name in ONLY or list(ns['STYLES']):
     ns['FACES'], SOLIDS[:] = [], []
     ns['P'] = ns['PALETTE'][name]
+    OPEN[:] = [STAIRS] if name in ('europe', 'arid', 'africa') else [STAIRS, DOCK_STAIRS]
     ns['scene_of'](name)()
     by_color = {ns['P'][k]: k for k in ('water', 'road')}
     faces = dict(water=[], road=[], rail=[])
