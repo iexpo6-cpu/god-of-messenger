@@ -17,5 +17,5 @@ export const BLEND_SACRED = {
 };
 
 /** 그림이 있는 도시 문화권 키 */
-export const BLEND_SACRED_TEMPLES: ReadonlySet<string> = new Set<string>(["shingye", "shingye_abyss", "shingye_earth", "shingye_flame", "shingye_flora", "shingye_ice", "shingye_light", "shingye_moon", "shingye_ocean", "shingye_steel", "shingye_sun", "shingye_thunder"]);
+export const BLEND_SACRED_TEMPLES: ReadonlySet<string> = new Set<string>(["shingye", "shingye_abyss", "shingye_earth", "shingye_flame", "shingye_flora", "shingye_ice", "shingye_light", "shingye_moon", "shingye_ocean", "shingye_steel", "shingye_sun", "shingye_thunder", "shingye_void", "shingye_wind"]);
 export const BLEND_SACRED_DOMAINS: ReadonlySet<string> = new Set<string>(["magye", "magye_bloodmoon", "magye_carnage", "magye_chronopol", "magye_delirium", "magye_endrasil", "magye_infernos", "magye_necropolis", "magye_noctia", "magye_nulbarion", "magye_seraphiel", "magye_venomgarden"]);
