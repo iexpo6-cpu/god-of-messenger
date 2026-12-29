@@ -164,7 +164,10 @@ const MEM_WIDE_NPC_SPOTS: Record<string, { tx: number; ty: number }> = {
 const WIDE_INTERIOR = { spawn: [13.5, 15.5] as [number, number], exitMinTx: 11, exitMaxTx: 15 };
 
 /** 뒷골목: 골목 칸만 걸을 수 있다 (큰 골목, 왼쪽 막다른 샛길, 오른쪽 샛길) */
-const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 195, 200, 55)];
+/** 뒷골목은 그림을 1.5배로 키워 깐다 (카메라와 인물 크기는 그대로라 골목이 넓어 보인다) */
+export const ALLEY_K = 1.5;
+const ALLEY_WALKABLE: DistrictIllusRect[] = [B(280, 80, 160, 400), B(80, 240, 200, 120), B(440, 195, 200, 55)]
+    .map(r => B(r.x * ALLEY_K, r.y * ALLEY_K, r.w * ALLEY_K, r.h * ALLEY_K));
 
 /** 왕궁 알현실(22×16칸): 옥좌 단상·기둥 6개·벽가 소품·열린 문짝을 막고, 가운데 카펫 길과 문은 연다 */
 const ROYAL_BLOCKS: DistrictIllusRect[] = [
@@ -249,7 +252,7 @@ export const findIllustratedDistrictMap = (
         const image = RES_ROOM_IMAGE[spot];
         if (!image) return undefined;
         const rOcc = districtOcc(image);
-        if (spot === 'back_alley') return { image, cols: 18, rows: 12, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc && ALLEY_BELT };
+        if (spot === 'back_alley') return { image, cols: 18 * ALLEY_K, rows: 12 * ALLEY_K, blocks: [], walkable: ALLEY_WALKABLE, occ: rOcc && ALLEY_BELT };
         if (spot === 'inn') {
             return {
                 image, cols: 27, rows: 18, blocks: INN_WIDE_BLOCKS, npcSpots: INN_WIDE_NPC_SPOTS, exitLabelTx: 13.5, occ: rOcc,

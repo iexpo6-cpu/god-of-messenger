@@ -47,7 +47,9 @@ export type RaceHubKind = 'elf' | 'beast' | 'demon';
 
 const COLS = 34;
 const ROWS = 24;
-const TILE = BASE_TILE_SIZE;
+// 거점 그림은 키워서 깐다: 카메라와 인물 크기는 그대로라 마을이 넓어 보인다
+const HUB_K = 1.35;
+const TILE = BASE_TILE_SIZE * HUB_K;
 
 interface HubBuilding {
     id: string;
@@ -484,7 +486,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
                     const worldW = COLS * TILE;
                     const beltState = illusUrl ? getBeltMap(getCachedCityAssetImage(illusUrl), illus?.occ) : 'none';
                     const belt = typeof beltState === 'string' ? null : beltState;
-                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, worldW, ROWS * TILE);
+                    const cam = beltCamera(belt, p.x, p.y, canvas.width, canvas.height, worldW, ROWS * TILE, 'sky', 0, HUB_K);
                     const { fz, flat } = cam;
                     camRef.current = cam;
                     const stand = (x: number, y: number, draw: () => void) => standUp(ctx, flat, x, y, draw);

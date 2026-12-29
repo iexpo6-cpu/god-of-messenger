@@ -237,14 +237,15 @@ export interface BeltCam { belt: BeltMap | null; flat: number; fz: number; x: nu
 
 export const flatCam = (): BeltCam => ({ belt: null, flat: 1, fz: 1, x: 0, y: 0, visW: 0, visH: 0 });
 
-export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, place: BeltPlace = 'sky', minZoom = 0): BeltCam => {
+export const beltCamera = (belt: BeltMap | null, px: number, py: number, viewW: number, viewH: number, worldW: number, worldH: number, place: BeltPlace = 'sky', minZoom = 0, grown = 1): BeltCam => {
+    // grown: 맵을 그만큼 키워 깐 경우. 확대는 키우기 전 크기로 정해 카메라는 그대로 둔다
     if (!belt) {
-        const fz = coverZoom(viewW, viewH, worldW, worldH);
+        const fz = coverZoom(viewW, viewH, worldW / grown, worldH / grown);
         return { belt, flat: 1, fz, ...followCamera(px, py, viewW, viewH, worldW, worldH, fz) };
     }
     // 실내는 벽 윗부분이 잘리지 않을 만큼만 위로 볼 수 있다
     const sky = place === 'indoor' ? Math.min(150, (belt.rise * worldW) / belt.w + 6) : BELT_SKY;
-    const fz = Math.max(minZoom, coverZoom(viewW, viewH, worldW, worldH * BELT_FLAT + sky) * 1.12);
+    const fz = Math.max(minZoom, coverZoom(viewW, viewH, worldW / grown, (worldH / grown) * BELT_FLAT + sky) * 1.12);
     const visW = viewW / fz, visH = viewH / (fz * BELT_FLAT);
     const x = Math.max(0, Math.min(worldW - visW, px - visW / 2));
     const y = Math.max(-sky / BELT_FLAT, Math.min(worldH - visH, py - visH * 0.6));

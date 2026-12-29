@@ -70,7 +70,7 @@ import {
     getIllustratedDistrictUrl,
     isDistrictPointBlocked,
     type DistrictIllusSpot
-} from '../services/illustratedDistrictMaps';
+, ALLEY_K } from '../services/illustratedDistrictMaps';
 import { getInnWanderer, getInnWandererGreeting } from '../services/innWandererService';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
@@ -155,6 +155,8 @@ const STREET_COLS = 24;
 const STREET_ROWS = 14;
 const INTERIOR_COLS = 18;
 const INTERIOR_ROWS = 12;
+const ALLEY_COLS = INTERIOR_COLS * ALLEY_K;
+const ALLEY_ROWS = INTERIOR_ROWS * ALLEY_K;
 const ROYAL_COLS = 22;
 const ROYAL_ROWS = 16;
 
@@ -609,7 +611,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 ];
             case 'weapon_shop':
                 return [
-                    makeNpc('in_wpn_host', '대장장이 반스', '무기점 장인', '좋은 무기는 전사의 목숨을 지켜주지. 손에 맞는 병기를 골라보게.', 8.5, 3.2, 'male', {
+                    makeNpc('in_wpn_host', '대장장이 반스', '무기점 장인', '좋은 무기는 전사의 목숨을 지켜주지. 손에 맞는 병기를 골라보게.', 8.5 * ALLEY_K, 3.2 * ALLEY_K, 'male', {
                         actionLabel: '무기 상점 열기',
                         serviceBuildingId: 'weapon_shop',
                         stationary: true
@@ -675,13 +677,13 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
             }
             case 'back_alley': {
                 const baseAlley: DistrictNpcNode[] = [
-                    makeNpc('in_ba_host', '정보상 섀도우', '뒷골목 브로커', '쉿, 목소리 낮춰. 밀수품이나 수배범 정보, 은밀한 결투를 원한다면 내 쪽으로 오시지.', 8.5, 3.2, 'male', {
+                    makeNpc('in_ba_host', '정보상 섀도우', '뒷골목 브로커', '쉿, 목소리 낮춰. 밀수품이나 수배범 정보, 은밀한 결투를 원한다면 내 쪽으로 오시지.', 8.5 * ALLEY_K, 3.2 * ALLEY_K, 'male', {
                         actionLabel: '뒷골목 거래 / 결투장',
                         serviceBuildingId: 'back_alley',
                         stationary: true
                     }),
-                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 7.7, 6.6, 'male', { stationary: true }),
-                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 10.2, 4.3, 'female', { stationary: true })
+                    makeNpc('in_ba_1', v2, '어둠의 용병', '실력만 있다면 이곳에선 돈 벌 기회가 넘치지.', 7.7 * ALLEY_K, 6.6 * ALLEY_K, 'male', { stationary: true }),
+                    makeNpc('in_ba_2', c2, '밀수꾼', '밤 10시 이후엔 더 귀한 물건들이 풀린다는 소문이야. 저 오른쪽 샛길 끝 문을 잘 봐 둬.', 10.2 * ALLEY_K, 4.3 * ALLEY_K, 'female', { stationary: true })
                 ];
                 // 골목 칸(큰 골목·좌우 샛길) 안에만 세운다
                 const contactSlots = [
@@ -697,8 +699,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             `[접선] ${contact.author}`,
                             '뒷골목 접선 인물',
                             `"${contact.content || '드디어 만났군. 내 제안을 들어보겠나?'}" (${city} 뒷골목에서 접선 가능)`,
-                            slot.tx,
-                            slot.ty,
+                            slot.tx * ALLEY_K,
+                            slot.ty * ALLEY_K,
                             'female',
                             {
                                 actionLabel: '인물 접선하기 (뒷골목 모달)',
@@ -721,8 +723,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             `🎯 [수배범] ${crim.name}`,
                             `${crim.title || '현상수배범'} (현상금 ${(crim.rewardGold ?? 0).toLocaleString()}G)`,
                             `"쳇, 여긴 어떻게 찾아낸 거지?! 순순히 잡힐 생각은 없다!" (뒷골목 모달에서 추적/교전 가능)`,
-                            slot.tx,
-                            slot.ty,
+                            slot.tx * ALLEY_K,
+                            slot.ty * ALLEY_K,
                             'male',
                             {
                                 actionLabel: '수배범 추적 / 교전하기',
@@ -885,9 +887,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         }
         if (activeBuildingId === 'back_alley') {
             // 방이 아니라 골목: 골목 칸 말고는 전부 건물(못 지나감)
-            for (let y = 0; y < INTERIOR_ROWS; y++) {
-                for (let x = 0; x < INTERIOR_COLS; x++) {
-                    if (!isBackAlleyFloor(x, y)) set.add(`${x},${y}`);
+            for (let y = 0; y < ALLEY_ROWS; y++) {
+                for (let x = 0; x < ALLEY_COLS; x++) {
+                    if (!isBackAlleyFloor(Math.floor((x + 0.5) / ALLEY_K), Math.floor((y + 0.5) / ALLEY_K))) set.add(`${x},${y}`);
                 }
             }
             return set;
@@ -998,7 +1000,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 district === 'Commercial' || district === 'Residential'
                     ? findIllustratedDistrictMap(cultureKey, id as DistrictIllusSpot, district)
                     : undefined;
-            const spawn = roomDef?.interior?.spawn ?? [8.5, 9.8];
+            const k = id === 'back_alley' ? ALLEY_K : 1;
+            const spawn = roomDef?.interior?.spawn ?? [8.5 * k, 9.8 * k];
             playerRef.current.x = spawn[0] * CITY_TILE_SIZE;
             playerRef.current.y = spawn[1] * CITY_TILE_SIZE;
             playerRef.current.dir = 'up';
@@ -1212,8 +1215,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 return { kind: 'inn_drink' as const };
             }
         } else if (activeBuildingId === 'back_alley' && nightMarketOpen) {
-            const nx = 14.5 * CITY_TILE_SIZE;
-            const ny = (illusDef ? 5.0 : 4.2) * CITY_TILE_SIZE;
+            const nx = 14.5 * ALLEY_K * CITY_TILE_SIZE;
+            const ny = (illusDef ? 5.0 : 4.2) * ALLEY_K * CITY_TILE_SIZE;
             if (Math.hypot(nx - p.x, ny - p.y) <= CITY_TILE_SIZE * 1.8) {
                 return { kind: 'night_market' as const };
             }
@@ -1335,8 +1338,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 }
             }
             if (activeBuildingId === 'back_alley' && nightMarketOpen) {
-                const nx = 14.5 * CITY_TILE_SIZE;
-                const ny = (illusDef ? 5.0 : 4.2) * CITY_TILE_SIZE;
+                const nx = 14.5 * ALLEY_K * CITY_TILE_SIZE;
+                const ny = (illusDef ? 5.0 : 4.2) * ALLEY_K * CITY_TILE_SIZE;
                 if (Math.hypot(wx - nx, wy - ny) <= 44) {
                     setSelectedNpc(null);
                     setIsBlackMarketOpen(true);
@@ -1357,9 +1360,9 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                     return;
                 }
             }
-            const exitMinX = (interiorCfg ? interiorCfg.exitMinTx : activeBuildingId === 'royal_court' ? 9 : 7) * CITY_TILE_SIZE;
-            const exitMaxX = (interiorCfg ? interiorCfg.exitMaxTx + 1 : activeBuildingId === 'royal_court' ? 13 : 11) * CITY_TILE_SIZE;
-            const curRows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : INTERIOR_ROWS;
+            const exitMinX = (interiorCfg ? interiorCfg.exitMinTx : activeBuildingId === 'royal_court' ? 9 : activeBuildingId === 'back_alley' ? 7 * ALLEY_K : 7) * CITY_TILE_SIZE;
+            const exitMaxX = (interiorCfg ? interiorCfg.exitMaxTx + 1 : activeBuildingId === 'royal_court' ? 13 : activeBuildingId === 'back_alley' ? 11 * ALLEY_K : 11) * CITY_TILE_SIZE;
+            const curRows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId === 'back_alley' ? ALLEY_ROWS : INTERIOR_ROWS;
             if (wx >= exitMinX && wx <= exitMaxX && wy >= (curRows - 1) * CITY_TILE_SIZE - 12) {
                 exitBuildingToStreet();
                 return;
@@ -1377,8 +1380,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
         let lastTs = performance.now();
         let labelTick = 0;
 
-        const cols = interiorCfg && illusDef ? illusDef.cols : activeBuildingId === 'royal_court' ? ROYAL_COLS : activeBuildingId ? INTERIOR_COLS : STREET_COLS;
-        const rows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId ? INTERIOR_ROWS : STREET_ROWS;
+        const cols = interiorCfg && illusDef ? illusDef.cols : activeBuildingId === 'royal_court' ? ROYAL_COLS : activeBuildingId === 'back_alley' ? ALLEY_COLS : activeBuildingId ? INTERIOR_COLS : STREET_COLS;
+        const rows = interiorCfg && illusDef ? illusDef.rows : activeBuildingId === 'royal_court' ? ROYAL_ROWS : activeBuildingId === 'back_alley' ? ALLEY_ROWS : activeBuildingId ? INTERIOR_ROWS : STREET_ROWS;
 
         const isBlocked = (px: number, py: number) => {
             if (illusDef) return isDistrictPointBlocked(illusDef, CITY_TILE_SIZE, px, py);
@@ -1469,7 +1472,7 @@ blinkJump(p, vx, vy, isBlocked);
                     exitBuildingToStreet();
                     return;
                 }
-                if (activeBuildingId && !interiorCfg && activeBuildingId !== 'royal_court' && ptx >= 7 && ptx <= 10) {
+                if (activeBuildingId && !interiorCfg && activeBuildingId !== 'royal_court' && ptx >= (activeBuildingId === 'back_alley' ? 7 * ALLEY_K : 7) && ptx <= (activeBuildingId === 'back_alley' ? 11 * ALLEY_K - 1 : 10)) {
                     exitBuildingToStreet();
                     return;
                 }
@@ -1543,7 +1546,8 @@ blinkJump(p, vx, vy, isBlocked);
             beltRef.current = belt;
             const flat = belt ? BELT_FLAT : 1;
             const sky = belt ? BELT_SKY : 0;
-            fitZoomRef.current = Math.max(1, viewportSize.w / mapW, viewportSize.h / (mapH * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1)
+            const fitK = activeBuildingId === 'back_alley' ? ALLEY_K : 1;
+            fitZoomRef.current = Math.max(1, viewportSize.w / (mapW / fitK), viewportSize.h / ((mapH / fitK) * flat + sky)) * (belt ? 1.12 / Math.min(1, zoomRef.current) : 1)
                 * (activeBuildingId === 'back_alley' && belt ? 1 / 1.12 : 1);
             // 뒷골목은 확대를 덜고 인물도 작게: 골목이 넓게 보인다
             const actorK = activeBuildingId === 'back_alley' ? 0.6 : 1;
@@ -1616,7 +1620,7 @@ blinkJump(p, vx, vy, isBlocked);
                         });
                     } else {
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                        const exitTx = illusDef.exitLabelTx ?? 9;
+                        const exitTx = illusDef.exitLabelTx ?? (activeBuildingId === 'back_alley' ? 9 * ALLEY_K : 9);
                         const exitText = activeBuildingId === 'royal_court' ? '🚪 왕궁 밖으로' : '🚪 거리로 나가기';
                         const exitDy = activeBuildingId === 'royal_court' ? -28 : 8;
                         // 벨트 시점에서도 눌려 늘어나 보이지 않게 세워 그린다
@@ -2177,7 +2181,7 @@ blinkJump(p, vx, vy, isBlocked);
                 }
 
                 if (activeBuildingId === 'back_alley') {
-                    drawBackAlleyOverhead(ctx, CITY_TILE_SIZE, mapW, mapH, now, p.x, p.y, flat);
+                    drawBackAlleyOverhead(ctx, CITY_TILE_SIZE * ALLEY_K, mapW, mapH, now, p.x, p.y, flat);
                 }
 
                 // Night / Sunset Darkness Overlay + Warm Lantern Glow
