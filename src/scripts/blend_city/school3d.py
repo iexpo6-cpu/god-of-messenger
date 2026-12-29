@@ -15,7 +15,7 @@ exec(_src[_src.index('def render(name, build):'):_src.index('for key, fn in')])
 
 # 맵을 가로·세로 K배로 넓힌다. 건물·가구·나무의 크기는 그대로 두고 사이 간격과 길·바닥만 늘어난다.
 # 게임에 넣을 때 칸 수는 K배, 물체의 막힘 칸은 크기를 두고 자리만 K배 옮긴다
-K = 1.3
+K = 1.5
 S0 = 60  # 1칸의 그림 px
 
 

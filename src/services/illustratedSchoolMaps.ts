@@ -9,6 +9,7 @@
  */
 import { getPublicUrl, readIllusFlag } from './illustratedCityMaps';
 import { DISTRICT_ILLUS_CULTURES, RESIDENTIAL_STREET_GROUP } from './illustratedDistrictMaps';
+import { SCHOOL_WIDE } from './schoolWideData';
 
 export type SchoolIllusScene =
     | 'plaza'
@@ -318,6 +319,43 @@ const ROOM_DEFS: Record<string, Omit<IllustratedSchoolDef, 'image' | 'cols' | 'r
     }
 };
 
+/**
+ * 넓힌 그림용 배치: 건물·가구 크기는 그대로 두고 사이만 k배로 벌어진다 (scripts/blend_city/school3d.py).
+ * 건물 기준점(가운데 x, 밑단 y)이 k배 자리로 옮겨 가므로 문 앞 자리는 건물 밑단에서, 이름표는 건물과 같이 옮긴다.
+ */
+const widen = (def: IllustratedSchoolDef, blockKey: string): IllustratedSchoolDef => {
+    const k = SCHOOL_WIDE.k;
+    const rects = SCHOOL_WIDE.blocks[blockKey];
+    if (!rects) return def;
+    const scale = ([x, y]: [number, number]): [number, number] => [x * k, y * k];
+    // 원래 배치에서 문·이름표가 속한 건물 (가장 가까운 큰 막힘 사각형)
+    const owner = ([x, y]: [number, number]) => {
+        const big = def.blocks.filter(r => r.w >= 200 && r.h >= 200);
+        const dist = (r: SchoolIllusRect) => Math.hypot((r.x + r.w / 2) / 40 - x, (r.y + r.h) / 40 - y);
+        return big.reduce((best, r) => (dist(r) < dist(best) ? r : best), big[0]);
+    };
+    const doorAnchors = def.doorAnchors && Object.fromEntries(Object.entries(def.doorAnchors).map(([name, p]) => {
+        const r = owner(p);
+        return [name, [(r.x + r.w / 2) / 40 * k, (r.y + r.h) / 40 * k + 0.8] as [number, number]];
+    }));
+    const labelAt = def.labelAt && Object.fromEntries(Object.entries(def.labelAt).map(([name, p]) => {
+        const r = owner(def.doorAnchors?.[name] ?? p);
+        return [name, [p[0] + (r.x + r.w / 2) / 40 * (k - 1), p[1] + (r.y + r.h) / 40 * (k - 1)] as [number, number]];
+    }));
+    return {
+        ...def,
+        cols: def.cols * k,
+        rows: def.rows * k,
+        blocks: rects.map(([x, y, w, h]) => ({ x, y, w, h })),
+        doorAnchors,
+        labelAt,
+        npcSpots: def.npcSpots.map(scale),
+        propCenters: def.propCenters?.map(p => (p ? scale(p) : null)),
+        exitX: def.exitX === undefined ? undefined : def.exitX * k,
+        occluders: undefined
+    };
+};
+
 /** 이 문화권 묶음에서 그림 학교가 준비된 묶음 */
 const SCHOOL_ILLUS_GROUPS: ReadonlySet<string> = new Set([
     'europe', 'east_asia', 'south_asia', 'arid', 'africa', 'southern_europe',
@@ -331,17 +369,20 @@ export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusS
     if (!group || !SCHOOL_ILLUS_GROUPS.has(group)) return undefined;
     if (scene === 'plaza') {
         const image = `maps/school/${group}_plaza.webp`;
-        return { image, ...PLAZA, occ: schoolOcc(image) };
+        const plaza = { image, ...PLAZA, occ: schoolOcc(image) };
+        return SCHOOL_WIDE.groups.includes(group) ? widen(plaza, 'plaza') : plaza;
     }
     if (scene.startsWith('campus_')) {
         // 초급·중급·고급은 배치가 같고 그림 분위기만 다르다
         const image = `maps/school/${group}_${scene}.webp`;
-        return { image, ...CAMPUS, occ: schoolOcc(image) };
+        const campus = { image, ...CAMPUS, occ: schoolOcc(image) };
+        return SCHOOL_WIDE.groups.includes(group) ? widen(campus, 'campus') : campus;
     }
     const room = ROOM_DEFS[scene];
     if (!room) return undefined;
     const roomImage = `maps/school/${scene}.webp`;
-    return { image: roomImage, cols: 18, rows: 13, ...room, occ: schoolOcc(roomImage) };
+    const def = { image: roomImage, cols: 18, rows: 13, ...room, occ: schoolOcc(roomImage) };
+    return SCHOOL_WIDE.rooms && scene.startsWith('in_classroom') ? widen(def, scene) : def;
 };
 
 export const getIllustratedSchoolUrl = (def: IllustratedSchoolDef): string => getPublicUrl(def.image);

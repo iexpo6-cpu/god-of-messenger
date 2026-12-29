@@ -805,12 +805,24 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
     const illusDef = useMemo(() => findIllustratedSchoolMap(cultureKey, illusScene), [cultureKey, illusScene]);
     const illusUrl = illusDef ? getIllustratedSchoolUrl(illusDef) : null;
     const isMapImageReady = useMapAssetsReady(illusUrl ? [illusUrl] : []);
-    /** 이 문화권의 교정 그림이 있으면 교정은 30x20으로 통일된다 */
-    const hasIllusCampus = useMemo(() => !!findIllustratedSchoolMap(cultureKey, 'campus_elementary'), [cultureKey]);
+    /** 이 문화권의 교정 그림이 있으면 교정 크기는 그림 정의를 따른다 (넓힌 그림은 45x30, 예전 그림은 30x20) */
+    const campusIllus = useMemo(() => findIllustratedSchoolMap(cultureKey, 'campus_elementary'), [cultureKey]);
+    const hasIllusCampus = !!campusIllus;
+    const plazaIllus = useMemo(() => findIllustratedSchoolMap(cultureKey, 'plaza'), [cultureKey]);
+    const hallIllus = useMemo(() => findIllustratedSchoolMap(cultureKey, 'in_classroom_hall'), [cultureKey]);
+    const subjectIllus = useMemo(() => findIllustratedSchoolMap(cultureKey, 'in_classroom_martial'), [cultureKey]);
+    const hallCols = hallIllus?.cols ?? WIDE_HALL_COLS;
+    const hallRows = hallIllus?.rows ?? WIDE_HALL_ROWS;
+    /** 과목 강의실 안 (교무실·동아리실 같은 다른 방은 ROOM_COLS x ROOM_ROWS 그대로) */
+    const subjectCols = subjectIllus?.cols ?? ROOM_COLS;
+    const subjectRows = subjectIllus?.rows ?? ROOM_ROWS;
+    const plazaCols = plazaIllus?.cols ?? PLAZA_COLS;
+    /** 넓힌 광장은 성문이 아래로 내려간 만큼 나가는 선과 시작 자리도 내려간다 */
+    const plazaGateShift = plazaIllus ? (plazaIllus.rows - 20) * 0.92 : 0;
     /** 그림 광장의 성문 윗면(발 y). 여기에 닿으면 바로 도시로 나간다 (지붕 밑을 지나는 모양이 어색해서) */
-    const PLAZA_GATE_EXIT_Y = 16.4;
+    const PLAZA_GATE_EXIT_Y = 16.4 + plazaGateShift;
     /** 그림 광장에서 시작할 때 성문 바로 위(북쪽) 자리 */
-    const PLAZA_ILLUS_SPAWN_Y = 15.0;
+    const PLAZA_ILLUS_SPAWN_Y = 15.0 + plazaGateShift;
     /** 그림 맵이면 지도가 화면보다 작을 때 화면을 꽉 채우는 최소 배율 (게임 루프가 매 프레임 갱신) */
     const fitMinRef = useRef(0);
     /** 벨트스크롤 시점으로 그리는 중이면 그 카메라 */
@@ -1713,15 +1725,15 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
 
     // 전투·창 전환 뒤 다시 열릴 때는 저장된 장소(방/교정/광장)의 입구 자리에서 시작한다
     const initialSpawn = (() => {
-        if (savedCampusState?.room === 'Classroom') return { x: Math.floor(WIDE_HALL_COLS / 2), y: WIDE_HALL_ROWS - 2.2 };
+        if (savedCampusState?.room === 'Classroom') return { x: Math.floor(hallCols / 2), y: hallRows - 2.2 };
         if (savedCampusState?.room) return { x: Math.floor(ROOM_COLS / 2), y: ROOM_ROWS - 2.2 };
         const tier = savedCampusState?.tier as SchoolTier | undefined;
         if (tier) {
-            const cols = hasIllusCampus ? 30 : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
-            const rows = hasIllusCampus ? 20 : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
+            const cols = campusIllus ? campusIllus.cols : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
+            const rows = campusIllus ? campusIllus.rows : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
             return { x: Math.floor(cols / 2), y: rows - (hasIllusCampus ? 1.9 : 2.5) };
         }
-        return { x: Math.floor(PLAZA_COLS / 2), y: hasIllusCampus ? PLAZA_ILLUS_SPAWN_Y : PLAZA_ROWS - 2.5 };
+        return { x: Math.floor(plazaCols / 2), y: hasIllusCampus ? PLAZA_ILLUS_SPAWN_Y : PLAZA_ROWS - 2.5 };
     })();
     const playerRef = useRef({
         x: initialSpawn.x * CITY_TILE_SIZE,
@@ -1943,8 +1955,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             setAccessDeniedMsg(null);
             setActiveDialogue(null);
             setActiveRoom(null);
-            const nextCols = hasIllusCampus ? 30 : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
-            const nextRows = hasIllusCampus ? 20 : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
+            const nextCols = campusIllus ? campusIllus.cols : tier === 'Elementary' ? 26 : tier === 'Middle' ? 30 : 34;
+            const nextRows = campusIllus ? campusIllus.rows : tier === 'Elementary' ? 18 : tier === 'Middle' ? 20 : 22;
             playerRef.current.x = Math.floor(nextCols / 2) * CITY_TILE_SIZE;
             // 그림 교정은 동아리동 문이 출구 바로 위라, 문 앞이 아니라 출구 안쪽 가까이에서 시작한다
             playerRef.current.y = (nextRows - (hasIllusCampus ? 1.9 : 2.5)) * CITY_TILE_SIZE;
@@ -1954,17 +1966,17 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             exitCooldownRef.current = Date.now() + 700;
             setActiveSchoolTier(tier);
         },
-        [canEnterTier, hasIllusCampus]
+        [canEnterTier, hasIllusCampus, campusIllus]
     );
 
     /** 건물 안에서 복도로 나올 때 서는 x(타일). 그림 기숙사 복도는 출입구가 가운데가 아니다 */
     const hallExitTile = useCallback(
         (zone: SchoolZone | null) => {
             const d = zone === 'Dormitory' ? findIllustratedSchoolMap(cultureKey, 'in_dorm_hall') : undefined;
-            if (zone === 'Classroom') return Math.floor(WIDE_HALL_COLS / 2);
+            if (zone === 'Classroom') return Math.floor(hallCols / 2);
             return d?.exitX ?? Math.floor(ROOM_COLS / 2);
         },
-        [cultureKey]
+        [cultureKey, hallCols]
     );
 
     const enterRoom = useCallback((zone: SchoolZone) => {
@@ -1984,20 +1996,20 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         setActiveDormRoom(null);
         setActiveClubRoom(null);
         playerRef.current.x = hallExitTile(zone) * CITY_TILE_SIZE;
-        playerRef.current.y = ((zone === 'Classroom' ? WIDE_HALL_ROWS : ROOM_ROWS) - 2.2) * CITY_TILE_SIZE;
+        playerRef.current.y = ((zone === 'Classroom' ? hallRows : ROOM_ROWS) - 2.2) * CITY_TILE_SIZE;
         playerRef.current.dir = 'up';
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
         exitCooldownRef.current = Date.now() + 700;
         setActiveRoom(zone);
-    }, [isSchoolNight, visitor, hallExitTile]);
+    }, [isSchoolNight, visitor, hallExitTile, hallRows]);
 
     const exitRoomToCampus = useCallback(() => {
         if (activeRoom === 'Classroom' && activeClassRoomSubject) {
             setActiveDialogue(null);
             setActiveClassRoomSubject(null);
-            playerRef.current.x = Math.floor(WIDE_HALL_COLS / 2) * CITY_TILE_SIZE;
-            playerRef.current.y = (WIDE_HALL_ROWS - 2.2) * CITY_TILE_SIZE;
+            playerRef.current.x = Math.floor(hallCols / 2) * CITY_TILE_SIZE;
+            playerRef.current.y = (hallRows - 2.2) * CITY_TILE_SIZE;
             playerRef.current.dir = 'up';
             exitCooldownRef.current = Date.now() + 700;
             return;
@@ -2021,8 +2033,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
             return;
         }
         if (!activeSchoolTier) return;
-        const nextCols = hasIllusCampus ? 30 : activeSchoolTier === 'Elementary' ? 26 : activeSchoolTier === 'Middle' ? 30 : 34;
-        const nextRows = hasIllusCampus ? 20 : activeSchoolTier === 'Elementary' ? 18 : activeSchoolTier === 'Middle' ? 20 : 22;
+        const nextCols = campusIllus ? campusIllus.cols : activeSchoolTier === 'Elementary' ? 26 : activeSchoolTier === 'Middle' ? 30 : 34;
+        const nextRows = campusIllus ? campusIllus.rows : activeSchoolTier === 'Elementary' ? 18 : activeSchoolTier === 'Middle' ? 20 : 22;
         const illusAnchor =
             hasIllusCampus && activeRoom ? findIllustratedSchoolMap(cultureKey, 'campus_elementary')?.doorAnchors?.[activeRoom] : undefined;
         const exitBuildingCoords: Record<string, { tx: number; ty: number; tw: number; th: number }> = {
@@ -2050,7 +2062,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         playerRef.current.targetX = null;
         playerRef.current.targetY = null;
         exitCooldownRef.current = Date.now() + 700;
-        }, [activeSchoolTier, activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, hasIllusCampus, cultureKey, hallExitTile]);
+        }, [activeSchoolTier, activeRoom, activeDormRoom, activeClubRoom, activeClassRoomSubject, hasIllusCampus, campusIllus, cultureKey, hallExitTile, hallCols, hallRows]);
 
     const exitCampusToPlaza = useCallback(() => {
         const plazaAnchor =
@@ -2064,7 +2076,7 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
         setActiveClassRoomSubject(null);
         setActiveRoom(null);
         setActiveSchoolTier(null);
-        playerRef.current.x = exitedSchool ? (exitedSchool.tx + exitedSchool.tw / 2) * CITY_TILE_SIZE : Math.floor(PLAZA_COLS / 2) * CITY_TILE_SIZE;
+        playerRef.current.x = exitedSchool ? (exitedSchool.tx + exitedSchool.tw / 2) * CITY_TILE_SIZE : Math.floor(plazaCols / 2) * CITY_TILE_SIZE;
         playerRef.current.y = exitedSchool ? (exitedSchool.ty + exitedSchool.th + 1.0) * CITY_TILE_SIZE : (PLAZA_ROWS - 2.5) * CITY_TILE_SIZE;
         playerRef.current.dir = 'down';
         playerRef.current.targetX = null;
@@ -2135,8 +2147,8 @@ export const SchoolCampusCanvas: React.FC<SchoolCampusCanvasProps> = ({
                 else if (pr.interactKind === 'enter_subject_room' && pr.subjectType) {
                     const subj = CLASSROOM_SUBJECT_ROOMS.find(s => s.type === pr.subjectType);
                     setActiveClassRoomSubject(pr.subjectType);
-                    playerRef.current.x = Math.floor(ROOM_COLS / 2) * CITY_TILE_SIZE;
-                    playerRef.current.y = (ROOM_ROWS - 2.2) * CITY_TILE_SIZE;
+                    playerRef.current.x = Math.floor(subjectCols / 2) * CITY_TILE_SIZE;
+                    playerRef.current.y = (subjectRows - 2.2) * CITY_TILE_SIZE;
                     playerRef.current.dir = 'up';
                     playerRef.current.targetX = null;
                     playerRef.current.targetY = null;
