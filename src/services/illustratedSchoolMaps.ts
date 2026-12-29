@@ -370,13 +370,16 @@ export const findIllustratedSchoolMap = (cultureKey: string, scene: SchoolIllusS
     if (scene === 'plaza') {
         const image = `maps/school/${group}_plaza.webp`;
         const plaza = { image, ...PLAZA, occ: schoolOcc(image) };
-        return SCHOOL_WIDE.groups.includes(group) ? widen(plaza, SCHOOL_WIDE.blocks[`_plaza`] ? `_plaza` : 'plaza') : plaza;
+        // 그림마다 더 막은 곳이 있으면 그 그림의 막힘을, 없으면 공통 막힘을 쓴다
+        const key = `${group}_plaza`;
+        return SCHOOL_WIDE.groups.includes(group) ? widen(plaza, SCHOOL_WIDE.blocks[key] ? key : 'plaza') : plaza;
     }
     if (scene.startsWith('campus_')) {
         // 초급·중급·고급은 배치가 같고 그림 분위기만 다르다
         const image = `maps/school/${group}_${scene}.webp`;
         const campus = { image, ...CAMPUS, occ: schoolOcc(image) };
-        return SCHOOL_WIDE.groups.includes(group) ? widen(campus, 'campus') : campus;
+        const key = `${group}_${scene}`;
+        return SCHOOL_WIDE.groups.includes(group) ? widen(campus, SCHOOL_WIDE.blocks[key] ? key : 'campus') : campus;
     }
     const room = ROOM_DEFS[scene];
     if (!room) return undefined;
