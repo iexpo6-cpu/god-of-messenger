@@ -1,5 +1,5 @@
 /**
- * 가방 화면 시험 (개발 전용): ?tester=bag — 지금 모습, ?tester=bag&skin=1 — 틀·버튼 시안
+ * 가방 화면 시험 (개발 전용): ?tester=bag
  */
 import React, { useState } from 'react';
 import { InventoryModal } from '../components/InventoryModal';
@@ -22,8 +22,6 @@ const bag: Item[] = [
 
 const BagTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag }));
-    const skin = new URLSearchParams(window.location.search).has('skin');
-    document.documentElement.classList.toggle('ui-skin', skin);
     const noop = () => { };
     return (
         <div className="w-screen h-screen bg-[#070b16]">
