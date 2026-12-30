@@ -118,7 +118,10 @@ const CityInterface: React.FC<Props> = ({
     const isCapital = tier === 'Capital';
 
     const [currentDistrict, setCurrentDistrict] = useState<DistrictType | 'Gate'>(
-        initialDistrict || (isShingye || isElfNation || isBeastNation || isDemonNation ? 'Outskirts' : 'Gate')
+        // 신계의 성스러운 필드·던전은 성문 밖 외곽 화면에 있으므로 도시 안에는 성전만 둔다
+        isShingye && (!initialDistrict || initialDistrict === 'Outskirts')
+            ? 'Imperial'
+            : initialDistrict || (isElfNation || isBeastNation || isDemonNation ? 'Outskirts' : 'Gate')
     );
     const [entered, setEntered] = useState(
         initialDistrict ? true : (isShingye || isElfNation || isBeastNation || isDemonNation)
@@ -246,7 +249,7 @@ const CityInterface: React.FC<Props> = ({
     if (isMagye) {
         availableDistricts = ['Outskirts', 'Imperial'];
     } else if (isShingye) {
-        availableDistricts = ['Outskirts', 'Imperial'];
+        availableDistricts = ['Imperial'];
     } else if (isElfNation || isBeastNation || isDemonNation) {
         availableDistricts = ['Outskirts', 'Commercial', 'Residential', 'Academic']; 
     } else {

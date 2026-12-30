@@ -472,45 +472,6 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             doorX: cx, doorY: 2 + templeH - 1, roofColor: '#d97706', accentColor: '#fde047', iconText: '✨'
         });
 
-        // 2. 북서쪽: 신성 던전 (보스 토벌 — 성전별 고유 divine_dungeon 적용)
-        placeBuilding({
-            id: 'shingye_dungeon',
-            label: params.isMythicBoss ? `차원의 틈새 (${params.bossName || '시즌 보스'})` : '신성 던전',
-            subLabel: '신계 보스 토벌',
-            actionType: 'dungeon', spriteKind: 'divine_dungeon',
-            buildingX: 2, buildingY: 2, buildingW: sideW, buildingH: sideH,
-            doorX: 2 + Math.floor(sideW / 2), doorY: 2 + sideH - 1,
-            roofColor: params.isMythicBoss ? '#7e22ce' : '#4338ca',
-            accentColor: params.isMythicBoss ? '#e879f9' : '#a5b4fc',
-            iconText: params.isMythicBoss ? '🌀' : '⚔️'
-        });
-
-        // 3. 북동쪽: 성스러운 필드 (사냥터)
-        const rx = cols - 2 - sideW;
-        placeBuilding({
-            id: 'shingye_field', label: '성스러운 필드', subLabel: '신계 구역 탐색',
-            actionType: 'district', district: 'Outskirts', openHuntMap: true, spriteKind: 'hunting_field',
-            buildingX: rx, buildingY: 2, buildingW: sideW, buildingH: sideH,
-            doorX: rx + Math.floor(sideW / 2), doorY: 2 + sideH - 1,
-            roofColor: '#059669', accentColor: '#6ee7b7', iconText: '🌿'
-        });
-        portals.push({
-            id: 'hunt_signpost',
-            label: '사냥터 몬스터 정보',
-            subLabel: '출몰 몬스터·레벨 표지판',
-            actionType: 'hunt_info',
-            spriteKind: 'house',
-            buildingX: rx - 1,
-            buildingY: 2 + sideH,
-            buildingW: 1,
-            buildingH: 1,
-            doorX: rx - 1,
-            doorY: 2 + sideH,
-            roofColor: '#065f46',
-            accentColor: '#6ee7b7',
-            iconText: '📋'
-        });
-
         // 4. 초월 그랜드 아레나 (오직 '신의 거처' 전용!)
         if (params.canOpenTranscendentArena && params.city === '신의 거처') {
             const arenaX = Math.max(2, cx - plazaHalfW - 4);
@@ -1055,7 +1016,7 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             dialogues: [
                 `${params.nation} ${params.city}${isCapital ? ' 수도' : ''}에 오신 것을 환영합니다! 성문 남쪽으로 나가면 월드맵으로 이동할 수 있습니다.`,
                 params.isMythicBoss
-                    ? `경계 태세! 남동쪽 던전 부근에서 차원의 틈새(${params.bossName || '강력한 보스'}) 기운이 감지되고 있습니다!`
+                    ? `경계 태세! ${params.region === '신계' ? '성문 밖' : '남동쪽'} 던전 부근에서 차원의 틈새(${params.bossName || '강력한 보스'}) 기운이 감지되고 있습니다!`
                     : `현재 시간대는 [${params.timeLabel}]입니다. 밤 22시 이후에는 거주 지구 뒷골목 암시장이 열립니다.`
             ]
         },
@@ -1087,7 +1048,7 @@ export const buildCityTilemap = (params: BuildCityTilemapParams): CityTilemapDat
             id: 'npc_adventurer', name: `${roles[4]} ${pickMale(4)}`, role: roles[4], gender: 'male',
             x: cx + 2, y: southRoadY,
             dialogues: [
-                `남동쪽 던전 입구에는 강한 마물들이 도사리고 있지. 준비가 끝나면 도전해 보라고!`,
+                `${params.region === '신계' ? '성문 밖' : '남동쪽'} 던전 입구에는 강한 마물들이 도사리고 있지. 준비가 끝나면 도전해 보라고!`,
                 `탐험 관측소를 세우고 던전 지리 정찰을 보내두면 미궁 지도가 한눈에 펼쳐져서 훨씬 편해.`
             ]
         },

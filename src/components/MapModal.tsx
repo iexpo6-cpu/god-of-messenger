@@ -437,10 +437,13 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
   const [displayMode, setDisplayMode] = useState<DisplayMode>('map');
   const curLocKey = `${character.currentLocation?.nation}|${character.currentLocation?.city}`;
   // 지역 이동은 성문을 나가면 먼저 도시 외곽 허브(CityGateOutskirtsCanvas)에서 도보탐험·항구·비행선 공항을 선택한다.
-  // (신계 안에서는 기존 지도, 도보 탐험 재개 세션이 있으면 도보 탐험으로 바로 복귀)
+  // (신계도 같은 외곽 화면에서 시작한다. 도보 탐험 재개 세션이 있으면 도보 탐험으로 바로 복귀)
   const [fieldFirst] = useState<boolean>(
-    () => mode === 'travel' && !initialTargetLocationName && (character.currentLocation?.region || '아시아') !== '신계'
+    () => mode === 'travel' && !initialTargetLocationName
   );
+  // 신계는 도시 간 이동이 차원 도약뿐이라, 지도를 도보 경로로 제한하면 갈 곳이 없어진다
+  const inDivine = character.currentLocation?.region === '신계';
+  const walkOnly = fieldFirst && !inDivine;
   const [isOverlandMode, setIsOverlandMode] = useState<boolean>(() => {
     if (initialStation) return false;
     try {
@@ -1034,9 +1037,9 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
               recommended: true
           }];
       }
-      if (fieldFirst) return all.filter(o => o.type === 'walk');
+      if (walkOnly) return all.filter(o => o.type === 'walk');
       return all;
-  }, [selectedCity, selectedNation, selectedRegion, mode, originLocation, character, stationTransport, fieldFirst]);
+  }, [selectedCity, selectedNation, selectedRegion, mode, originLocation, character, stationTransport, walkOnly]);
 
   const noRouteMessage =
       stationTransport === 'ship'
@@ -1072,7 +1075,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
       setStationTransport(null);
       setSelectedCity(null);
       setSelectedTransport(null);
-      setRealm('mortal');
+      setRealm(inDivine ? 'divine' : 'mortal');
       setDisplayMode('map');
       setIsOverlandMode(false);
       setIsCityGateMode(true);
@@ -1158,7 +1161,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
           const destination: Location = { region: selectedRegion, nation: selectedNation, city: selectedCity };
           if (mode === 'travel') {
               const opt = activeTransportOption;
-              if (!opt && (fieldFirst || stationTransport)) {
+              if (!opt && (walkOnly || stationTransport)) {
                   alert(noRouteMessage);
                   return;
               }
@@ -1637,7 +1640,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <span>지도</span>
                     </button>
                     {/* 기지 비행장에서 탑승한 지도(initialStation)에는 성문 외곽·도보 탐험 탭을 두지 않는다 */}
-                    {mode === 'travel' && realm === 'mortal' && !initialStation && (character.currentLocation?.region || '아시아') !== '신계' && (
+                    {mode === 'travel' && realm === (inDivine ? 'divine' : 'mortal') && !initialStation && (
                         <>
                             <button
                                 onClick={() => {
@@ -1656,6 +1659,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 <span>🏰</span>
                                 <span>도시 외곽</span>
                             </button>
+                            {!inDivine && (
                             <button
                                 onClick={() => {
                                     // 목적지 선택 없이 현재 국가 필드를 자유롭게 걷는 도보 탐험
@@ -1675,6 +1679,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 <Footprints size={14} />
                                 <span>도보 탐험</span>
                             </button>
+                            )}
                         </>
                     )}
                     <button 
@@ -1915,7 +1920,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                         <div className="h-px bg-[#16203a] my-0.5" />
                         <button onClick={() => { setAtlasZoom(1.08); setAtlasPan({ x: 0, y: 0 }); }} className="p-2 text-slate-300 rounded-lg hover:text-white hover:bg-[#16203a] active:scale-95 transition-all" title="화면 맞춤"><Maximize size={16}/></button>
                     </div>
-                    {mode === 'travel' && (stationTransport || fieldFirst) && (
+                    {mode === 'travel' && (stationTransport || walkOnly) && (
                         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1324]/95 border border-cyan-500/50 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] text-xs font-bold text-cyan-100 max-w-[92%]">
                             <span className="truncate">
                                 {stationTransport === 'ship'
@@ -1931,7 +1936,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
                                 className="shrink-0 px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white flex items-center gap-1 cursor-pointer"
                             >
                                 <Footprints size={12} />
-                                {initialStation ? '기지로 돌아가기' : '필드로 돌아가기'}
+                                {initialStation ? '기지로 돌아가기' : inDivine ? '성문 앞으로' : '필드로 돌아가기'}
                             </button>
                         </div>
                     )}

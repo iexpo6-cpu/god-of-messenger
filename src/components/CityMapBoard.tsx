@@ -1365,7 +1365,7 @@ const CityMapBoard: React.FC<Props> = ({
                     </>
                 )}
 
-                {/* 2. 신계 전용 노드 구조 (중앙 성전, 상단 신의 사자 신전, 우측 성스러운 필드, 좌측 신성 던전) */}
+                {/* 2. 신계 전용 노드 구조 (중앙 성전, 상단 신의 사자 신전. 필드·던전은 성문 밖 외곽에 있다) */}
                 {isShingye && (
                     <>
                         {/* 신의 사자 신전 (상단 중앙) */}
@@ -1384,45 +1384,6 @@ const CityMapBoard: React.FC<Props> = ({
                                 </span>
                                 <span className="text-[6.5px] sm:text-[7.5px] text-amber-400 font-bold px-1.5 py-0.2 rounded-full bg-amber-950/80 border border-amber-600/50 mt-0.5">
                                     신전 진입
-                                </span>
-                            </button>
-                        </div>
-
-                        {/* 성스러운 필드 (우측 중앙) */}
-                        <div className="absolute right-[2%] xs:right-[5%] sm:right-[14%] top-[45%] -translate-y-1/2 z-10">
-                            <button 
-                                onClick={() => onEnterCity('Outskirts', true)}
-                                className="w-[58px] xs:w-[70px] sm:w-[82px] flex flex-col items-center group cursor-pointer"
-                            >
-                                <div className="w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 rounded-full bg-slate-950 hover:bg-emerald-950/80 border border-emerald-400/80 hover:border-emerald-300 flex items-center justify-center transition-all duration-300 relative shadow-[0_0_15px_rgba(52,211,153,0.3)] group-hover:scale-105 active:scale-95">
-                                    <Compass size={14} className="text-emerald-400" />
-                                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 border border-slate-950 rounded-full animate-pulse"></span>
-                                </div>
-                                <span className="text-[7.5px] xs:text-[8.5px] sm:text-[9.5px] font-black text-emerald-300 mt-0.5 xs:mt-1 text-center truncate w-full group-hover:text-emerald-100 transition-colors leading-tight">
-                                    성스러운 필드
-                                </span>
-                                <span className="text-[6.5px] sm:text-[7.5px] text-emerald-400 font-bold px-1.5 py-0.2 rounded-full bg-emerald-950/80 border border-emerald-700/50 mt-0.5">
-                                    구역 탐색
-                                </span>
-                            </button>
-                        </div>
-
-                        {/* 신성 던전 (좌측 중앙) */}
-                        <div className="absolute left-[2%] xs:left-[5%] sm:left-[14%] top-[45%] -translate-y-1/2 z-10">
-                            <button 
-                                onClick={onOpenDungeon}
-                                className="w-[58px] xs:w-[70px] sm:w-[82px] flex flex-col items-center group cursor-pointer"
-                            >
-                                <div className="w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 rounded-full bg-slate-950 hover:bg-indigo-950/80 border border-indigo-500/80 hover:border-indigo-400 flex items-center justify-center transition-all duration-300 relative shadow-[0_0_18px_rgba(99,102,241,0.35)] group-hover:scale-105 active:scale-95">
-                                    <Sparkles size={14} className="text-indigo-300 animate-pulse" />
-                                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-indigo-400 border border-slate-950 rounded-full animate-ping opacity-60"></span>
-                                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-indigo-400 border border-slate-950 rounded-full"></span>
-                                </div>
-                                <span className="text-[7.5px] xs:text-[8.5px] sm:text-[9.5px] font-black text-indigo-300 mt-0.5 xs:mt-1 text-center truncate w-full group-hover:text-indigo-100 transition-colors leading-tight">
-                                    신성 던전
-                                </span>
-                                <span className="text-[6.5px] sm:text-[7.5px] text-indigo-400 font-bold px-1.5 py-0.2 rounded-full bg-indigo-950/80 border border-indigo-700/50 mt-0.5">
-                                    보스 토벌
                                 </span>
                             </button>
                         </div>
@@ -1645,7 +1606,7 @@ const CityMapBoard: React.FC<Props> = ({
                 )}
  
                 {/* 10. Test Dungeon / Dimensional Rift (Bottom Center-Left) - 차원의 틈새이거나 지상 도시일 때만 표시 */}
-                {(isMythicBoss || (!isShingye && !isMagye)) && (
+                {!isShingye && (isMythicBoss || !isMagye) && (
                     <div className="absolute left-[30%] xs:left-[32%] sm:left-[34%] bottom-[2%] sm:bottom-[4%] z-10">
                         <button 
                             onClick={onOpenDungeon}

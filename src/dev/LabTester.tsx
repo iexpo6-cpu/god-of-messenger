@@ -49,6 +49,8 @@ const makeFake = (): Character => ({
         })(),
     },
     // 인공인간 시험: ?view=alchemy&type=alchemy&level=5
+    // ?view=map&station=none&region=신계&nation=..&city=.. : 그 도시에서 지도를 열었을 때 확인
+    ...(new URLSearchParams(window.location.search).get('region') ? (() => { const p = new URLSearchParams(window.location.search); return { level: 999, currentLocation: { region: p.get('region')!, nation: p.get('nation') || '', city: p.get('city') || '' } }; })() : {}),
     money: new URLSearchParams(window.location.search).get('view') === 'alchemy' || new URLSearchParams(window.location.search).get('view') === 'resident' ? 99999999 : (INITIAL_CHARACTER as any).money,
     skills: [
         { name: '시험 베기', description: '시험용 단일 공격', type: 'active', manaCost: 10, level: 1, frameAnimation: fxAnim('fx_slash', 60, { anchor: 'travel', hitFrame: 3 }) },
