@@ -4,6 +4,7 @@
  */
 import { ARMED_SPRITES } from '../data/armedSprites';
 import { getStageArt } from '../utils/stageCanvasKit';
+import { parseRecolorUrl } from './spriteRecolorService';
 import type { WeaponFxKind } from './weaponFxService';
 
 const CELL_W = 384;
@@ -22,10 +23,13 @@ const cellOf = (pose: ArmedPose) => {
 
 /** 이 인물·무기의 띠. 없거나 아직 받는 중이면 null */
 export const armedArtOf = (spriteUrl: string | undefined, weapon: WeaponFxKind | null | undefined) => {
-    // 색을 바꿨거나 파츠를 조합한 그림(#)은 원본과 달라 쓰지 않는다
-    const name = spriteUrl && !spriteUrl.startsWith('data:') && !spriteUrl.includes('#') ? spriteUrl.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
+    // 색을 바꾼 그림은 같은 색으로 칠해 쓴다. 파츠를 조합한 그림(#)은 모양이 달라 쓰지 않는다
+    const recolor = spriteUrl ? parseRecolorUrl(spriteUrl) : null;
+    const plain = recolor ? recolor.baseUrl : spriteUrl;
+    const tint = recolor ? spriteUrl!.slice(recolor.baseUrl.length) : '';
+    const name = plain && !plain.startsWith('data:') && !plain.includes('#') ? plain.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
     if (!name || !weapon || !ARMED_SPRITES[name]?.includes(weapon)) return null;
-    return getStageArt(`/assets/visuals/armed/${name}_${weapon}.webp`) || null;
+    return getStageArt(`/assets/visuals/armed/${name}_${weapon}.webp${tint}`) || null;
 };
 
 /** 걷기 그림의 칸(한 변 size, 왼쪽 위 top, 가운데 x)에 맞춰 그린다 */

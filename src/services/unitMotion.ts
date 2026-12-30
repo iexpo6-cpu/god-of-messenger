@@ -2,6 +2,7 @@
  * 그림 한 장짜리 인물·몬스터에도 붙는 공격·피격 동작.
  * 발밑을 축으로 기울이고 늘였다 줄인다.
  */
+import { parseRecolorUrl } from './spriteRecolorService';
 import { MOTION_SHEETS } from './motionSheets';
 import { MOTION_KIND_SHEETS } from './motionKindSheets';
 import type { CustomPose, PoseKind } from './poseImport';
@@ -112,9 +113,12 @@ export const poseFrameOf = (
     hurt?: { start: number; angle: number },
     custom?: CustomPose
 ): PoseFrame | null => {
-    // 색을 바꿨거나 파츠를 조합한 그림(#)은 기본 동작 그림과 달라 쓰지 않는다
-    const name = spriteUrl && !spriteUrl.startsWith('data:') && !spriteUrl.includes('#') ? spriteUrl.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
-    const base = name && POSE_SHEETS.has(name) ? `/assets/visuals/motion_${name}.webp` : undefined;
+    // 색을 바꾼 그림은 기본 동작 그림을 같은 색으로 칠해 쓴다. 파츠를 조합한 그림(#)은 모양이 달라 쓰지 않는다
+    const recolor = spriteUrl ? parseRecolorUrl(spriteUrl) : null;
+    const plain = recolor ? recolor.baseUrl : spriteUrl;
+    const tint = recolor ? spriteUrl!.slice(recolor.baseUrl.length) : '';
+    const name = plain && !plain.startsWith('data:') && !plain.includes('#') ? plain.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
+    const base = name && POSE_SHEETS.has(name) ? `/assets/visuals/motion_${name}.webp${tint}` : undefined;
     const pick = (own: string | undefined, first: number, step: number, flip: boolean): PoseFrame | null =>
         own ? { url: own, frame: step, count: 4, flip, custom: true } : base ? { url: base, frame: first + step, count: 8, flip } : null;
     /** 올린 띠는 칸 수가 4~16. 4칸이면 원래 박자를 그대로 쓴다 */
@@ -131,7 +135,7 @@ export const poseFrameOf = (
         const kind = poseKindOf(attack!.weapon);
         const kindName = kind ? kindSheetName(name) : undefined;
         const own = kind && custom?.kinds?.[kind];
-        const kindUrl = kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp` : undefined;
+        const kindUrl = kind && kindName ? `/assets/visuals/motion_${kind}_${kindName}.webp${tint}` : undefined;
         const cast = attack!.castPose;
         const flipCast = Math.cos(attack!.angle) < -0.01;
         const frame = cast

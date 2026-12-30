@@ -3,6 +3,7 @@
  * - 좌표: x는 가운데가 0, y는 위 0 ~ 아래 720. 세로로 긴 화면에서는 위쪽(y<0)이 더 보이고 좌우가 잘린다.
  * - 배경은 화면을 덮되 아래쪽에 맞춰 붙인다 (PaintedBackdrop과 같은 방식).
  */
+import { parseRecolorUrl, recolorImageToDataUrl } from '../services/spriteRecolorService';
 import { RefObject, useEffect, useRef } from 'react';
 import { DIRECTION_ROW_MAP, SpriteDirection, getCachedRpgSpriteImage } from '../services/rpgSpriteManifest';
 import { drawFieldMonsterSprite, getFieldMonsterSprite } from '../services/fieldMonsterSprite';
@@ -31,6 +32,18 @@ export const getStageArt = (path: string): HTMLImageElement | null => {
     if (!path) return null;
     const hit = artCache.get(path);
     if (hit !== undefined) return hit;
+    // 색을 바꾼 외형의 동작 그림(`주소#rc=해시`): 원본을 받은 뒤 같은 규칙으로 칠한다
+    const recolor = parseRecolorUrl(path);
+    if (recolor) {
+        const source = getStageArt(recolor.baseUrl);
+        if (!source) return null;
+        artCache.set(path, null);
+        const data = recolorImageToDataUrl(source, recolor.rules);
+        const done = new Image();
+        done.onload = () => artCache.set(path, done);
+        done.src = data || source.src;
+        return null;
+    }
     artCache.set(path, null);
     const img = new Image();
     img.onload = () => artCache.set(path, img);

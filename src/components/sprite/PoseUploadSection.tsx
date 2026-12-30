@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Trash2, Upload } from 'lucide-react';
-import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
+import { getCachedRpgSpriteImage, loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
 import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
 import { getMonsterArt, monsterFrameOf, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { getStageArt } from '../../utils/stageCanvasKit';
@@ -96,7 +96,8 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                         ctx.drawImage(monster, (move?.frame ?? 0) * fw, 0, fw, monster.height, -56, 6, 112, 112);
                         ctx.restore();
                     } else if (!monsterUrl) {
-                        const walk = getStageArt(spriteUrl);
+                        // 색을 바꾼 외형도 바뀐 색으로 보이게 공통 로더의 그림을 쓴다
+                        const walk = getCachedRpgSpriteImage(spriteUrl);
                         if (walk) ctx.drawImage(walk, walk.width / 3, walk.height / 2, walk.width / 3, walk.height / 4, x - 48, 12, 96, 96);
                     }
                 });
