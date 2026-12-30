@@ -80,7 +80,7 @@ import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
 import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
-import { drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { isUploadedSprite, drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { armedArtOf, drawArmed } from '../../services/armedSprites';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
@@ -1808,7 +1808,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             let armedRanged = false;
             let armedMelee = false;
             // LPC 무기 파츠를 든 인물은 파츠의 무기 동작을 쓰고 게임 무기 그림은 덧그리지 않는다
-            const lpcArmed = lpcAttackHasWeapon(caster.spriteUrl);
+            const lpcArmed = lpcAttackHasWeapon(caster.spriteUrl) || isUploadedSprite(caster.spriteUrl);
             if (weaponKind) {
                 const grade = weaponGradeOf(caster.sourceEntity);
                 const art = (caster.sourceEntity as any)?.customWeaponArt?.[weaponKind];
@@ -5380,7 +5380,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
                     const swing = swingMapRef.current[u.id];
                     // 쉬거나 걸을 때도 장착 무기를 들고 있다 (옆을 볼 때만)
-                    const restKind = !armed && !swing && !pose && sheet && !monArt && !lpcHasWeapon(u.spriteUrl) && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
+                    const restKind = !armed && !swing && !pose && sheet && !monArt && !lpcHasWeapon(u.spriteUrl) && !isUploadedSprite(u.spriteUrl) && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
                         ? weaponFxKind(u.sourceEntity) : null;
                     if (restKind) {
                         const faceL = u.dir === 'left';

@@ -16,6 +16,7 @@ import { buildRecolorUrl } from '../services/spriteRecolorService';
 import SpriteRecolorSection from './sprite/SpriteRecolorSection';
 import LpcCustomizerSection from './sprite/LpcCustomizerSection';
 import PoseUploadSection from './sprite/PoseUploadSection';
+import WeaponMotionPreview from './sprite/WeaponMotionPreview';
 import type { CustomPose } from '../services/poseImport';
 import { getMonsterInfo } from '../monsterfield';
 import { MONSTER_LOOK, monsterSheetUrl } from '../services/monsterSheets';
@@ -309,6 +310,13 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     // 지금 적용돼 있는 외형 (동작 그림은 이 그림에 맞춘다)
     const appliedUrl = resolveEntityRpgSprite(targetEntity, character.currentLocation?.region, character.currentLocation?.nation).url;
 
+    // 지금 고른 외형을 입힌 모습 (무기 동작 미리보기용)
+    const previewEntity = mode === 'lpc'
+        ? { ...targetEntity, customSpriteUrl: undefined, lpcAppearance: lpcDraft || undefined }
+        : { ...targetEntity, rpgSpriteKey: uploadedDataUrl ? undefined : (selectedPresetKey || undefined), customSpriteUrl: uploadedDataUrl || undefined, spriteRecolor: uploadedDataUrl || recolorRules.length === 0 ? undefined : { baseKey: baseSprite.key, rules: recolorRules }, lpcAppearance: undefined };
+    const previewPose: CustomPose | undefined =
+        resolveEntityRpgSprite(previewEntity, character.currentLocation?.region, character.currentLocation?.nation).url === appliedUrl ? targetEntity?.customPose : undefined;
+
     const handlePoseChange = (customPose: CustomPose | undefined, what: string) => {
         const nextChar: Character = { ...character };
         if (targetId === 'player') nextChar.customPose = customPose;
@@ -535,6 +543,16 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                 const mid = cur.slice(MONSTER_LOOK.length);
                 return <MonsterMotionPreview key={mid} id={mid} name={monsterLooks.find(m => m.id === mid)?.name || '몬스터'} />;
             })()}
+
+            {!previewUrl.startsWith(MONSTER_LOOK) && !uploadedDataUrl.startsWith(MONSTER_LOOK) && (
+                <WeaponMotionPreview
+                    key={`motion_${targetId}`}
+                    entity={previewEntity}
+                    region={character.currentLocation?.region}
+                    nation={character.currentLocation?.nation}
+                    customPose={previewPose}
+                />
+            )}
 
             {/* 몬스터 외형은 제 동작 그림이 있어 따로 올리지 않는다 */}
             {!appliedUrl.startsWith(MONSTER_LOOK) && (

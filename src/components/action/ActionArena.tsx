@@ -13,7 +13,8 @@ import { getCachedRpgSpriteImage, loadRpgSpriteImage } from '../../services/rpgS
 import { BOND_IDS, BOND_START } from '../../services/actionExtras';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { playBattleSfx } from '../../services/battleSfx';
-import { attachMeleeFx, drawHandWeapon, drawRestWeapon, restHandOf, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
+import { isUploadedSprite, attachMeleeFx, drawHandWeapon, drawRestWeapon, restHandOf, drawWeaponFx, heldMotionOf, loadWeaponFx, type WeaponFx } from '../../services/weaponFxService';
+import { getLpcActionPose, lpcAttackHasWeapon, lpcHasWeapon } from '../../services/lpcCompositeService';
 import { Maximize2 } from 'lucide-react';
 import { formatCompactKorean } from '../../utils/dateFormat';
 import { formatKeyDisplay, loadCombatKeybinds } from '../../services/combatKeybindService';
@@ -125,7 +126,7 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
     } else {
         const size = f.size;
         const sheet = f.spriteUrl ? getCachedRpgSpriteImage(f.spriteUrl) : null;
-        const pose = dead ? null : poseFrameOf(f.spriteUrl, now, attack, hurt ? { start: hurt.start, angle: f.face > 0 ? Math.PI : 0 } : undefined);
+        const pose = dead ? null : poseFrameOf(f.spriteUrl, now, attack, hurt ? { start: hurt.start, angle: f.face > 0 ? Math.PI : 0 } : undefined, getLpcActionPose(f.spriteUrl));
         const art = pose ? getStageArt(pose.url) : null;
         const armed = dead ? null : armedArtOf(f.spriteUrl, f.weapon);
         if (armed) {
@@ -140,7 +141,7 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
             // 띠는 오른쪽을 보는 그림
             if (f.face < 0) ctx.scale(-1, 1);
             ctx.drawImage(art, pose.frame * pw, 0, pw, art.height, -size, -size * 0.92, size * 2, size);
-            const hand = f.weapon && attack && pose.step !== undefined ? handOf(art, pose.url, pose.frame, pose.count, pose.step, pose.kind) : null;
+            const hand = f.weapon && !isUploadedSprite(f.spriteUrl) && !lpcAttackHasWeapon(f.spriteUrl) && attack && pose.step !== undefined ? handOf(art, pose.url, pose.frame, pose.count, pose.step, pose.kind) : null;
             if (hand) {
                 const at = { x: x + f.face * (hand.x - 0.5) * size * 2, y: foot - f.z - size * 0.92 + hand.y * size };
                 held = () => {
@@ -155,7 +156,7 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
             const column = f.walking ? [0, 1, 2, 1][Math.floor(now / (f.running ? 75 : 120)) % 4] : 1;
             ctx.drawImage(sheet, column * fw, (f.face < 0 ? 1 : 2) * fh, fw, fh, -size / 2, -size * 0.92, size, size);
             const kind = f.weapon;
-            if (kind && !dead) held = () => drawRestWeapon(ctx, kind, f.weaponGrade || 3, f.weaponArt, restHandOf(x - size / 2, foot - f.z - size * 0.92, size, f.face < 0), size, f.face < 0, now);
+            if (kind && !dead && !isUploadedSprite(f.spriteUrl) && !lpcHasWeapon(f.spriteUrl)) held = () => drawRestWeapon(ctx, kind, f.weaponGrade || 3, f.weaponArt, restHandOf(x - size / 2, foot - f.z - size * 0.92, size, f.face < 0), size, f.face < 0, now);
         }
     }
     ctx.restore();

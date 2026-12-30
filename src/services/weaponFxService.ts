@@ -313,6 +313,9 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     return true;
 };
 
+/** 유저가 직접 올린 그림(data 주소)은 그 그림의 동작만 보여 주고 게임 무기를 덧그리지 않는다 */
+export const isUploadedSprite = (url?: string) => !!url && url.startsWith('data:');
+
 export const heldMotionOf = (kind: WeaponFxKind): HeldMotion => HELD[kind].motion;
 /** 무기를 든 공격은 동작 그림을 조금 더 길게 보여 준다 */
 export const ARMED_ATTACK_MS = 520;
