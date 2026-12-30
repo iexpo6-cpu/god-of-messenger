@@ -1,5 +1,6 @@
 /**
- * 전투 타격·스킬 효과음 (WebAudio 합성, 효과음 음량을 따른다).
+ * 전투 타격·스킬 효과음 (효과음 음량을 따른다).
+ * 무기 소리는 녹음 파일(public/assets/audio/sfx, Pixabay 콘텐츠 라이선스)을 쓰고, 나머지와 파일을 못 읽었을 때는 WebAudio 합성음을 낸다.
  * STYLE 'A' 는 묵직한 타격감, 'B' 는 날카롭고 짧은 소리. 소리 모양은 scheduleBattleSound 에 모여 있다.
  */
 import { getStoredSfxVolume } from './sfxVolume';
@@ -112,6 +113,60 @@ export const scheduleBattleSound = (ctx: BaseAudioContext, sound: BattleSound, t
 let audioCtx: AudioContext | null = null;
 const lastAt: Partial<Record<BattleSound, number>> = {};
 
+/** 녹음 파일이 있는 소리. 여러 개면 번갈아 섞어 낸다 */
+const SAMPLE_FILES: Partial<Record<BattleSound, string[]>> = {
+    slash: ['slash'],
+    pierce: ['pierce'],
+    blunt: ['blunt'],
+    arrow: ['arrow'],
+    gun: ['gun_a', 'gun_b'],
+    magic: ['magic']
+};
+/** 긴 파일은 여기서 잦아들게 끊는다 (초) */
+const SAMPLE_MAX = 1.2;
+interface Sample { buffer: AudioBuffer; start: number; gain: number }
+const samples: Record<string, Sample> = {};
+let samplesRequested = false;
+let lastSampleAt = -10000;
+
+const loadSamples = (ctx: AudioContext) => {
+    if (samplesRequested) return;
+    samplesRequested = true;
+    const base = (import.meta as any).env?.BASE_URL || '/';
+    const prefix = `${base.endsWith('/') ? base : `${base}/`}assets/audio/sfx/`;
+    for (const name of Object.values(SAMPLE_FILES).flat()) {
+        void fetch(`${prefix}${name}.mp3`)
+            .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+            .then(data => ctx.decodeAudioData(data))
+            .then(buffer => {
+                const data = buffer.getChannelData(0);
+                let peak = 0;
+                for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+                // 파일마다 다른 크기를 맞추고, 앞의 빈 구간은 건너뛰어 누르자마자 들리게 한다
+                let first = 0;
+                while (first < data.length && Math.abs(data[first]) < peak * 0.08) first++;
+                samples[name] = { buffer, start: Math.max(0, first / buffer.sampleRate - 0.01), gain: peak > 0 ? Math.min(3, 0.85 / peak) : 1 };
+            })
+            .catch(() => {});
+    }
+};
+
+const playSample = (ctx: AudioContext, sound: BattleSound, volume: number) => {
+    const ready = (SAMPLE_FILES[sound] || []).map(n => samples[n]).filter(Boolean);
+    if (ready.length === 0) return false;
+    const s = ready[Math.floor(Math.random() * ready.length)];
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const t = ctx.currentTime;
+    const dur = Math.min(SAMPLE_MAX, s.buffer.duration - s.start);
+    src.buffer = s.buffer;
+    gain.gain.setValueAtTime(volume * s.gain, t);
+    gain.gain.setValueAtTime(volume * s.gain, t + dur * 0.75);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(gain).connect(ctx.destination);
+    src.start(t, s.start, dur);
+    return true;
+};
 export const playBattleSfx = (sound: BattleSound) => {
     try {
         const volume = getStoredSfxVolume() / 100;
@@ -122,9 +177,23 @@ export const playBattleSfx = (sound: BattleSound) => {
         lastAt[sound] = now;
         if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
         void audioCtx.resume();
+        loadSamples(audioCtx);
+        // 녹음한 무기 소리에 타격이 이미 들어 있어, 바로 뒤의 합성 '퍽'은 겹쳐 내지 않는다
+        if (sound === 'hit' && now - lastSampleAt < 1500) return;
+        if (playSample(audioCtx, sound, volume)) { lastSampleAt = now; return; }
         scheduleBattleSound(audioCtx, sound, audioCtx.currentTime, volume);
     } catch {
         // 소리를 못 내도 전투는 계속
+    }
+};
+
+/** 전투에 들어갈 때 녹음 파일을 미리 읽어 첫 타격부터 들리게 한다 */
+export const preloadBattleSfx = () => {
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        loadSamples(audioCtx);
+    } catch {
+        // 못 읽으면 합성음으로 낸다
     }
 };
 

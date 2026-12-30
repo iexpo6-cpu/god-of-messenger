@@ -146,7 +146,7 @@ import { drawMoodLight, drawMoodMotes, moodOf, type MoodLight } from './bg3Mood'
 import { getMoveSkillColor } from '../../services/bg3ElementCombos';
 import { playMoveSound } from '../../services/moveSfx';
 import { planBg3Tactic, getBg3TargetBias, type Bg3TacticPlan, type Bg3TacticSettings } from '../../services/bg3Tactics';
-import { attackSoundOf, playBattleSfx, playFloatSfx } from '../../services/battleSfx';
+import { attackSoundOf, playBattleSfx, playFloatSfx, preloadBattleSfx } from '../../services/battleSfx';
 
 // 전투불능 동료 무덤(비석) 커스텀 이미지 로더 (향후 assets/visuals/gravestone.png 생성 시 자동 반영, 미존재 시 스타일리시 캔버스 비석 폴백)
 let gravestoneImgCache: HTMLImageElement | null = null;
@@ -1058,6 +1058,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const rightClickStartRef = useRef<{ x: number; y: number } | null>(null);
     // 마우스가 지금 "누를 수 없는" 곳 위에 있는지 (커서를 금지 모양으로)
     const [hoverInvalid, setHoverInvalid] = useState<boolean>(false);
+    useEffect(() => { preloadBattleSfx(); }, []);
     /** 화면에서 몸을 눌렀을 때 누구를 고를지: 때릴 때는 적만 */
     const pickTeamRef = useRef<'enemy' | 'enemyFirst' | 'any'>('any');
 
