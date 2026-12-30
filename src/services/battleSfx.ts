@@ -7,7 +7,7 @@ import { getStoredSfxVolume } from './sfxVolume';
 import type { WeaponFxKind } from './weaponFxService';
 
 export type BattleSound =
-    | 'slash' | 'pierce' | 'blunt' | 'arrow' | 'gun' | 'magic'
+    | 'slash' | 'axe' | 'pierce' | 'blunt' | 'arrow' | 'gun' | 'magic'
     | 'hit' | 'crit' | 'miss' | 'heal' | 'shield' | 'down';
 export type BattleStyle = 'A' | 'B';
 const STYLE: BattleStyle = 'A';
@@ -59,6 +59,7 @@ export const scheduleBattleSound = (ctx: BaseAudioContext, sound: BattleSound, t
         tone(ctx, out, t + at, type, from * pitch, to * pitch, dur * len, peak, attack);
 
     switch (sound) {
+        case 'axe': // 녹음 파일을 못 읽었을 때는 검과 같은 합성음
         case 'slash': // 칼바람 + 금속 스침
             n(0.2, 'bandpass', 900, 4200, 0.8, 0.07, 1.6);
             o('triangle', 2600, 1800, 0.12, 0.1, 0.004, 0.06);
@@ -116,6 +117,7 @@ const lastAt: Partial<Record<BattleSound, number>> = {};
 /** 녹음 파일이 있는 소리. 여러 개면 번갈아 섞어 낸다 */
 const SAMPLE_FILES: Partial<Record<BattleSound, string[]>> = {
     slash: ['slash'],
+    axe: ['axe'],
     pierce: ['pierce'],
     blunt: ['blunt'],
     arrow: ['arrow'],
@@ -208,7 +210,8 @@ export const playFloatSfx = (kind: string, text: string) => {
 
 export const attackSoundOf = (weapon: WeaponFxKind | null, hasSkill: boolean, ranged: boolean): BattleSound => {
     switch (weapon) {
-        case 'sword': case 'axe': return 'slash';
+        case 'sword': return 'slash';
+        case 'axe': return 'axe';
         case 'spear': return 'pierce';
         case 'blunt': case 'knuckle': return 'blunt';
         case 'bow': case 'crossbow': case 'thrown': return 'arrow';
