@@ -113,23 +113,23 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
             onClick={onClose}
         >
             <div 
-                className="relative w-full max-w-sm bg-[#070b16] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[90vh] overflow-hidden"
+                className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] relative w-full max-w-sm bg-[#cfd9e6]   rounded-2xl p-4 sm:p-5  flex flex-col max-h-[90vh] overflow-hidden"
                 onClick={e => e.stopPropagation()}
             >
                 {/* 헤더 */}
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between pb-3 mb-3  ">
                     <div className="flex items-center gap-2">
-                        <Navigation size={18} className="text-amber-400" />
+                        <Navigation size={18} className="text-amber-700" />
                         <div>
-                            <h3 className="text-sm font-bold text-slate-100">빠른 이동</h3>
-                            <p className="text-[10px] text-slate-400">
-                                현재: <span className="text-amber-300 font-semibold">{loc.nation} {loc.city}</span>
+                            <h3 className="text-sm font-bold text-white [text-shadow:0_1px_0_#173a66]">빠른 이동</h3>
+                            <p className="text-[10px] text-white [text-shadow:0_1px_0_#173a66]">
+                                현재: <span className="text-white [text-shadow:0_1px_0_#173a66] font-semibold">{loc.nation} {loc.city}</span>
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 hover:bg-[#0c1324] rounded-xl text-slate-400 hover:text-white transition-colors"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                         title="닫기"
                     >
                         <X size={18} />
@@ -143,48 +143,48 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
                         onClick={handleTravelToBase}
                         className={`w-full p-3 rounded-xl border flex items-center justify-between transition-all text-left group active:scale-[0.98] ${
                             isAtBase 
-                                ? 'bg-emerald-950/30 border-emerald-600/60 text-emerald-300' 
+                                ? 'bg-emerald-100 border-emerald-400 text-emerald-700' 
                                 : baseLoc 
-                                ? 'bg-[#0c1324]/80 border-white/10 hover:border-emerald-500/60 hover:bg-emerald-950/20 text-slate-200' 
-                                : 'bg-[#0c1324]/50 border-slate-850 text-slate-400 hover:border-amber-200/15'
+                                ? 'bg-white border-[#c3cdda] hover:border-emerald-400 hover:bg-emerald-100 text-[#2b3648]' 
+                                : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda]'
                         }`}
                     >
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                            <div className="w-9 h-9 rounded-lg bg-emerald-100 border border-emerald-400 flex items-center justify-center text-emerald-700 shrink-0">
                                 <Castle size={18} />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                                <div className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
                                     <span>내 기지로 이동</span>
                                     {isAtBase && (
-                                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 border border-emerald-400 font-bold">
                                             체류 중
                                         </span>
                                     )}
                                 </div>
-                                <div className="text-[10px] text-slate-400 truncate mt-0.5 flex items-center gap-2">
+                                <div className="text-[10px] text-[#5b6a82] truncate mt-0.5 flex items-center gap-2">
                                     <span>{baseLoc ? `${baseLoc.nation || ''} ${baseLoc.city}` : '기지 미건설'}</span>
                                     {!isAtBase && baseTravelInfo && (
-                                        <span className="text-emerald-400 flex items-center gap-1 font-mono font-bold">
+                                        <span className="text-emerald-700 flex items-center gap-1 font-mono font-bold">
                                             <Clock size={10} /> {baseTravelInfo.days}일
-                                            <span className="text-slate-600">|</span>
-                                            <Coins size={10} className="text-amber-400" /> {baseTravelInfo.cost.toLocaleString()}골드
+                                            <span className="text-[#8d99ab]">|</span>
+                                            <Coins size={10} className="text-amber-700" /> {baseTravelInfo.cost.toLocaleString()}골드
                                         </span>
                                     )}
                                 </div>
                             </div>
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-400 shrink-0 ml-2">
+                        <span className="text-[10px] font-bold text-emerald-700 shrink-0 ml-2">
                             {isAtBase ? '기지 열기' : '이동'}
                         </span>
                     </button>
                 </div>
 
                 {/* 하단 닫기 */}
-                <div className="mt-3 pt-3 border-t border-slate-850">
+                <div className="mt-3 pt-3 border-t border-[#c3cdda]">
                     <button
                         onClick={onClose}
-                        className="w-full py-2 bg-[#0c1324] hover:bg-slate-850 border border-white/10 text-slate-300 font-bold text-xs rounded-xl transition-all active:scale-95 text-center"
+                        className="w-full py-2 bg-white hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] font-bold text-xs rounded-xl transition-all active:scale-95 text-center"
                     >
                         닫기
                     </button>

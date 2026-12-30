@@ -7,6 +7,9 @@ import StatsModal from '../components/StatsModal';
 import EquipmentModal from '../components/EquipmentModal';
 import SkillBook from '../components/SkillBook';
 import CompanionModal from '../components/CompanionModal';
+import CharacterSheet from '../components/CharacterSheet';
+import { GAME_PANEL, GameTitleBar } from '../components/common/gameWindow';
+import { User } from 'lucide-react';
 import { CompanionStatusModal } from '../components/CompanionStatusModal';
 import type { GamePanel } from '../components/common/gameWindow';
 import { INITIAL_CHARACTER } from '../constants';
@@ -32,6 +35,13 @@ const mates = ['아린', '카일'].map((name, i) => ({
     combatStyle: CombatStyle.SWORDSMAN, unlockedCombatStyles: [CombatStyle.SWORDSMAN, CombatStyle.ARCHER]
 }));
 
+const windows = (import.meta as any).glob('../components/*.tsx') as Record<string, () => Promise<any>>;
+const winName = new URLSearchParams(window.location.search).get('name') || '';
+const Win = React.lazy(async () => {
+    const mod = await windows[`../components/${winName}.tsx`]();
+    return { default: mod[winName] || mod.default };
+});
+
 const BagTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag, statPoints: 7, equipment: { weapon: bag[0], body: bag[1], accessory: bag[2] }, companions: mates }) as Character);
     const [view, setView] = useState<GamePanel>(() => (new URLSearchParams(window.location.search).get('view') as GamePanel) || 'inventory');
@@ -39,6 +49,19 @@ const BagTester: React.FC = () => {
     const [detail, setDetail] = useState<any>(null);
     return (
         <div className="w-screen h-screen bg-[#070b16]">
+            {(view as string) === 'sheet' && (
+                <div className={`w-full sm:max-w-3xl h-[92vh] flex flex-col overflow-hidden pointer-events-auto ${GAME_PANEL}`}>
+                    <GameTitleBar title="캐릭터 정보" icon={<User size={15} />} onClose={noop} />
+                    <div className="flex-1 overflow-hidden rounded-b-lg bg-[#f7f8fa]">
+                        <CharacterSheet {...({ character, onOpenSkillBook: noop, onIncreaseStat: noop, onUseItem: noop, onUnequipItem: noop, onSellItem: noop, onUpdateCharacter: setCharacter } as any)} />
+                    </div>
+                </div>
+            )}
+            {(view as string) === 'win' && (
+                <React.Suspense fallback={null}>
+                    <Win {...({ character, isOpen: true, onClose: noop, onCancel: noop, onConfirm: noop, onUpdateCharacter: setCharacter, title: '확인', message: '이 창의 모양을 확인합니다.', quests: [], mails: [], messages: [], inventory: character.inventory } as any)} />
+                </React.Suspense>
+            )}
             {view === 'stats' && <StatsModal character={character} onClose={noop} onIncreaseStat={noop} onChangeModal={setView} />}
             {view === 'equip' && <EquipmentModal character={character} onClose={noop} onUnequipItem={noop} onChangeModal={setView} />}
             {view === 'companion' && <CompanionModal character={character} onClose={noop} onChangeModal={setView} {...({ onSelectCompanion: (c: any) => setDetail(typeof c === 'number' ? character.companions[c] : c), onZoom: noop, onDismissCompanion: noop } as any)} {...({ companions: character.companions, inactiveCompanions: [] } as any)} />}

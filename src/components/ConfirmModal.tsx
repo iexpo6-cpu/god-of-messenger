@@ -17,31 +17,31 @@ const ConfirmModal: React.FC<Props> = ({ isOpen, title, message, onConfirm, onCl
 
   const isSell = type === 'sell';
   const theme = isSell 
-    ? { color: 'text-blue-400', border: 'border-blue-600', bg: 'bg-blue-950/50', icon: DollarSign }
-    : { color: 'text-red-400', border: 'border-red-600', bg: 'bg-red-950/50', icon: Trash2 };
+    ? { color: 'text-blue-700', border: 'border-blue-600', bg: 'bg-blue-100', icon: DollarSign }
+    : { color: 'text-red-700', border: 'border-red-600', bg: 'bg-red-100', icon: Trash2 };
 
   const Icon = theme.icon;
 
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
-      <div className={`bg-[#0c1324] border w-full max-w-sm rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden ${theme.border}`}>
-        <div className={`p-4 border-b flex justify-between items-center ${theme.bg}`}>
+      <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]  w-full max-w-sm rounded-xl  overflow-hidden`}>
+        <div className={`bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4  flex justify-between items-center`}>
           <h3 className={`font-bold flex items-center ${theme.color}`}>
             <Icon size={18} className="mr-2"/> {title}
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
             <X size={20} />
           </button>
         </div>
 
         <div className="p-6 text-center">
           <AlertTriangle size={48} className={`mx-auto mb-4 ${theme.color}`} />
-          <p className="text-slate-200 text-sm leading-relaxed">{message}</p>
+          <p className="text-[#2b3648] text-sm leading-relaxed">{message}</p>
         </div>
 
-        <div className="p-4 border-t flex gap-3 bg-[#070b16]/20">
+        <div className="p-4 border-t flex gap-3 bg-[#eef1f6]">
           {!isAlert && (
-            <button onClick={onClose} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-lg font-bold transition-colors">취소</button>
+            <button onClick={onClose} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold transition-colors">취소</button>
           )}
           <button 
             onClick={() => { onConfirm(); onClose(); }} 

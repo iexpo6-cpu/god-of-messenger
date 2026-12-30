@@ -1,4 +1,6 @@
 
+import { User as SheetIcon } from 'lucide-react';
+import { GAME_PANEL, GameTitleBar } from './components/common/gameWindow';
 import { gameConfirm } from './services/gameDialog';
 import { setDashUnlocked, setBlinkUnlocked, setMoveFxColor } from './services/canvasDash';
 import { getMoveSkillColor } from './services/bg3ElementCombos';
@@ -5041,15 +5043,9 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
             <div className="flex flex-1 overflow-hidden relative">
                 {sceneType !== 'combat' && (
                     <div className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-200 ${isMobileMenuOpen ? 'visible opacity-100 bg-black/75 backdrop-blur-sm' : 'invisible opacity-0 pointer-events-none'}`} onClick={() => setIsMobileMenuOpen(false)}>
-                        <div className={`w-full sm:max-w-3xl h-[92vh] sm:h-[88vh] flex flex-col relative bg-[#070b16] border border-amber-200/25 rounded-t-3xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden transition-transform duration-200 ${isMobileMenuOpen ? 'translate-y-0 sm:scale-100' : 'translate-y-6 sm:scale-95'}`} onClick={(e) => e.stopPropagation()}>
-                            <button 
-                                onClick={() => setIsMobileMenuOpen(false)} 
-                                className="absolute top-2.5 right-2.5 text-slate-200 hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full z-[110] shadow-2xl border border-white/15 hover:border-amber-300/60 active:scale-95 cursor-pointer backdrop-blur"
-                                title="캐릭터 시트 닫기"
-                            >
-                                <X size={18} />
-                            </button>
-                            <div className="flex-1 overflow-hidden">
+                        <div className={`w-full sm:max-w-3xl h-[92vh] sm:h-[88vh] flex flex-col relative overflow-hidden transition-transform duration-200 ${GAME_PANEL} ${isMobileMenuOpen ? 'translate-y-0 sm:scale-100' : 'translate-y-6 sm:scale-95'}`} onClick={(e) => e.stopPropagation()}>
+                            <GameTitleBar title="캐릭터 정보" icon={<SheetIcon size={15} />} onClose={() => setIsMobileMenuOpen(false)} />
+                            <div className="flex-1 overflow-hidden rounded-b-lg bg-[#f7f8fa]">
                                <CharacterSheet character={character} onOpenSkillBook={() => { setSkillBookTarget(null); setIsSkillBookOpen(true); }} onOpenWeaponMastery={() => { setWeaponMasteryTarget(null); setIsWeaponMasteryOpen(true); }} onOpenProfessionMastery={() => setIsProfessionMasteryOpen(true)} onIncreaseStat={handleIncreaseStat} onUseItem={(item, idx) => handleItemAction('use', item, idx as number)} onUnequipItem={handleUnequipItem} onSellItem={(item, idx, isAll) => {
                                          if (isAll) {
                                              executeBatchItemAction('sell', item, idx as number[]);

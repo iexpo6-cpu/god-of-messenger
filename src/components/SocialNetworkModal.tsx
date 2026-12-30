@@ -27,18 +27,18 @@ interface Props {
 }
 
 const RELATION_STYLE: Record<RelationType, { color: string, icon: any, bg: string, label: string }> = {
-    [RelationType.ALLY]: { color: 'text-slate-400', icon: User, bg: 'bg-[#0c1324]', label: '동료' },
-    [RelationType.FRIEND]: { color: 'text-blue-400', icon: Smile, bg: 'bg-blue-900/20', label: '친구' },
-    [RelationType.BEST_FRIEND]: { color: 'text-cyan-400', icon: Sparkles, bg: 'bg-cyan-900/30', label: '절친' },
-    [RelationType.RIVAL]: { color: 'text-amber-500', icon: Sword, bg: 'bg-amber-900/20', label: '라이벌' },
-    [RelationType.CONFLICT]: { color: 'text-red-400', icon: AlertTriangle, bg: 'bg-red-950/30', label: '갈등' },
-    [RelationType.ENEMY]: { color: 'text-red-600', icon: Skull, bg: 'bg-red-950/50', label: '원수' },
-    [RelationType.FLIRT]: { color: 'text-purple-400', icon: Heart, bg: 'bg-purple-900/20', label: '썸' },
-    [RelationType.LOVER]: { color: 'text-pink-400', icon: Heart, bg: 'bg-pink-900/20', label: '연인' },
-    [RelationType.SPOUSE]: { color: 'text-rose-500', icon: Heart, bg: 'bg-rose-900/30', label: '배우자' },
-    [RelationType.SWORN_SIBLING]: { color: 'text-indigo-400', icon: Handshake, bg: 'bg-indigo-900/30', label: '의형제/의자매' },
-    [RelationType.SIBLING]: { color: 'text-emerald-400', icon: Users, bg: 'bg-emerald-900/30', label: '형제자매' },
-    [RelationType.PAST_CONNECTION]: { color: 'text-purple-400', icon: History, bg: 'bg-purple-900/20', label: '과거 인연' },
+    [RelationType.ALLY]: { color: 'text-[#5b6a82]', icon: User, bg: 'bg-white', label: '동료' },
+    [RelationType.FRIEND]: { color: 'text-blue-700', icon: Smile, bg: 'bg-blue-100', label: '친구' },
+    [RelationType.BEST_FRIEND]: { color: 'text-cyan-700', icon: Sparkles, bg: 'bg-cyan-100', label: '절친' },
+    [RelationType.RIVAL]: { color: 'text-amber-700', icon: Sword, bg: 'bg-amber-100', label: '라이벌' },
+    [RelationType.CONFLICT]: { color: 'text-red-700', icon: AlertTriangle, bg: 'bg-red-100', label: '갈등' },
+    [RelationType.ENEMY]: { color: 'text-red-600', icon: Skull, bg: 'bg-red-100', label: '원수' },
+    [RelationType.FLIRT]: { color: 'text-purple-700', icon: Heart, bg: 'bg-purple-100', label: '썸' },
+    [RelationType.LOVER]: { color: 'text-pink-700', icon: Heart, bg: 'bg-pink-100', label: '연인' },
+    [RelationType.SPOUSE]: { color: 'text-rose-700', icon: Heart, bg: 'bg-rose-100', label: '배우자' },
+    [RelationType.SWORN_SIBLING]: { color: 'text-indigo-700', icon: Handshake, bg: 'bg-indigo-100', label: '의형제/의자매' },
+    [RelationType.SIBLING]: { color: 'text-emerald-700', icon: Users, bg: 'bg-emerald-100', label: '형제자매' },
+    [RelationType.PAST_CONNECTION]: { color: 'text-purple-700', icon: History, bg: 'bg-purple-100', label: '과거 인연' },
 };
 
 type ListType = 'all' | 'companions' | 'npcs' | 'past' | 'purged';
@@ -478,22 +478,22 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         const relType = getPlayerRelationType(c);
         if (relType === RelationType.SPOUSE) {
             const effect = yearsKnown >= 20 ? '공격력 +20%' : '공격력 +15%';
-            bestRel = { label: '배우자의 가호', effect, color: 'text-rose-400', priority: 3 };
+            bestRel = { label: '배우자의 가호', effect, color: 'text-rose-700', priority: 3 };
         } else if (relType === RelationType.LOVER) {
-            bestRel = { label: '연인의 응원', effect: '공격력 +10%', color: 'text-pink-400', priority: 2 };
+            bestRel = { label: '연인의 응원', effect: '공격력 +10%', color: 'text-pink-700', priority: 2 };
         } else if (relType === RelationType.SIBLING) {
             const aff = c.affection !== undefined ? c.affection : 75;
             if (aff <= 30) {
-                bestRel = { label: '형제자매 (소원함)', effect: '버프 비활성화', color: 'text-slate-400', priority: 1 };
+                bestRel = { label: '형제자매 (소원함)', effect: '버프 비활성화', color: 'text-[#5b6a82]', priority: 1 };
             } else {
                 const isHalf = isHalfSibling(character, c, character);
-                bestRel = { label: isHalf ? '이복/이부 형제 시너지' : '친형제자매 시너지', effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-400', priority: 2 };
+                bestRel = { label: isHalf ? '이복/이부 형제 시너지' : '친형제자매 시너지', effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-700', priority: 2 };
             }
         } else if (relType === RelationType.BEST_FRIEND && yearsKnown >= 10) {
             const effect = yearsKnown >= 20 ? '공격력 +10%' : '공격력 +5%';
-            bestRel = { label: '절친의 우정', effect, color: 'text-cyan-400', priority: 1 };
+            bestRel = { label: '절친의 우정', effect, color: 'text-cyan-700', priority: 1 };
         } else if (c.respect && c.respect >= 70) {
-            bestRel = { label: '라이벌의 존중', effect: '공격력 +5%', color: 'text-amber-400', priority: 1 };
+            bestRel = { label: '라이벌의 존중', effect: '공격력 +5%', color: 'text-amber-700', priority: 1 };
         }
         
         // 2. Check relationship with other active companions
@@ -507,22 +507,22 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 
                 if (rel.type === RelationType.SPOUSE && 3 >= bestRel.priority) {
                     const effect = relYearsKnown >= 20 ? '공격력 +20%' : '공격력 +15%';
-                    bestRel = { label: `배우자(${c2.name})의 가호`, effect, color: 'text-rose-400', priority: 3 };
+                    bestRel = { label: `배우자(${c2.name})의 가호`, effect, color: 'text-rose-700', priority: 3 };
                 } else if (rel.type === RelationType.LOVER && 2 >= bestRel.priority) {
-                    bestRel = { label: `연인(${c2.name})의 응원`, effect: '공격력 +10%', color: 'text-pink-400', priority: 2 };
+                    bestRel = { label: `연인(${c2.name})의 응원`, effect: '공격력 +10%', color: 'text-pink-700', priority: 2 };
                 } else if (rel.type === RelationType.SIBLING && 2 >= bestRel.priority) {
                     const aff = rel.affection !== undefined ? rel.affection : 75;
                     if (aff > 30) {
                         const isHalf = rel.isHalf || isHalfSibling(c, c2, character);
-                        bestRel = { label: isHalf ? `형제(${c2.name}) 시너지` : `친형제(${c2.name}) 시너지`, effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-400', priority: 2 };
+                        bestRel = { label: isHalf ? `형제(${c2.name}) 시너지` : `친형제(${c2.name}) 시너지`, effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-700', priority: 2 };
                     }
                 } else if (rel.type === RelationType.BEST_FRIEND && relYearsKnown >= 10 && 1 >= bestRel.priority) {
                     const effect = relYearsKnown >= 20 ? '공격력 +10%' : '공격력 +5%';
-                    bestRel = { label: `절친(${c2.name})의 우정`, effect, color: 'text-cyan-400', priority: 1 };
+                    bestRel = { label: `절친(${c2.name})의 우정`, effect, color: 'text-cyan-700', priority: 1 };
                 }
             } else if (areSiblings(c, c2, character) && 2 >= bestRel.priority) {
                 const isHalf = isHalfSibling(c, c2, character);
-                bestRel = { label: isHalf ? `형제(${c2.name}) 시너지` : `친형제(${c2.name}) 시너지`, effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-400', priority: 2 };
+                bestRel = { label: isHalf ? `형제(${c2.name}) 시너지` : `친형제(${c2.name}) 시너지`, effect: isHalf ? '모든 능력치 +2.5%' : '모든 능력치 +6%', color: 'text-emerald-700', priority: 2 };
             }
         });
         
@@ -757,51 +757,51 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
             <button
                 key={n.id}
                 onClick={() => { setSelectedId(n.id); setShowMobileList(false); }}
-                className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === n.id ? 'bg-indigo-900/40 border-indigo-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'} ${relType === RelationType.ENEMY ? 'border-red-900/50' : ''} ${n.isPurged ? 'grayscale opacity-60' : ''}`}
+                className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === n.id ? 'bg-indigo-100 border-indigo-500 shadow-lg' : 'bg-white border border-[#c3cdda] hover:border-[#c3cdda]'} ${relType === RelationType.ENEMY ? 'border-red-300' : ''} ${n.isPurged ? 'grayscale opacity-60' : ''}`}
             >
-                <div className={`w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center shrink-0 overflow-hidden ${n.isPurged ? 'bg-[#070b16]' : ''}`}>
+                <div className={`w-10 h-10 rounded-full bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center shrink-0 overflow-hidden ${n.isPurged ? 'bg-[#eef1f6]' : ''}`}>
                     {n.visualUrl ? (
                         <img src={n.visualUrl} alt={n.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
-                        <Icon size={18} className={n.isPurged ? 'text-slate-600' : style.color} />
+                        <Icon size={18} className={n.isPurged ? 'text-[#8d99ab]' : style.color} />
                     )}
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`font-bold text-sm truncate ${n.isPurged ? 'text-slate-500' : style.color}`}>{n.name}</span>
+                        <span className={`font-bold text-sm truncate ${n.isPurged ? 'text-[#6b7a90]' : style.color}`}>{n.name}</span>
                         {getPersonAgeText(n) && (
-                            <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.5 rounded-md shrink-0">
+                            <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md shrink-0">
                                 {getPersonAgeText(n)}
                             </span>
                         )}
                     </div>
-                    <div className="text-[9px] text-slate-500 truncate">{n.isPurged ? `고인 (${n.purgedReason})` : isPast ? '과거의 인연' : n.originName || '기타 인물'}</div>
+                    <div className="text-[9px] text-[#6b7a90] truncate">{n.isPurged ? `고인 (${n.purgedReason})` : isPast ? '과거의 인연' : n.originName || '기타 인물'}</div>
                     {isCompanion && loc && !n.isPurged && (() => {
                         const isActive = (character.companions || []).some(c => c.id === n.id);
                         const isDispatched = character.base?.dispatched?.some(d => d.companionId === n.id);
                         const statusText = isActive ? '' : (isDispatched ? ' (파견)' : ' (대기)');
                         return (
-                            <div className="flex items-center gap-1 text-[9px] text-emerald-400 font-medium truncate mt-0.5">
-                                <MapPin size={9} className="shrink-0 text-emerald-400" />
+                            <div className="flex items-center gap-1 text-[9px] text-emerald-700 font-medium truncate mt-0.5">
+                                <MapPin size={9} className="shrink-0 text-emerald-700" />
                                 <span className="truncate">{loc.nation} {loc.city}{statusText}</span>
                             </div>
                         );
                     })()}
                     {!isCompanion && pendingAppt && !n.isPurged && (
-                        <div className="flex items-center gap-1 text-[9px] text-indigo-400 font-medium truncate mt-0.5">
-                            <Calendar size={9} className="shrink-0 text-indigo-400" />
+                        <div className="flex items-center gap-1 text-[9px] text-indigo-700 font-medium truncate mt-0.5">
+                            <Calendar size={9} className="shrink-0 text-indigo-700" />
                             <span className="truncate">약속 장소: {pendingAppt.location.nation} {pendingAppt.location.city}</span>
                         </div>
                     )}
                 </div>
                 <div className="text-right shrink-0">
                     {!n.isPurged && (
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-pink-400">
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-pink-700">
                             <Heart size={10} className="fill-current"/> {n.affection}
                         </div>
                     )}
-                    {n.isRival && !n.isPurged && <div className="text-[8px] bg-red-900/50 text-red-400 px-1 rounded border border-red-800 font-bold mt-1">라이벌</div>}
-                    {n.isPurged && <div className="text-[8px] bg-[#16203a] text-slate-500 px-1 rounded border border-amber-200/15 font-bold mt-1">고인</div>}
+                    {n.isRival && !n.isPurged && <div className="text-[8px] bg-red-100 text-red-700 px-1 rounded border border-red-300 font-bold mt-1">라이벌</div>}
+                    {n.isPurged && <div className="text-[8px] bg-[#e3e8ef] text-[#6b7a90] px-1 rounded border border-[#c3cdda] font-bold mt-1">고인</div>}
                 </div>
             </button>
         );
@@ -811,34 +811,34 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
         const tier = target.classTier || ClassTier.NONE;
         if (tier === ClassTier.FINAL) {
             return (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-amber-950/80 text-amber-300 border border-amber-500/50 font-bold flex items-center gap-1 shadow-sm shrink-0">
-                    <Sparkles size={9} className="text-amber-400" /> 파이널 클래스 ({target.finalClassName || '각성'})
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-amber-100 text-amber-700 border border-amber-400 font-bold flex items-center gap-1 shadow-sm shrink-0">
+                    <Sparkles size={9} className="text-amber-700" /> 파이널 클래스 ({target.finalClassName || '각성'})
                 </span>
             );
         }
         if (tier === ClassTier.LAST) {
             return (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-red-950/80 text-red-300 border border-red-800/60 font-bold flex items-center gap-1 shrink-0">
-                    <Shield size={9} className="text-red-400" /> 라스트 클래스 ({target.lastClassName || '각성'})
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-red-100 text-red-700 border border-red-300 font-bold flex items-center gap-1 shrink-0">
+                    <Shield size={9} className="text-red-700" /> 라스트 클래스 ({target.lastClassName || '각성'})
                 </span>
             );
         }
         if (tier === ClassTier.SECOND) {
             return (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-purple-950/80 text-purple-300 border border-purple-800/60 font-bold flex items-center gap-1 shrink-0">
-                    <Zap size={9} className="text-purple-400" /> 세컨드 클래스 ({target.secondClassName || '각성'})
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-purple-100 text-purple-700 border border-purple-300 font-bold flex items-center gap-1 shrink-0">
+                    <Zap size={9} className="text-purple-700" /> 세컨드 클래스 ({target.secondClassName || '각성'})
                 </span>
             );
         }
         if (tier === ClassTier.FIRST) {
             return (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-blue-950/80 text-blue-300 border border-blue-800/60 font-bold flex items-center gap-1 shrink-0">
-                    <Sword size={9} className="text-blue-400" /> 퍼스트 클래스 ({target.firstClassName || '발현'})
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-blue-100 text-blue-700 border border-blue-300 font-bold flex items-center gap-1 shrink-0">
+                    <Sword size={9} className="text-blue-700" /> 퍼스트 클래스 ({target.firstClassName || '발현'})
                 </span>
             );
         }
         return (
-            <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#16203a]/80 text-slate-400 border border-amber-200/15 font-medium shrink-0">
+            <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda] font-medium shrink-0">
                 미해방
             </span>
         );
@@ -851,32 +851,32 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
             <button
                 key={c.id}
                 onClick={() => { setSelectedId(c.id); setShowMobileList(false); }}
-                className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === c.id ? 'bg-amber-900/40 border-amber-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
+                className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === c.id ? 'bg-amber-100 border-amber-500 shadow-lg' : 'bg-white border border-[#c3cdda] hover:border-[#c3cdda]'}`}
             >
-                <div className="w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center shrink-0 relative overflow-hidden">
+                <div className="w-10 h-10 rounded-full bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center shrink-0 relative overflow-hidden">
                     {c.visualUrl ? (
                         <img src={c.visualUrl} alt={c.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
                         <span className="text-lg">👤</span>
                     )}
-                    {c.isLover && <Heart size={10} className="absolute -top-1 -right-1 text-pink-500 fill-pink-500" />}
+                    {c.isLover && <Heart size={10} className="absolute -top-1 -right-1 text-pink-700 fill-pink-500" />}
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-sm text-slate-200 truncate">{c.name}</span>
+                        <span className="font-bold text-sm text-[#2b3648] truncate">{c.name}</span>
                         {c.isCustom && (
-                            <span className="text-[9px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 px-1.5 py-0.5 rounded shadow-sm shrink-0">
+                            <span className="text-[9px] font-bold text-amber-700 bg-amber-100 border border-amber-400 px-1.5 py-0.5 rounded shadow-sm shrink-0">
                                 ⭐ 커스텀
                             </span>
                         )}
                         {getPersonAgeText(c) && (
-                            <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.5 rounded-md shrink-0">
+                            <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md shrink-0">
                                 {getPersonAgeText(c)}
                             </span>
                         )}
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                        <div className="text-[10px] text-slate-400 truncate">{getSanitizedJob(c)}</div>
+                        <div className="text-[10px] text-[#5b6a82] truncate">{getSanitizedJob(c)}</div>
                         {getClassTierBadge(c)}
                         {getBondBuffLabel(c) && (
                             <div className={`text-[9px] font-bold ${getBondBuffLabel(c)?.color} flex items-center gap-0.5 animate-pulse`}>
@@ -886,7 +886,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                     </div>
                 </div>
                 <div className="text-right shrink-0">
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-pink-400">
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-pink-700">
                         <Heart size={10} className="fill-current"/> {c.affection}
                     </div>
                     <div className={`text-[8px] font-bold ${style.color} uppercase`}>{style.label}</div>
@@ -926,22 +926,22 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
             {/* 인연(유대) 스킬 시스템 & 해금 조건 안내 팝업 모달 */}
             {isBondGuideModalOpen && (
                 <div className="fixed inset-0 z-[230] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                    <div className="bg-[#0c1324] border border-pink-500/50 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-[0_0_40px_rgba(236,72,153,0.3)]">
-                        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-pink-950/50 via-purple-950/40 to-[#0c1324] shrink-0">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col ">
+                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5   flex items-center justify-between     shrink-0">
                             <div className="flex items-center gap-2.5">
-                                <div className="p-2 bg-pink-500/20 border border-pink-500/40 rounded-xl">
-                                    <Sparkles className="text-pink-400" size={20} />
+                                <div className="p-2 bg-pink-100 border border-pink-400 rounded-xl">
+                                    <Sparkles className="text-pink-700" size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                                    <h3 className="text-base sm:text-lg font-black text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2">
                                         인연(유대) 스킬 시스템 및 해금 조건
                                     </h3>
-                                    <p className="text-[11px] text-pink-300/80">영혼과 유대가 결합된 융합 무공 및 연계 마법의 발동 규칙</p>
+                                    <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">영혼과 유대가 결합된 융합 무공 및 연계 마법의 발동 규칙</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setIsBondGuideModalOpen(false)}
-                                className="p-1.5 hover:bg-[#16203a] rounded-full text-slate-400 hover:text-white transition-colors"
+                                className="p-1.5 hover:bg-[#e3e8ef] rounded-full text-[#5b6a82] hover:text-[#2b3648] transition-colors"
                             >
                                 <X size={20} />
                             </button>
@@ -949,54 +949,54 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                         <div className="p-4 sm:p-6 overflow-y-auto space-y-4 custom-scrollbar text-xs">
                             {/* 1. 관계 조건 */}
-                            <div className="p-3.5 bg-[#070b16]/70 border border-pink-900/40 rounded-xl space-y-2">
-                                <div className="font-bold text-pink-300 flex items-center gap-1.5 text-sm">
-                                    <Heart size={15} className="text-pink-400" /> 1. 인연 및 관계 조건 (택 1 충족 시 해금)
+                            <div className="p-3.5 bg-[#eef1f6] border border-pink-300 rounded-xl space-y-2">
+                                <div className="font-bold text-pink-700 flex items-center gap-1.5 text-sm">
+                                    <Heart size={15} className="text-pink-700" /> 1. 인연 및 관계 조건 (택 1 충족 시 해금)
                                 </div>
-                                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-2 list-disc list-inside">
-                                    <li><strong className="text-pink-300">플레이어 ↔ 동료:</strong> <span className="text-rose-300 font-bold">배우자</span> (즉시) 또는 <span className="text-pink-300 font-bold">연인 (1년/12개월 이상 교제)</span> (또는 호감도 90 이상 & 함께한 기간 10년 이상)</li>
-                                    <li><strong className="text-purple-300">동료 ↔ 동료:</strong> 동료 간 <span className="text-rose-300 font-bold">배우자</span> (즉시) 또는 <span className="text-pink-300 font-bold">연인 (1년/12개월 이상 교제)</span></li>
-                                    <li><strong className="text-purple-300">동료 ↔ 동료 (세월의 유대):</strong> 연인이 아닌 경우 파티에서 함께한 기간 <strong className="text-emerald-400 font-bold">10년 이상</strong> 충족 시 해금</li>
+                                <ul className="space-y-1.5 text-[11px] text-[#3d4b61] pl-2 list-disc list-inside">
+                                    <li><strong className="text-pink-700">플레이어 ↔ 동료:</strong> <span className="text-rose-700 font-bold">배우자</span> (즉시) 또는 <span className="text-pink-700 font-bold">연인 (1년/12개월 이상 교제)</span> (또는 호감도 90 이상 & 함께한 기간 10년 이상)</li>
+                                    <li><strong className="text-purple-700">동료 ↔ 동료:</strong> 동료 간 <span className="text-rose-700 font-bold">배우자</span> (즉시) 또는 <span className="text-pink-700 font-bold">연인 (1년/12개월 이상 교제)</span></li>
+                                    <li><strong className="text-purple-700">동료 ↔ 동료 (세월의 유대):</strong> 연인이 아닌 경우 파티에서 함께한 기간 <strong className="text-emerald-700 font-bold">10년 이상</strong> 충족 시 해금</li>
                                 </ul>
                             </div>
 
                             {/* 2. 스킬 융합 조건 */}
-                            <div className="p-3.5 bg-[#070b16]/70 border border-amber-900/40 rounded-xl space-y-2">
-                                <div className="font-bold text-amber-300 flex items-center gap-1.5 text-sm">
-                                    <Sword size={15} className="text-amber-400" /> 2. 기술 융합 조건
+                            <div className="p-3.5 bg-[#eef1f6] border border-amber-300 rounded-xl space-y-2">
+                                <div className="font-bold text-amber-700 flex items-center gap-1.5 text-sm">
+                                    <Sword size={15} className="text-amber-700" /> 2. 기술 융합 조건
                                 </div>
-                                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-2 list-disc list-inside">
-                                    <li>융합할 두 대상의 스킬이 모두 <strong className="text-amber-300 font-black">레벨 10 (Lv.10) 이상</strong>이어야 합니다.</li>
-                                    <li>패시브, 단순 버프/디버프를 제외한 <strong className="text-indigo-300 font-bold">액티브 공격 및 전투 기술</strong>만 융합 가능합니다.</li>
-                                    <li>슬롯 제한: 연인은 대상당 <strong className="text-white">1개</strong>, 배우자는 대상당 최대 <strong className="text-pink-300 font-bold">2개</strong>까지 창작 가능합니다.</li>
+                                <ul className="space-y-1.5 text-[11px] text-[#3d4b61] pl-2 list-disc list-inside">
+                                    <li>융합할 두 대상의 스킬이 모두 <strong className="text-amber-700 font-black">레벨 10 (Lv.10) 이상</strong>이어야 합니다.</li>
+                                    <li>패시브, 단순 버프/디버프를 제외한 <strong className="text-indigo-700 font-bold">액티브 공격 및 전투 기술</strong>만 융합 가능합니다.</li>
+                                    <li>슬롯 제한: 연인은 대상당 <strong className="text-[#2b3648]">1개</strong>, 배우자는 대상당 최대 <strong className="text-pink-700 font-bold">2개</strong>까지 창작 가능합니다.</li>
                                 </ul>
                             </div>
 
                             {/* 3. 위력 및 특성 공식 */}
-                            <div className="p-3.5 bg-[#070b16]/70 border border-purple-900/40 rounded-xl space-y-2">
-                                <div className="font-bold text-purple-300 flex items-center gap-1.5 text-sm">
-                                    <Zap size={15} className="text-purple-400" /> 3. 위력 및 특성 공식
+                            <div className="p-3.5 bg-[#eef1f6] border border-purple-300 rounded-xl space-y-2">
+                                <div className="font-bold text-purple-700 flex items-center gap-1.5 text-sm">
+                                    <Zap size={15} className="text-purple-700" /> 3. 위력 및 특성 공식
                                 </div>
-                                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-2 list-disc list-inside">
-                                    <li>융합 위력: (기술 1 위력% + 기술 2 위력%) × <strong className="text-purple-300 font-black">1.5배 (150%)</strong>의 위력 계수</li>
+                                <ul className="space-y-1.5 text-[11px] text-[#3d4b61] pl-2 list-disc list-inside">
+                                    <li>융합 위력: (기술 1 위력% + 기술 2 위력%) × <strong className="text-purple-700 font-black">1.5배 (150%)</strong>의 위력 계수</li>
                                     <li>소모 MP: 두 기술의 소모 MP 합산</li>
                                     <li>공격 범위: 조합된 두 기술이 모두 광역기(AOE)일 경우 광역으로 시전</li>
                                 </ul>
                             </div>
 
                             {/* 4. 자동 소멸 및 데이터 무결성 규칙 */}
-                            <div className="p-3.5 bg-[#070b16]/70 border border-red-900/40 rounded-xl space-y-2">
-                                <div className="font-bold text-red-300 flex items-center gap-1.5 text-sm">
-                                    <HeartCrack size={15} className="text-red-400" /> 4. 관계 단절 시 자동 소멸 규칙
+                            <div className="p-3.5 bg-[#eef1f6] border border-red-300 rounded-xl space-y-2">
+                                <div className="font-bold text-red-700 flex items-center gap-1.5 text-sm">
+                                    <HeartCrack size={15} className="text-red-700" /> 4. 관계 단절 시 자동 소멸 규칙
                                 </div>
-                                <p className="text-[11px] text-slate-300 leading-relaxed pl-1">
+                                <p className="text-[11px] text-[#3d4b61] leading-relaxed pl-1">
                                     인연 스킬은 두 인물의 영혼과 유대로 유지되는 기술입니다. <br/>
-                                    만약 <strong className="text-red-400">연인/배우자 관계가 해소(이별/해방)되거나 인연이 단절될 경우</strong>, 해당 대상과의 인연 스킬은 데이터 무결성을 위해 <strong className="text-amber-300 font-bold">시스템에 의해 자동으로 안전하게 삭제</strong>됩니다.
+                                    만약 <strong className="text-red-700">연인/배우자 관계가 해소(이별/해방)되거나 인연이 단절될 경우</strong>, 해당 대상과의 인연 스킬은 데이터 무결성을 위해 <strong className="text-amber-700 font-bold">시스템에 의해 자동으로 안전하게 삭제</strong>됩니다.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="p-4 border-t border-white/10 bg-[#070b16] flex justify-end">
+                        <div className="p-4 border-t border-[#c3cdda] bg-[#eef1f6] flex justify-end">
                             <button
                                 onClick={() => setIsBondGuideModalOpen(false)}
                                 className="px-5 py-2 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg"
@@ -1033,70 +1033,70 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                 />
             )}
 
-            <div className="bg-[#0c1324] border border-indigo-500/30 w-full max-w-5xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
-                <div className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 gap-2">
+            <div className="bg-white border border-indigo-400 w-full max-w-5xl h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 sm:p-6 border-b border-[#c3cdda] bg-gradient-to-b from-amber-500/[.08] via-white to-[#eef1f6] flex justify-between items-center shrink-0 gap-2">
                     <div className="flex items-center">
-                        <div className="p-2 bg-indigo-900/20 rounded-lg border border-indigo-500/30 mr-3">
-                            <Users2 size={24} className="text-indigo-400" />
+                        <div className="p-2 bg-indigo-100 rounded-lg border border-indigo-400 mr-3">
+                            <Users2 size={24} className="text-indigo-700" />
                         </div>
                         <div>
-                            <h2 className="text-lg md:text-xl font-bold text-white font-cinzel whitespace-nowrap">인물 관계망</h2>
-                            <p className="text-[10px] md:text-xs text-slate-500 hidden sm:block">대원들 및 교류 중인 인물들의 관계를 확인하십시오.</p>
+                            <h2 className="text-lg md:text-xl font-bold text-[#2b3648] font-cinzel whitespace-nowrap">인물 관계망</h2>
+                            <p className="text-[10px] md:text-xs text-[#6b7a90] hidden sm:block">대원들 및 교류 중인 인물들의 관계를 확인하십시오.</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setIsBondGuideModalOpen(true)}
-                            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-pink-950 via-purple-950 to-pink-950 hover:from-pink-900 hover:to-purple-900 border border-pink-500/60 text-pink-200 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition-all"
+                            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-pink-50 via-purple-50 to-pink-50 hover:from-pink-50 hover:to-purple-50 border border-pink-400 text-pink-700 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition-all"
                             title="인연(유대) 스킬 생성 조건 및 시스템 가이드"
                         >
-                            <Sparkles size={14} className="text-pink-400" />
+                            <Sparkles size={14} className="text-pink-700" />
                             <span className="hidden sm:inline">인연스킬 안내</span>
                         </button>
                         <button
                             onClick={() => setIsEternalRivalModalOpen(true)}
-                            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-red-950 via-red-900 to-red-950 hover:from-red-900 hover:to-red-800 border border-red-600/70 text-red-200 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition-all animate-pulse"
+                            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-red-50 via-red-50 to-red-50 hover:from-red-50 hover:to-red-800 border border-red-400 text-red-700 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition-all animate-pulse"
                             title="단 한 명의 영원의 라이벌 현황 및 결사대 조회"
                         >
-                            <Flame size={15} className="text-red-400" />
+                            <Flame size={15} className="text-red-700" />
                             <span className="hidden sm:inline">영원의 라이벌</span>
                         </button>
-                        <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
+                        <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors">
                             <X size={24} />
                         </button>
                     </div>
                 </div>
 
                 <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
-                    <div className={`w-full md:w-80 border-r border-white/10 p-2 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/30 flex-col flex-1 md:flex-none ${showMobileList ? 'flex' : 'hidden md:flex'}`}>
-                        <div className="flex flex-wrap gap-1 p-1 bg-[#0c1324] rounded-xl mb-4 border border-white/10">
+                    <div className={`w-full md:w-80 border-r border-[#c3cdda] p-2 md:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#eef1f6] flex-col flex-1 md:flex-none ${showMobileList ? 'flex' : 'hidden md:flex'}`}>
+                        <div className="flex flex-wrap gap-1 p-1 bg-white rounded-xl mb-4 border border-[#c3cdda]">
                             <button 
                                 onClick={() => { setListType('all'); }}
-                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'all' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'all' ? 'bg-indigo-600 text-white shadow-lg' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                             >
                                 전체
                             </button>
                             <button 
                                 onClick={() => { setListType('companions'); }}
-                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'companions' ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'companions' ? 'bg-amber-600 text-white shadow-lg' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                             >
                                 동료
                             </button>
                             <button 
                                 onClick={() => { setListType('npcs'); }}
-                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'npcs' ? 'bg-cyan-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'npcs' ? 'bg-cyan-600 text-white shadow-lg' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                             >
                                 현재
                             </button>
                             <button 
                                 onClick={() => { setListType('past'); }}
-                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'past' ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'past' ? 'bg-purple-600 text-white shadow-lg' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                             >
                                 과거
                             </button>
                             <button 
                                 onClick={() => { setListType('purged'); }}
-                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'purged' ? 'bg-red-900 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                                className={`flex-1 min-w-[60px] px-2 py-2 text-[10px] font-bold rounded-lg transition-all ${listType === 'purged' ? 'bg-red-100 text-[#2b3648] shadow-lg' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                             >
                                 고인
                             </button>
@@ -1108,18 +1108,18 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                             onChange={(e) => setNameQuery(e.target.value)}
                             placeholder="이름으로 찾기"
                             aria-label="이름으로 찾기"
-                            className="w-full mb-3 px-3 py-2 shrink-0 bg-[#070b16] border border-white/10 rounded-xl text-sm text-slate-200 placeholder:text-slate-600 outline-none focus:border-indigo-500"
+                            className="w-full mb-3 px-3 py-2 shrink-0 bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-sm text-[#2b3648] placeholder:text-[#8d99ab] outline-none focus:border-indigo-500"
                         />
 
                         {/* 정렬 셀렉터 */}
-                        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 mb-3 bg-[#0c1324]/90 rounded-xl border border-white/10 text-xs">
-                            <span className="text-slate-400 font-bold flex items-center gap-1 text-[11px] shrink-0">
-                                <ArrowUpDown size={12} className="text-indigo-400" /> 정렬:
+                        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 mb-3 bg-white rounded-xl border border-[#c3cdda] text-xs">
+                            <span className="text-[#5b6a82] font-bold flex items-center gap-1 text-[11px] shrink-0">
+                                <ArrowUpDown size={12} className="text-indigo-700" /> 정렬:
                             </span>
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                className="bg-[#070b16] border border-amber-200/15 text-slate-200 text-[11px] rounded-lg px-2 py-1 outline-none focus:border-indigo-500 cursor-pointer font-medium w-full max-w-[170px]"
+                                className="bg-[#eef1f6] border border-[#c3cdda] text-[#2b3648] text-[11px] rounded-lg px-2 py-1 outline-none focus:border-indigo-500 cursor-pointer font-medium w-full max-w-[170px]"
                             >
                                 <option value="default">기본 순</option>
                                 <option value="custom_first">⭐ 커스텀 동료 우선</option>
@@ -1141,22 +1141,22 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     title: string,
                                     count: number,
                                     sectionKey: 'companions' | 'activeNpcs' | 'pastNpcs' | 'purgedNpcs',
-                                    colorClass: string = 'text-slate-300'
+                                    colorClass: string = 'text-[#3d4b61]'
                                 ) => {
                                     const isCollapsed = !nameQuery.trim() && !!collapsedSections[sectionKey];
                                     return (
                                         <button
                                             type="button"
                                             onClick={() => toggleSection(sectionKey)}
-                                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#070b16]/80 hover:bg-[#16203a] border border-white/10 text-left transition-all my-2 group active:scale-[0.99]"
+                                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#eef1f6] hover:bg-[#e3e8ef] border border-[#c3cdda] text-left transition-all my-2 group active:scale-[0.99]"
                                         >
                                             <div className="flex items-center gap-2">
                                                 <span className={`text-xs font-black tracking-wide ${colorClass}`}>{title}</span>
-                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#16203a] text-slate-300 border border-amber-200/15">
+                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda]">
                                                     {count}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-1 text-slate-500 group-hover:text-slate-300 transition-colors">
+                                            <div className="flex items-center gap-1 text-[#6b7a90] group-hover:text-[#3d4b61] transition-colors">
                                                 <span className="text-[10px] font-medium">{isCollapsed ? '펼치기' : '접기'}</span>
                                                 {isCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
                                             </div>
@@ -1167,26 +1167,26 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                 const renderPlayerCard = () => (
                                     <button
                                         onClick={() => { setSelectedId('player'); setShowMobileList(false); }}
-                                        className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === 'player' ? 'bg-amber-900/40 border-amber-500 shadow-lg' : 'bg-[#0c1324] border border-white/10 hover:border-amber-200/15'}`}
+                                        className={`w-full p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${selectedId === 'player' ? 'bg-amber-100 border-amber-500 shadow-lg' : 'bg-white border border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                     >
-                                        <div className="w-10 h-10 rounded-full bg-amber-900/20 border border-amber-500/50 flex items-center justify-center shrink-0 overflow-hidden">
+                                        <div className="w-10 h-10 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center shrink-0 overflow-hidden">
                                             {character.visualUrl ? (
                                                 <img src={character.visualUrl} alt={character.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                             ) : (
-                                                <Crown size={20} className="text-amber-500" />
+                                                <Crown size={20} className="text-amber-700" />
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-bold text-sm text-slate-200 truncate">{character.name} (나)</span>
+                                                <span className="font-bold text-sm text-[#2b3648] truncate">{character.name} (나)</span>
                                                 {getPersonAgeText(character) && (
-                                                    <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.5 rounded-md shrink-0">
+                                                    <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md shrink-0">
                                                         {getPersonAgeText(character)}
                                                     </span>
                                                 )}
                                             </div>
                                             {getBondBonus(character) > 0 && (
-                                                <div className="text-[10px] text-pink-400 font-bold flex items-center gap-1">
+                                                <div className="text-[10px] text-pink-700 font-bold flex items-center gap-1">
                                                     <Heart size={10} className="fill-current"/> 인연 버프 활성화 (공격력 +{Math.round(getBondBonus(character) * 100)}%)
                                                 </div>
                                             )}
@@ -1200,25 +1200,25 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             {renderPlayerCard()}
                                             
                                             {/* 동료 목록 */}
-                                            {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-400')}
+                                            {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-700')}
                                             {(nameQuery.trim() || !collapsedSections.companions) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedAllComps.length > 0 ? (
                                                         sortedAllComps.map(c => renderCompanionButton(c))
                                                     ) : (
-                                                        <div className="text-center py-3 text-xs text-slate-500">동료가 없습니다.</div>
+                                                        <div className="text-center py-3 text-xs text-[#6b7a90]">동료가 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
 
                                             {/* 현재 인연 */}
-                                            {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-400')}
+                                            {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-700')}
                                             {(nameQuery.trim() || !collapsedSections.activeNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedInteractedNpcs.length > 0 ? (
                                                         sortedInteractedNpcs.map(n => renderNpcButton(n))
                                                     ) : (
-                                                        <div className="text-center py-3 text-xs text-slate-500">현재 인연이 없습니다.</div>
+                                                        <div className="text-center py-3 text-xs text-[#6b7a90]">현재 인연이 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
@@ -1226,7 +1226,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             {/* 과거 인연 */}
                                             {sortedPastNpcs.length > 0 && (
                                                 <>
-                                                    {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-400')}
+                                                    {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-700')}
                                                     {(nameQuery.trim() || !collapsedSections.pastNpcs) && (
                                                         <div className="space-y-1.5 animate-in fade-in duration-150">
                                                             {sortedPastNpcs.map(n => renderNpcButton(n, true))}
@@ -1238,7 +1238,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             {/* 고인 목록 */}
                                             {sortedPurgedNpcs.length > 0 && (
                                                 <>
-                                                    {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-400')}
+                                                    {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-700')}
                                                     {(nameQuery.trim() || !collapsedSections.purgedNpcs) && (
                                                         <div className="space-y-1.5 animate-in fade-in duration-150">
                                                             {sortedPurgedNpcs.map(n => renderNpcButton(n, false))}
@@ -1254,13 +1254,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     return (
                                         <>
                                             {renderPlayerCard()}
-                                            {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-400')}
+                                            {renderSectionHeader('동료 목록', sortedAllComps.length, 'companions', 'text-indigo-700')}
                                             {(nameQuery.trim() || !collapsedSections.companions) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedAllComps.length > 0 ? (
                                                         sortedAllComps.map(c => renderCompanionButton(c))
                                                     ) : (
-                                                        <div className="text-center py-4 text-xs text-slate-500">동료가 없습니다.</div>
+                                                        <div className="text-center py-4 text-xs text-[#6b7a90]">동료가 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
@@ -1271,13 +1271,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                 if (listType === 'npcs') {
                                     return (
                                         <>
-                                            {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-400')}
+                                            {renderSectionHeader('현재 인연', sortedInteractedNpcs.length, 'activeNpcs', 'text-cyan-700')}
                                             {(nameQuery.trim() || !collapsedSections.activeNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedInteractedNpcs.length > 0 ? (
                                                         sortedInteractedNpcs.map(n => renderNpcButton(n))
                                                     ) : (
-                                                        <div className="text-center py-4 text-xs text-slate-500">현재 인연이 없습니다.</div>
+                                                        <div className="text-center py-4 text-xs text-[#6b7a90]">현재 인연이 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
@@ -1288,13 +1288,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                 if (listType === 'past') {
                                     return (
                                         <>
-                                            {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-400')}
+                                            {renderSectionHeader('과거 인연', sortedPastNpcs.length, 'pastNpcs', 'text-purple-700')}
                                             {(nameQuery.trim() || !collapsedSections.pastNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedPastNpcs.length > 0 ? (
                                                         sortedPastNpcs.map(n => renderNpcButton(n, true))
                                                     ) : (
-                                                        <div className="text-center py-4 text-xs text-slate-500">과거 인연이 없습니다.</div>
+                                                        <div className="text-center py-4 text-xs text-[#6b7a90]">과거 인연이 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
@@ -1305,13 +1305,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                 if (listType === 'purged') {
                                     return (
                                         <>
-                                            {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-400')}
+                                            {renderSectionHeader('고인 목록', sortedPurgedNpcs.length, 'purgedNpcs', 'text-red-700')}
                                             {(nameQuery.trim() || !collapsedSections.purgedNpcs) && (
                                                 <div className="space-y-1.5 animate-in fade-in duration-150">
                                                     {sortedPurgedNpcs.length > 0 ? (
                                                         sortedPurgedNpcs.map(n => renderNpcButton(n, false))
                                                     ) : (
-                                                        <div className="text-center py-4 text-xs text-slate-500">고인 기록이 없습니다.</div>
+                                                        <div className="text-center py-4 text-xs text-[#6b7a90]">고인 기록이 없습니다.</div>
                                                     )}
                                                 </div>
                                             )}
@@ -1324,17 +1324,17 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                         </div>
                     </div>
 
-                    <div className={`flex-1 p-3 md:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324] ${showMobileList ? 'hidden md:block' : 'block'}`}>
+                    <div className={`flex-1 p-3 md:p-6 overflow-y-auto custom-scrollbar bg-white ${showMobileList ? 'hidden md:block' : 'block'}`}>
                         {selectedId ? (
                             <div className="space-y-4 animate-in slide-in-from-right-4">
-                                <button onClick={() => setShowMobileList(true)} className="md:hidden flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white bg-[#16203a]/50 px-3 py-2 rounded-lg mb-4 w-fit">
+                                <button onClick={() => setShowMobileList(true)} className="md:hidden flex items-center gap-2 text-xs font-bold text-[#5b6a82] hover:text-[#2b3648] bg-[#e3e8ef] px-3 py-2 rounded-lg mb-4 w-fit">
                                     <ArrowLeft size={14} /> 목록으로 돌아가기
                                 </button>
-                                <div className="border-b border-white/10 pb-4 space-y-3">
+                                <div className="border-b border-[#c3cdda] pb-4 space-y-3">
                                     {/* 상단 행: 아바타 + 기본 정보 + 액션 버튼 그룹 */}
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                         <div className="flex items-center gap-4 min-w-0">
-                                            <div className={`${detailTab === 'info' ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12'} shrink-0 rounded-full border-2 flex items-center justify-center shadow-2xl text-3xl sm:text-4xl overflow-hidden ${isPlayerSelected ? 'bg-amber-900/20 border-amber-500' : 'bg-indigo-900/20 border-indigo-500'} ${activeTarget?.isPurged ? 'grayscale opacity-50 border-amber-200/15' : ''}`}>
+                                            <div className={`${detailTab === 'info' ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12'} shrink-0 rounded-full border-2 flex items-center justify-center shadow-2xl text-3xl sm:text-4xl overflow-hidden ${isPlayerSelected ? 'bg-amber-100 border-amber-500' : 'bg-indigo-100 border-indigo-500'} ${activeTarget?.isPurged ? 'grayscale opacity-50 border-[#c3cdda]' : ''}`}>
                                                 {activeTarget?.visualUrl ? (
                                                     <img src={activeTarget.visualUrl} alt={activeTarget.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                 ) : (
@@ -1343,36 +1343,36 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             </div>
                                             <div className="min-w-0 text-left">
                                                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <h3 className={`text-xl sm:text-2xl font-bold truncate ${activeTarget?.isPurged ? 'text-slate-500' : 'text-white'}`}>
+                                                    <h3 className={`text-xl sm:text-2xl font-bold truncate ${activeTarget?.isPurged ? 'text-[#6b7a90]' : 'text-[#2b3648]'}`}>
                                                         {isPlayerSelected ? `${character.name} (나)` : activeTarget?.name}
                                                     </h3>
                                                     {getPersonAgeText(isPlayerSelected ? character : activeTarget) && (
-                                                        <span className="text-xs sm:text-sm font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-2.5 py-0.5 rounded-full shadow-sm shrink-0">
+                                                        <span className="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full shadow-sm shrink-0">
                                                             {getPersonAgeText(isPlayerSelected ? character : activeTarget)}
                                                         </span>
                                                     )}
                                                 </div>
                                                 
                                                 {!isPlayerSelected && activeTarget && !activeTarget.isPurged && (
-                                                    <div className="text-[11px] sm:text-xs text-slate-400 mb-1 font-medium">
-                                                        플레이어와 알고 지낸 지 <span className="text-pink-400 font-bold">{Math.max(0, (character.currentDate ? parseInt(character.currentDate.split('-')[0]) : 0) - (activeTarget.metYear || (character.currentDate ? parseInt(character.currentDate.split('-')[0]) : 0)))}년</span>
+                                                    <div className="text-[11px] sm:text-xs text-[#5b6a82] mb-1 font-medium">
+                                                        플레이어와 알고 지낸 지 <span className="text-pink-700 font-bold">{Math.max(0, (character.currentDate ? parseInt(character.currentDate.split('-')[0]) : 0) - (activeTarget.metYear || (character.currentDate ? parseInt(character.currentDate.split('-')[0]) : 0)))}년</span>
                                                     </div>
                                                 )}
 
                                                 {isPlayerSelected && getBondBonus(character) > 0 && (
-                                                    <div className="text-[10px] sm:text-xs text-pink-400 font-bold flex items-center gap-1 mb-1 bg-pink-950/20 px-2 py-1 rounded border border-pink-900/30 w-fit">
+                                                    <div className="text-[10px] sm:text-xs text-pink-700 font-bold flex items-center gap-1 mb-1 bg-pink-100 px-2 py-1 rounded border border-pink-300 w-fit">
                                                         <Heart size={12} className="fill-current"/> 인연 버프 활성화 (공격력 +{Math.round(getBondBonus(character) * 100)}%)
                                                     </div>
                                                 )}
                                                 
                                                 {!isPlayerSelected && activeTarget && getBondBuffLabel(activeTarget) && (
-                                                    <div className={`text-[10px] sm:text-xs ${getBondBuffLabel(activeTarget)?.color} font-bold flex items-center gap-1 mb-1 bg-[#070b16]/50 px-2 py-1 rounded border border-white/10 w-fit animate-pulse`}>
+                                                    <div className={`text-[10px] sm:text-xs ${getBondBuffLabel(activeTarget)?.color} font-bold flex items-center gap-1 mb-1 bg-[#eef1f6] px-2 py-1 rounded border border-[#c3cdda] w-fit animate-pulse`}>
                                                         <Sparkles size={12}/> {getBondBuffLabel(activeTarget)?.label} ({getBondBuffLabel(activeTarget)?.effect})
                                                     </div>
                                                 )}
 
                                                 {activeTarget?.origin && (
-                                                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-indigo-400 font-bold mb-1">
+                                                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-indigo-700 font-bold mb-1">
                                                         {React.createElement(getOriginIcon(activeTarget.origin), { size: 14, className: 'shrink-0' })}
                                                         <span className="truncate">{activeTarget.originName}</span>
                                                     </div>
@@ -1396,7 +1396,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 {/* 가계도 버튼 */}
                                                 <button 
                                                     onClick={() => setIsNpcFamilyTreeOpen(true)}
-                                                    className="px-3.5 py-2 bg-amber-900/40 hover:bg-amber-800/60 border border-amber-500/50 text-amber-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-lg active:scale-95"
+                                                    className="px-3.5 py-2 bg-amber-100 hover:bg-amber-100 border border-amber-400 text-amber-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-lg active:scale-95"
                                                 >
                                                     <GitBranch size={15}/> 가계도
                                                 </button>
@@ -1406,7 +1406,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                     isEligibleForBondSkill(activeTarget) ? (
                                                         <button 
                                                             onClick={() => setIsBondSkillBookOpen(true)}
-                                                            className="px-3.5 py-2 bg-pink-900/40 hover:bg-pink-800/60 border border-pink-500/50 text-pink-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-lg active:scale-95"
+                                                            className="px-3.5 py-2 bg-pink-100 hover:bg-pink-100 border border-pink-400 text-pink-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-lg active:scale-95"
                                                             title="인연 스킬북 열기 (조건 충족)"
                                                         >
                                                             <Sparkles size={15}/> 인연 스킬북
@@ -1425,10 +1425,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                                     : '일반';
                                                                 alert(`[인연 스킬 생성 조건 안내]\n\n1. 관계 조건 (택 1 충족 시 해금)\n • 플레이어와 연인/배우자 또는 동료 간 연인/배우자\n • 친형제자매: 호감도 90 이상\n • 이복/이부 형제자매: 호감도 100 이상\n • 플레이어와 호감도 90 이상 & 함께한 기간 10년 이상\n • 동료 간 상호 호감도 80 이상\n\n2. 스킬 조건\n • 융합할 두 스킬 모두 Lv.10 이상\n\n현재 ${activeTarget.name} 상태:${partnerDisplay}\n • 플레이어와의 관계: ${playerRelStr}\n • 플레이어 호감도: ${aff}/90 ${aff >= 90 ? '✅' : '❌'}\n • 함께한 기간: ${years}년/10년 ${years >= 10 ? '✅' : '❌'}`);
                                                             }}
-                                                            className="px-3 py-2 bg-[#16203a]/80 hover:bg-slate-700/80 border border-amber-200/15 text-slate-400 hover:text-pink-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
+                                                            className="px-3 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] hover:text-pink-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
                                                             title="인연 스킬 조건 미충족 (클릭하여 해금 조건 및 달성 현황 확인)"
                                                         >
-                                                            <Lock size={14} className="text-slate-500" />
+                                                            <Lock size={14} className="text-[#6b7a90]" />
                                                             <span>인연 스킬북</span>
                                                         </button>
                                                     )
@@ -1444,7 +1444,7 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                         </button>
                                                         <button 
                                                             onClick={handleSeverTies}
-                                                            className="px-3.5 py-2 bg-[#16203a] hover:bg-red-950/40 text-red-400 border border-red-900/30 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition-all active:scale-95"
+                                                            className="px-3.5 py-2 bg-[#e3e8ef] hover:bg-red-100 text-red-700 border border-red-300 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition-all active:scale-95"
                                                         >
                                                             <UserMinus size={15}/> 손절하기
                                                         </button>
@@ -1454,13 +1454,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         )}
                                     </div>
 
-                                    <div role="tablist" className="grid grid-cols-3 gap-1 p-1 bg-[#070b16] rounded-xl border border-white/10">
+                                    <div role="tablist" className="grid grid-cols-3 gap-1 p-1 bg-[#eef1f6] rounded-xl border border-[#c3cdda]">
                                         {([['graph', '관계도'], ['list', '목록'], ['info', '상세 정보']] as const).map(([id, label]) => {
                                         const active = id === 'info' ? detailTab === 'info' : detailTab === 'graph' && viewMode === id;
                                         return (
                                             <button key={id} type="button" role="tab" aria-selected={active}
                                                 onClick={() => { if (id === 'info') setDetailTab('info'); else { setDetailTab('graph'); setViewMode(id); } }}
-                                                className={`py-2 text-sm font-bold rounded-lg transition-all ${active ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}>
+                                                className={`py-2 text-sm font-bold rounded-lg transition-all ${active ? 'bg-indigo-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}>
                                                 {label}
                                             </button>
                                         );
@@ -1482,25 +1482,25 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             const statusText = isActive ? '동행 중' : (isDispatched ? '파견 중' : '기지 대기 중');
                                             
                                             return (
-                                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-emerald-400 font-medium bg-emerald-950/40 px-3 py-1.5 rounded-lg border border-emerald-800/40 w-fit">
-                                                    <MapPin size={13} className="shrink-0 text-emerald-400" />
-                                                    <span>현재 위치: <strong className="text-emerald-300 font-bold">{loc.nation} {loc.city}</strong> ({statusText})</span>
+                                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-emerald-700 font-medium bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-300 w-fit">
+                                                    <MapPin size={13} className="shrink-0 text-emerald-700" />
+                                                    <span>현재 위치: <strong className="text-emerald-700 font-bold">{loc.nation} {loc.city}</strong> ({statusText})</span>
                                                 </div>
                                             );
                                         }
 
                                         if (pendingAppt) {
                                             return (
-                                                <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-950/70 border border-indigo-500/50 px-3.5 py-2 rounded-xl text-xs text-indigo-200 w-full">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-100 border border-indigo-400 px-3.5 py-2 rounded-xl text-xs text-indigo-700 w-full">
                                                     <div className="flex items-center gap-2">
-                                                        <Calendar size={14} className="text-indigo-400 shrink-0" />
+                                                        <Calendar size={14} className="text-indigo-700 shrink-0" />
                                                         <span className="font-medium">
-                                                            약속 장소: <strong className="text-indigo-300 font-bold">{pendingAppt.location.nation} {pendingAppt.location.city} 거주구역</strong> ({pendingAppt.type === 'duel' ? '결투' : '만남'} 대기 중)
+                                                            약속 장소: <strong className="text-indigo-700 font-bold">{pendingAppt.location.nation} {pendingAppt.location.city} 거주구역</strong> ({pendingAppt.type === 'duel' ? '결투' : '만남'} 대기 중)
                                                         </span>
                                                     </div>
                                                     <button 
                                                         onClick={() => { setAppointmentModalType(pendingAppt.type); setIsAppointmentModalOpen(true); }}
-                                                        className="text-[11px] bg-indigo-800 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-bold transition-all"
+                                                        className="text-[11px] bg-indigo-100 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-bold transition-all"
                                                     >
                                                         약속 관리
                                                     </button>
@@ -1509,9 +1509,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         }
 
                                         return (
-                                            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium bg-[#070b16]/60 px-3 py-1.5 rounded-lg border border-white/10 w-fit">
-                                                <MapPin size={13} className="shrink-0 text-slate-500" />
-                                                <span>위치 정보: <span className="text-slate-500 font-normal">약속을 잡아 현재 위치를 확인하세요</span></span>
+                                            <div className="flex items-center gap-1.5 text-xs text-[#5b6a82] font-medium bg-[#eef1f6] px-3 py-1.5 rounded-lg border border-[#c3cdda] w-fit">
+                                                <MapPin size={13} className="shrink-0 text-[#6b7a90]" />
+                                                <span>위치 정보: <span className="text-[#6b7a90] font-normal">약속을 잡아 현재 위치를 확인하세요</span></span>
                                             </div>
                                         );
                                     })()}
@@ -1519,53 +1519,53 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     {/* 하단 상세 정보: w-full 너비를 온전히 사용하여 직업, 나이 등이 절대 잘리지 않음 */}
                                     <div className="w-full space-y-2.5">
                                         {!isPlayerSelected && !activeTarget?.isPurged && (
-                                            <div className="grid grid-cols-5 gap-2 bg-black/40 p-3 rounded-2xl border border-white/5">
+                                            <div className="grid grid-cols-5 gap-2 bg-[#eef1f6] p-3 rounded-2xl border border-[#c3cdda]">
                                                 <div className="text-center px-1">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">나이</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-emerald-400 font-mono mt-0.5">{getPersonAgeText(activeTarget) || '미상'}</p>
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">나이</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-emerald-700 font-mono mt-0.5">{getPersonAgeText(activeTarget) || '미상'}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">레벨</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-amber-400 font-mono mt-0.5">Lv.{activeTarget.level}</p>
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">레벨</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-amber-700 font-mono mt-0.5">Lv.{activeTarget.level}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">직업</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-indigo-400 truncate mt-0.5" title={getSanitizedJob(activeTarget)}>{getSanitizedJob(activeTarget)}</p>
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">직업</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-indigo-700 truncate mt-0.5" title={getSanitizedJob(activeTarget)}>{getSanitizedJob(activeTarget)}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">
                                                         {activeTarget.job === JobType.SOLDIER ? '공적' : '명성'}
                                                     </p>
-                                                    <p className="text-xs sm:text-sm font-bold text-blue-400 font-mono mt-0.5">
+                                                    <p className="text-xs sm:text-sm font-bold text-blue-700 font-mono mt-0.5">
                                                         {(activeTarget.job === JobType.SOLDIER ? (activeTarget.merit || 0) : (activeTarget.reputation || 0)).toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">악명</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-red-500 font-mono mt-0.5">{activeTarget.infamy || 0}</p>
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">악명</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-red-700 font-mono mt-0.5">{activeTarget.infamy || 0}</p>
                                                 </div>
                                             </div>
                                         )}
 
                                         {isPlayerSelected && (
-                                            <div className="grid grid-cols-4 gap-2 bg-black/40 p-3 rounded-2xl border border-white/5">
+                                            <div className="grid grid-cols-4 gap-2 bg-[#eef1f6] p-3 rounded-2xl border border-[#c3cdda]">
                                                 <div className="text-center px-1">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">나이</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-emerald-400 font-mono mt-0.5">{getPersonAgeText(character) || '미상'}</p>
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">나이</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-emerald-700 font-mono mt-0.5">{getPersonAgeText(character) || '미상'}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">레벨</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-amber-400 font-mono mt-0.5">Lv.{character.level}</p>
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">레벨</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-amber-700 font-mono mt-0.5">Lv.{character.level}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">직업</p>
-                                                    <p className="text-xs sm:text-sm font-bold text-indigo-400 truncate mt-0.5">{character.job || character.classType || '모험가'}</p>
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">직업</p>
+                                                    <p className="text-xs sm:text-sm font-bold text-indigo-700 truncate mt-0.5">{character.job || character.classType || '모험가'}</p>
                                                 </div>
-                                                <div className="text-center px-1 border-l border-white/5">
-                                                    <p className="text-[10px] text-slate-500 font-bold tracking-wider">
+                                                <div className="text-center px-1 border-l border-[#c3cdda]">
+                                                    <p className="text-[10px] text-[#6b7a90] font-bold tracking-wider">
                                                         {character.job === JobType.SOLDIER ? '공적' : '명성'}
                                                     </p>
-                                                    <p className="text-xs sm:text-sm font-bold text-blue-400 font-mono mt-0.5">
+                                                    <p className="text-xs sm:text-sm font-bold text-blue-700 font-mono mt-0.5">
                                                         {(character.job === JobType.SOLDIER ? (character.militaryData?.merit || 0) : (character.mercenaryData?.reputation || character.fame || 0)).toLocaleString()}
                                                     </p>
                                                 </div>
@@ -1573,9 +1573,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         )}
 
                                         {!isPlayerSelected && !activeTarget?.isPurged && (
-                                            <div className="bg-[#0c1324]/80 px-3.5 py-2 rounded-xl border border-white/10 flex items-center justify-between text-xs">
-                                                <span className="text-slate-400 font-bold flex items-center gap-1.5">
-                                                    <Sparkles size={14} className="text-amber-400" /> 클래스 해방 상태
+                                            <div className="bg-white px-3.5 py-2 rounded-xl border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                <span className="text-[#5b6a82] font-bold flex items-center gap-1.5">
+                                                    <Sparkles size={14} className="text-amber-700" /> 클래스 해방 상태
                                                 </span>
                                                 <div>
                                                     {getClassTierBadge(activeTarget)}
@@ -1584,11 +1584,11 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         )}
 
                                         {!isPlayerSelected && !activeTarget?.isPurged && (
-                                            <div className="bg-cyan-950/40 px-3.5 py-2 rounded-xl border border-cyan-500/30 flex items-center justify-between text-xs">
-                                                <span className="text-slate-400 font-bold flex items-center gap-1.5">
-                                                    <Flame size={14} className="text-cyan-400" /> 신력 계통 속성
+                                            <div className="bg-cyan-100 px-3.5 py-2 rounded-xl border border-cyan-400 flex items-center justify-between text-xs">
+                                                <span className="text-[#5b6a82] font-bold flex items-center gap-1.5">
+                                                    <Flame size={14} className="text-cyan-700" /> 신력 계통 속성
                                                 </span>
-                                                <span className={`font-bold ${activeTarget?.shinryokuType && activeTarget.shinryokuType !== '미개방' && activeTarget.shinryokuType !== '무속성' ? 'text-cyan-300' : 'text-slate-500'}`}>
+                                                <span className={`font-bold ${activeTarget?.shinryokuType && activeTarget.shinryokuType !== '미개방' && activeTarget.shinryokuType !== '무속성' ? 'text-cyan-700' : 'text-[#6b7a90]'}`}>
                                                     {activeTarget?.shinryokuType && activeTarget.shinryokuType !== '미개방' && activeTarget.shinryokuType !== '무속성' 
                                                         ? activeTarget.shinryokuType 
                                                         : '미개방'}
@@ -1597,46 +1597,46 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                         )}
 
                                         {!isPlayerSelected && !activeTarget?.isPurged && activeTarget?.combatStyle && COMBAT_STYLE_CONFIG[activeTarget.combatStyle as CombatStyle] && (
-                                            <div className="bg-indigo-950/40 px-3.5 py-2 rounded-xl border border-indigo-500/30 flex items-center justify-between text-xs">
-                                                <span className="text-slate-400 font-bold flex items-center gap-1.5">
-                                                    <Sword size={14} className="text-indigo-400" /> 전투 계열
+                                            <div className="bg-indigo-100 px-3.5 py-2 rounded-xl border border-indigo-400 flex items-center justify-between text-xs">
+                                                <span className="text-[#5b6a82] font-bold flex items-center gap-1.5">
+                                                    <Sword size={14} className="text-indigo-700" /> 전투 계열
                                                 </span>
-                                                <span className="text-amber-400 font-bold">
+                                                <span className="text-amber-700 font-bold">
                                                     {COMBAT_STYLE_CONFIG[activeTarget.combatStyle as CombatStyle].label}
                                                 </span>
                                             </div>
                                         )}
 
                                         {!isPlayerSelected && !activeTarget?.isPurged && (
-                                            <div className="bg-[#0c1324]/80 p-3 rounded-2xl border border-white/10 space-y-2 text-xs">
+                                            <div className="bg-white p-3 rounded-2xl border border-[#c3cdda] space-y-2 text-xs">
                                                 <div className="flex items-center justify-between">
-                                                    <span className="text-slate-400 font-bold flex items-center gap-1.5">
-                                                        <Sparkles size={14} className="text-amber-400" /> 세력 영향력 및 성향
+                                                    <span className="text-[#5b6a82] font-bold flex items-center gap-1.5">
+                                                        <Sparkles size={14} className="text-amber-700" /> 세력 영향력 및 성향
                                                     </span>
                                                     {(activeTarget.infamy || 0) >= 200 ? (
-                                                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-950 text-red-300 border border-red-700 animate-pulse">
+                                                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-100 text-red-700 border border-red-700 animate-pulse">
                                                             ☠️ 칠흑의 악도 (악행 전념)
                                                         </span>
                                                     ) : (activeTarget.goodWill || 0) >= 200 ? (
-                                                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-950 text-emerald-300 border border-emerald-700 animate-pulse">
+                                                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-700 border border-emerald-700 animate-pulse">
                                                             🌟 확고한 선의 (선행 전념)
                                                         </span>
                                                     ) : (
-                                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#16203a] text-slate-300 border border-amber-200/15">
+                                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda]">
                                                             ⚖️ 중립 성향
                                                         </span>
                                                     )}
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-2 text-center pt-0.5">
-                                                    <div className="p-2 bg-black/40 border border-emerald-500/20 rounded-xl">
-                                                        <div className="text-[10px] text-emerald-400 font-bold">선한 영향력</div>
-                                                        <div className="text-xs font-black text-emerald-300 mt-0.5">
+                                                    <div className="p-2 bg-[#eef1f6] border border-emerald-400 rounded-xl">
+                                                        <div className="text-[10px] text-emerald-700 font-bold">선한 영향력</div>
+                                                        <div className="text-xs font-black text-emerald-700 mt-0.5">
                                                             {activeTarget.goodWill || 0} / 200
                                                         </div>
                                                     </div>
-                                                    <div className="p-2 bg-black/40 border border-red-500/20 rounded-xl">
-                                                        <div className="text-[10px] text-red-400 font-bold">악명도</div>
-                                                        <div className="text-xs font-black text-red-300 mt-0.5">
+                                                    <div className="p-2 bg-[#eef1f6] border border-red-400 rounded-xl">
+                                                        <div className="text-[10px] text-red-700 font-bold">악명도</div>
+                                                        <div className="text-xs font-black text-red-700 mt-0.5">
                                                             {activeTarget.infamy || 0} / 200
                                                         </div>
                                                     </div>
@@ -1644,16 +1644,16 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             </div>
                                         )}
                                         {activeTarget?.isPurged && (
-                                            <div className="mt-4 p-4 bg-[#070b16] border border-red-900/30 rounded-2xl text-center">
-                                                <p className="text-red-400 font-bold text-sm flex items-center justify-center gap-2">
+                                            <div className="mt-4 p-4 bg-[#eef1f6] border border-red-300 rounded-2xl text-center">
+                                                <p className="text-red-700 font-bold text-sm flex items-center justify-center gap-2">
                                                     <Skull size={16}/> {activeTarget.purgedReason}
                                                 </p>
-                                                <p className="text-[10px] text-slate-600 mt-1 italic">"이미 세상을 떠났거나 다시는 만날 수 없는 인연입니다."</p>
+                                                <p className="text-[10px] text-[#8d99ab] mt-1 italic">"이미 세상을 떠났거나 다시는 만날 수 없는 인연입니다."</p>
                                             </div>
                                         )}
 
                                         {!isPlayerSelected && !activeTarget?.isPurged && !interactedNpcs.some(n => n.id === activeTarget?.id) && !allComps.some(c => c.id === activeTarget?.id) && (
-                                            <div className="flex items-center gap-1.5 text-xs text-purple-400 font-bold pt-1">
+                                            <div className="flex items-center gap-1.5 text-xs text-purple-700 font-bold pt-1">
                                                 <History size={14}/>
                                                 <span>{pastNpcs.some(n => n.id === activeTarget?.id) ? '과거의 인연' : '동료의 지인'}</span>
                                             </div>
@@ -1684,25 +1684,25 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                             const targetBondSkills = (character.bondSkills || []).filter((bs: any) => bs.companionId === activeTarget.id || bs.sourceId === activeTarget.id);
 
                                             return (
-                                                <div className={`mt-3 p-3.5 rounded-2xl border ${isEligible ? 'bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-[#0c1324] border-pink-500/40' : 'bg-[#070b16]/60 border-white/10'}`}>
+                                                <div className={`mt-3 p-3.5 rounded-2xl border ${isEligible ? 'bg-gradient-to-r from-pink-50 via-purple-50 to-[#eef1f6] border-pink-400' : 'bg-[#eef1f6] border-[#c3cdda]'}`}>
                                                     <div className="flex items-center justify-between gap-2 mb-2">
                                                         <div className="flex items-center gap-1.5 font-bold text-xs">
-                                                             <Sparkles size={14} className={isEligible ? 'text-pink-400' : 'text-slate-500'} />
-                                                             <span className={isEligible ? 'text-pink-200' : 'text-slate-300'}>인연(유대) 스킬 상태</span>
+                                                             <Sparkles size={14} className={isEligible ? 'text-pink-700' : 'text-[#6b7a90]'} />
+                                                             <span className={isEligible ? 'text-pink-700' : 'text-[#3d4b61]'}>인연(유대) 스킬 상태</span>
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             {isEligible ? (
-                                                                <span className="px-2 py-0.5 bg-pink-900/60 text-pink-300 border border-pink-500/40 rounded-full text-[10px] font-bold flex items-center gap-1">
-                                                                    <CheckCircle2 size={11} className="text-pink-400" /> 해금 가능
+                                                                <span className="px-2 py-0.5 bg-pink-100 text-pink-700 border border-pink-400 rounded-full text-[10px] font-bold flex items-center gap-1">
+                                                                    <CheckCircle2 size={11} className="text-pink-700" /> 해금 가능
                                                                 </span>
                                                             ) : (
-                                                                <span className="px-2 py-0.5 bg-[#16203a] text-slate-400 border border-amber-200/15 rounded-full text-[10px] font-bold flex items-center gap-1">
-                                                                    <Lock size={11} className="text-slate-500" /> 조건 미달성
+                                                                <span className="px-2 py-0.5 bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda] rounded-full text-[10px] font-bold flex items-center gap-1">
+                                                                    <Lock size={11} className="text-[#6b7a90]" /> 조건 미달성
                                                                 </span>
                                                             )}
                                                             <button
                                                                 onClick={() => setIsBondGuideModalOpen(true)}
-                                                                className="text-[10px] text-pink-400 hover:text-pink-300 underline font-semibold flex items-center gap-0.5 ml-1"
+                                                                className="text-[10px] text-pink-700 hover:text-pink-700 underline font-semibold flex items-center gap-0.5 ml-1"
                                                             >
                                                                 <HelpCircle size={11} /> 조건 가이드
                                                             </button>
@@ -1711,25 +1711,25 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
                                                     {/* Checklist */}
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] mb-2.5">
-                                                        <div className="bg-[#0c1324]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400">관계/유대:</span>
+                                                        <div className="bg-white p-2 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82]">관계/유대:</span>
                                                             <span className="font-bold">
                                                                 {isPlayerPartner ? (
-                                                                    <span className="text-rose-400">💖 플레이어 {activeTarget.isSpouse ? '배우자' : `연인 (${getLoverMonths(activeTarget)}개월 / 12개월)`}</span>
+                                                                    <span className="text-rose-700">💖 플레이어 {activeTarget.isSpouse ? '배우자' : `연인 (${getLoverMonths(activeTarget)}개월 / 12개월)`}</span>
                                                                 ) : otherPartner ? (
-                                                                    <span className="text-pink-400">💖 {otherPartner.name}와 {activeTarget.isSpouse ? '배우자' : `연인 (${getLoverMonths(activeTarget, otherPartner)}개월 / 12개월)`}</span>
+                                                                    <span className="text-pink-700">💖 {otherPartner.name}와 {activeTarget.isSpouse ? '배우자' : `연인 (${getLoverMonths(activeTarget, otherPartner)}개월 / 12개월)`}</span>
                                                                 ) : (aff >= 90 && years >= 10) ? (
-                                                                    <span className="text-emerald-400">✨ 10년 세월 유대</span>
+                                                                    <span className="text-emerald-700">✨ 10년 세월 유대</span>
                                                                 ) : otherTenYearComp ? (
-                                                                    <span className="text-emerald-400">✨ {otherTenYearComp.name}와 10년 유대</span>
+                                                                    <span className="text-emerald-700">✨ {otherTenYearComp.name}와 10년 유대</span>
                                                                 ) : (
-                                                                    <span className="text-slate-400">일반 (호감 {aff}/90, {years}/10년)</span>
+                                                                    <span className="text-[#5b6a82]">일반 (호감 {aff}/90, {years}/10년)</span>
                                                                 )}
                                                             </span>
                                                         </div>
-                                                        <div className="bg-[#0c1324]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400">Lv.10 융합 무공:</span>
-                                                            <span className={`font-bold ${lv10Skills.length > 0 ? 'text-amber-400' : 'text-slate-500'}`}>
+                                                        <div className="bg-white p-2 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82]">Lv.10 융합 무공:</span>
+                                                            <span className={`font-bold ${lv10Skills.length > 0 ? 'text-amber-700' : 'text-[#6b7a90]'}`}>
                                                                 {lv10Skills.length > 0 ? `${lv10Skills.length}개 보유` : '0개 (Lv.10 필요)'}
                                                             </span>
                                                         </div>
@@ -1738,10 +1738,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                     {/* Existing bond skills badge if any */}
                                                     {targetBondSkills.length > 0 && (
                                                         <div className="flex items-center gap-1.5 flex-wrap text-[11px] mb-2">
-                                                            <span className="text-slate-400 font-medium">활성 인연스킬:</span>
+                                                            <span className="text-[#5b6a82] font-medium">활성 인연스킬:</span>
                                                             {targetBondSkills.map((bs: any) => (
-                                                                <span key={bs.id} className="px-2 py-0.5 bg-purple-950/80 text-purple-300 border border-purple-800/80 rounded-md font-bold text-[10px] flex items-center gap-1">
-                                                                    <Zap size={10} className="text-purple-400" /> {bs.name} (Lv.{bs.level || 1})
+                                                                <span key={bs.id} className="px-2 py-0.5 bg-purple-100 text-purple-700 border border-purple-300 rounded-md font-bold text-[10px] flex items-center gap-1">
+                                                                    <Zap size={10} className="text-purple-700" /> {bs.name} (Lv.{bs.level || 1})
                                                                 </span>
                                                             ))}
                                                         </div>
@@ -1751,9 +1751,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                     {isEligible && (
                                                         <button
                                                             onClick={() => setIsBondSkillBookOpen(true)}
-                                                            className="w-full py-1.5 bg-gradient-to-r from-pink-900/60 via-purple-900/50 to-pink-900/60 hover:from-pink-800/80 hover:to-purple-800/80 border border-pink-500/50 text-pink-200 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95"
+                                                            className="w-full py-1.5 bg-gradient-to-r from-pink-50 via-purple-50 to-pink-50 hover:from-pink-800/80 hover:to-purple-800/80 border border-pink-400 text-pink-700 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95"
                                                         >
-                                                            <Sparkles size={14} className="text-pink-300" />
+                                                            <Sparkles size={14} className="text-pink-700" />
                                                             <span>인연 스킬북 열기</span>
                                                         </button>
                                                     )}
@@ -1769,10 +1769,10 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                     {viewMode === 'graph' ? (
                                         <div className="space-y-4">
                                             {/* 그래프 제어 툴바: 필터 칩 & 줌 컨트롤 */}
-                                            <div className="flex flex-col gap-3 bg-[#070b16]/60 p-3.5 rounded-2xl border border-white/10">
+                                            <div className="flex flex-col gap-3 bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda]">
                                                 {/* 관계 필터 칩 */}
                                                 <div className="flex flex-wrap items-center gap-1.5">
-                                                    <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mr-1.5">인맥 필터 :</span>
+                                                    <span className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-wider mr-1.5">인맥 필터 :</span>
                                                     {[
                                                         { id: 'all', label: '전체', count: relationList.length },
                                                         { id: 'romantic', label: '💕 연인/배우자', count: relationList.filter(r => r.type === RelationType.SPOUSE || r.type === RelationType.LOVER || r.type === RelationType.FLIRT).length },
@@ -1785,8 +1785,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                             onClick={() => setGraphFilter(chip.id as any)}
                                                             className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
                                                                 graphFilter === chip.id 
-                                                                    ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/50' 
-                                                                    : 'bg-[#0c1324]/40 text-slate-400 border border-white/10 hover:text-slate-300 hover:border-amber-200/15'
+                                                                    ? 'bg-indigo-100 text-indigo-700 border border-indigo-400' 
+                                                                    : 'bg-white text-[#5b6a82] border border-[#c3cdda] hover:text-[#3d4b61] hover:border-[#c3cdda]'
                                                             }`}
                                                         >
                                                             {chip.label} ({chip.count})
@@ -1795,17 +1795,17 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 </div>
 
                                                 {/* 범례 및 안내선 */}
-                                                <div className="hidden sm:flex flex-col gap-2 pt-2 border-t border-[#0c1324]/60">
+                                                <div className="hidden sm:flex flex-col gap-2 pt-2 border-t border-[#c3cdda]">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold">
-                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-pink-500 rounded-full"></span><span className="text-slate-400">연인</span></div>
-                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-blue-400 rounded-full"></span><span className="text-slate-400">친구</span></div>
-                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-amber-500 rounded-full"></span><span className="text-slate-400">라이벌</span></div>
-                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-red-600 rounded-full"></span><span className="text-slate-400">적대</span></div>
+                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-pink-500 rounded-full"></span><span className="text-[#5b6a82]">연인</span></div>
+                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-blue-400 rounded-full"></span><span className="text-[#5b6a82]">친구</span></div>
+                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-amber-500 rounded-full"></span><span className="text-[#5b6a82]">라이벌</span></div>
+                                                            <div className="flex items-center gap-1"><span className="w-2 h-1 bg-red-600 rounded-full"></span><span className="text-[#5b6a82]">적대</span></div>
                                                         </div>
-                                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold text-slate-400">
-                                                            <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-indigo-500/60 bg-indigo-500/10"></span><span>내측 (핵심 인물)</span></div>
-                                                            <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-amber-200/15 bg-slate-700/10"></span><span>외측 (2단계 그룹)</span></div>
+                                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold text-[#5b6a82]">
+                                                            <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-indigo-400 bg-indigo-100"></span><span>내측 (핵심 인물)</span></div>
+                                                            <div className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full border border-[#c3cdda] bg-[#e3e8ef]"></span><span>외측 (2단계 그룹)</span></div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1933,26 +1933,26 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 };
 
                                                 return (
-                                                    <div className="relative bg-[#070b16]/40 border border-white/10 rounded-3xl p-1 sm:p-4 flex flex-col sm:flex-row items-center justify-center overflow-hidden shadow-inner group">
+                                                    <div className="relative bg-[#eef1f6] border border-[#c3cdda] rounded-3xl p-1 sm:p-4 flex flex-col sm:flex-row items-center justify-center overflow-hidden shadow-inner group">
                                                         {filteredRelationList.length > CORE_LIMIT && (
                                                             <button type="button" onClick={() => { setShowAllNodes(v => !v); setZoomScale(1.0); setPanOffset({ x: 0, y: 0 }); }}
-                                                                className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-lg border border-indigo-500/50 bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 text-xs font-bold shadow-lg">
+                                                                className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-lg border border-indigo-400 bg-indigo-100 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shadow-lg">
                                                                 {showAllNodes ? `가까운 ${CORE_LIMIT}명만` : `전체 ${filteredRelationList.length}명 보기`}
                                                             </button>
                                                         )}
 
                                                         {/* 줌/이동 콘트롤러 */}
-                                                        <div className="order-last self-end m-1 sm:m-0 sm:order-none sm:absolute sm:bottom-4 sm:right-4 z-10 flex flex-row sm:flex-col gap-1.5 bg-[#0c1324]/90 border border-white/10 p-1.5 rounded-xl shadow-lg">
+                                                        <div className="order-last self-end m-1 sm:m-0 sm:order-none sm:absolute sm:bottom-4 sm:right-4 z-10 flex flex-row sm:flex-col gap-1.5 bg-white border border-[#c3cdda] p-1.5 rounded-xl shadow-lg">
                                                             <button
                                                                 onClick={() => setZoomScale(prev => Math.min(prev + 0.15, 3.0))}
-                                                                className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 text-white text-sm font-bold flex items-center justify-center transition-colors border border-amber-200/15"
+                                                                className="w-8 h-8 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-white text-sm font-bold flex items-center justify-center transition-colors border border-[#c3cdda]"
                                                                 title="확대"
                                                             >
                                                                 +
                                                             </button>
                                                             <button
                                                                 onClick={() => setZoomScale(prev => Math.max(prev - 0.15, 0.4))}
-                                                                className="w-8 h-8 rounded-lg bg-[#16203a] hover:bg-slate-700 text-white text-sm font-bold flex items-center justify-center transition-colors border border-amber-200/15"
+                                                                className="w-8 h-8 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-white text-sm font-bold flex items-center justify-center transition-colors border border-[#c3cdda]"
                                                                 title="축소"
                                                             >
                                                                 -
@@ -1967,9 +1967,9 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                         </div>
 
                                                         {/* 드래그 유도 가이드 오버레이 */}
-                                                        <div className="absolute top-4 left-4 text-[10px] text-slate-500 bg-[#070b16]/80 px-2 py-1 rounded-md border border-[#0c1324] flex items-center gap-1 pointer-events-none">
+                                                        <div className="absolute top-4 left-4 text-[10px] text-[#6b7a90] bg-[#eef1f6] px-2 py-1 rounded-md border border-[#c3cdda] flex items-center gap-1 pointer-events-none">
                                                             <span>🔍 줌 배율: {Math.round(zoomScale * 100)}%</span>
-                                                            {(panOffset.x !== 0 || panOffset.y !== 0) && <span className="text-indigo-400 font-bold">• 드래그 이동 됨</span>}
+                                                            {(panOffset.x !== 0 || panOffset.y !== 0) && <span className="text-indigo-700 font-bold">• 드래그 이동 됨</span>}
                                                         </div>
 
                                                         <svg 
@@ -2268,34 +2268,34 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                 const showBondEffect = !isNpcTarget && !isPlayerSelected && !isPurgedTarget && target.id !== 'player';
 
                                                 return (
-                                                    <div key={rel.targetId} onClick={() => setSelectedId(rel.targetId)} className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-500/60 transition-all ${isFateBond ? 'bg-pink-900/10 border-pink-500/50 shadow-lg' : isPurgedTarget ? 'bg-[#070b16] border-[#0c1324] opacity-60' : `${style.bg} border-white/5`} flex flex-col md:flex-row items-center justify-between gap-6 group relative overflow-hidden`}>
+                                                    <div key={rel.targetId} onClick={() => setSelectedId(rel.targetId)} className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-400 transition-all ${isFateBond ? 'bg-pink-100 border-pink-400 shadow-lg' : isPurgedTarget ? 'bg-[#eef1f6] border-[#c3cdda] opacity-60' : `${style.bg} border-[#c3cdda]`} flex flex-col md:flex-row items-center justify-between gap-6 group relative overflow-hidden`}>
                                                         <div className="flex items-center gap-4 w-full md:w-auto">
-                                                            <div className={`w-10 h-10 rounded-full bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-lg relative overflow-hidden ${rel.type === RelationType.ENEMY ? 'border-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]' : ''} ${isPurgedTarget ? 'grayscale' : ''}`}>
+                                                            <div className={`w-10 h-10 rounded-full bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-lg relative overflow-hidden ${rel.type === RelationType.ENEMY ? 'border-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]' : ''} ${isPurgedTarget ? 'grayscale' : ''}`}>
                                                                 {target.visualUrl ? (
                                                                     <img src={target.visualUrl} alt={target.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                                 ) : (
-                                                                    isPurgedTarget ? <Skull size={20} className="text-slate-600"/> : isNpcTarget ? '👤' : '👥'
+                                                                    isPurgedTarget ? <Skull size={20} className="text-[#8d99ab]"/> : isNpcTarget ? '👤' : '👥'
                                                                 )}
-                                                                {isFateBond && !isPurgedTarget && <Heart size={12} className="absolute -top-1 -right-1 text-pink-500 fill-pink-500 animate-bounce" />}
+                                                                {isFateBond && !isPurgedTarget && <Heart size={12} className="absolute -top-1 -right-1 text-pink-700 fill-pink-500 animate-bounce" />}
                                                                 {rel.type === RelationType.ENEMY && !isPurgedTarget && <Skull size={12} className="absolute -top-1 -right-1 text-red-600 animate-pulse" />}
                                                             </div>
                                                             <div className="flex-1">
-                                                                <div className={`text-sm font-bold flex items-center gap-2 flex-wrap ${isPurgedTarget ? 'text-slate-500' : 'text-white'}`}>
+                                                                <div className={`text-sm font-bold flex items-center gap-2 flex-wrap ${isPurgedTarget ? 'text-[#6b7a90]' : 'text-[#2b3648]'}`}>
                                                                     {target.name}
                                                                     {getPersonAgeText(target) && (
-                                                                        <span className="text-[10px] text-emerald-400 font-semibold px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/40">
+                                                                        <span className="text-[10px] text-emerald-700 font-semibold px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-300">
                                                                             {getPersonAgeText(target)}
                                                                         </span>
                                                                     )}
-                                                                    {target.id === 'player' && (<span className="text-[8px] bg-amber-950/80 text-amber-300 px-1.5 py-0.5 rounded border border-amber-700/50 font-semibold">주인공</span>)}
-                                                                    {interactedNpcs.some(n => n.id === target.id) && !isPurgedTarget && <span className="text-[8px] bg-[#16203a] text-slate-500 px-1.5 py-0.5 rounded border border-amber-200/15 font-normal">외부인</span>}
-                                                                    {pastNpcs.some(n => n.id === target.id) && <span className="text-[8px] bg-purple-900/30 text-purple-400 px-1.5 py-0.5 rounded border border-purple-500/50 font-normal">과거</span>}
+                                                                    {target.id === 'player' && (<span className="text-[8px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-400 font-semibold">주인공</span>)}
+                                                                    {interactedNpcs.some(n => n.id === target.id) && !isPurgedTarget && <span className="text-[8px] bg-[#e3e8ef] text-[#6b7a90] px-1.5 py-0.5 rounded border border-[#c3cdda] font-normal">외부인</span>}
+                                                                    {pastNpcs.some(n => n.id === target.id) && <span className="text-[8px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded border border-purple-400 font-normal">과거</span>}
                                                                     {!pastNpcs.some(n => n.id === target.id) && !interactedNpcs.some(n => n.id === target.id) && !allComps.some(c => c.id === target.id) && target.id !== 'player' && !isPurgedTarget && (
-                                                                        <span className="text-[8px] bg-indigo-950/80 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-700/50 font-semibold">동료의 지인</span>
+                                                                        <span className="text-[8px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-400 font-semibold">동료의 지인</span>
                                                                     )}
-                                                                    {isPurgedTarget && <span className="text-[8px] bg-red-950 text-red-500 px-1.5 py-0.5 rounded border border-red-900 font-bold">고인</span>}
+                                                                    {isPurgedTarget && <span className="text-[8px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded border border-red-300 font-bold">고인</span>}
                                                                 </div>
-                                                                <div className={`text-[10px] font-bold flex items-center gap-1 ${isPurgedTarget ? 'text-slate-600' : style.color}`}><RelIcon size={10} /> {style.label} (호감 {rel.affection})</div>
+                                                                <div className={`text-[10px] font-bold flex items-center gap-1 ${isPurgedTarget ? 'text-[#8d99ab]' : style.color}`}><RelIcon size={10} /> {style.label} (호감 {rel.affection})</div>
                                                             </div>
                                                         </div>
                                                         <div className="flex gap-2 w-full md:w-auto shrink-0">
@@ -2307,8 +2307,8 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                             )}
                                                             {showBondEffect && (
                                                                 <div className="text-right min-w-[80px]">
-                                                                    <div className="text-[9px] text-slate-500 uppercase font-bold">인연 효과</div>
-                                                                    <div className={`text-[10px] font-bold ${isFateBond ? 'text-pink-400' : (rel.type === RelationType.SIBLING && (rel.affection ?? 75) <= 30) ? 'text-slate-500' : rel.type === RelationType.SIBLING ? 'text-emerald-400' : (rel.type === RelationType.CONFLICT || rel.type === RelationType.ENEMY) ? 'text-red-500' : 'text-green-400'}`}>
+                                                                    <div className="text-[9px] text-[#6b7a90] uppercase font-bold">인연 효과</div>
+                                                                    <div className={`text-[10px] font-bold ${isFateBond ? 'text-pink-700' : (rel.type === RelationType.SIBLING && (rel.affection ?? 75) <= 30) ? 'text-[#6b7a90]' : rel.type === RelationType.SIBLING ? 'text-emerald-700' : (rel.type === RelationType.CONFLICT || rel.type === RelationType.ENEMY) ? 'text-red-700' : 'text-green-700'}`}>
                                                                         {rel.type === RelationType.RIVAL ? 'ATK +10%' : rel.type === RelationType.LOVER ? 'ATK +8%' : rel.type === RelationType.SPOUSE ? 'ALL +8%' : rel.type === RelationType.SIBLING ? ((rel.affection ?? 75) <= 30 ? '효과 없음 (소원함)' : rel.isHalf ? 'ALL +2.5% (이복/이부)' : 'ALL +6% (친)') : rel.type === RelationType.BEST_FRIEND ? 'ALL +5%' : (rel.type === RelationType.CONFLICT || rel.type === RelationType.ENEMY) ? 'DEF -10%' : '정상'}
                                                                     </div>
                                                                 </div>
@@ -2316,13 +2316,13 @@ const SocialNetworkModal: React.FC<Props> = ({ character, onClose, onUpdateChara
                                                         </div>
                                                     </div>
                                                 );
-                                            }) : <p className="text-center py-10 text-slate-700 italic">기록된 인연이 없습니다.</p>}
+                                            }) : <p className="text-center py-10 text-[#9aa6b8] italic">기록된 인연이 없습니다.</p>}
                                         </div>
                                     )}
                                 </div>
                                 )}
                             </div>
-                        ) : <div className="h-full flex flex-col items-center justify-center text-slate-600 opacity-50 gap-4"><Users size={64} /><p className="text-sm">대상을 선택하십시오.</p></div>}
+                        ) : <div className="h-full flex flex-col items-center justify-center text-[#8d99ab] opacity-50 gap-4"><Users size={64} /><p className="text-sm">대상을 선택하십시오.</p></div>}
                     </div>
                 </div>
             </div>

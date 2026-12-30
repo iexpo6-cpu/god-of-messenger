@@ -963,37 +963,37 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                 />
             )}
 
-            <div className="bg-[#0c1324] border border-purple-500/50 rounded-2xl w-full max-w-4xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-white border border-purple-400 rounded-2xl w-full max-w-4xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
                 {/* Header */}
-                <div className="p-3 sm:p-5 bg-gradient-to-r from-purple-950 via-[#0c1324] to-purple-950 border-b border-purple-800/50 flex items-center justify-between shrink-0">
+                <div className="p-3 sm:p-5 bg-gradient-to-r from-purple-50 via-white to-purple-50 border-b border-purple-300 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="p-2 bg-purple-900/40 rounded-xl border border-purple-500/40">
-                            <FlaskConical className="text-purple-400 w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
+                        <div className="p-2 bg-purple-100 rounded-xl border border-purple-400">
+                            <FlaskConical className="text-purple-700 w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
                         </div>
                         <div>
-                            <h2 className="text-base sm:text-xl font-bold text-slate-100 flex items-center gap-2">
+                            <h2 className="text-base sm:text-xl font-bold text-[#2b3648] flex items-center gap-2">
                                 연금술사 포션 조제 의뢰
                             </h2>
-                            <p className="text-[10px] sm:text-xs text-purple-300 font-medium">연금술사 동료에게 고성능 포션과 영약을 주문합니다</p>
+                            <p className="text-[10px] sm:text-xs text-purple-700 font-medium">연금술사 동료에게 고성능 포션과 영약을 주문합니다</p>
                         </div>
                     </div>
                     
                     <button 
                         onClick={onClose}
-                        className="p-1.5 sm:p-2 hover:bg-[#16203a] text-slate-400 hover:text-white rounded-xl transition-colors"
+                        className="p-1.5 sm:p-2 hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648] rounded-xl transition-colors"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Tab Navigation */}
-                <div className="flex border-b border-white/10 bg-[#070b16]/60 shrink-0">
+                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
                     <button
                         onClick={() => setActiveTab('new')}
                         className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
                             activeTab === 'new' 
-                                ? 'border-purple-500 text-purple-400 bg-purple-950/20' 
-                                : 'border-transparent text-slate-400 hover:text-slate-200'
+                                ? 'border-purple-500 text-purple-700 bg-purple-100' 
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                     >
                         <PlusCircle size={16} />
@@ -1003,13 +1003,13 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                         onClick={() => setActiveTab('status')}
                         className={`flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 relative ${
                             activeTab === 'status' 
-                                ? 'border-purple-500 text-purple-400 bg-purple-950/20' 
-                                : 'border-transparent text-slate-400 hover:text-slate-200'
+                                ? 'border-purple-500 text-purple-700 bg-purple-100' 
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                     >
                         <Clock size={16} />
                         <span>의뢰 현황</span>
-                        <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] ${activeAlchemyMissions.length >= totalLabCapacity ? 'bg-red-900/50 text-red-400' : 'bg-[#16203a] text-slate-400'}`}>
+                        <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] ${activeAlchemyMissions.length >= totalLabCapacity ? 'bg-red-100 text-red-700' : 'bg-[#e3e8ef] text-[#5b6a82]'}`}>
                             {activeAlchemyMissions.length} / {totalLabCapacity}
                         </span>
                     </button>
@@ -1021,8 +1021,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
                             {/* Left Column: Alchemist Selection */}
                             <div className="md:col-span-5 space-y-4">
-                                <h3 className="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-2">
-                                    <Users size={16} className="text-purple-400" />
+                                <h3 className="text-xs sm:text-sm font-bold text-[#3d4b61] flex items-center gap-2">
+                                    <Users size={16} className="text-purple-700" />
                                     담당 연금술사 선택 ({alchemists.length}명)
                                 </h3>
 
@@ -1040,48 +1040,48 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 key={a.id}
                                                 className={`p-3 rounded-xl border transition-all flex flex-col gap-2 cursor-pointer ${
                                                     isSelected 
-                                                        ? 'bg-purple-950/40 border-purple-500 shadow-lg shadow-purple-950/50' 
-                                                        : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'
+                                                        ? 'bg-purple-100 border-purple-500 shadow-lg shadow-purple-950/50' 
+                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                                 }`}
                                                 onClick={() => setSelectedAlchemistId(a.id)}
                                             >
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2.5">
-                                                        <div className="w-9 h-9 rounded-full bg-purple-900/30 border border-purple-500/30 flex items-center justify-center font-bold text-purple-300 text-sm shrink-0">
+                                                        <div className="w-9 h-9 rounded-full bg-purple-100 border border-purple-400 flex items-center justify-center font-bold text-purple-700 text-sm shrink-0">
                                                             {a.name.slice(0, 1)}
                                                         </div>
                                                         <div>
-                                                            <div className="font-bold text-xs sm:text-sm text-slate-200">{a.name}</div>
-                                                            <div className="text-[11px] text-purple-400 font-bold flex items-center gap-1.5">
+                                                            <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{a.name}</div>
+                                                            <div className="text-[11px] text-purple-700 font-bold flex items-center gap-1.5">
                                                                 <span>{rankCfg.label}</span>
-                                                                <span className="text-[10px] text-purple-300/80 font-mono">(레벨 {alcLevel})</span>
+                                                                <span className="text-[10px] text-purple-700 font-mono">(레벨 {alcLevel})</span>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                <div className="w-full bg-[#070b16] rounded-full h-1.5 overflow-hidden">
+                                                <div className="w-full bg-[#eef1f6] rounded-full h-1.5 overflow-hidden">
                                                     <div 
                                                         className="bg-purple-500 h-full transition-all duration-300"
                                                         style={{ width: `${Math.min(100, (exp / maxExp) * 100)}%` }}
                                                     />
                                                 </div>
-                                                <div className="flex flex-col gap-0.5 text-[10px] text-slate-400">
+                                                <div className="flex flex-col gap-0.5 text-[10px] text-[#5b6a82]">
                                                     <div className="flex justify-between items-center">
                                                         <span>숙련도 경험치: {exp}/{maxExp}</span>
                                                         <span>{rankCfg.nextRank ? `다음 등급 필요 숙련도: ${rankCfg.reqMastery}` : '최고 등급'}</span>
                                                     </div>
                                                     {rankCfg.nextRank && (
-                                                        <div className="flex justify-between items-center text-[9px] text-purple-300/80">
+                                                        <div className="flex justify-between items-center text-[9px] text-purple-700">
                                                             <span>승급 조건 스탯:</span>
                                                             <span>지혜 {rankCfg.reqWis} 이상 / 통제 {rankCfg.reqCtrl} 이상</span>
                                                         </div>
                                                     )}
                                                 </div>
 
-                                                <div className="text-[10px] bg-[#070b16]/80 px-2 py-1 rounded border border-white/10 flex items-center justify-between">
-                                                    <span className="text-slate-500">제작 의뢰 가능:</span>
-                                                    <span className="text-purple-300 font-bold">
+                                                <div className="text-[10px] bg-[#eef1f6] px-2 py-1 rounded border border-[#c3cdda] flex items-center justify-between">
+                                                    <span className="text-[#6b7a90]">제작 의뢰 가능:</span>
+                                                    <span className="text-purple-700 font-bold">
                                                         {rankCfg.allowedRarities[0]} ~ {rankCfg.allowedRarities[rankCfg.allowedRarities.length - 1]}
                                                         {rank === AlchemistRank.GRANDMASTER ? ' (전 등급)' : ''}
                                                     </span>
@@ -1091,7 +1091,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     })}
 
                                     {alchemists.length === 0 && (
-                                        <div className="p-6 text-center border border-dashed border-white/10 rounded-xl text-slate-500 text-xs">
+                                        <div className="p-6 text-center border border-dashed border-[#c3cdda] rounded-xl text-[#6b7a90] text-xs">
                                             대기 중인 연금술사 동료가 없습니다.<br/>
                                             (다른 시설에 배치되지 않은 연금술사 직업 동료 필요)
                                         </div>
@@ -1101,15 +1101,15 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
 
                             {/* Right Column: Recipe Selection */}
                             <div className="md:col-span-7 space-y-4">
-                                <h3 className="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-2">
-                                    <Sparkles size={16} className="text-purple-400" />
+                                <h3 className="text-xs sm:text-sm font-bold text-[#3d4b61] flex items-center gap-2">
+                                    <Sparkles size={16} className="text-purple-700" />
                                     포션 주문 상세 정보
                                 </h3>
 
-                                <div className="bg-[#070b16]/60 p-3 sm:p-5 rounded-xl border border-white/10 space-y-4">
+                                <div className="bg-[#eef1f6] p-3 sm:p-5 rounded-xl border border-[#c3cdda] space-y-4">
                                     {/* Category */}
                                     <div>
-                                        <label className="text-[11px] sm:text-xs text-slate-400 block mb-1.5 font-bold">포션 유형</label>
+                                        <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1.5 font-bold">포션 유형</label>
                                         <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
                                             {(['HP', 'MP', 'FATIGUE', 'BUFF', 'CURE', 'MIX', 'SCROLL', 'NET'] as const).map(cat => (
                                                 <button
@@ -1119,7 +1119,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                     className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all border truncate ${
                                                         potionCategory === cat 
                                                             ? 'bg-purple-600 text-white border-purple-400 shadow-md' 
-                                                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:bg-[#16203a]'
+                                                            : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:bg-[#e3e8ef]'
                                                     }`}
                                                 >
                                                     {cat === 'HP' ? 'HP 포션' : cat === 'MP' ? 'MP 포션' : cat === 'FATIGUE' ? '피로회복제' : cat === 'BUFF' ? '영약/비약' : cat === 'CURE' ? '해독제' : cat === 'MIX' ? '복합' : cat === 'SCROLL' ? '주문서' : '포획 그물'}
@@ -1131,9 +1131,9 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     {/* Sub option for BUFF / MIX */}
                                     {potionCategory === 'BUFF' && (
                                         <div>
-                                            <label className="text-[11px] sm:text-xs text-slate-400 block mb-1 font-bold">영약 및 비약 종류 선택</label>
+                                            <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1 font-bold">영약 및 비약 종류 선택</label>
                                              <select 
-                                                className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs sm:text-sm text-slate-200"
+                                                className="w-full bg-white border border-[#c3cdda] rounded-lg p-2 text-xs sm:text-sm text-[#2b3648]"
                                                 value={buffStat}
                                                 onChange={e => {
                                                     const next = e.target.value as any;
@@ -1163,7 +1163,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 <option value="DEF_MAG">마법 방어 주문서</option>
                                             </select>
                                             <div className="mt-3">
-                                                <label className="text-[11px] sm:text-xs text-slate-400 block mb-1 font-bold">
+                                                <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1 font-bold">
                                                     {['EXP', 'GOLD', 'DROP', 'WEAPON', 'SKILL'].includes(buffStat) ? '비약 지속시간 선택 (시간제)' : '비약 지속턴 선택 (턴제)'}
                                                 </label>
                                                 <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -1182,8 +1182,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                             onClick={() => setBuffDurationOption(item.dur)}
                                                             className={`py-2 px-1 sm:px-3 rounded-lg border text-center transition-all flex flex-col items-center justify-center ${
                                                                 buffDurationOption === item.dur
-                                                                    ? 'bg-purple-600/30 border-purple-400 text-purple-200 shadow-md ring-1 ring-purple-400'
-                                                                    : 'bg-[#0c1324] border-white/10 text-slate-400 hover:bg-[#16203a]'
+                                                                    ? 'bg-purple-100 border-purple-400 text-purple-700 shadow-md ring-1 ring-purple-400'
+                                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:bg-[#e3e8ef]'
                                                             }`}
                                                         >
                                                             <span className="text-xs sm:text-sm font-bold">{item.label}</span>
@@ -1197,9 +1197,9 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
 
                                     {potionCategory === 'MIX' && (
                                         <div>
-                                            <label className="text-[11px] sm:text-xs text-slate-400 block mb-1 font-bold">복합 비약 종류</label>
+                                            <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1 font-bold">복합 비약 종류</label>
                                             <select 
-                                                className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs sm:text-sm text-slate-200"
+                                                className="w-full bg-white border border-[#c3cdda] rounded-lg p-2 text-xs sm:text-sm text-[#2b3648]"
                                                 value={mixType}
                                                 onChange={e => setMixType(e.target.value as any)}
                                             >
@@ -1211,7 +1211,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 !ALCHEMIST_RANK_CONFIG[selectedAlchemist.alchemistRank || AlchemistRank.BEGINNER].allowedRarities.includes(
                                                     mixType === 'POWER_ELIXIR' ? ItemRarity.UNIQUE : ItemRarity.RARE
                                                 ) && (
-                                                    <p className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
+                                                    <p className="text-[10px] text-amber-700 mt-1 flex items-center gap-1">
                                                         <AlertCircle size={12} className="shrink-0" />
                                                         선택한 연금술사의 등급({ALCHEMIST_RANK_CONFIG[selectedAlchemist.alchemistRank || AlchemistRank.BEGINNER].label})으로는 이 비약을 제작할 수 없습니다. ({mixType === 'POWER_ELIXIR' ? '고급(상급) 연금술사' : '중급 연금술사'} 이상 필요)
                                                     </p>
@@ -1223,9 +1223,9 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                      {potionCategory === 'SCROLL' && (
                                         <div className="space-y-3">
                                             <div>
-                                                <label className="text-[11px] sm:text-xs text-slate-400 block mb-1 font-bold">주문서 종류 선택</label>
+                                                <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1 font-bold">주문서 종류 선택</label>
                                                 <select 
-                                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs sm:text-sm text-slate-200 outline-none focus:border-purple-500"
+                                                    className="w-full bg-white border border-[#c3cdda] rounded-lg p-2 text-xs sm:text-sm text-[#2b3648] outline-none focus:border-purple-500"
                                                     value={scrollType}
                                                     onChange={e => setScrollType(e.target.value as any)}
                                                 >
@@ -1241,9 +1241,9 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 </select>
                                             </div>
 
-                                            <div className="bg-[#0c1324]/60 border border-purple-500/30 rounded-lg p-2.5 text-xs text-slate-300 space-y-1.5">
-                                                <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
-                                                    <Sparkles size={14} className="text-cyan-400" />
+                                            <div className="bg-white border border-purple-400 rounded-lg p-2.5 text-xs text-[#3d4b61] space-y-1.5">
+                                                <div className="flex items-center gap-1.5 text-cyan-700 font-bold">
+                                                    <Sparkles size={14} className="text-cyan-700" />
                                                     <span>
                                                         {scrollType === 'TELEPORT' ? '차원이동 주문서 (기지)' :
                                                          scrollType === 'DEF_PHYS' ? '물리 방어 주문서' :
@@ -1255,24 +1255,24 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                          scrollType === 'RES_ALL' ? '모든 속성 저항 주문서' : '모든 속성 수호 주문서'}
                                                     </span>
                                                 </div>
-                                                <p className="text-[11px] text-slate-300">
+                                                <p className="text-[11px] text-[#3d4b61]">
                                                     {scrollType === 'TELEPORT'
                                                         ? `사용 시 아군 기지(${character.base?.location ? `${character.base.location.nation} ${character.base.location.city}` : '건설된 기지'})로 즉시 이동합니다.`
                                                         : `전투 중 사용 시 10턴 동안 강력한 방어 및 속성 저항 효과를 제공합니다.`}
                                                 </p>
                                                 {scrollType === 'TELEPORT' && (
-                                                    <p className="text-[10px] text-purple-400">
+                                                    <p className="text-[10px] text-purple-700">
                                                         ※ 차원이동 주문서는 마법 등급부터 제작 가능하며, 대현자 등급 연금술사에게만 의뢰할 수 있습니다.
                                                     </p>
                                                 )}
                                                 {selectedAlchemist && scrollType === 'TELEPORT' && (
                                                     ((selectedAlchemist.alchemistRank || getAlchemistRankFromLevel(selectedAlchemist.professions?.alchemy?.level || 1)) !== AlchemistRank.GRANDMASTER) ? (
-                                                        <p className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
+                                                        <p className="text-[10px] text-amber-700 mt-1 flex items-center gap-1">
                                                             <AlertCircle size={12} className="shrink-0" />
                                                             선택한 연금술사의 등급({ALCHEMIST_RANK_CONFIG[selectedAlchemist.alchemistRank || getAlchemistRankFromLevel(selectedAlchemist.professions?.alchemy?.level || 1)]?.label})으로는 차원이동 주문서를 제작할 수 없습니다. (대현자 이상 필요)
                                                         </p>
                                                     ) : (
-                                                        <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                                                        <p className="text-[10px] text-emerald-700 mt-1 flex items-center gap-1">
                                                             <CheckCircle size={12} className="shrink-0" />
                                                             {selectedAlchemist.name} (대현자) 연금술사가 주문서 조제 가능합니다.
                                                         </p>
@@ -1283,25 +1283,25 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     )}
 
                                     {potionCategory === 'NET' && (
-                                        <div className="bg-[#0c1324]/60 border border-purple-500/30 rounded-lg p-2.5 text-xs text-slate-300 space-y-1.5">
-                                            <div className="flex items-center gap-1.5 text-emerald-300 font-bold">
-                                                <Sparkles size={14} className="text-emerald-400" />
+                                        <div className="bg-white border border-purple-400 rounded-lg p-2.5 text-xs text-[#3d4b61] space-y-1.5">
+                                            <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
+                                                <Sparkles size={14} className="text-emerald-700" />
                                                 <span>몬스터 포획 그물 ({selectedRarity})</span>
                                             </div>
-                                            <p className="text-[11px] text-slate-300">
+                                            <p className="text-[11px] text-[#3d4b61]">
                                                 {NET_CONFIG[selectedRarity]?.name || '포획 그물'}: 레벨 {NET_CONFIG[selectedRarity]?.val || 30} 이하의 몬스터를 포획할 수 있는 특수 그물입니다. (사육소 필요)
                                             </p>
-                                            <p className="text-[10px] text-purple-400">
+                                            <p className="text-[10px] text-purple-700">
                                                 ※ 대현자 등급 연금술사에게만 의뢰할 수 있습니다.
                                             </p>
                                             {selectedAlchemist && (
                                                 ((selectedAlchemist.alchemistRank || getAlchemistRankFromLevel(selectedAlchemist.professions?.alchemy?.level || 1)) !== AlchemistRank.GRANDMASTER) ? (
-                                                    <p className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
+                                                    <p className="text-[10px] text-amber-700 mt-1 flex items-center gap-1">
                                                         <AlertCircle size={12} className="shrink-0" />
                                                         선택한 연금술사의 등급({ALCHEMIST_RANK_CONFIG[selectedAlchemist.alchemistRank || getAlchemistRankFromLevel(selectedAlchemist.professions?.alchemy?.level || 1)]?.label})으로는 포획 그물을 제작할 수 없습니다. (대현자 이상 필요)
                                                     </p>
                                                 ) : (
-                                                    <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                                                    <p className="text-[10px] text-emerald-700 mt-1 flex items-center gap-1">
                                                         <CheckCircle size={12} className="shrink-0" />
                                                         {selectedAlchemist.name} (대현자) 연금술사가 포획 그물 조제 가능합니다.
                                                     </p>
@@ -1313,34 +1313,34 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     {/* Rarity */}
                                     {potionCategory === 'MIX' ? (
                                         <div>
-                                            <label className="text-[11px] sm:text-xs text-slate-400 block font-bold mb-1">품질 및 희귀도</label>
-                                            <div className="bg-[#0c1324] border border-amber-500/30 rounded-lg p-2.5 flex items-center justify-between">
+                                            <label className="text-[11px] sm:text-xs text-[#5b6a82] block font-bold mb-1">품질 및 희귀도</label>
+                                            <div className="bg-white border border-amber-400 rounded-lg p-2.5 flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-bold text-amber-300">
+                                                    <span className="text-xs font-bold text-amber-700">
                                                         {mixType === 'POWER_ELIXIR' ? '유일 (Unique)' : '희귀 (Rare)'} 등급 고정
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400">
+                                                    <span className="text-[10px] text-[#5b6a82]">
                                                         ({mixType === 'POWER_ELIXIR' ? '파워 엘릭서' : mixType === 'ELIXIR' ? '엘릭서' : '부활의 영약'})
                                                     </span>
                                                 </div>
-                                                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-500/30">
+                                                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-400">
                                                     특수 배합 고정품
                                                 </span>
                                             </div>
                                         </div>
                                     ) : potionCategory === 'SCROLL' ? (
                                         <div>
-                                            <label className="text-[11px] sm:text-xs text-slate-400 block font-bold mb-1">품질 및 희귀도</label>
-                                            <div className="bg-[#0c1324] border border-cyan-500/30 rounded-lg p-2.5 flex items-center justify-between">
+                                            <label className="text-[11px] sm:text-xs text-[#5b6a82] block font-bold mb-1">품질 및 희귀도</label>
+                                            <div className="bg-white border border-cyan-400 rounded-lg p-2.5 flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-bold text-cyan-300">
+                                                    <span className="text-xs font-bold text-cyan-700">
                                                         매직 등급 고정
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400">
+                                                    <span className="text-[10px] text-[#5b6a82]">
                                                         (차원이동 주문서)
                                                     </span>
                                                 </div>
-                                                <span className="text-[10px] text-purple-400 font-bold bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30">
+                                                <span className="text-[10px] text-purple-700 font-bold bg-purple-100 px-2 py-0.5 rounded border border-purple-400">
                                                     대현자 전용
                                                 </span>
                                             </div>
@@ -1348,9 +1348,9 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     ) : (
                                         <div>
                                             <div className="flex items-center justify-between mb-1">
-                                                <label className="text-[11px] sm:text-xs text-slate-400 block font-bold">품질 및 희귀도</label>
+                                                <label className="text-[11px] sm:text-xs text-[#5b6a82] block font-bold">품질 및 희귀도</label>
                                                 {selectedAlchemist && (
-                                                    <span className="text-[10px] text-purple-300">
+                                                    <span className="text-[10px] text-purple-700">
                                                         {selectedAlchemist.name}: {ALCHEMIST_RANK_CONFIG[selectedAlchemist.alchemistRank || AlchemistRank.BEGINNER].label}
                                                     </span>
                                                 )}
@@ -1374,26 +1374,26 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                             onClick={() => setSelectedRarity(r)}
                                                             className={`py-1.5 px-1 text-[10px] sm:text-xs font-bold rounded-lg border transition-all flex flex-col items-center justify-center gap-0.5 relative ${
                                                                 isLocked
-                                                                    ? 'bg-[#070b16]/80 border-white/10 text-slate-600 cursor-not-allowed opacity-50'
+                                                                    ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-50'
                                                                     : selectedRarity === r 
-                                                                        ? 'bg-purple-900/60 border-purple-400 text-purple-200 shadow-md shadow-purple-950/40' 
-                                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:border-amber-200/15 hover:text-slate-200'
+                                                                        ? 'bg-purple-100 border-purple-400 text-purple-700 shadow-md shadow-purple-950/40' 
+                                                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda] hover:text-[#2b3648]'
                                                             }`}
                                                         >
                                                             <span className="flex items-center gap-1">
-                                                                {isLocked && <Lock size={10} className="text-slate-500 shrink-0" />}
+                                                                {isLocked && <Lock size={10} className="text-[#6b7a90] shrink-0" />}
                                                                 <span>{getRarityLabel(r)}</span>
                                                             </span>
                                                             {isGrandmasterLocked ? (
-                                                                <span className="text-[8px] text-purple-400/80 font-normal">
+                                                                <span className="text-[8px] text-purple-700 font-normal">
                                                                     대현자 필요
                                                                 </span>
                                                             ) : isAlchemistLocked ? (
-                                                                <span className="text-[8px] text-purple-400/80 font-normal">
+                                                                <span className="text-[8px] text-purple-700 font-normal">
                                                                     {reqInfo.label} 필요
                                                                 </span>
                                                             ) : (
-                                                                <span className="text-[8px] text-emerald-400/80 font-normal">
+                                                                <span className="text-[8px] text-emerald-700 font-normal">
                                                                     제작 가능
                                                                 </span>
                                                             )}
@@ -1406,28 +1406,28 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
 
                                     {/* Custom Name */}
                                     <div>
-                                        <label className="text-[11px] sm:text-xs text-slate-400 block mb-1 font-bold">시약 각인 명칭 (선택)</label>
+                                        <label className="text-[11px] sm:text-xs text-[#5b6a82] block mb-1 font-bold">시약 각인 명칭 (선택)</label>
                                         <input 
                                             type="text"
                                             placeholder={getPotionDefaults().defaultName}
                                             value={customName}
                                             onChange={e => setCustomName(e.target.value)}
-                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-2 text-xs sm:text-sm text-slate-200 focus:border-purple-500 outline-none"
+                                            className="w-full bg-white border border-[#c3cdda] rounded-lg p-2 text-xs sm:text-sm text-[#2b3648] focus:border-purple-500 outline-none"
                                         />
                                     </div>
 
                                     {/* Craft Quantity Setting */}
-                                    <div className="bg-[#0c1324]/90 p-3 rounded-xl border border-purple-900/50 space-y-2">
+                                    <div className="bg-white p-3 rounded-xl border border-purple-300 space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-[11px] sm:text-xs text-slate-300 font-bold flex items-center gap-1.5">
-                                                <Package size={14} className="text-purple-400" />
+                                            <label className="text-[11px] sm:text-xs text-[#3d4b61] font-bold flex items-center gap-1.5">
+                                                <Package size={14} className="text-purple-700" />
                                                 <span>제작 수량 설정</span>
                                             </label>
                                             {(() => {
                                                 const maxCraft = getMaxCraftable();
                                                 return (
-                                                    <span className="text-[10px] text-purple-300">
-                                                        보유 재료 기준 제작 가능: <strong className="text-emerald-400 font-bold">{maxCraft}개</strong>
+                                                    <span className="text-[10px] text-purple-700">
+                                                        보유 재료 기준 제작 가능: <strong className="text-emerald-700 font-bold">{maxCraft}개</strong>
                                                     </span>
                                                 );
                                             })()}
@@ -1437,7 +1437,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                             <button
                                                 type="button"
                                                 onClick={() => setCraftQuantity(prev => Math.max(1, prev - 1))}
-                                                className="w-9 h-9 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold border border-amber-200/15 flex items-center justify-center transition-colors active:scale-95 text-base cursor-pointer"
+                                                className="w-9 h-9 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold border border-[#c3cdda] flex items-center justify-center transition-colors active:scale-95 text-base cursor-pointer"
                                             >
                                                 -
                                             </button>
@@ -1455,16 +1455,16 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                             setCraftQuantity(Math.min(999, val));
                                                         }
                                                     }}
-                                                    className="w-full bg-[#070b16] border border-purple-500/50 rounded-lg py-1.5 px-3 text-center text-sm font-bold text-purple-200 outline-none focus:border-purple-400"
+                                                    className="w-full bg-[#eef1f6] border border-purple-400 rounded-lg py-1.5 px-3 text-center text-sm font-bold text-purple-700 outline-none focus:border-purple-400"
                                                 />
-                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 pointer-events-none">
+                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#6b7a90] pointer-events-none">
                                                     개
                                                 </span>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => setCraftQuantity(prev => Math.min(999, prev + 1))}
-                                                className="w-9 h-9 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold border border-amber-200/15 flex items-center justify-center transition-colors active:scale-95 text-base cursor-pointer"
+                                                className="w-9 h-9 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold border border-[#c3cdda] flex items-center justify-center transition-colors active:scale-95 text-base cursor-pointer"
                                             >
                                                 +
                                             </button>
@@ -1480,7 +1480,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                     className={`py-1 rounded-lg text-[10px] sm:text-xs font-bold border transition-colors cursor-pointer ${
                                                         craftQuantity === qty
                                                             ? 'bg-purple-600 text-white border-purple-400 shadow-sm'
-                                                            : 'bg-[#16203a]/80 hover:bg-slate-700 text-slate-300 border-amber-200/15'
+                                                            : 'bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] border-[#c3cdda]'
                                                     }`}
                                                 >
                                                     {qty}개
@@ -1495,7 +1495,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 className={`py-1 rounded-lg text-[10px] sm:text-xs font-bold border transition-colors cursor-pointer ${
                                                     craftQuantity === Math.max(1, getMaxCraftable()) && getMaxCraftable() > 0
                                                         ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
-                                                        : 'bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border-emerald-800'
+                                                        : 'bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border-emerald-300'
                                                 }`}
                                             >
                                                 최대
@@ -1504,112 +1504,112 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                     </div>
 
                                     {/* Crafting Requirements & Info */}
-                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-purple-900/40 space-y-2">
-                                        <div className="text-xs font-bold text-purple-300 flex items-center justify-between">
+                                    <div className="bg-white p-3 rounded-xl border border-purple-300 space-y-2">
+                                        <div className="text-xs font-bold text-purple-700 flex items-center justify-between">
                                             <span>요구 재료 및 비용 ({craftQuantity}개 기준)</span>
                                             {selectedAlchemist && (
-                                                <span className="text-[10px] text-emerald-400 font-bold">
+                                                <span className="text-[10px] text-emerald-700 font-bold">
                                                     예상 소요: {getCraftingDays(selectedAlchemist, craftQuantity)}일 (성공률: {getSuccessRate(selectedAlchemist)}%)
                                                 </span>
                                             )}
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10.5px]">
-                                            <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                            <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                 <div className="flex items-center gap-1">
-                                                    <Coins size={12} className="text-amber-400" />
+                                                    <Coins size={12} className="text-amber-700" />
                                                     <span>공임비: {cost.gold.toLocaleString()}G</span>
                                                 </div>
-                                                <span className={character.money >= cost.gold ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                <span className={character.money >= cost.gold ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                     보유 {character.money.toLocaleString()}G
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                            <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                 <div className="flex items-center gap-1">
-                                                    <Package size={12} className="text-emerald-400" />
+                                                    <Package size={12} className="text-emerald-700" />
                                                     <span>약초: {cost.recipe.herbs}개</span>
                                                 </div>
-                                                <span className={(character.base?.resources?.herbs || 0) >= cost.recipe.herbs ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                <span className={(character.base?.resources?.herbs || 0) >= cost.recipe.herbs ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                     보유 {character.base?.resources?.herbs || 0}개
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                            <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                 <div className="flex items-center gap-1">
                                                     <Package size={12} className="text-amber-600" />
                                                     <span>목재: {cost.recipe.wood}개</span>
                                                 </div>
-                                                <span className={(character.base?.resources?.wood || 0) >= cost.recipe.wood ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                <span className={(character.base?.resources?.wood || 0) >= cost.recipe.wood ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                     보유 {character.base?.resources?.wood || 0}개
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                            <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                 <div className="flex items-center gap-1">
-                                                    <Zap size={12} className="text-cyan-400" />
+                                                    <Zap size={12} className="text-cyan-700" />
                                                     <span>마정석: {cost.recipe.mana}개</span>
                                                 </div>
-                                                <span className={(character.base?.resources?.manaCrystal || 0) >= cost.recipe.mana ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                <span className={(character.base?.resources?.manaCrystal || 0) >= cost.recipe.mana ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                     보유 {character.base?.resources?.manaCrystal || 0}개
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                            <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                 <div className="flex items-center gap-1">
-                                                    <Sparkles size={12} className="text-purple-400" />
+                                                    <Sparkles size={12} className="text-purple-700" />
                                                     <span>{cost.recipe.crystalName}: {cost.recipe.crystal}개</span>
                                                 </div>
-                                                <span className={(character.base?.resources?.[cost.recipe.crystalKey] || 0) >= cost.recipe.crystal ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                <span className={(character.base?.resources?.[cost.recipe.crystalKey] || 0) >= cost.recipe.crystal ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                     보유 {character.base?.resources?.[cost.recipe.crystalKey] || 0}개
                                                 </span>
                                             </div>
                                             {cost.recipe.garlic > 0 && (
-                                                <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                                <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                     <div className="flex items-center gap-1">
-                                                        <Sparkle size={12} className="text-yellow-200" />
+                                                        <Sparkle size={12} className="text-yellow-700" />
                                                         <span>마늘: {cost.recipe.garlic}개</span>
                                                     </div>
-                                                    <span className={(character.base?.resources?.garlic || 0) >= cost.recipe.garlic ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                    <span className={(character.base?.resources?.garlic || 0) >= cost.recipe.garlic ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                         보유 {character.base?.resources?.garlic || 0}개
                                                     </span>
                                                 </div>
                                             )}
                                             {cost.recipe.shinryokuFlower > 0 && (
-                                                <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                                <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                     <div className="flex items-center gap-1">
-                                                        <Sparkle size={12} className="text-pink-400" />
+                                                        <Sparkle size={12} className="text-pink-700" />
                                                         <span>신력 꽃: {cost.recipe.shinryokuFlower}개</span>
                                                     </div>
-                                                    <span className={(character.base?.resources?.shinryoku_flower || 0) >= cost.recipe.shinryokuFlower ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                    <span className={(character.base?.resources?.shinryoku_flower || 0) >= cost.recipe.shinryokuFlower ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                         보유 {character.base?.resources?.shinryoku_flower || 0}개
                                                     </span>
                                                 </div>
                                             )}
                                             {cost.recipe.worldTreeBranch > 0 && (
-                                                <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                                <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                     <div className="flex items-center gap-1">
-                                                        <Sparkle size={12} className="text-emerald-300" />
+                                                        <Sparkle size={12} className="text-emerald-700" />
                                                         <span>세계수의 가지: {cost.recipe.worldTreeBranch}개</span>
                                                     </div>
-                                                    <span className={(character.base?.resources?.world_tree_branch || 0) >= cost.recipe.worldTreeBranch ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                    <span className={(character.base?.resources?.world_tree_branch || 0) >= cost.recipe.worldTreeBranch ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                         보유 {character.base?.resources?.world_tree_branch || 0}개
                                                     </span>
                                                 </div>
                                             )}
                                             {cost.recipe.silverOre > 0 && (
-                                                <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                                <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                     <div className="flex items-center gap-1">
-                                                        <Sparkle size={12} className="text-slate-300" />
+                                                        <Sparkle size={12} className="text-[#3d4b61]" />
                                                         <span>은광석: {cost.recipe.silverOre}개</span>
                                                     </div>
-                                                    <span className={(character.base?.resources?.silver_ore || 0) >= cost.recipe.silverOre ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                    <span className={(character.base?.resources?.silver_ore || 0) >= cost.recipe.silverOre ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                         보유 {character.base?.resources?.silver_ore || 0}개
                                                     </span>
                                                 </div>
                                             )}
                                             {cost.recipe.goldOre > 0 && (
-                                                <div className="flex items-center justify-between p-1.5 bg-[#070b16]/40 rounded-lg border border-white/10 text-slate-300">
+                                                <div className="flex items-center justify-between p-1.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-[#3d4b61]">
                                                     <div className="flex items-center gap-1">
-                                                        <Sparkle size={12} className="text-yellow-400" />
+                                                        <Sparkle size={12} className="text-yellow-700" />
                                                         <span>금광석: {cost.recipe.goldOre}개</span>
                                                     </div>
-                                                    <span className={(character.base?.resources?.gold_ore || 0) >= cost.recipe.goldOre ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                                                    <span className={(character.base?.resources?.gold_ore || 0) >= cost.recipe.goldOre ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                                                         보유 {character.base?.resources?.gold_ore || 0}개
                                                     </span>
                                                 </div>
@@ -1642,7 +1642,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                 className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
                                                     selectedAlchemistId && !isRankLocked
                                                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-950 cursor-pointer' 
-                                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
+                                                        : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
                                                 }`}
                                             >
                                                 {isScrollRankRestricted ? (
@@ -1670,8 +1670,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                     ) : (
                         /* Status Tab */
                         <div className="space-y-4">
-                            <h3 className="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-2">
-                                <Clock size={16} className="text-purple-400" />
+                            <h3 className="text-xs sm:text-sm font-bold text-[#3d4b61] flex items-center gap-2">
+                                <Clock size={16} className="text-purple-700" />
                                 진행 중인 연금술 조제 의뢰 목록 ({activeAlchemyMissions.length}건)
                             </h3>
 
@@ -1686,21 +1686,21 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                         : false;
 
                                     return (
-                                        <div key={m.id} className="p-4 bg-[#070b16]/70 border border-white/10 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                        <div key={m.id} className="p-4 bg-[#eef1f6] border border-[#c3cdda] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2.5 bg-purple-900/30 rounded-xl border border-purple-500/30 text-purple-400">
+                                                <div className="p-2.5 bg-purple-100 rounded-xl border border-purple-400 text-purple-700">
                                                     <FlaskConical size={20} />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-xs sm:text-sm text-slate-200 flex items-center gap-2">
+                                                    <div className="font-bold text-xs sm:text-sm text-[#2b3648] flex items-center gap-2">
                                                         <span>{meta?.finalName || '포션 조제 작업'}</span>
                                                         {meta?.quantity && meta.quantity > 1 && (
-                                                            <span className="text-[11px] font-bold text-purple-400 bg-purple-950/70 border border-purple-800/80 px-1.5 py-0.5 rounded">
+                                                            <span className="text-[11px] font-bold text-purple-700 bg-purple-100 border border-purple-300 px-1.5 py-0.5 rounded">
                                                                 {meta.quantity}개
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5">
+                                                    <div className="text-[10px] text-[#5b6a82] flex items-center gap-2 mt-0.5">
                                                         <span>연금술사: {comp?.name || '동료'}</span>
                                                         <span>|</span>
                                                         <span>성공률: {m.successRate}%</span>
@@ -1721,8 +1721,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                         <span>완성품 수령하기</span>
                                                     </button>
                                                 ) : (
-                                                    <div className="px-3 py-1.5 bg-[#0c1324] border border-amber-200/15 rounded-lg text-slate-400 text-xs font-medium flex items-center gap-1.5">
-                                                        <RefreshCw size={12} className="animate-spin text-purple-400" />
+                                                    <div className="px-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-[#5b6a82] text-xs font-medium flex items-center gap-1.5">
+                                                        <RefreshCw size={12} className="animate-spin text-purple-700" />
                                                         <span>조제 진행 중...</span>
                                                     </div>
                                                 )}
@@ -1732,8 +1732,8 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
                                 })}
 
                                 {activeAlchemyMissions.length === 0 && (
-                                    <div className="p-10 text-center border border-dashed border-white/10 rounded-2xl text-slate-500 text-xs space-y-2">
-                                        <FlaskConical size={32} className="mx-auto text-slate-700" />
+                                    <div className="p-10 text-center border border-dashed border-[#c3cdda] rounded-2xl text-[#6b7a90] text-xs space-y-2">
+                                        <FlaskConical size={32} className="mx-auto text-[#9aa6b8]" />
                                         <p>진행 중인 포션 조제 의뢰가 없습니다.</p>
                                     </div>
                                 )}
