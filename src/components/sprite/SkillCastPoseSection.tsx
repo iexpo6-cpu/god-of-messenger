@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Trash2, Upload } from 'lucide-react';
 import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
-import { ARMED_ATTACK_MS, heldMotionOf, weaponFxKind } from '../../services/weaponFxService';
+import { ARMED_ATTACK_MS, castMotionMs, heldMotionOf, weaponFxKind } from '../../services/weaponFxService';
 import { poseFrameOf } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
-import { buildPoseReference, CAST_POSE_PROMPTS, convertPoseSheet, CustomPose } from '../../services/poseImport';
+import { buildPoseReference, CAST_MAX_COLS, CAST_MAX_FRAMES, CAST_MAX_ROWS, castPosePrompts, convertPoseSheet, CustomPose } from '../../services/poseImport';
 
 interface Props {
     /** 캐릭터 이름 (저장 파일 이름에 쓴다) */
@@ -25,7 +25,16 @@ interface Props {
 const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, entity, castPose, castFrames, disabled, onChange }) => {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const [cols, setCols] = useState(castFrames || 4);
+    // 저장돼 있는 것은 칸 수뿐이라, 다음에 올릴 격자는 그 수가 나누어지는 모양으로 되살린다
+    const [grid, setGrid] = useState(() => {
+        const n = castFrames || 4;
+        let rows = 1;
+        if (n > CAST_MAX_COLS) for (let r = Math.floor(Math.sqrt(n)); r > 1; r--) if (n % r === 0 && n / r <= CAST_MAX_COLS) { rows = r; break; }
+        return { cols: Math.min(CAST_MAX_COLS, Math.ceil(n / rows)), rows };
+    });
+    const { cols, rows } = grid;
+    const count = cols * rows;
+    const gridLabel = rows === 1 ? `가로 ${cols}칸` : `${cols}칸×${rows}줄 = ${count}칸`;
     const [copied, setCopied] = useState('');
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -38,12 +47,13 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
             if (ctx) {
                 ctx.clearRect(0, 0, 320, 120);
                 ctx.imageSmoothingEnabled = false;
-                const t = now % 1600;
+                const castMs = castMotionMs(castFrames || 4);
+                const t = now % Math.max(1600, castMs + 700);
                 const shown: CustomPose = { ...getLpcActionPose(spriteUrl), ...entity?.customPose };
                 const base = { start: 200, angle: 0, ranged: false, ...(weapon ? { style: heldMotionOf(weapon), ms: ARMED_ATTACK_MS, weapon } : {}) };
                 [
                     poseFrameOf(spriteUrl, t, base, undefined, shown),
-                    castPose ? poseFrameOf(spriteUrl, t, { ...base, castPose, castFrames: castFrames || 4, ms: ARMED_ATTACK_MS }, undefined, shown) : null
+                    castPose ? poseFrameOf(spriteUrl, t, { ...base, castPose, castFrames: castFrames || 4, ms: castMs }, undefined, shown) : null
                 ].forEach((p, i) => {
                     const art = p && getStageArt(p.url);
                     const x = 80 + i * 160;
@@ -73,8 +83,8 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
         try {
             const walk = await loadRpgSpriteImage(spriteUrl);
             if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
-            const [strip] = await convertPoseSheet(await readFileAsDataUrl(file), 1, walk, cols);
-            onChange(strip, cols);
+            const [strip] = await convertPoseSheet(await readFileAsDataUrl(file), rows, walk, cols, count);
+            onChange(strip, count);
         } catch (err: any) {
             setError(err?.message || '시전 동작 그림을 바꾸지 못했습니다.');
         } finally {
@@ -140,19 +150,22 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                    칸 수
-                    <input
-                        type="number"
-                        min={1}
-                        max={12}
-                        value={cols}
-                        onChange={e => setCols(Math.max(1, Math.min(12, Math.round(Number(e.target.value)) || 1)))}
-                        className="w-14 px-2 py-1 rounded-md bg-[#0c1324] border border-white/15 text-white text-xs"
-                    />
-                </label>
+                {([['가로', 'cols', CAST_MAX_COLS], ['세로', 'rows', CAST_MAX_ROWS]] as const).map(([label, key, max]) => (
+                    <label key={key} className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                        {label}
+                        <select
+                            value={grid[key]}
+                            onChange={e => setGrid(g => ({ ...g, [key]: Number(e.target.value) }))}
+                            className="px-2 py-1 rounded-md bg-[#0c1324] border border-white/15 text-white text-xs"
+                        >
+                            {Array.from({ length: max }, (_, i) => i + 1)
+                                .filter(v => v * (key === 'cols' ? rows : cols) <= CAST_MAX_FRAMES)
+                                .map(v => <option key={v} value={v}>{v}</option>)}
+                        </select>
+                    </label>
+                ))}
                 <label className={`px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5 ${busy || disabled ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <Upload size={12} /> 시전 동작 올리기 (가로 {cols}칸)
+                    <Upload size={12} /> 시전 동작 올리기 ({gridLabel})
                     <input
                         type="file"
                         accept="image/png,image/webp,image/jpeg"
@@ -174,7 +187,7 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
             {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
             {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
             <p className="text-xs text-slate-500 leading-relaxed">
-                칸 수는 1~12칸 아무 개수나 됩니다. 올린 그림의 칸 수와 위 숫자를 같게 맞추고, 왼쪽부터 오른쪽으로 순서대로 재생됩니다. 오른쪽을 보는 그림이어야 하고 배경은 한 가지 색으로 두세요.
+                가로 1~8, 세로 1~6(모두 40칸까지)에서 고릅니다. 올린 그림의 격자를 위 숫자와 같게 맞추면, 왼쪽에서 오른쪽, 위에서 아래 순서로 재생됩니다. 8칸이 넘으면 동작 시간이 그만큼 길어집니다. 오른쪽을 보는 그림이어야 하고 배경은 한 가지 색으로 두세요.
                 외형(스프라이트)을 바꾸면 동작이 어울리지 않을 수 있으니 다시 올려 주세요.
             </p>
 
@@ -190,8 +203,8 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
                         </button>
                     </div>
                 </div>
-                <span className="text-xs font-black text-slate-200 block">2. 추천 공용 프롬프트 (참고 그림을 첨부하고 붙여 넣으세요)</span>
-                {CAST_POSE_PROMPTS.map(p => (
+                <span className="text-xs font-black text-slate-200 block">2. 추천 프롬프트 · {gridLabel} (참고 그림을 첨부하고 붙여 넣으세요)</span>
+                {castPosePrompts(cols, rows).map(p => (
                     <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
                             <span className="text-xs font-bold text-amber-200">{p.label}</span>

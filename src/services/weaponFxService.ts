@@ -319,6 +319,8 @@ export const isUploadedSprite = (url?: string) => !!url && url.startsWith('data:
 export const heldMotionOf = (kind: WeaponFxKind): HeldMotion => HELD[kind].motion;
 /** 무기를 든 공격은 동작 그림을 조금 더 길게 보여 준다 */
 export const ARMED_ATTACK_MS = 520;
+/** 시전 동작 시간. 8칸까지는 공격과 같고, 그보다 많으면 칸이 보이도록 늘린다 (최대 2초) */
+export const castMotionMs = (frames: number) => (frames > 8 ? Math.min(2000, frames * 65) : ARMED_ATTACK_MS);
 
 /** 그림 아래 끝에서 손으로 쥐는 곳까지 (길이에 대한 비율) */
 const GRIP: Record<WeaponFxKind, number> = {

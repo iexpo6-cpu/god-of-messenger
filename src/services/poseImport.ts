@@ -146,16 +146,29 @@ const HURT = '(1) flinch, (2) head and body knocked backward, (3) stumbling, (4)
 
 const SIX = '(row 1 THRUST: both hands gripping a long spear, wind-up crouch, lunging thrust with both arms fully extended forward, recover), (row 2 SLASH: one hand gripping a sword, raise the right hand up behind the shoulder, diagonal downward cut with the arm extended, recover), (row 3 SWING: both hands gripping a weapon, twist the torso far back so both fists wrap behind the back, then both arms sweep forward horizontally at shoulder height in a wide arc, recover), (row 4 SMASH: both hands gripping a weapon, raise both arms high overhead, then slam down forward with the whole body leaning, recover), (row 5 BOW: left arm straight forward holding a bow, right hand pulls the string to the chest, release with the right hand snapping back, recover), (row 6 GUN: both hands gripping a gun, aim with both arms extended forward, firing recoil with arms kicking up and the body leaning back, recover)';
 
-const CAST = '(1) ready stance, (2) charging up with the hands gathering power, (3) casting the skill at full release',
-    CAST_TAIL = '(4) afterglow pose';
+/** 시전 동작은 가로·세로 칸 수를 직접 고른다. 띠 그림이 너무 길어지지 않게 모두 40칸까지 */
+export const CAST_MAX_COLS = 8, CAST_MAX_ROWS = 6, CAST_MAX_FRAMES = 40;
 
-/** 스킬 시전 동작(가로 4칸 한 줄) 추천 프롬프트. 공용 앞·뒤 문장은 다른 프롬프트와 같다 */
-export const CAST_POSE_PROMPTS = [
-    { id: 'cast_magic', label: '마법·기운 시전 (두 손 모아 쏘기)', text: `${COMMON} A skill-casting animation strip with a smooth sequence of poses (about 6, the key poses below with in-between poses) in one horizontal row of equal cells: ${CAST.replace('the hands gathering power', 'both hands gathered at the chest')}, with both arms thrust forward, ${CAST_TAIL}. ${TAIL}` },
-    { id: 'cast_sky', label: '하늘 가리키기 (소환·강림)', text: `${COMMON} A skill-casting animation strip with a smooth sequence of poses (about 6, the key poses below with in-between poses) in one horizontal row of equal cells: (1) ready stance, (2) right hand raised toward the sky, (3) both arms thrown wide open with the head tilted up, (4) hand slammed down pointing forward. ${TAIL}` },
-    { id: 'cast_roar', label: '기합 외치기 (버프·강화)', text: `${COMMON} A skill-casting animation strip with a smooth sequence of poses (about 6, the key poses below with in-between poses) in one horizontal row of equal cells: (1) ready stance, (2) crouching with both fists clenched at the sides, (3) standing tall with the chest out and fists raised, shouting, (4) confident hero pose. ${TAIL}` },
-    { id: 'cast_charge', label: '돌진 일격 (필살기)', text: `${COMMON} A skill-casting animation strip with a smooth sequence of poses (about 6, the key poses below with in-between poses) in one horizontal row of equal cells: (1) ready stance, (2) deep crouch leaning forward, (3) leaping forward in the air with the right arm fully extended, (4) landing with the follow-through. ${TAIL}` }
+const CAST_ACTS = [
+    { id: 'cast_magic', label: '마법·기운 시전 (두 손 모아 쏘기)', act: 'ready stance, charging up with both hands gathered at the chest, casting the skill at full release with both arms thrust forward, afterglow pose' },
+    { id: 'cast_sky', label: '하늘 가리키기 (소환·강림)', act: 'ready stance, right hand raised toward the sky, both arms thrown wide open with the head tilted up, hand slammed down pointing forward' },
+    { id: 'cast_roar', label: '기합 외치기 (버프·강화)', act: 'ready stance, crouching with both fists clenched at the sides, standing tall with the chest out and fists raised while shouting, confident hero pose' },
+    { id: 'cast_charge', label: '돌진 일격 (필살기)', act: 'ready stance, deep crouch leaning forward, leaping forward in the air with the right arm fully extended, landing with the follow-through' }
 ];
+
+/** 스킬 시전 동작 추천 프롬프트. 고른 격자(가로×세로)에 맞춰 문장이 바뀐다 */
+export const castPosePrompts = (cols: number, rows: number) => {
+    const n = cols * rows;
+    const grid = rows === 1
+        ? `exactly ${n} poses of equal cells in one horizontal row`
+        : `exactly ${n} poses in a strict grid of ${cols} columns and ${rows} rows of equal cells, read left to right then top to bottom`;
+    const shape = cols === rows ? ' The whole image is square.' : cols > rows ? ' The whole image is wider than it is tall.' : ' The whole image is taller than it is wide.';
+    return CAST_ACTS.map(p => ({
+        id: p.id,
+        label: p.label,
+        text: `${COMMON} A skill-casting animation with ${grid}.${shape} The motion goes through these key poses in order: ${p.act}. Add in-between poses so the movement is smooth across all ${n} cells, and fill every cell. ${TAIL}`
+    }));
+};
 
 export const POSE_PROMPTS = [
     { id: 'six', label: '무기별 6동작 한 장 (4칸×6줄, 비율 3:4)', text: `${COMMON} An action pose sprite sheet in a strict grid of 4 columns and 6 rows, every cell the same size with no gaps, lines, text or shadows. Each row is one attack, columns left to right: (1) ready, (2) wind-up, (3) strike, (4) recovery. Rows from top: ${SIX}. ${TAIL}`.replace('Background one flat', 'The same character in every cell, same scale. Background one flat') },

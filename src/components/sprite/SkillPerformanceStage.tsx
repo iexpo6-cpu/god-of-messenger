@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import type { SkillFrameAnimation } from '../../types';
-import { ARMED_ATTACK_MS, heldMotionOf, weaponFxKind } from '../../services/weaponFxService';
+import { ARMED_ATTACK_MS, castMotionMs, heldMotionOf, weaponFxKind } from '../../services/weaponFxService';
 import { poseFrameOf } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
@@ -73,8 +73,9 @@ const SkillPerformanceStage: React.FC<Props> = ({ skillName, spriteUrl, entity, 
     const poseFrames = combined ? Math.max(1, fxFrameCount) : casterPoseFrames;
     const anchor = anchorOf(frameAnimation);
     const hitFrame = combined ? resolveCombinedHitFrame(frameAnimation, fxFrameCount) : resolveHitFrame(frameAnimation, poseFrames);
-    const hitMs = combined ? 0 : planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS);
-    const motionMs = ARMED_ATTACK_MS / speed;
+    const poseMs = castPose ? castMotionMs(casterPoseFrames) : ARMED_ATTACK_MS;
+    const hitMs = combined ? 0 : planHitDelayMs(frameAnimation, poseFrames, poseMs);
+    const motionMs = poseMs / speed;
     const hitDelay = hitMs / speed;
 
     // 느리게 보기일 때는 이펙트도 같은 비율로 느리게 재생한다

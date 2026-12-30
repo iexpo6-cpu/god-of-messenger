@@ -80,7 +80,7 @@ import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
 import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
-import { isUploadedSprite, drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { isUploadedSprite, drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, castMotionMs, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
 import { armedArtOf, drawArmed } from '../../services/armedSprites';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
@@ -1707,7 +1707,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     const weaponPose = isAllyCaster && !!weaponFxKind(caster.sourceEntity) && !!targets[0] && !targeting.isSupport && !isWeaponFxOff();
                     // 통합 프레임은 그림 안에 시전 동작이 들어 있어 별도 동작을 기다리지 않는다
                     const poseFrames = isCombined(frameAnimation) ? 0 : ownPoseFrames || (weaponPose ? 4 : 0);
-                    hitDelayMs = targets[0] ? planHitDelayMs(frameAnimation, poseFrames, ARMED_ATTACK_MS) : 0;
+                    hitDelayMs = targets[0] ? planHitDelayMs(frameAnimation, poseFrames, ownPoseFrames ? castMotionMs(ownPoseFrames) : ARMED_ATTACK_MS) : 0;
                     const plan = planFrameEffectTiming(frameAnimation, false, vfxDuration, hitDelayMs);
                     vfxDuration = plan.duration;
                     frameDelayMs = plan.frameDelayMs;
@@ -1860,7 +1860,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             if (targets[0] && !combinedFx && (!targeting.isSupport || castPose)) {
                 const armed = poseWeapon && !isWeaponFxOff() ? { style: heldMotionOf(poseWeapon), ms: ARMED_ATTACK_MS, weapon: poseWeapon } : {};
                 const aim = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
-                attackRef.current[caster.id] = { start: performance.now(), angle: aim, ranged: !!targeting.isRanged, ...armed, ...(castPose ? { castPose, castFrames: (skill as any)?.castPoseFrames || 4, ms: ARMED_ATTACK_MS } : {}) };
+                attackRef.current[caster.id] = { start: performance.now(), angle: aim, ranged: !!targeting.isRanged, ...armed, ...(castPose ? { castPose, castFrames: (skill as any)?.castPoseFrames || 4, ms: castMotionMs((skill as any)?.castPoseFrames || 4) } : {}) };
                 if (castPose) setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(aim) } : u)));
             }
 
