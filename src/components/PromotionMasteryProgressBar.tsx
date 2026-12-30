@@ -6,9 +6,11 @@ import { Sword, Sparkles, CheckCircle, Lock, Award, ChevronRight } from 'lucide-
 interface PromotionMasteryProgressBarProps {
     target: Character | Companion;
     compact?: boolean;
+    /** 밝은 창 안에 넣을 때 (compact 전용) */
+    light?: boolean;
 }
 
-export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarProps> = ({ target, compact = false }) => {
+export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarProps> = ({ target, compact = false, light = false }) => {
     const level = target.level || 1;
     const styleConfig = target.combatStyle ? COMBAT_STYLE_CONFIG[target.combatStyle as CombatStyle] : null;
     // 전투 계열의 Tier (1, 2, 3, 4)를 기준으로 엄격히 판정 (전투 계열이 없으면 1차 기본 계열로 취급)
@@ -71,6 +73,20 @@ export const PromotionMasteryProgressBar: React.FC<PromotionMasteryProgressBarPr
     const isMasteryReady = currentMastery >= targetMastery;
     const isLevelReady = level >= targetLevel;
     const isPromotionReady = tier < 4 && isMasteryReady && isLevelReady;
+
+    if (compact && light) {
+        return (
+            <div className="border-t border-[#e3e8ef] pt-2 space-y-1">
+                <div className="flex justify-between text-[11px] text-[#5b6a82]">
+                    <span>{tier === 4 ? '특화 숙련도' : `${nextTierName}까지 숙련도`} <strong className="text-[#2b3648]">Lv.{Math.floor(currentMastery)} / {targetMastery}</strong></span>
+                    <span className="font-bold text-amber-700">{masteryPercent}%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-[#e3e8ef] overflow-hidden">
+                    <div className="h-full bg-amber-500" style={{ width: `${masteryPercent}%` }} />
+                </div>
+            </div>
+        );
+    }
 
     if (compact) {
         return (

@@ -39,6 +39,7 @@ import {
 
 import { buildSkillResearchScene } from '../services/companionStageScenes';
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
+import { CombatStyleSummary, plainEffect } from './common/CombatStyleSummary';
 
 
 interface Props {
@@ -1906,46 +1907,6 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
       : (SHINRYOKU_STATUS_MAP[character.shinryokuType || ''] || ['출혈', '파열', '속박']);
   const specialPassives = character.shinryokuType ? SHINRYOKU_SPECIAL_PASSIVES[character.shinryokuType] : [];
 
-  const renderEquippedStatBadges = (sb?: StyleEquippedPassive['statBonus']) => {
-    if (!sb) return null;
-    const badges: React.ReactNode[] = [];
-    if (sb.pAtkRate) badges.push(<span key="pAtk" className="px-2 py-0.5 bg-red-950/70 text-red-300 rounded border border-red-800/40 text-[10px] font-mono font-bold">물리 공격력 +{(sb.pAtkRate * 100).toFixed(1)}%</span>);
-    if (sb.mAtkRate) badges.push(<span key="mAtk" className="px-2 py-0.5 bg-cyan-950/70 text-cyan-300 rounded border border-cyan-800/40 text-[10px] font-mono font-bold">마법 공격력 +{(sb.mAtkRate * 100).toFixed(1)}%</span>);
-    if (sb.pDefRate) badges.push(<span key="pDef" className="px-2 py-0.5 bg-blue-950/70 text-blue-300 rounded border border-blue-800/40 text-[10px] font-mono font-bold">물리 방어력 +{(sb.pDefRate * 100).toFixed(1)}%</span>);
-    if (sb.mDefRate) badges.push(<span key="mDef" className="px-2 py-0.5 bg-indigo-950/70 text-indigo-300 rounded border border-indigo-800/40 text-[10px] font-mono font-bold">마법 방어력 +{(sb.mDefRate * 100).toFixed(1)}%</span>);
-    if (sb.damageReduction) badges.push(<span key="dmgRed" className="px-2 py-0.5 bg-emerald-950/70 text-emerald-300 rounded border border-emerald-800/40 text-[10px] font-mono font-bold">피해 감소 +{(sb.damageReduction * 100).toFixed(1)}%</span>);
-    if (sb.critRate) badges.push(<span key="critR" className="px-2 py-0.5 bg-amber-950/70 text-amber-300 rounded border border-amber-800/40 text-[10px] font-mono font-bold">치명타율 +{(sb.critRate * 100).toFixed(1)}%</span>);
-    if (sb.critDmg) badges.push(<span key="critD" className="px-2 py-0.5 bg-orange-950/70 text-orange-300 rounded border border-orange-800/40 text-[10px] font-mono font-bold">치명타 피해 +{(sb.critDmg > 1 ? sb.critDmg : sb.critDmg * 100).toFixed(1)}%</span>);
-    if (sb.agiRate) badges.push(<span key="agi" className="px-2 py-0.5 bg-teal-950/70 text-teal-300 rounded border border-teal-800/40 text-[10px] font-mono font-bold">민첩(AGI) +{(sb.agiRate * 100).toFixed(1)}%</span>);
-    if (sb.accRate) badges.push(<span key="acc" className="px-2 py-0.5 bg-lime-950/70 text-lime-300 rounded border border-lime-800/40 text-[10px] font-mono font-bold">명중률 +{(sb.accRate * 100).toFixed(1)}%</span>);
-    if (sb.evaRate) badges.push(<span key="eva" className="px-2 py-0.5 bg-violet-950/70 text-violet-300 rounded border border-violet-800/40 text-[10px] font-mono font-bold">회피율 +{(sb.evaRate * 100).toFixed(1)}%</span>);
-    if (sb.hpAbsorbRate) badges.push(<span key="hpAbs" className="px-2 py-0.5 bg-rose-950/70 text-rose-300 rounded border border-rose-800/40 text-[10px] font-mono font-bold">흡혈 +{(sb.hpAbsorbRate * 100).toFixed(1)}%</span>);
-    if (sb.mpRegen) badges.push(<span key="mpReg" className="px-2 py-0.5 bg-sky-950/70 text-sky-300 rounded border border-sky-800/40 text-[10px] font-mono font-bold">매턴 MP회복 +{sb.mpRegen}</span>);
-    return badges;
-  };
-
-  const renderLearnedStatBadges = (sb?: StyleLearnedPassive['statBonus']) => {
-    if (!sb) return null;
-    const badges: React.ReactNode[] = [];
-    if (sb.pAtkRate) badges.push(<span key="lpAtk" className="px-1.5 py-0.5 bg-red-950/50 text-red-300 rounded text-[9px] font-mono">물공 +{(sb.pAtkRate * 100).toFixed(1)}%</span>);
-    if (sb.mAtkRate) badges.push(<span key="lmAtk" className="px-1.5 py-0.5 bg-cyan-950/50 text-cyan-300 rounded text-[9px] font-mono">마공 +{(sb.mAtkRate * 100).toFixed(1)}%</span>);
-    if (sb.pDefRate) badges.push(<span key="lpDef" className="px-1.5 py-0.5 bg-blue-950/50 text-blue-300 rounded text-[9px] font-mono">물방 +{(sb.pDefRate * 100).toFixed(1)}%</span>);
-    if (sb.mDefRate) badges.push(<span key="lmDef" className="px-1.5 py-0.5 bg-indigo-950/50 text-indigo-300 rounded text-[9px] font-mono">마방 +{(sb.mDefRate * 100).toFixed(1)}%</span>);
-    if (sb.str) badges.push(<span key="lstr" className="px-1.5 py-0.5 bg-[#16203a] text-amber-300 rounded text-[9px] font-mono">STR +{sb.str}</span>);
-    if (sb.int) badges.push(<span key="lint" className="px-1.5 py-0.5 bg-[#16203a] text-cyan-300 rounded text-[9px] font-mono">INT +{sb.int}</span>);
-    if (sb.wis) badges.push(<span key="lwis" className="px-1.5 py-0.5 bg-[#16203a] text-blue-300 rounded text-[9px] font-mono">WIS +{sb.wis}</span>);
-    if (sb.def) badges.push(<span key="ldef" className="px-1.5 py-0.5 bg-[#16203a] text-emerald-300 rounded text-[9px] font-mono">DEF +{sb.def}</span>);
-    if (sb.agi) badges.push(<span key="lagi" className="px-1.5 py-0.5 bg-[#16203a] text-teal-300 rounded text-[9px] font-mono">AGI +{sb.agi}</span>);
-    if (sb.ctrl) badges.push(<span key="lctrl" className="px-1.5 py-0.5 bg-[#16203a] text-purple-300 rounded text-[9px] font-mono">CTRL +{sb.ctrl}</span>);
-    if (sb.maxHp) badges.push(<span key="lhp" className="px-1.5 py-0.5 bg-[#16203a] text-green-300 rounded text-[9px] font-mono">HP +{sb.maxHp}</span>);
-    if (sb.maxMp) badges.push(<span key="lmp" className="px-1.5 py-0.5 bg-[#16203a] text-sky-300 rounded text-[9px] font-mono">MP +{sb.maxMp}</span>);
-    if (sb.critRate) badges.push(<span key="lcrit" className="px-1.5 py-0.5 bg-amber-950/50 text-amber-300 rounded text-[9px] font-mono">치명타 +{(sb.critRate * 100).toFixed(1)}%</span>);
-    if (sb.critDmg) badges.push(<span key="lcdmg" className="px-1.5 py-0.5 bg-orange-950/50 text-orange-300 rounded text-[9px] font-mono">치명피해 +{(sb.critDmg > 1 ? sb.critDmg : sb.critDmg * 100).toFixed(1)}%</span>);
-    if (sb.accRate) badges.push(<span key="lacc" className="px-1.5 py-0.5 bg-lime-950/50 text-lime-300 rounded text-[9px] font-mono">명중 +{(sb.accRate * 100).toFixed(1)}%</span>);
-    if (sb.evaRate) badges.push(<span key="leva" className="px-1.5 py-0.5 bg-violet-950/50 text-violet-300 rounded text-[9px] font-mono">회피 +{(sb.evaRate * 100).toFixed(1)}%</span>);
-    return badges;
-  };
-
   const cumulativePassiveBonus = (() => {
     const sum = {
       pAtkRate: 0, mAtkRate: 0, pDefRate: 0, mDefRate: 0,
@@ -2235,251 +2196,43 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
 
                             {isCombatStyleTab ? (
                                 <div className="space-y-6">
-                                    {/* 1. 현재 장착 전투계열 카드 */}
-                                    <div className="bg-[#070b16]/90 border border-amber-500/40 p-4 sm:p-5 rounded-2xl shadow-xl">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-600/50 flex items-center justify-center text-amber-400 shrink-0">
-                                                    <Crosshair size={22} />
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-500/40">현재 장착 계열</span>
-                                                        {equippedStyleConfig && (
-                                                            <span className="text-[10px] bg-[#16203a] text-slate-300 px-2 py-0.5 rounded border border-amber-200/15 font-mono">
-                                                                {equippedStyleConfig.tier}단계 ({equippedStyleConfig.rootStyle || character.combatStyle})
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <h3 className="text-lg sm:text-xl font-bold text-amber-200 mt-0.5">
-                                                        {character.combatStyle ? `${character.combatStyle} 계열` : '미장착 (전투계열 없음)'}
-                                                    </h3>
-                                                </div>
+                                    {character.combatStyle && equippedSkillSet && equippedStyleConfig ? (
+                                        <CombatStyleSummary
+                                            dark
+                                            style={character.combatStyle}
+                                            element={getSkillElement(equippedSkillSet.equippedActive, character.shinryokuType)}
+                                            shortcutNo={(character.skillShortcuts || []).indexOf(equippedSkillSet.equippedActive.name) + 1 || undefined}
+                                            onShortcut={onUpdateCharacter ? () => handleOpenShortcutModal({
+                                                name: equippedSkillSet.equippedActive.name,
+                                                icon: equippedSkillSet.equippedActive.icon,
+                                                imageUrl: (equippedSkillSet.equippedActive as any).imageUrl
+                                            }) : undefined}
+                                        />
+                                    ) : (
+                                        <p className="p-4 text-center bg-[#0c1324]/50 border border-white/10 rounded-xl text-slate-400 text-xs">
+                                            장착한 전투 계열이 없습니다. 훈련소나 상태창에서 계열을 장착하세요.
+                                        </p>
+                                    )}
+
+                                    {unlockedStyles.length > 0 && (
+                                        <div className="bg-[#0c1324]/60 border border-white/10 rounded-xl p-3 space-y-2">
+                                            <h3 className="text-sm font-bold text-slate-200">
+                                                배운 계열 {unlockedStyles.length}종 <span className="text-[11px] font-normal text-slate-400">· 보유 효과는 장착하지 않아도 모두 더해집니다</span>
+                                            </h3>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {renderCumulativeBonuses(cumulativePassiveBonus)}
                                             </div>
-                                            {equippedStyleConfig && (
-                                                <p className="text-xs text-slate-400 max-w-md italic">
-                                                    "{equippedStyleConfig.description}"
-                                                </p>
-                                            )}
+                                            {unlockedStyles.map((style: CombatStyle) => {
+                                                const tier = COMBAT_STYLE_CONFIG[style]?.tier || 1;
+                                                return (
+                                                    <div key={style} className="flex gap-2 text-[11px] border-t border-white/10 pt-1.5">
+                                                        <span className="shrink-0 w-24 font-bold text-slate-200">{style} <span className="font-normal text-slate-500">{tier}차</span></span>
+                                                        <span className="text-slate-400">{plainEffect(getCombatStyleSkillSet(style, tier)?.learnedPassive.description)}</span>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
-
-                                        {character.combatStyle && equippedSkillSet ? (
-                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-                                                {/* [A] 고유 액티브 오의 스킬 */}
-                                                <div className="bg-[#0c1324]/80 border border-white/10 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
-                                                    <div>
-                                                        <div className="flex items-start justify-between gap-2 mb-2.5">
-                                                            <div className="flex items-center gap-2.5">
-                                                                <div className="p-2 rounded-lg bg-amber-950/50 border border-amber-700/50 text-amber-300">
-                                                                    <Sword size={18} />
-                                                                </div>
-                                                                 <div>
-                                                                    {(() => {
-                                                                        const activeElem = getSkillElement(equippedSkillSet.equippedActive, character.shinryokuType);
-                                                                        const activeElemConfig = SHINRYOKU_UI_CONFIG[activeElem] || SHINRYOKU_UI_CONFIG.default;
-                                                                        return (
-                                                                            <>
-                                                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                                                    <h4 className="font-bold text-base text-amber-300">{equippedSkillSet.equippedActive.name}</h4>
-                                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-950/60 text-red-400 border border-red-800/60">
-                                                                                        {equippedSkillSet.equippedActive.type === SkillType.PHYSICAL ? '물리 공격' : '마법 공격'}
-                                                                                    </span>
-                                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-950/60 text-amber-400 border border-amber-800/60">
-                                                                                        {equippedSkillSet.equippedActive.targetType === 'aoe' ? '전체 적군' : '단일 대상'}
-                                                                                    </span>
-                                                                                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold border flex items-center gap-1 ${activeElemConfig.bg} ${activeElemConfig.text} ${activeElemConfig.border}`}>
-                                                                                        <Sparkles size={9} />
-                                                                                        <span>속성: {activeElem}</span>
-                                                                                    </span>
-                                                                                </div>
-                                                                                <span className="text-[10px] text-amber-500/80 font-bold">
-                                                                                    [계열 장착 고유 액티브 오의]
-                                                                                </span>
-                                                                            </>
-                                                                        );
-                                                                    })()}
-                                                                </div>
-                                                            </div>
-
-                                                            {onUpdateCharacter && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => handleOpenShortcutModal({
-                                                                        name: equippedSkillSet.equippedActive.name,
-                                                                        icon: equippedSkillSet.equippedActive.icon,
-                                                                        imageUrl: (equippedSkillSet.equippedActive as any).imageUrl
-                                                                    })}
-                                                                    className={`text-[10px] flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-bold transition-all shrink-0 ${
-                                                                        (character.skillShortcuts || []).includes(equippedSkillSet.equippedActive.name)
-                                                                            ? 'bg-amber-950 border-amber-500 text-amber-300 shadow-sm'
-                                                                            : 'bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-amber-300 border-amber-200/15'
-                                                                    }`}
-                                                                    title="전투 스킬 숏컷 번호 지정"
-                                                                >
-                                                                    <Zap size={11} className={(character.skillShortcuts || []).includes(equippedSkillSet.equippedActive.name) ? 'text-amber-400 fill-amber-400' : ''} />
-                                                                    <span>
-                                                                        {(character.skillShortcuts || []).includes(equippedSkillSet.equippedActive.name)
-                                                                            ? `숏컷 #${(character.skillShortcuts || []).indexOf(equippedSkillSet.equippedActive.name) + 1}`
-                                                                            : '숏컷 등록'}
-                                                                    </span>
-                                                                </button>
-                                                            )}
-                                                        </div>
-
-                                                        <p className="text-xs text-slate-300 leading-relaxed mb-3">
-                                                            {equippedSkillSet.equippedActive.description}
-                                                        </p>
-                                                    </div>
-
-                                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-white/10 text-xs">
-                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
-                                                            <span className="text-[10px] text-slate-400 block whitespace-nowrap">소모 MP</span>
-                                                            <span className="font-mono font-bold text-blue-400 whitespace-nowrap">{equippedSkillSet.equippedActive.mpCost} MP</span>
-                                                        </div>
-                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
-                                                            <span className="text-[10px] text-slate-400 block whitespace-nowrap">위력 계수</span>
-                                                            <span className="font-mono font-bold text-amber-400 whitespace-nowrap">{equippedSkillSet.equippedActive.powerRatio}%</span>
-                                                        </div>
-                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
-                                                            <span className="text-[10px] text-slate-400 block whitespace-nowrap">신력 속성</span>
-                                                            {(() => {
-                                                                const activeElem = getSkillElement(equippedSkillSet.equippedActive, character.shinryokuType);
-                                                                const activeElemConfig = SHINRYOKU_UI_CONFIG[activeElem] || SHINRYOKU_UI_CONFIG.default;
-                                                                return (
-                                                                    <span className={`font-mono font-bold whitespace-nowrap ${activeElemConfig.text}`}>{activeElem}</span>
-                                                                );
-                                                            })()}
-                                                        </div>
-                                                        <div className="bg-[#070b16]/90 p-2 rounded-xl border border-white/10 flex flex-col justify-center">
-                                                            <span className="text-[10px] text-slate-400 block whitespace-nowrap">스킬 등급</span>
-                                                            <span className="font-mono font-bold text-purple-300 text-xs truncate whitespace-nowrap">
-                                                                {equippedSkillSet.equippedActive.tier || '전투계열'}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                {/* [B] 고유 장착 전용 패시브 */}
-                                                <div className="bg-[#0c1324]/80 border border-white/10 hover:border-amber-500/40 rounded-xl p-4 flex flex-col justify-between transition-all">
-                                                    <div>
-                                                        <div className="flex items-start justify-between gap-2 mb-2.5">
-                                                            <div className="flex items-center gap-2.5">
-                                                                <div className="p-2 rounded-lg bg-cyan-950/50 border border-cyan-700/50 text-cyan-300">
-                                                                    <Shield size={18} />
-                                                                </div>
-                                                                <div>
-                                                                    <h4 className="font-bold text-base text-cyan-300">{equippedSkillSet.equippedPassive.name}</h4>
-                                                                    <span className="text-[10px] text-cyan-500/80 font-bold">
-                                                                        [계열 장착 시 활성화되는 전용 패시브]
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <p className="text-xs text-slate-300 leading-relaxed mb-3">
-                                                            {equippedSkillSet.equippedPassive.description}
-                                                        </p>
-                                                    </div>
-
-                                                    {equippedSkillSet.equippedPassive.statBonus && (
-                                                        <div className="pt-2 border-t border-white/10">
-                                                            <span className="text-[10px] text-slate-400 block mb-1.5 font-bold uppercase">장착 강화 스탯 보정</span>
-                                                            <div className="flex flex-wrap gap-1.5">
-                                                                {renderEquippedStatBadges(equippedSkillSet.equippedPassive.statBonus)}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="mt-4 p-4 text-center bg-[#0c1324]/50 border border-white/10 rounded-xl text-slate-500 text-xs">
-                                                장착 중인 전투계열이 없습니다. 전투계열 훈련소나 상태창에서 습득한 계열을 장착하세요.
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* 2. 습득한 모든 전투계열 보유 효과 (누적 상시 적용) */}
-                                    <div className="space-y-3">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <Sparkles className="text-amber-400" size={18} />
-                                                <h3 className="text-base sm:text-lg font-bold text-slate-200">
-                                                    습득한 전투계열 보유 패시브 <span className="text-amber-400 font-mono text-sm">({unlockedStyles.length}종 해금됨)</span>
-                                                </h3>
-                                            </div>
-                                            <span className="text-[11px] text-slate-400">
-                                                ※ 장착 여부와 상관없이 <span className="text-amber-300 font-semibold">상시 누적 적용</span>됩니다.
-                                            </span>
-                                        </div>
-
-                                        {/* 총 누적 보너스 요약 카드 */}
-                                        {unlockedStyles.length > 0 && (
-                                            <div className="bg-gradient-to-br from-[#070b16] to-[#0c1324] border border-amber-500/30 p-3.5 sm:p-4 rounded-xl shadow-md">
-                                                <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1.5 mb-2">
-                                                    <TrendingUp size={13} />
-                                                    총 누적 보유 효과 합산 요약
-                                                </span>
-                                                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                                    {renderCumulativeBonuses(cumulativePassiveBonus)}
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* 해금된 전투 계열 목록 카드 그리드 */}
-                                        {unlockedStyles.length === 0 ? (
-                                            <div className="text-center py-12 text-slate-600 bg-[#070b16]/30 border border-white/10 rounded-xl">
-                                                <p className="text-sm">습득한 전투계열이 없습니다.</p>
-                                                <p className="text-xs mt-1">도시의 [전투계열 훈련소]에서 다양한 전투계열을 습득해보세요.</p>
-                                            </div>
-                                        ) : (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                {unlockedStyles.map((style: CombatStyle) => {
-                                                    const styleCfg = COMBAT_STYLE_CONFIG[style];
-                                                    const tier = styleCfg?.tier || 1;
-                                                    const skillSet = getCombatStyleSkillSet(style, tier);
-                                                    const isCurrentlyEquipped = character.combatStyle === style;
-
-                                                    return (
-                                                        <div
-                                                            key={style}
-                                                            className={`p-3.5 rounded-xl border transition-all ${
-                                                                isCurrentlyEquipped
-                                                                    ? 'bg-amber-950/20 border-amber-500/60 shadow-md'
-                                                                    : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
-                                                            }`}
-                                                        >
-                                                            <div className="flex items-center justify-between gap-2 mb-1.5">
-                                                                <div className="flex items-center gap-2">
-                                                                    <h4 className="font-bold text-sm text-slate-100">{style}</h4>
-                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 font-mono border border-amber-200/15">
-                                                                        {tier}단계
-                                                                    </span>
-                                                                    {isCurrentlyEquipped && (
-                                                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">
-                                                                            장착 중
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <span className="text-[10px] text-amber-400 font-bold">
-                                                                    {skillSet?.learnedPassive.name}
-                                                                </span>
-                                                            </div>
-
-                                                            <p className="text-[11px] text-slate-400 mb-2 leading-relaxed">
-                                                                {skillSet?.learnedPassive.description}
-                                                            </p>
-
-                                                            {skillSet?.learnedPassive.statBonus && (
-                                                                <div className="flex flex-wrap gap-1 pt-1.5 border-t border-white/10">
-                                                                    {renderLearnedStatBadges(skillSet.learnedPassive.statBonus)}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        )}
-                                    </div>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 gap-4">

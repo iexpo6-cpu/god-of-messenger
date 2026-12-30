@@ -1,15 +1,16 @@
 /**
- * 가방 화면 시험 (개발 전용): ?tester=bag (&view=stats|equip|companion), 창 위 버튼으로도 옮겨 간다
+ * 가방 화면 시험 (개발 전용): ?tester=bag (&view=stats|equip|companion|skills), 창 위 버튼으로도 옮겨 간다
  */
 import React, { useState } from 'react';
 import { InventoryModal } from '../components/InventoryModal';
 import StatsModal from '../components/StatsModal';
 import EquipmentModal from '../components/EquipmentModal';
+import SkillBook from '../components/SkillBook';
 import CompanionModal from '../components/CompanionModal';
 import { CompanionStatusModal } from '../components/CompanionStatusModal';
 import type { GamePanel } from '../components/common/gameWindow';
 import { INITIAL_CHARACTER } from '../constants';
-import { Character, Item, ItemRarity } from '../types';
+import { Character, CombatStyle, Item, ItemRarity } from '../types';
 
 const item = (name: string, type: string, rarity: ItemRarity, extra: Partial<Item> = {}): Item =>
     ({ name, type, rarity, description: `${name} (시험용)`, ...extra } as Item);
@@ -27,7 +28,8 @@ const bag: Item[] = [
 
 const mates = ['아린', '카일'].map((name, i) => ({
     ...(INITIAL_CHARACTER as any), id: `mate${i}`, name, job: '검사', gender: i ? '남성' : '여성', age: '20세', level: 7 + i,
-    hp: 120, maxHp: 150, mp: 40, maxMp: 60, currentExp: 30, maxExp: 100, affinity: 50, skills: []
+    hp: 120, maxHp: 150, mp: 40, maxMp: 60, currentExp: 30, maxExp: 100, affinity: 50, skills: [],
+    combatStyle: CombatStyle.SWORDSMAN, unlockedCombatStyles: [CombatStyle.SWORDSMAN, CombatStyle.ARCHER]
 }));
 
 const BagTester: React.FC = () => {
@@ -41,6 +43,7 @@ const BagTester: React.FC = () => {
             {view === 'equip' && <EquipmentModal character={character} onClose={noop} onUnequipItem={noop} onChangeModal={setView} />}
             {view === 'companion' && <CompanionModal character={character} onClose={noop} onChangeModal={setView} {...({ onSelectCompanion: (c: any) => setDetail(typeof c === 'number' ? character.companions[c] : c), onZoom: noop, onDismissCompanion: noop } as any)} {...({ companions: character.companions, inactiveCompanions: [] } as any)} />}
             {detail && <CompanionStatusModal {...(new Proxy({}, { get: () => noop }) as any)} character={character} companion={detail} playerInventory={[]} onClose={() => setDetail(null)} />}
+            {(view as string) === 'skills' && <SkillBook {...({ isOpen: true, onClose: noop, onLearnSkill: noop } as any)} character={character.companions[0]} playerCharacter={character} onUpdateCharacter={noop as any} />}
             {view === 'inventory' && (
                 <InventoryModal
                     character={character}

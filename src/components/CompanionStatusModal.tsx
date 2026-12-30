@@ -39,6 +39,7 @@ import { getArtificialRemainingYears } from '../services/artificialHumanService'
 import { buildCompanionBondScene } from '../services/lifeMomentStageScenes';
 
 import { RPG_SKILL_ICONS as BASE_ICONS, getItemImage, getSkillIconComponent } from '../services/rpgIconService';
+import { CombatStyleSummary } from './common/CombatStyleSummary';
 
 // [HELPER] Format title stat bonuses into clean 1-line string
 const formatTitleStats = (title: any) => {
@@ -2329,56 +2330,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     </div>
                                 </div>
 
-                                {(() => {
-                                    const styleInfo = companion.combatStyle ? COMBAT_STYLE_CONFIG[companion.combatStyle] : null;
-                                    
-                                    return (
-                                        <div className="bg-[#eef1f6] p-3 rounded-xl border border-indigo-300 space-y-2 mt-2">
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-[#3d4b61] font-bold text-xs flex items-center">
-                                                    <Sword size={14} className={`mr-1.5 ${styleInfo ? styleInfo.color : 'text-amber-700'}`} />
-                                                    전투 계열
-                                                </span>
-                                                {styleInfo ? (
-                                                    <span className={`text-xs font-bold px-2 py-0.5 rounded border ${styleInfo.bgColor} ${styleInfo.borderColor} ${styleInfo.color}`}>
-                                                        {styleInfo.label} ({styleInfo.tier}차)
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-[#6b7a90] font-normal">미지정</span>
-                                                )}
-                                            </div>
-                                            {styleInfo && (
-                                                <>
-                                                    <div className="text-[11px] text-[#3d4b61] flex justify-between">
-                                                        <span className="text-[#5b6a82] font-semibold">특화 무기:</span>
-                                                        <span className="text-amber-700 font-bold">{styleInfo.specialtyText} ({styleInfo.weapons.join(', ')})</span>
-                                                    </div>
-                                                    {(() => {
-                                                        const details = getCombatStyleBonusDetails(styleInfo.style);
-                                                        return (
-                                                            <div className="text-[11px] text-emerald-700 bg-emerald-100 p-2.5 rounded-lg border border-emerald-300 space-y-1.5">
-                                                                <span className="font-bold text-emerald-700 flex items-center gap-1">
-                                                                    <Sparkles size={12} className="text-amber-700 animate-pulse" />
-                                                                    전투계열 고유 능력치 보너스 (구체적 적용 효과)
-                                                                </span>
-                                                                <div className="flex flex-wrap gap-1.5 pt-1">
-                                                                    {details.bonusTextList.map((bonusTxt, idx) => (
-                                                                        <span key={idx} className="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded border border-emerald-400 shadow-sm">
-                                                                            {bonusTxt}
-                                                                        </span>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })()}
-                                                    <div className="pt-1">
-                                                        <PromotionMasteryProgressBar target={companion} compact />
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
-                                    );
-                                })()}
+                                {companion.combatStyle && COMBAT_STYLE_CONFIG[companion.combatStyle] ? (
+                                    <div className="mt-2">
+                                        <CombatStyleSummary style={companion.combatStyle} compact>
+                                            <PromotionMasteryProgressBar target={companion} compact light />
+                                        </CombatStyleSummary>
+                                    </div>
+                                ) : (
+                                    <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2 mt-2">
+                                        <span className="text-[#6b7a90]">전투 계열</span>
+                                        <span className="text-[#6b7a90]">없음</span>
+                                    </div>
+                                )}
 
                                 <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2 mt-2">
                                     <span className="text-[#6b7a90]">관계</span> 
@@ -3104,8 +3067,6 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             const styleSkillSet = styleKey ? getCombatStyleSkillSet(styleKey, styleConfig?.tier || 1) : null;
                             const activeCombatSkill = getCombatStyleActiveSkill(companion);
                             const unlockedStyles = getUnlockedCombatStylesList(companion);
-                            const styleBonusDetails = styleKey ? getCombatStyleBonusDetails(styleKey) : null;
-                            const styleBonusPercent = styleConfig ? getCombatStyleBonusPercent(styleConfig.tier) : 0;
 
                             return (
                                 <>
@@ -3123,7 +3084,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                             : (isCombatTab ? 'text-amber-700 hover:text-amber-700' : 'text-[#5b6a82] hover:text-[#2b3648]')
                                                     }`}
                                                 >
-                                                    {isCombatTab && <Crosshair size={12} className={isSelected ? 'text-amber-700 animate-spin' : 'text-amber-700'} />}
+                                                    {isCombatTab && <Crosshair size={12} className={'text-amber-700'} />}
                                                     <span>{tier}</span>
                                                     {isCombatTab && styleConfig && (
                                                         <span className="text-[9px] bg-amber-100 text-amber-700 px-1 py-0.2 rounded border border-amber-400">
@@ -3135,333 +3096,39 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         })}
                                     </div>
 
-                                    {/* 일반 탭일 때: 전투 계열 전용 스킬이 자동 장착되어 있음을 알리는 미니 배너 */}
                                     {activeTier !== '전투 계열' && styleConfig && styleSkillSet && (
-                                        <div className="bg-gradient-to-r from-amber-50 via-white to-[#eef1f6] border border-amber-400 p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-sm animate-in fade-in">
-                                            <div className="flex items-center gap-2 min-w-0">
-                                                <div className="p-1.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-700 shrink-0">
-                                                    <Crosshair size={14} />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                                        <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-400">
-                                                            전투계열 오의 자동장착
-                                                        </span>
-                                                        <span className="text-xs font-bold text-[#2b3648] truncate">
-                                                            {styleSkillSet.equippedActive.name}
-                                                        </span>
-                                                        <span className="text-[10px] text-blue-700 font-mono">
-                                                            (MP {styleSkillSet.equippedActive.mpCost} / 위력 {styleSkillSet.equippedActive.powerRatio}%)
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-[10px] text-[#5b6a82] truncate">
-                                                        {companion.combatStyle} 계열 전용 오의가 동료 전투 시 자동 장착되어 즉시 발동됩니다.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedTier('전투 계열')}
-                                                className="px-2.5 py-1 bg-amber-100 hover:bg-amber-600/50 text-amber-700 border border-amber-400 text-[11px] font-bold rounded-lg transition-all shrink-0 active:scale-95"
-                                            >
-                                                계열 스킬 보기
-                                            </button>
-                                        </div>
+                                        <button type="button" onClick={() => setSelectedTier('전투 계열')} className="w-full text-left text-[11px] text-[#3d4b61] bg-amber-100 border border-amber-300 rounded-lg px-3 py-1.5">
+                                            계열 오의 <strong>{styleSkillSet.equippedActive.name}</strong> 자동 장착 중 · 눌러서 보기
+                                        </button>
                                     )}
 
                                     {/* ========================================================================= */}
                                     {/* 1. 전투 계열 탭 상세 화면 */}
                                     {/* ========================================================================= */}
                                     {activeTier === '전투 계열' && (
-                                        <div className="space-y-4">
-                                            {styleConfig && styleSkillSet ? (
-                                                <>
-                                                    {/* 상단: 현재 장착 전투 계열 상세 안내 카드 */}
-                                                    <div className={`p-4 rounded-2xl border bg-gradient-to-r ${styleConfig.bgColor} ${styleConfig.borderColor} shadow-lg relative overflow-hidden`}>
-                                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#c3cdda]">
-                                                            <div className="flex items-center gap-3">
-                                                                <div className="w-10 h-10 rounded-xl bg-[#eef1f6] border border-amber-400 flex items-center justify-center text-amber-700 shrink-0 shadow-inner">
-                                                                    <Crosshair size={22} />
-                                                                </div>
-                                                                <div>
-                                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                                        <span className="text-[10px] bg-amber-100 text-amber-700 font-extrabold px-2 py-0.5 rounded border border-amber-400">
-                                                                            동료 장착 전투 계열
-                                                                        </span>
-                                                                        <span className="text-[10px] bg-white text-[#2b3648] px-2 py-0.5 rounded border border-[#c3cdda] font-mono font-bold">
-                                                                            {styleConfig.tier}차 전직 ({styleConfig.rootStyle || companion.combatStyle})
-                                                                        </span>
-                                                                        <span className="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded border border-emerald-400 flex items-center gap-1">
-                                                                            <Check size={11} /> 전용 스킬 자동 장착됨
-                                                                        </span>
-                                                                    </div>
-                                                                    <h3 className="text-lg sm:text-xl font-black text-[#2b3648] mt-1 flex items-center gap-2">
-                                                                        <span>{styleConfig.label}</span>
-                                                                        <span className="text-xs text-amber-700 font-normal">
-                                                                            (기본 공/마 +{styleBonusPercent}%)
-                                                                        </span>
-                                                                    </h3>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* 세부 스펙 안내 */}
-                                                        <div className="mt-3 space-y-2">
-                                                            <p className="text-xs text-[#3d4b61] leading-relaxed italic bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda]">
-                                                                "{styleConfig.description}"
-                                                            </p>
-
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                                                <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
-                                                                    <span className="text-[#5b6a82] flex items-center gap-1">
-                                                                        <Target size={13} className="text-amber-700" /> 특화 무기:
-                                                                    </span>
-                                                                    <span className="font-bold text-amber-700">
-                                                                        {styleConfig.specialtyText}
-                                                                    </span>
-                                                                </div>
-                                                                <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
-                                                                    <span className="text-[#5b6a82] flex items-center gap-1">
-                                                                        <Sparkles size={13} className="text-cyan-700" /> 특화 무기 장착 시:
-                                                                    </span>
-                                                                    <span className="font-bold text-cyan-700 truncate max-w-[160px]" title={styleBonusDetails?.fullDesc}>
-                                                                        {styleBonusDetails?.fullDesc || '특화 효과 활성화'}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="bg-emerald-100 border border-emerald-400 px-3 py-2 rounded-xl text-[11px] text-emerald-700 flex items-center gap-2">
-                                                                <Check size={14} className="text-emerald-700 shrink-0" />
-                                                                <span>전투 계열 전용 오의 및 패시브는 동료에게 <strong>자동 장착</strong>되어, 전투 시 별도 설정 없이도 자율 발동 및 아군 명령 슬롯에 자동 등록됩니다.</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* 전투 계열 고유 스킬 카드 그리드 */}
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                        
-                                                        {/* 1. [계열 장착 고유 액티브 오의 스킬] */}
-                                                        <div className="bg-white border border-amber-400 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between shadow-md transition-all">
-                                                            <div>
-                                                                <div className="flex items-start justify-between gap-2 mb-2.5">
-                                                                    <div className="flex items-center gap-2.5 min-w-0">
-                                                                        <div className="p-2.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 shrink-0 shadow-inner">
-                                                                            <Sword size={18} />
-                                                                        </div>
-                                                                        <div className="min-w-0">
-                                                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                                                <h4 className="font-black text-sm sm:text-base text-amber-700 truncate">
-                                                                                    {styleSkillSet.equippedActive.name}
-                                                                                </h4>
-                                                                                <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-red-100 text-red-700 border border-red-300">
-                                                                                    {styleSkillSet.equippedActive.type === SkillType.PHYSICAL ? '물리 공격' : '마법 공격'}
-                                                                                </span>
-                                                                                <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-100 text-amber-700 border border-amber-300">
-                                                                                    {styleSkillSet.equippedActive.targetType === 'aoe' ? '전체 적군' : '단일 대상'}
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="flex items-center gap-1 mt-0.5">
-                                                                                <span className="text-[10px] text-amber-700 font-bold">
-                                                                                    [계열 장착 고유 액티브 오의]
-                                                                                </span>
-                                                                                <span className="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.2 rounded font-bold border border-emerald-400">
-                                                                                    자동 장착됨
-                                                                                </span>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => setShortcutTarget({
-                                                                                        name: styleSkillSet.equippedActive.name,
-                                                                                        displayName: styleSkillSet.equippedActive.name,
-                                                                                        type: 'skill',
-                                                                                        icon: styleSkillSet.equippedActive.icon,
-                                                                                        imageUrl: (styleSkillSet.equippedActive as any).imageUrl
-                                                                                    })}
-                                                                                    className={`text-[10px] px-2 py-0.5 rounded font-bold border transition-colors flex items-center gap-1 ${
-                                                                                        (companion.skillShortcuts || []).includes(styleSkillSet.equippedActive.name)
-                                                                                            ? 'bg-amber-100 text-amber-700 border-amber-400 hover:bg-amber-100'
-                                                                                            : 'bg-white text-[#3d4b61] border-[#c3cdda] hover:bg-[#e3e8ef]'
-                                                                                    }`}
-                                                                                    title="숏컷 번호 지정 및 해제"
-                                                                                >
-                                                                                    <Zap size={10} className={(companion.skillShortcuts || []).includes(styleSkillSet.equippedActive.name) ? 'text-amber-700 fill-amber-400' : ''} />
-                                                                                    <span>
-                                                                                        {(companion.skillShortcuts || []).includes(styleSkillSet.equippedActive.name)
-                                                                                            ? `숏컷 #${(companion.skillShortcuts || []).indexOf(styleSkillSet.equippedActive.name) + 1}`
-                                                                                            : '숏컷 등록'}
-                                                                                    </span>
-                                                                                </button>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <p className="text-xs text-[#3d4b61] leading-relaxed bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] mb-3">
-                                                                    {styleSkillSet.equippedActive.description}
-                                                                </p>
-                                                            </div>
-
-                                                             <div className="space-y-2 pt-2 border-t border-[#c3cdda]">
-                                                                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                                                                    <div className="bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex flex-col justify-center">
-                                                                        <span className="text-[10px] text-[#5b6a82] block font-medium whitespace-nowrap">소모 MP</span>
-                                                                        <span className="font-mono font-bold text-blue-700 whitespace-nowrap">{styleSkillSet.equippedActive.mpCost} MP</span>
-                                                                    </div>
-                                                                    <div className="bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex flex-col justify-center">
-                                                                        <span className="text-[10px] text-[#5b6a82] block font-medium whitespace-nowrap">위력 계수</span>
-                                                                        <span className="font-mono font-bold text-amber-700 whitespace-nowrap">{styleSkillSet.equippedActive.powerRatio}%</span>
-                                                                    </div>
-                                                                    <div className="bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex flex-col justify-center">
-                                                                        <span className="text-[10px] text-[#5b6a82] block font-medium whitespace-nowrap">스킬 등급</span>
-                                                                        <span className="font-mono font-bold text-purple-700 text-xs truncate whitespace-nowrap">{styleSkillSet.equippedActive.tier || '전투계열'}</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="text-[10px] text-[#5b6a82] bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex items-center justify-between">
-                                                                    <span className="text-[#6b7a90] font-medium">전투 발동 조건:</span>
-                                                                    <span className="text-amber-700 font-mono">MP {styleSkillSet.equippedActive.mpCost} 이상 보유 시 자율/명령 발동</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* 2. [계열 장착 고유 패시브 스킬] */}
-                                                        <div className="bg-white border border-cyan-400 hover:border-cyan-400 rounded-2xl p-4 flex flex-col justify-between shadow-md transition-all">
-                                                            <div>
-                                                                <div className="flex items-start justify-between gap-2 mb-2.5">
-                                                                    <div className="flex items-center gap-2.5 min-w-0">
-                                                                        <div className="p-2.5 rounded-xl bg-cyan-100 border border-cyan-400 text-cyan-700 shrink-0 shadow-inner">
-                                                                            <Shield size={18} />
-                                                                        </div>
-                                                                        <div className="min-w-0">
-                                                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                                                <h4 className="font-black text-sm sm:text-base text-cyan-700 truncate">
-                                                                                    {styleSkillSet.equippedPassive.name}
-                                                                                </h4>
-                                                                                <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-blue-100 text-blue-700 border border-blue-300">
-                                                                                    상시 패시브
-                                                                                </span>
-                                                                            </div>
-                                                                            <span className="text-[10px] text-cyan-700 font-bold block mt-0.5">
-                                                                                [계열 장착 시 상시 활성화되는 전용 패시브]
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <p className="text-xs text-[#3d4b61] leading-relaxed bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] mb-3">
-                                                                    {styleSkillSet.equippedPassive.description}
-                                                                </p>
-                                                            </div>
-
-                                                            <div className="pt-2 border-t border-[#c3cdda] bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda]">
-                                                                <span className="text-[10px] text-[#5b6a82] block font-medium mb-1">상시 효과:</span>
-                                                                <span className="text-xs font-bold text-cyan-700">
-                                                                    {styleSkillSet.equippedPassive.description}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* 3. [계열 습득 기초 연마 패시브] */}
-                                                        <div className="bg-white border border-indigo-400 hover:border-indigo-400 rounded-2xl p-4 flex flex-col justify-between shadow-md transition-all md:col-span-2">
-                                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                                                <div className="flex items-center gap-2.5">
-                                                                    <div className="p-2.5 rounded-xl bg-indigo-100 border border-indigo-400 text-indigo-700 shrink-0 shadow-inner">
-                                                                        <BookOpen size={18} />
-                                                                    </div>
-                                                                    <div>
-                                                                        <div className="flex items-center gap-1.5 flex-wrap">
-                                                                            <h4 className="font-black text-sm sm:text-base text-indigo-700">
-                                                                                {styleSkillSet.learnedPassive.name}
-                                                                            </h4>
-                                                                            <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-indigo-100 text-indigo-700 border border-indigo-300">
-                                                                                영구 패시브
-                                                                            </span>
-                                                                        </div>
-                                                                        <span className="text-[10px] text-indigo-700 font-bold block mt-0.5">
-                                                                            [계열을 습득한 모든 동료에게 영구 누적 적용되는 기초 연마 패시브]
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <p className="text-xs text-[#3d4b61] leading-relaxed bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] my-2.5">
-                                                                {styleSkillSet.learnedPassive.description}
-                                                            </p>
-
-                                                            {styleSkillSet.learnedPassive.statBonus && (
-                                                                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#c3cdda]">
-                                                                    {Object.entries(styleSkillSet.learnedPassive.statBonus).map(([key, val]) => (
-                                                                        <span key={key} className="text-[10px] font-mono font-bold bg-[#eef1f6] px-2 py-0.5 rounded-lg border border-[#c3cdda] text-amber-700">
-                                                                            {key.toUpperCase()} +{val}
-                                                                        </span>
-                                                                    ))}
-                                                                </div>
-                                                            )}
-                                                        </div>
-
-                                                    </div>
-
-                                                    {/* 해금/연계된 전투 계열 경로 이력 */}
-                                                    {unlockedStyles.length > 0 && (
-                                                        <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda]">
-                                                            <div className="flex items-center justify-between mb-2">
-                                                                <span className="text-xs font-bold text-[#5b6a82] flex items-center gap-1.5">
-                                                                    <GitBranch size={13} className="text-amber-700" />
-                                                                    <span>해금된 계열 연계 이력 ({unlockedStyles.length}개)</span>
-                                                                </span>
-                                                                <span className="text-[10px] text-[#6b7a90]">기초 연마 패시브 상시 누적</span>
-                                                            </div>
-                                                            <div className="flex flex-wrap gap-1.5">
-                                                                {unlockedStyles.map(st => {
-                                                                    const cfg = COMBAT_STYLE_CONFIG[st];
-                                                                    const isCur = st === companion.combatStyle;
-                                                                    return (
-                                                                        <span 
-                                                                            key={st}
-                                                                            className={`text-xs px-2.5 py-1 rounded-xl border font-bold flex items-center gap-1 ${
-                                                                                isCur 
-                                                                                    ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-sm' 
-                                                                                    : 'bg-white text-[#5b6a82] border-[#c3cdda]'
-                                                                            }`}
-                                                                        >
-                                                                            {isCur && <Check size={12} className="text-amber-700" />}
-                                                                            <span>{cfg ? cfg.label : st}</span>
-                                                                            <span className="text-[9px] font-mono text-[#6b7a90]">
-                                                                                ({cfg?.tier || 1}차)
-                                                                            </span>
-                                                                        </span>
-                                                                    );
-                                                                })}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </>
-                                            ) : (
-                                                /* 전투 계열 미장착 상태 안내 카드 */
-                                                <div className="bg-white border border-[#c3cdda] rounded-2xl p-6 text-center space-y-4 shadow-lg">
-                                                    <div className="w-14 h-14 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center mx-auto text-[#8d99ab]">
-                                                        <Crosshair size={28} />
-                                                    </div>
-                                                    <div className="space-y-1.5 max-w-md mx-auto">
-                                                        <h4 className="text-base font-bold text-[#2b3648]">
-                                                            장착된 전투 계열이 없습니다
-                                                        </h4>
-                                                        <p className="text-xs text-[#5b6a82] leading-relaxed">
-                                                            거점의 <strong>[훈련소]</strong>에서 동료에게 9대 전투 계열(검사, 창술사, 버서커, 권투사, 궁수, 도적, 총잡이, 마법사, 기공사)을 전수할 수 있습니다.
-                                                        </p>
-                                                    </div>
-                                                    <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] max-w-md mx-auto text-left text-xs text-[#3d4b61] space-y-1.5">
-                                                        <div className="font-bold text-amber-700 flex items-center gap-1">
-                                                            <Sparkles size={13} /> 전투 계열 전수 혜택:
-                                                        </div>
-                                                        <ul className="list-disc list-inside text-[11px] text-[#5b6a82] space-y-1">
-                                                            <li>계열 고유 액티브 오의 스킬 동료 자동 장착 및 전투 시 자동 발동</li>
-                                                            <li>계열 고유 패시브 및 기초 연마 영구 패시브 스탯 보너스 부여</li>
-                                                            <li>차수별(1차~4차) 상위 전투 계열로 승급 전직 가능</li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                        styleConfig && styleSkillSet ? (
+                                            <CombatStyleSummary
+                                                style={styleKey!}
+                                                shortcutNo={(companion.skillShortcuts || []).indexOf(styleSkillSet.equippedActive.name) + 1 || undefined}
+                                                onShortcut={() => setShortcutTarget({
+                                                    name: styleSkillSet.equippedActive.name,
+                                                    displayName: styleSkillSet.equippedActive.name,
+                                                    type: 'skill',
+                                                    icon: styleSkillSet.equippedActive.icon,
+                                                    imageUrl: (styleSkillSet.equippedActive as any).imageUrl
+                                                })}
+                                            >
+                                                {unlockedStyles.length > 1 && (
+                                                    <p className="text-[11px] text-[#6b7a90] border-t border-[#e3e8ef] pt-2">
+                                                        배운 계열(보유 효과 누적): {unlockedStyles.map(st => COMBAT_STYLE_CONFIG[st]?.label || st).join(', ')}
+                                                    </p>
+                                                )}
+                                            </CombatStyleSummary>
+                                        ) : (
+                                            <p className="bg-white border border-[#c3cdda] rounded-xl p-4 text-center text-xs text-[#5b6a82]">
+                                                전투 계열이 없습니다. 거점의 <strong>[훈련소]</strong>에서 배울 수 있습니다.
+                                            </p>
+                                        )
                                     )}
 
                                     {/* ========================================================================= */}
