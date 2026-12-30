@@ -84,7 +84,7 @@ import { drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeap
 import { armedArtOf, drawArmed } from '../../services/armedSprites';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
-import { getLpcActionPose } from '../../services/lpcCompositeService';
+import { getLpcActionPose, lpcAttackHasWeapon, lpcHasWeapon } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
 import { getMonsterArt, monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { bossSheetOf, bossFormSheetOf, bossFormArtOf, bossFrame, preloadBossSheet } from '../../services/bossSheets';
@@ -1807,6 +1807,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             // 무기를 손에 든 동작이 있으면 효과를 휘두르고 쏘는 순간에 맞춰 늦춘다
             let armedRanged = false;
             let armedMelee = false;
+            // LPC 무기 파츠를 든 인물은 파츠의 무기 동작을 쓰고 게임 무기 그림은 덧그리지 않는다
+            const lpcArmed = lpcAttackHasWeapon(caster.spriteUrl);
             if (weaponKind) {
                 const grade = weaponGradeOf(caster.sourceEntity);
                 const art = (caster.sourceEntity as any)?.customWeaponArt?.[weaponKind];
@@ -1815,7 +1817,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const startAt = performance.now();
                 const angle = Math.atan2(dest.y - caster.y, dest.x - caster.x);
                 // 무기 이펙트를 끄면 손에 든 무기 그림도 그리지 않는다
-                if (!isWeaponFxOff()) swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
+                if (!isWeaponFxOff() && !lpcArmed) swingMapRef.current[caster.id] = { kind: weaponKind, grade, art, start: startAt, angle };
                 // 휘두르는 동안 상대 쪽을 본다
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(angle) } : u)));
                 armedRanged = !isWeaponFxOff() && !!targeting.isRanged;
@@ -1841,7 +1843,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const art = (caster.sourceEntity as any)?.customWeaponArt?.[poseWeapon];
                 loadWeaponFx(poseWeapon, grade, art);
                 const aimAngle = Math.atan2(targets[0].y - caster.y, targets[0].x - caster.x);
-                swingMapRef.current[caster.id] = { kind: poseWeapon, grade, art, start: performance.now(), angle: aimAngle };
+                if (!lpcArmed) swingMapRef.current[caster.id] = { kind: poseWeapon, grade, art, start: performance.now(), angle: aimAngle };
                 setUnits(prev => prev.map(u => (u.id === caster.id ? { ...u, dir: facingOf(aimAngle) } : u)));
             }
 
@@ -5378,7 +5380,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     // 무기는 이름표·다른 유닛에 가리지 않게 유닛을 다 그린 뒤에 얹는다
                     const swing = swingMapRef.current[u.id];
                     // 쉬거나 걸을 때도 장착 무기를 들고 있다 (옆을 볼 때만)
-                    const restKind = !armed && !swing && !pose && sheet && !monArt && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
+                    const restKind = !armed && !swing && !pose && sheet && !monArt && !lpcHasWeapon(u.spriteUrl) && u.team === 'ally' && !u.isSummon && (u.dir === 'left' || u.dir === 'right')
                         ? weaponFxKind(u.sourceEntity) : null;
                     if (restKind) {
                         const faceL = u.dir === 'left';

@@ -131,7 +131,7 @@ export const poseFrameOf = (
         const flipCast = Math.cos(attack!.angle) < -0.01;
         const frame = cast
             ? (() => { const n = Math.max(1, attack!.castFrames || 4); return { url: cast, frame: Math.min(n - 1, Math.floor(a * n)), count: n, flip: flipCast }; })()
-            : pick(own || custom?.attack || kindUrl, 0, step, flipCast);
+            : pick(own || (attack!.ranged && (!attack!.weapon || attack!.weapon === 'grimoire' || attack!.weapon === 'staff') && custom?.cast) || custom?.attack || kindUrl, 0, step, flipCast);
         const usedKind = !cast && kind && (own || (!custom?.attack && kindUrl)) ? kind : undefined;
         return frame && { ...frame, step, kind: usedKind, progress: a };
     }

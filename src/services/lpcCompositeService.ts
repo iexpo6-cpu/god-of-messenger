@@ -205,14 +205,34 @@ export const composeLpcAppearance = async (appearance: LpcAppearance): Promise<s
     return out.toDataURL('image/png');
 };
 
-// 동작 띠: 파츠 옆의 .act.webp(한 줄에 베기·피격·찌르기·쏘기 각 112x56 칸 4개)를 걷기 그림과 같은 순서로 겹친다
+// 동작 띠: 파츠 옆의 .act.webp(한 줄에 베기·피격·찌르기·쏘기·시전 각 112x56 칸 4개)를 걷기 그림과 같은 순서로 겹친다
 let actionIndex: Promise<Record<string, string>> | null = null;
 const loadActionIndex = () =>
     (actionIndex ??= fetch(getLpcAssetUrl('actions.json'))
         .then(r => (r.ok ? r.json() : {}))
         .catch(() => ({})));
 
-const ACTION_ORDER = ['s', 'h', 't', 'b'] as const;
+const ACTION_ORDER = ['s', 'h', 't', 'b', 'c'] as const;
+
+/** LPC 무기 파츠가 원래 쓰는 동작: 창·지팡이는 찌르기, 활·석궁은 쏘기, 나머지는 베기 */
+const weaponAction = (partId: string): 's' | 't' | 'b' =>
+    /polearm_(spear|cane)|weapon_magic_|tool_(hoe|shovel|watering)/.test(partId) ? 't' : /weapon_ranged_/.test(partId) ? 'b' : 's';
+
+const weaponPartId = (appearance: LpcAppearance | undefined): string | undefined =>
+    appearance?.parts.find(p => getLpcPart(p.partId)?.slot === 'weapon')?.partId;
+
+/** 무기 파츠를 든 LPC 그림인가. 그렇다면 게임의 무기 그림을 덧그리지 않는다 */
+export const lpcHasWeapon = (url: string | undefined): boolean => {
+    const parsed = url ? parseLpcSpriteUrl(url) : null;
+    return !!weaponPartId(parsed?.appearance);
+};
+
+/** 동작 그림에도 무기가 그려져 있는가. 석궁은 원본에 쏘는 그림이 없어 게임 무기 그림을 얹는다 */
+export const lpcAttackHasWeapon = (url: string | undefined): boolean => {
+    const parsed = url ? parseLpcSpriteUrl(url) : null;
+    const id = weaponPartId(parsed?.appearance);
+    return !!id && !id.includes('crossbow');
+};
 
 const composeActionStrip = async (layers: ResolvedLayer[], index: Record<string, string>, flag: typeof ACTION_ORDER[number]): Promise<string | undefined> => {
     const has = (l: ResolvedLayer) => !!index[l.rel]?.includes(flag);
@@ -262,15 +282,17 @@ export const getLpcActionPose = (url: string | undefined): CustomPose | undefine
         if (!appearance) return;
         const layers = resolveLayers(normalizeAppearance(appearance));
         if (layers.length === 0) return;
-        const [slash, hurt, thrust, shoot] = await Promise.all(ACTION_ORDER.map(f => composeActionStrip(layers, index, f)));
-        pose.attack = slash;
+        const [slash, hurt, thrust, shoot, spell] = await Promise.all(ACTION_ORDER.map(f => composeActionStrip(layers, index, f)));
+        const weapon = weaponPartId(appearance);
+        const action = weapon ? weaponAction(weapon) : 's';
+        pose.attack = (action === 't' ? thrust : action === 'b' ? shoot : slash) || slash;
         pose.hurt = hurt;
-        // 창과 활은 찌르고 쏘는 동작을 따로 쓴다
-        if (thrust || shoot) pose.kinds = { ...(thrust ? { thrust } : {}), ...(shoot ? { bow: shoot } : {}) };
+        // 무기 파츠가 없으면 마법은 시전 동작으로 나간다
+        if (!weapon) pose.cast = spell;
         // 첫 공격에서 바로 보이도록 미리 읽어 둔다
         if (pose.attack) getStageArt(pose.attack);
         if (pose.hurt) getStageArt(pose.hurt);
-        Object.values(pose.kinds || {}).forEach(u => u && getStageArt(u));
+        if (pose.cast) getStageArt(pose.cast);
     })().catch(() => actionPoses.delete(parsed.hash));
     return pose;
 };

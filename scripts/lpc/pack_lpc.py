@@ -8,9 +8,9 @@ LPC 파츠 전부(모든 종류·체형)를 '한 장에 묶은' 그림으로 만
 
 출력
   atlas/<슬롯>/<파츠>...webp      한 파츠·겹·체형의 색 변형 전부. 칸 192x256(걷기 3x4)
-  atlas/<슬롯>/<파츠>....act.webp 같은 순서의 동작 띠. 한 줄 1792x56 = 베기·피격·찌르기·쏘기 각 4칸(112x56)
+  atlas/<슬롯>/<파츠>....act.webp 같은 순서의 동작 띠. 한 줄 2240x56 = 베기·피격·찌르기·쏘기·시전 각 4칸(112x56)
   manifest.json   files[체형][색] = "atlas/....webp#열,행,총열,총행"
-  actions.json    위 주소 -> 있는 동작 (s 베기, h 피격, t 찌르기, b 쏘기)
+  actions.json    위 주소 -> 있는 동작 (s 베기, h 피격, t 찌르기, b 쏘기, c 시전)
 
 사용법: python -I scripts/lpc/pack_lpc.py --base <낱장 폴더> --src <저장소> --out <출력>
 """
@@ -37,7 +37,10 @@ ANIMS = (
     ('h', 'hurt', 6, (1, 2, 3, 4), 0),
     ('t', 'thrust', 8, (1, 3, 5, 6), 3),
     ('b', 'shoot', 13, (2, 6, 9, 12), 3),
+    ('c', 'spellcast', 7, (1, 3, 5, 6), 3),
 )
+# 검·도끼·창·지팡이의 큰 칸 공격 그림: custom_animation -> (동작 표시, 칸 크기)
+BIG = {'slash_oversize': ('s', 192), 'slash_128': ('s', 128), 'thrust_oversize': ('t', 192)}
 
 # 새로 들어오는 종류의 게임 슬롯
 EXTRA_SLOTS = {
@@ -96,6 +99,47 @@ def act_strip(base_dir: str, variant: str, anims):
         if drawn:
             flags += flag
     return out, flags
+
+
+def big_file(sheets: str, rel: str, variant: str):
+    base_dir = os.path.join(sheets, rel)
+    if variant == 'default':
+        single = base_dir.rstrip('/\\') + '.png'
+        if os.path.isfile(single):
+            return single
+    for f in glob.glob(os.path.join(base_dir, '*.png')):
+        if safe_id(os.path.splitext(os.path.basename(f))[0]) == variant:
+            return f
+    return None
+
+
+def add_big(act, flags: str, sheets: str, big: list, body: str, variant: str, mine: set):
+    """큰 칸 공격 그림을 몸 위치에 맞춰 잘라 동작 띠에 넣는다. mine = 이 겹이 맡는 큰 그림 번호"""
+    for flag in {b[0] for b in big}:
+        i = next(n for n, a in enumerate(ANIMS) if a[0] == flag)
+        _, _, cols, frames, row = ANIMS[i]
+        layer = Image.new('RGBA', (STRIP_W, ACT_H), (0, 0, 0, 0))
+        drawn = False
+        for n, (f, size, z, files) in enumerate(big):
+            if f != flag or n not in mine or body not in files:
+                continue
+            path = big_file(sheets, files[body], variant)
+            if not path:
+                continue
+            img = Image.open(path).convert('RGBA')
+            if img.width != size * cols or img.height < size * (row + 1):
+                continue
+            left, top = size // 2 - 56, (size - 64) // 2 + 8
+            for c, col in enumerate(frames):
+                x, y = col * size + left, row * size + top
+                cell = img.crop((x, y, x + 112, y + ACT_H))
+                drawn = drawn or bool(cell.getbbox())
+                layer.alpha_composite(cell, (c * 112, 0))
+        if drawn:
+            act.paste(layer, (i * STRIP_W, 0))
+            if flag not in flags:
+                flags += flag
+    return act, flags
 
 
 class Packer:
@@ -192,6 +236,20 @@ def main() -> int:
             for n, lk in enumerate(layer_keys(d)):
                 layers.setdefault(lk, {'zPos': int(d[lk].get('zPos', 0)), 'old': {}, 'order': 100 + n})
 
+        # 큰 칸 공격 그림: 몸 뒤(zPos 10 미만)는 가장 뒤 겹에, 앞은 가장 앞 겹에 싣는다
+        big = []
+        for n, lk in enumerate(layer_keys(d) if d and license_ok else []):
+            anim = d[lk].get('custom_animation')
+            if anim in BIG:
+                big.append((BIG[anim][0], BIG[anim][1], int(d[lk].get('zPos', 0)), {b: d[lk][b] for b in BODIES if d[lk].get(b)}))
+        big.sort(key=lambda b: b[2])
+        walkers = [lk for lk in layers if not (d or {}).get(lk, {}).get('custom_animation')]
+        walkers.sort(key=lambda lk: layers[lk]['zPos'])
+        shares = {lk: set() for lk in layers}
+        for n, b in enumerate(big):
+            if walkers:
+                shares[walkers[0] if b[2] < 10 else walkers[-1]].add(n)
+
         out_layers, used_new = [], False
         for lk, info in sorted(layers.items(), key=lambda kv: kv[1]['order']):
             files_out = {}
@@ -207,9 +265,11 @@ def main() -> int:
                         if flags:
                             act.paste(Image.open(os.path.join(args.base, png[:-4] + '.act.png')).convert('RGBA'), (0, 0))
                         if src_dir:
-                            extra, more = act_strip(src_dir, variant, 'tb')
+                            extra, more = act_strip(src_dir, variant, 'tbc')
                             act.alpha_composite(extra)
                             flags += more
+                        if big:
+                            act, flags = add_big(act, flags, sheets, big, body, variant, shares[lk])
                         items.append((walk, act, flags))
                         names.append(variant)
                 elif src_dir and license_ok:
@@ -218,7 +278,9 @@ def main() -> int:
                         if walk is None:
                             continue
                         key = safe_id(variant) if variant else 'default'
-                        act, flags = act_strip(src_dir, key, 'shtb')
+                        act, flags = act_strip(src_dir, key, 'shtbc')
+                        if big:
+                            act, flags = add_big(act, flags, sheets, big, body, key, shares[lk])
                         items.append((walk, act, flags))
                         names.append(key)
                     used_new = used_new or bool(items)

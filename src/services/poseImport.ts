@@ -8,7 +8,7 @@ export const POSE_KINDS = ['thrust', 'slash', 'swing', 'smash', 'bow', 'gun'] as
 export type PoseKind = typeof POSE_KINDS[number];
 export const POSE_KIND_LABELS: Record<PoseKind, string> = { thrust: '찌르기', slash: '베기', swing: '휘두르기', smash: '내려찍기', bow: '활쏘기', gun: '총쏘기' };
 
-export interface CustomPose { attack?: string; hurt?: string; /** 무기 종류별 공격 동작 띠. 없는 종류는 attack을 쓴다 */ kinds?: Partial<Record<PoseKind, string>> }
+export interface CustomPose { attack?: string; hurt?: string; /** 무기 없이 원거리 기술(마법)을 쓸 때의 시전 띠 */ cast?: string; /** 무기 종류별 공격 동작 띠. 없는 종류는 attack을 쓴다 */ kinds?: Partial<Record<PoseKind, string>> }
 
 export const POSE_CELL_W = 384;
 export const POSE_CELL_H = 192;
