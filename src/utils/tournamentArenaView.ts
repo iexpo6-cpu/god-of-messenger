@@ -342,7 +342,9 @@ export const drawCrowd = (
     seats: CrowdSeat[],
     now: number,
     excite = 0,
-    view?: { x0: number; y0: number; x1: number; y1: number }
+    view?: { x0: number; y0: number; x1: number; y1: number },
+    /** 바닥이 눕혀 그려지는 화면에서는 그 비율을 주면 관중은 눌리지 않게 세운다 */
+    squash = 1
 ) => {
     const wavePos = (now % WAVE_MS) / WAVE_MS;
     const pixelScale = ctx.getTransform().a;
@@ -367,9 +369,9 @@ export const drawCrowd = (
             fw,
             fh,
             s.x - s.size / 2,
-            s.y - s.size * 0.86 - lift * s.size * 0.2,
+            s.y - (s.size * 0.86 + lift * s.size * 0.2) / squash,
             s.size,
-            s.size
+            s.size / squash
         );
     }
 };

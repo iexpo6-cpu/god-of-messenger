@@ -94,6 +94,37 @@ export const getBg3MoveStopPoint = (
     return { point: plan.end, path: plan.path.points, clamped: plan.clamped, distanceM: plan.distanceM };
 };
 
+/**
+ * 사거리 밖(또는 시야가 막힌) 적을 눌렀을 때, 이번 턴 이동력으로 걸어가 때릴 수 있는 자리.
+ * 지금 방향에서 곧장 다가가는 자리부터 보고, 막혀 있으면 적 둘레를 돌며 찾는다. 닿을 곳이 없으면 null.
+ */
+export const findBg3AttackApproach = (
+    caster: Bg3Unit,
+    target: { x: number; y: number },
+    rangeMeters: number,
+    obstacles: Bg3Obstacle[],
+    units: Bg3Unit[],
+    arenaW: number,
+    arenaH: number
+) => {
+    const nowM = pxToMeters(distPx(caster.x, caster.y, target.x, target.y));
+    if (rangeMeters < 1.5 || caster.remainingMeters <= 0.35 || nowM - rangeMeters > caster.remainingMeters + 0.5) return null;
+    const base = Math.atan2(caster.y - target.y, caster.x - target.x);
+    for (const dist of [rangeMeters - 0.1, rangeMeters * 0.7]) {
+        const r = metersToPx(Math.min(dist, Math.max(1.5, nowM)));
+        for (const deg of [0, 20, -20, 40, -40, 65, -65, 95, -95, 135, -135, 180]) {
+            const a = base + (deg * Math.PI) / 180;
+            const plan = planBg3Move(caster, target.x + Math.cos(a) * r, target.y + Math.sin(a) * r, caster.remainingMeters, obstacles, units, arenaW, arenaH);
+            if (!plan || plan.clamped) continue;
+            const { end } = plan;
+            if (pxToMeters(distPx(end.x, end.y, target.x, target.y)) > rangeMeters + 0.5) continue;
+            if (!hasBg3LineOfSight(end.x, end.y, target.x, target.y, obstacles)) continue;
+            return { point: end, path: plan.path.points, distanceM: plan.distanceM };
+        }
+    }
+    return null;
+};
+
 export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
     const { mode, caster, pt, targeting, units, obstacles, arenaW, arenaH } = input;
     const dM = pxToMeters(distPx(caster.x, caster.y, pt.x, pt.y));
@@ -222,14 +253,17 @@ export const computeBg3AimPreview = (input: Bg3AimInput): Bg3AimPreview => {
             const inRange = tm <= targeting.rangeMeters + 0.6;
             const sight = hasBg3LineOfSight(caster.x, caster.y, t.x, t.y, obstacles);
             const ok = inRange && sight;
+            const walk = ok || !caster.hasAction ? null : findBg3AttackApproach(caster, t, targeting.rangeMeters, obstacles, units, arenaW, arenaH);
             return {
                 kind: 'target',
-                valid: ok,
-                tone: ok ? 'attack' : 'invalid',
+                valid: ok || !!walk,
+                tone: ok || walk ? 'attack' : 'invalid',
                 targets: [t],
                 focus: t,
                 distanceM: tm,
-                label: !inRange
+                label: walk
+                    ? `👣 ${walk.distanceM.toFixed(1)}m 이동 후 공격`
+                    : !inRange
                     ? `사거리 밖 (${tm.toFixed(1)}m / ${targeting.rangeMeters.toFixed(1)}m)`
                     : !sight
                         ? '🧱 시야가 막힘 (장애물)'

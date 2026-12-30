@@ -116,6 +116,7 @@ import {
     BG3_AIM_COLORS,
     Bg3AimPreview,
     computeBg3AimPreview,
+    findBg3AttackApproach,
     drawAimPill,
     drawAimTargetArrow,
     drawAimTargetRing,
@@ -854,13 +855,13 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const battleEndedRef = useRef<'victory' | 'defeat' | null>(null);
     const [reactionPrompt, setReactionPrompt] = useState<ReactionPrompt | null>(null);
     // 모바일(< 768px)은 화면이 작아 인물이 작게 보이므로 처음부터 조금 더 확대해서 시작한다
-    const mobileZoom = typeof window !== 'undefined' && window.innerWidth < 768 ? (arenaTheme === 'tournament' ? 1.15 : 1.3) : 1;
-    const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.65 : arenaTheme === 'tournament' ? 1.15 : 1.38) * mobileZoom).toFixed(2));
+    const mobileZoom = typeof window !== 'undefined' && window.innerWidth < 768 ? 1.3 : 1;
+    const [zoom, setZoom] = useState<number>(() => +((isLargeWar ? 1.65 : 1.38) * mobileZoom).toFixed(2));
     const [overviewMode, setOverviewMode] = useState<boolean>(false);
     const defaultZoomRef = useRef(+((isLargeWar ? 1.85 : 1.5) * mobileZoom).toFixed(2));
     const overviewModeRef = useRef(false);
-    // 비스듬히 내려다보는 시점. 대회장은 관중석까지 위에서 본 그림이라 제외한다
-    const tilted = arenaTheme !== 'tournament';
+    // 비스듬히 내려다보는 시점 (대회장도 다른 전투와 같다)
+    const tilted = true;
     /** 카메라 연출(시전·처치·보스 단계에서 다가가기). 끄면 카메라가 차례인 유닛만 따라간다 */
     const [cineOn, setCineOn] = useState(loadCinematic);
     const cineRef = useRef(newCine());
@@ -1057,6 +1058,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const rightClickStartRef = useRef<{ x: number; y: number } | null>(null);
     // 마우스가 지금 "누를 수 없는" 곳 위에 있는지 (커서를 금지 모양으로)
     const [hoverInvalid, setHoverInvalid] = useState<boolean>(false);
+    /** 화면에서 몸을 눌렀을 때 누구를 고를지: 때릴 때는 적만 */
+    const pickTeamRef = useRef<'enemy' | 'enemyFirst' | 'any'>('any');
 
     // On-field real-time VFX refs (Layer B)
     const projectilesRef = useRef<ProjectileFx[]>([]);
@@ -1294,7 +1297,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     const zoomFittedRef = useRef(false);
     useEffect(() => {
         const el = containerRef.current;
-        if (zoomFittedRef.current || isTournamentArena || !el) return;
+        if (zoomFittedRef.current || !el) return;
         const { width, height } = el.getBoundingClientRect();
         if (width <= 100 || height <= 100) return;
         zoomFittedRef.current = true;
@@ -1303,7 +1306,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
         const next = +Math.min(7, Math.max(zoom, need)).toFixed(2);
         defaultZoomRef.current = next;
         setZoom(next);
-    }, [viewportSize, isTournamentArena]);
+    }, [viewportSize]);
 
     // Auto-focus camera on active unit turn (unless overview mode is enabled)
     useEffect(() => {
@@ -1320,7 +1323,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     // 전투를 시작하면(입장 영상·안내가 끝난 뒤) 적 쪽을 한 번 비추고 돌아온다
     const enemyPeekDoneRef = useRef(false);
     useEffect(() => {
-        if (enemyPeekDoneRef.current || isTournamentArena || activeVideo || tutorialOpen) return;
+        if (enemyPeekDoneRef.current || activeVideo || tutorialOpen) return;
         let back = 0;
         const go = window.setTimeout(() => {
             const foes = unitsRef.current.filter(u => u.team === 'enemy' && u.hp > 0);
@@ -1341,7 +1344,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             window.clearTimeout(go);
             if (back) window.clearTimeout(back);
         };
-    }, [activeVideo, tutorialOpen, isTournamentArena]);
+    }, [activeVideo, tutorialOpen]);
     const activeUnitIdRef = useRef(activeUnitId);
     activeUnitIdRef.current = activeUnitId;
 
@@ -1376,6 +1379,11 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
     /** 이동·도약 중에는 자기 몸 뒤의 땅을 가리킬 수 있어야 한다 */
     const pickSelfRef = useRef(false);
     pickSelfRef.current = actionMode === 'skill' || actionMode === 'item';
+    const hostileAim = actionMode === 'attack' || actionMode === 'shove'
+        || (actionMode === 'item' && !!pendingItemUse?.isEnemyTarget)
+        || (actionMode === 'skill' && !!activeUnit && !!selectedSkill && !getBg3SkillTargeting(activeUnit, selectedSkill).isSupport && !getBg3SkillTargeting(activeUnit, selectedSkill).isTeleport);
+    pickTeamRef.current = hostileAim ? 'enemy' : actionMode === 'move' && activeUnit?.hasAction ? 'enemyFirst' : 'any';
+    if (hostileAim) pickSelfRef.current = false;
 
     const weather = fixedWeather || (arenaTheme === 'tournament' ? 'clear' : weatherOf(arena.cultureKey, arenaSeed));
     const mood = useMemo(() => wetMood(moodOf(arena.cultureKey, character.currentTime), weather), [arena.cultureKey, character.currentTime, weather]);
@@ -1444,9 +1452,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             if (tilted) {
                 // 세워 그린 몸은 바닥 좌표보다 위에 보인다. 몸을 가리키면 그 유닛의 자리로 본다 (앞에 선 유닛 먼저)
                 const px = clientX - rect.left, py = clientY - rect.top;
+                // 때리는 중에는 적만, 이동 중에는 겹쳐 있으면 적이 먼저
+                const aim = pickTeamRef.current;
                 const body = [...unitsRef.current]
                     .filter(u => (u.hp > 0 || (u.team === 'ally' && !u.isSummon)) && (u.id !== activeUnitIdRef.current || pickSelfRef.current))
-                    .sort((a, b) => b.y - a.y)
+                    .filter(u => aim !== 'enemy' || (u.team === 'enemy' && u.hp > 0))
+                    .sort((a, b) => (aim === 'enemyFirst' ? Number(b.team === 'enemy' && b.hp > 0) - Number(a.team === 'enemy' && a.hp > 0) : 0) || b.y - a.y)
                     .find(u => {
                         const size = (drawnBodyRef.current[u.id] || 72) * scale;
                         const dx = Math.abs(px - (offsetX + u.x * scale));
@@ -3711,13 +3722,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             actionMode === 'skill' && distPx(pt.x, pt.y, activeUnit.x, activeUnit.y) <= activeUnit.radius + 12
                 ? activeUnit
                 : undefined;
-        if (clickedAlly && actionMode === 'move' && sharedAllyGroup.includes(clickedAlly.id)) {
+        const clickedEnemy = units
+            .filter(u => u.team === 'enemy' && u.hp > 0 && distPx(pt.x, pt.y, u.x, u.y) <= u.radius + 14)
+            .sort((a, b) => distPx(pt.x, pt.y, a.x, a.y) - distPx(pt.x, pt.y, b.x, b.y))[0];
+
+        if (clickedAlly && actionMode === 'move' && sharedAllyGroup.includes(clickedAlly.id) && !(clickedEnemy && activeUnit.hasAction)) {
             setActiveUnitId(clickedAlly.id);
             setBannerMsg(`🔄 공유 이니셔티브 전환: ${clickedAlly.name} 선택!`);
             return;
         }
-
-        const clickedEnemy = units.find(u => u.team === 'enemy' && u.hp > 0 && distPx(pt.x, pt.y, u.x, u.y) <= u.radius + 14);
 
         // Shove mode
         if (actionMode === 'shove') {
@@ -3825,7 +3838,26 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 setSelectedSkill(null);
                 return;
             }
-            const actionExecuted = await executeCombatAction(activeUnit, pt.x, pt.y, useSkill, explicitTgt);
+            // 사거리 밖의 적을 눌렀으면, 이번 턴 이동으로 닿는 자리까지 걸어간 뒤 공격한다
+            let attacker = activeUnit;
+            const aimed = clickedEnemy;
+            if (aimed && !objTargetingCheck.isSupport && !objTargetingCheck.isTeleport && objTargetingCheck.shape !== 'square') {
+                const tooFar = pxToMeters(distPx(attacker.x, attacker.y, aimed.x, aimed.y)) > objTargetingCheck.rangeMeters + 0.6;
+                if (tooFar || !hasBg3LineOfSight(attacker.x, attacker.y, aimed.x, aimed.y, arena.obstacles)) {
+                    const walk = findBg3AttackApproach(attacker, aimed, objTargetingCheck.rangeMeters, arena.obstacles, units, arenaW, arenaH);
+                    if (walk) {
+                        setBusySafe(true);
+                        await animateMove(attacker.id, walk.point.x, walk.point.y, false, walk.path);
+                        await waitMs(80);
+                        setBusySafe(false);
+                        const moved = unitsRef.current.find(u => u.id === activeUnit.id);
+                        // 걷다가 기회공격에 쓰러졌으면 거기서 끝
+                        if (!moved || moved.hp <= 0) return;
+                        attacker = moved;
+                    }
+                }
+            }
+            const actionExecuted = await executeCombatAction(attacker, pt.x, pt.y, useSkill, explicitTgt);
             if (actionExecuted && objTargetingCheck.shape !== 'single') {
                 const blastPx = metersToPx(objTargetingCheck.aoeRadiusMeters || 3.5);
                 const hitObjs = arena.obstacles.filter(o => {
@@ -4165,6 +4197,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             const textK = tilted ? Math.max(1, Math.min(1.5, 0.85 / scale)) : 1;
             const pill = (x: number, y: number, text: string, color: string, font?: string) => stand(x, y, textK, () => drawAimPill(ctx, x, y, text, color, font));
 
+            // 전장 바깥은 같은 그림을 다시 깔지 않고, 색만 남긴 흐린 어둠으로 이어 준다
+            if (tilted && !reuseBackdrop && bgImgRef.current) {
+                const img = bgImgRef.current;
+                const far = cachedLayer(`outside|${img.src}`, 28, 18, c => {
+                    c.imageSmoothingQuality = 'high';
+                    c.drawImage(img, 0, 0, 28, 18);
+                });
+                ctx.drawImage(far, -arenaW, -arenaH, arenaW * 3, arenaH * 3);
+                ctx.fillStyle = 'rgba(5, 8, 18, 0.8)';
+                ctx.fillRect(-arenaW, -arenaH, arenaW * 3, arenaH * 3);
+            }
+
             // 토너먼트장 외곽 관중석 (아레나 클리핑 바깥쪽)
             let hasTournamentArt = false;
             if (isTournamentArena) {
@@ -4176,22 +4220,10 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const excite = Math.max(0, Math.min(1, (crowdExciteUntilRef.current - now) / 900));
                 if (!lowSpec) drawCrowd(ctx, tournamentSeats, now, excite, {
                     x0: -offsetX / scale,
-                    y0: -offsetY / scale,
+                    y0: -offsetY / (scale * tilt),
                     x1: (viewportSize.w - offsetX) / scale,
-                    y1: (viewportSize.h - offsetY) / scale
-                });
-            }
-
-            // 전장 바깥은 같은 그림을 다시 깔지 않고, 색만 남긴 흐린 어둠으로 이어 준다
-            if (tilted && !reuseBackdrop && bgImgRef.current) {
-                const img = bgImgRef.current;
-                const far = cachedLayer(`outside|${img.src}`, 28, 18, c => {
-                    c.imageSmoothingQuality = 'high';
-                    c.drawImage(img, 0, 0, 28, 18);
-                });
-                ctx.drawImage(far, -arenaW, -arenaH, arenaW * 3, arenaH * 3);
-                ctx.fillStyle = 'rgba(5, 8, 18, 0.8)';
-                ctx.fillRect(-arenaW, -arenaH, arenaW * 3, arenaH * 3);
+                    y1: (viewportSize.h - offsetY) / (scale * tilt)
+                }, tilt);
             }
 
             // Arena organic ground plate (2.5D battleground illustration scaled to cover arenaW x arenaH)
@@ -6513,8 +6545,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     >
                         {overviewMode ? '전체' : `${Math.round(zoom * 100)}%`}
                     </button>
-                    {arenaTheme !== 'tournament' && (
-                        <button
+                                            <button
                             type="button"
                             aria-pressed={cineOn}
                             onClick={() => { saveCinematic(!cineOn); setCineOn(!cineOn); }}
@@ -6523,7 +6554,6 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         >
                             🎬 연출
                         </button>
-                    )}
                 </div>
                 )}
                 {tilted && viewMenuOpen && (

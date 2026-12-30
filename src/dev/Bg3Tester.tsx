@@ -144,6 +144,9 @@ const Bg3Tester: React.FC = () => {
                     nation={loc.nation}
                     city={loc.city}
                     canFlee
+                    arenaTheme={(query.get('theme') as any) || undefined}
+                    isOneOnOne={query.get('theme') === 'tournament'}
+                    crowdKey={query.get('crowd') || undefined}
                     arenaTier={(bossQuery.get('tier') as any) || (bossQuery.get('boss') ? 'boss' : 'skirmish')}
                 weather={(bossQuery.get('weather') as any) || undefined}
                     onUpdateCharacter={c => setCharacter(c)}
