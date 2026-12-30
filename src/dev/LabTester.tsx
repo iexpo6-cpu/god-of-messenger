@@ -164,6 +164,8 @@ export default function LabTester() {
                     character={character}
                     onTravel={(dest, cost, days, mins) => setNote(`이동 요청: ${dest.city} · ${cost.toLocaleString()}G · ${mins ?? days}`)}
                     initialStation={q.get('station') === 'none' ? undefined : 'airship'}
+                    onOpenDungeon={() => setNote('던전 입장 요청')}
+                    onOpenHuntingGround={() => setNote('사냥터 입장 요청')}
                 />
             )}
             {open && character && q.get('view') !== 'base' && q.get('view') !== 'interior' && q.get('view') !== 'map' && q.get('view') !== 'alchemy' && q.get('view') !== 'resident' && (
