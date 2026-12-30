@@ -5,6 +5,7 @@ import { calculateItemPrice, calculateInventorySize, getEntityAllCombatSkills } 
 import { SHINRYOKU_UI_CONFIG, WEAPON_TYPE_KOREAN } from '../constants';
 import { ItemTooltip } from './CharacterSheet';
 import { X, Backpack, Search, Box, Trash2, Coins, Shield, Sparkles, Filter, CheckCircle2, Lock, Unlock, Star, BarChart2, User, Zap, Sword, Info } from 'lucide-react';
+import { GAME_WINDOW, GameTitleBar, GameBadge, GameNav } from './common/gameWindow';
 import ConfirmModal from './ConfirmModal';
 import ShortcutAssignModal from './ShortcutAssignModal';
 import { LootSourceList } from './LootSourceList';
@@ -481,60 +482,17 @@ export const InventoryModal: React.FC<Props> = memo(({
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className="flex flex-col overflow-hidden pointer-events-auto select-none relative rounded-xl border-2 border-[#2c4a73] bg-[#cfd9e6] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)]"
+        className={GAME_WINDOW}
       >
-        {/* 제목줄 */}
-        <div
-          onMouseDown={handleMouseDown}
-          onTouchStart={handleTouchStart}
-          className="cursor-move shrink-0 flex items-center justify-between gap-2 rounded-t-lg border border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.55)]"
-        >
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Backpack size={15} className="text-white drop-shadow-[0_1px_0_#173a66] shrink-0" />
-            <h2 className="text-[13px] font-black text-white tracking-wide truncate [text-shadow:0_1px_0_#173a66,0_0_3px_#173a66]">아이템 가방</h2>
-            <span className={`shrink-0 rounded-full border px-1.5 text-[10px] font-black font-mono ${isFull ? 'bg-[#ffd9d4] text-[#b4231a] border-[#b4231a] animate-pulse' : 'bg-white/90 text-[#2c4a73] border-[#2c5488]'}`}>
-              {character.inventory.length}/{maxCapacity}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="가방 닫기"
-            title="가방 닫기"
-            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] active:translate-y-px cursor-pointer"
-          >
-            <X size={14} className="stroke-[4]" />
-          </button>
-        </div>
+        <GameTitleBar title="아이템 가방" icon={<Backpack size={15} />} onClose={onClose} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart}>
+          <GameBadge warn={isFull}>{character.inventory.length}/{maxCapacity}</GameBadge>
+        </GameTitleBar>
 
-        {/* 다른 창으로 이동 */}
-        {onChangeModal && (
-          <div className="shrink-0 flex items-center gap-1 overflow-x-auto no-scrollbar px-1.5 pt-1.5">
-            {[
-              { key: 'stats', label: '스탯', Icon: BarChart2 },
-              { key: 'equip', label: '장비창', Icon: Shield },
-              { key: 'inventory', label: '가방', Icon: Backpack },
-              { key: 'companion', label: '동료', Icon: User },
-            ].map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => onChangeModal(m.key as any)}
-                className={`flex-1 shrink-0 flex items-center justify-center gap-1 rounded-md border px-2 py-1 text-[11px] font-black shadow-[inset_0_1px_0_rgba(255,255,255,.7),0_1px_0_rgba(0,0,0,.2)] active:translate-y-px cursor-pointer ${
-                  m.key === 'inventory'
-                    ? 'border-[#a4560c] bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400]'
-                    : 'border-[#8796ab] bg-gradient-to-b from-white to-[#cdd5e0] text-[#3d4b61] hover:brightness-105'
-                }`}
-              >
-                <m.Icon size={11} />
-                <span>{m.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        {onChangeModal && <GameNav active="inventory" onChange={onChangeModal} />}
 
         {/* 퀵 슬롯 */}
         {onUpdateCharacter && (
-          <div className="shrink-0 mx-1.5 mt-1.5 flex items-center gap-1.5 rounded-lg border border-[#2d3440] bg-gradient-to-b from-[#6b7482] to-[#454d5a] px-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
+          <div className="shrink-0 mx-1.5 flex items-center gap-1.5 rounded-lg border border-[#2d3440] bg-gradient-to-b from-[#6b7482] to-[#454d5a] px-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
             <span className="shrink-0 flex items-center gap-0.5 text-[9px] font-black text-[#ffe08a]">
               <Zap size={10} className="fill-current" />퀵
             </span>

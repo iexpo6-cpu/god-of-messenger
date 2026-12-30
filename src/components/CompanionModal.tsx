@@ -10,6 +10,7 @@ import { getVisualUrlByJob } from '../services/visualManager';
 import { returnMonsterToFarm } from '../services/monsterManager';
 import { areSiblings, isHalfSibling } from '../services/siblingService';
 import { X, Users, Heart, Shield, Skull, Clock, UserPlus, Trash2, LogOut, Sparkles, AlertCircle, Star, Filter, BarChart2, Backpack, User } from 'lucide-react';
+import { GAME_WINDOW, GameTitleBar, GameBadge, GameNav } from './common/gameWindow';
 import CombatPowerDetailModal from './CombatPowerDetailModal';
 
 interface Props {
@@ -28,12 +29,12 @@ interface Props {
 }
 
 const RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-400 border-amber-200/25',
-  [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500',
-  [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500',
-  [ItemRarity.EPIC]: 'text-purple-400 border-purple-500',
-  [ItemRarity.UNIQUE]: 'text-pink-400 border-pink-500',
-  [ItemRarity.LEGENDARY]: 'text-amber-500 border-amber-500 shadow-amber-500/20',
+  [ItemRarity.NORMAL]: 'text-[#5b6a82] border-[#c3cdda]',
+  [ItemRarity.MAGIC]: 'text-blue-700 border-blue-500',
+  [ItemRarity.RARE]: 'text-yellow-700 border-yellow-500',
+  [ItemRarity.EPIC]: 'text-purple-700 border-purple-500',
+  [ItemRarity.UNIQUE]: 'text-pink-700 border-pink-500',
+  [ItemRarity.LEGENDARY]: 'text-amber-700 border-amber-500 shadow-amber-500/20',
   [ItemRarity.MYTHTIC]: 'text-red-700 border-red-700 shadow-red-700/20',
 };
 
@@ -57,7 +58,7 @@ export const getCompanionClassInfo = (comp: Companion) => {
       tier: ClassTier.NONE,
       tierLabel: stageLabel,
       className: "",
-      badgeColor: "bg-emerald-950/80 border-emerald-600/70 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.2)]",
+      badgeColor: "bg-emerald-100 border-emerald-400 text-emerald-700 shadow-[0_0_10px_rgba(16,185,129,0.2)]",
       isLiberated: true,
     };
   }
@@ -69,39 +70,39 @@ export const getCompanionClassInfo = (comp: Companion) => {
       tier: tier || ClassTier.NONE,
       tierLabel: "미해방",
       className: "",
-      badgeColor: "bg-[#0c1324]/80 border-white/10 text-slate-400",
+      badgeColor: "bg-white border-[#c3cdda] text-[#5b6a82]",
       isLiberated: false,
     };
   }
 
   let className = "";
   let tierLabel = "퍼스트 클래스";
-  let badgeColor = "bg-amber-950/80 border-amber-500/70 text-amber-300";
+  let badgeColor = "bg-amber-100 border-amber-400 text-amber-700";
 
   if (tier === ClassTier.FINAL) {
     tierLabel = "파이널 클래스";
     className = comp?.finalClassName || comp?.job || comp?.classType || "파이널 마스터";
-    badgeColor = "bg-amber-950/80 border-amber-500/70 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.2)]";
+    badgeColor = "bg-amber-100 border-amber-400 text-amber-700 shadow-[0_0_10px_rgba(245,158,11,0.2)]";
   } else if (tier === ClassTier.LAST) {
     tierLabel = "라스트 클래스";
     className = comp?.lastClassName || comp?.job || comp?.classType || "라스트 챔피언";
-    badgeColor = "bg-purple-950/80 border-purple-500/70 text-purple-300 shadow-[0_0_10px_rgba(168,85,247,0.2)]";
+    badgeColor = "bg-purple-100 border-purple-400 text-purple-700 shadow-[0_0_10px_rgba(168,85,247,0.2)]";
   } else if (tier === ClassTier.SECOND) {
     tierLabel = "세컨드 클래스";
     className = comp?.secondClassName || comp?.job || comp?.classType || "세컨드 익스퍼트";
-    badgeColor = "bg-cyan-950/80 border-cyan-500/70 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.2)]";
+    badgeColor = "bg-cyan-100 border-cyan-400 text-cyan-700 shadow-[0_0_10px_rgba(6,182,212,0.2)]";
   } else if (tier === ClassTier.FIRST) {
     tierLabel = "퍼스트 클래스";
     className = comp?.firstClassName || comp?.job || comp?.classType || "퍼스트 로키";
-    badgeColor = "bg-amber-950/80 border-amber-500/70 text-amber-300";
+    badgeColor = "bg-amber-100 border-amber-400 text-amber-700";
   } else if (tier === ClassTier.BOND) {
     tierLabel = "본드 클래스";
     className = comp?.job || comp?.classType || "인연의 기사";
-    badgeColor = "bg-rose-950/80 border-rose-500/70 text-rose-300";
+    badgeColor = "bg-rose-100 border-rose-400 text-rose-700";
   } else {
     tierLabel = "미해방";
     className = "";
-    badgeColor = "bg-[#0c1324]/80 border-white/10 text-slate-400";
+    badgeColor = "bg-white border-[#c3cdda] text-[#5b6a82]";
   }
 
   return { tier, tierLabel, className, badgeColor, isLiberated: true };
@@ -114,7 +115,7 @@ const HealthBar = ({ current, max, color = "bg-red-600", shield = 0 }: { current
   const shieldPercent = Math.max(0, Math.min(100, (shield / safeMax) * 100));
   
   return (
-    <div className="h-2.5 sm:h-3.5 w-full bg-[#070b16] rounded-full overflow-hidden border border-white/10 relative shadow-inner">
+    <div className="h-2.5 sm:h-3.5 w-full bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda] relative shadow-inner">
       <div className={`h-full ${color} transition-all duration-300 ease-out`} style={{ width: `${percent}%` }}></div>
       {shield > 0 && (
         <div 
@@ -148,11 +149,11 @@ export const getCompanionCombatRole = (c: Companion): CombatRole => {
 
 export const renderCombatRoleBadge = (c: Companion) => {
   const role = getCompanionCombatRole(c);
-  const colorCls = role === '올라운더' ? 'bg-yellow-950/50 border-yellow-700/70 text-yellow-300' :
-    role === '탱커' ? 'bg-blue-950/50 border-blue-800/60 text-blue-300' :
-    role === '서포터' ? 'bg-green-950/50 border-green-800/60 text-green-300' :
-    role === '딜러' ? 'bg-red-950/50 border-red-800/60 text-red-300' :
-    'bg-[#0c1324] border-white/10 text-slate-500';
+  const colorCls = role === '올라운더' ? 'bg-yellow-100 border-yellow-400 text-yellow-700' :
+    role === '탱커' ? 'bg-blue-100 border-blue-300 text-blue-700' :
+    role === '서포터' ? 'bg-green-100 border-green-300 text-green-700' :
+    role === '딜러' ? 'bg-red-100 border-red-300 text-red-700' :
+    'bg-white border-[#c3cdda] text-[#6b7a90]';
 
   return (
     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${colorCls}`}>
@@ -169,10 +170,10 @@ export const renderSecondaryRoleBadge = (c: Companion) => {
 
   return (
     <span 
-      className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-purple-950/60 border-purple-600/70 text-purple-200 shadow-sm flex items-center gap-1"
+      className="text-[10px] font-bold px-1.5 py-0.5 rounded border bg-purple-100 border-purple-400 text-purple-700 shadow-sm flex items-center gap-1"
       title={`2차 특화 역할: ${title} (${effects})`}
     >
-      <Sparkles size={9} className="text-purple-400 shrink-0" />
+      <Sparkles size={9} className="text-purple-700 shrink-0" />
       <span>2차: {title}</span>
     </span>
   );
@@ -415,7 +416,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 1. 플레이어와의 배우자 관계 */}
         {comp.isSpouse && isLoverWithPlayer && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/50 flex items-center gap-1 shadow-[0_0_10px_rgba(244,63,94,0.25)] animate-pulse"
+            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-rose-100 text-rose-700 border border-rose-400 flex items-center gap-1 shadow-[0_0_10px_rgba(244,63,94,0.25)] animate-pulse"
             title="플레이어의 반려 배우자"
           >
             💍 배우자
@@ -425,7 +426,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 2. 플레이어와의 연인 관계 */}
         {comp.isLover && !comp.isSpouse && isLoverWithPlayer && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-pink-500/20 text-pink-300 border border-pink-500/50 flex items-center gap-1 shadow-[0_0_10px_rgba(236,72,153,0.25)] animate-pulse"
+            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-pink-100 text-pink-700 border border-pink-400 flex items-center gap-1 shadow-[0_0_10px_rgba(236,72,153,0.25)] animate-pulse"
             title="플레이어와 연애 중인 연인 관계"
           >
             💖 연인
@@ -435,7 +436,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 3. 다른 동료와 결혼한 경우 */}
         {comp.isSpouse && isLoverWithOther && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 flex items-center gap-1"
+            className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-100 text-purple-700 border border-purple-400 flex items-center gap-1"
             title={`${partnerName}와(과) 결혼한 기혼 상태`}
           >
             💍 {partnerName}와(과) 결혼
@@ -445,7 +446,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 4. 다른 동료와 연애 중인 경우 */}
         {comp.isLover && !comp.isSpouse && isLoverWithOther && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-pink-950/40 text-pink-300/90 border border-pink-500/30 flex items-center gap-1"
+            className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-pink-100 text-pink-700 border border-pink-400 flex items-center gap-1"
             title={`${partnerName}와(과) 연애 중`}
           >
             💕 {partnerName}와(과) 연애 중
@@ -455,7 +456,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 5. 자녀 */}
         {isChild && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 flex items-center gap-1 shadow-[0_0_10px_rgba(6,182,212,0.25)]"
+            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-cyan-100 text-cyan-700 border border-cyan-400 flex items-center gap-1 shadow-[0_0_10px_rgba(6,182,212,0.25)]"
             title="플레이어의 소중한 혈육 자녀"
           >
             👶 자녀
@@ -465,7 +466,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 6. 임신 중 */}
         {isPregnant && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/50 flex items-center gap-1 shadow-[0_0_10px_rgba(245,158,11,0.25)]"
+            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-100 text-amber-700 border border-amber-400 flex items-center gap-1 shadow-[0_0_10px_rgba(245,158,11,0.25)]"
             title="현재 새 생명을 잉태 중인 상태"
           >
             🤰 임신 중
@@ -475,7 +476,7 @@ export const CompanionModal: React.FC<Props> = ({
         {/* 7. 플레이어와의 형제자매 관계 */}
         {isSiblingWithPlayer && (
           <span 
-            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 flex items-center gap-1 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
+            className="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-100 text-emerald-700 border border-emerald-400 flex items-center gap-1 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
             title={isHalfWithPlayer ? "플레이어와 이복/이부 형제자매 관계" : "플레이어와 친형제자매 관계"}
           >
             👥 {isHalfWithPlayer ? '이복/이부 형제' : '형제자매'}
@@ -736,24 +737,24 @@ export const CompanionModal: React.FC<Props> = ({
       {/* Dismiss Confirmation Modal */}
       {dismissConfirmIdx !== null && (
         <div className="fixed inset-0 z-[200] pointer-events-auto flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-[#0c1324] border border-red-500/50 rounded-2xl p-6 max-w-[340px] w-full shadow-2xl animate-in zoom-in duration-200">
-            <div className="flex items-center gap-3 text-red-500 mb-3">
+          <div className="bg-white border border-red-400 rounded-2xl p-6 max-w-[340px] w-full shadow-2xl animate-in zoom-in duration-200">
+            <div className="flex items-center gap-3 text-red-700 mb-3">
               <AlertCircle size={24} />
               <h3 className="text-base font-bold">동료 영구 제외</h3>
             </div>
-            <p className="text-slate-300 text-xs mb-5 leading-relaxed">
-              <span className="text-amber-400 font-bold">
+            <p className="text-[#3d4b61] text-xs mb-5 leading-relaxed">
+              <span className="text-amber-700 font-bold">
                 {inactiveCompanions?.[dismissConfirmIdx]?.name}
               </span> 대원을 정말로 영구 제외하시겠습니까?
               <br />
-              <span className="text-red-400 text-[10px] mt-2 block font-bold leading-tight">
+              <span className="text-red-700 text-[10px] mt-2 block font-bold leading-tight">
                 * 이 작업은 되돌릴 수 없으며, 대원의 모든 데이터가 영구 삭제됩니다.
               </span>
             </p>
             <div className="flex gap-2.5">
               <button 
                 onClick={() => setDismissConfirmIdx(null)}
-                className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors"
+                className="flex-1 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-bold text-xs border border-[#c3cdda] transition-colors"
               >
                 취소
               </button>
@@ -780,8 +781,6 @@ export const CompanionModal: React.FC<Props> = ({
           top: 0,
           width: '100vw',
           height: '100vh',
-          borderRadius: 0,
-          border: 'none'
         } : { 
           position: 'fixed', 
           left: `${position.x}px`, 
@@ -789,79 +788,23 @@ export const CompanionModal: React.FC<Props> = ({
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
-          isMobile ? 'border-none rounded-none' : 'border border-amber-200/25 rounded-3xl'
-        }`}
+        className={GAME_WINDOW}
       >
         
-        {/* Header */}
-        <div 
-          onMouseDown={handleMouseDown}
-          onTouchStart={handleTouchStart}
-          className="cursor-move bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3 sm:px-4 py-2 sm:py-3 border-b border-amber-200/15 flex items-center justify-between gap-2 shrink-0 select-none"
-        >
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-1.5 bg-amber-500/10 text-amber-300 rounded-xl border border-amber-300/40 shadow-[0_0_14px_rgba(251,191,36,.2)]">
-              <Users size={16} />
-            </div>
-            <div>
-              <h2 className="text-xs sm:text-sm font-bold text-amber-100 flex flex-wrap items-center gap-1 sm:gap-1.5">
-                <span>동료 관리</span>
-                <span className="text-[9px] bg-[#16203a] text-slate-300 font-normal px-2 py-0.2 rounded-full border border-amber-200/15">
-                  {character.companions.length} / {MAX_PARTY_SIZE}명
-                </span>
-              </h2>
-            </div>
-          </div>
+        <GameTitleBar title="동료 관리" icon={<Users size={15} />} onClose={onClose} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart}>
+          <GameBadge>{character.companions.length}/{MAX_PARTY_SIZE}명</GameBadge>
+        </GameTitleBar>
 
-          <button
-            onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-black/40 border border-white/10 hover:border-amber-300/60 text-slate-300 hover:text-white transition-colors shrink-0 ml-auto"
-          >
-            <X size={15} />
-          </button>
-        </div>
-
-        {/* Quick Navigation Tab Bar */}
-        {onChangeModal && (
-          <div className="bg-[#070b16]/70 px-3 sm:px-6 py-2 sm:py-2.5 border-b border-amber-200/10 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-            {[
-              { key: 'stats', label: '스탯 상태', color: 'text-amber-400 hover:bg-amber-500/10 border-amber-500/20' },
-              { key: 'equip', label: '장착 장비', color: 'text-cyan-400 hover:bg-cyan-500/10 border-cyan-500/20' },
-              { key: 'inventory', label: '인벤토리', color: 'text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/20' },
-              { key: 'companion', label: '동료 관리', color: 'text-amber-400 hover:bg-amber-500/10 border-amber-500/20' },
-            ].map((m) => {
-              const isActive = m.key === 'companion';
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => onChangeModal(m.key as any)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black border transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 ${
-                    isActive
-                      ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
-                      : 'bg-white/[.03] border-white/10 text-slate-400 hover:text-slate-100 hover:bg-white/[.07]'
-                  }`}
-                >
-                  {m.key === 'stats' && <BarChart2 size={13} />}
-                  {m.key === 'equip' && <Shield size={13} />}
-                  {m.key === 'inventory' && <Backpack size={13} />}
-                  {m.key === 'companion' && <User size={13} />}
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {onChangeModal && <GameNav active="companion" onChange={onChangeModal} />}
 
         {/* Tab Selector */}
-        <div className="bg-[#070b16]/80 px-3 sm:px-6 py-2 sm:py-3 border-b border-white/10 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <div className="bg-[#eef1f6] px-3 sm:px-6 py-2 sm:py-3 border-b border-[#c3cdda] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
           <button
             onClick={() => setTab('active')}
             className={`px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border flex items-center gap-1.5 sm:gap-2 shrink-0 ${
               tab === 'active'
-                ? 'bg-amber-500/15 text-amber-100 border-amber-300/60 shadow-[0_0_12px_rgba(251,191,36,.18)]'
-                : 'bg-white/[.03] text-slate-400 border-white/10 hover:text-slate-100 hover:bg-white/[.07]'
+                ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-[0_0_12px_rgba(251,191,36,.18)]'
+                : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
             <Users size={14} />
@@ -871,8 +814,8 @@ export const CompanionModal: React.FC<Props> = ({
             onClick={() => setTab('inactive')}
             className={`px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border flex items-center gap-1.5 sm:gap-2 shrink-0 ${
               tab === 'inactive'
-                ? 'bg-amber-500/15 text-amber-100 border-amber-300/60 shadow-[0_0_12px_rgba(251,191,36,.18)]'
-                : 'bg-white/[.03] text-slate-400 border-white/10 hover:text-slate-100 hover:bg-white/[.07]'
+                ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-[0_0_12px_rgba(251,191,36,.18)]'
+                : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
             <LogOut size={14} />
@@ -882,17 +825,17 @@ export const CompanionModal: React.FC<Props> = ({
             onClick={() => setTab('favorite')}
             className={`px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border flex items-center gap-1.5 sm:gap-2 shrink-0 ${
               tab === 'favorite'
-                ? 'bg-amber-950/80 text-amber-300 border-amber-500/60 shadow-sm'
-                : 'bg-white/[.03] text-slate-400 border-white/10 hover:text-slate-100 hover:bg-white/[.07]'
+                ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-sm'
+                : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
-            <Star size={14} className={tab === 'favorite' ? "text-amber-400 fill-amber-400" : "text-amber-500"} />
+            <Star size={14} className={tab === 'favorite' ? "text-amber-700 fill-amber-400" : "text-amber-700"} />
             <span>즐겨찾기 ({character.companions.filter(c => !c.isDead && c.favorite).length + (inactiveCompanions || []).filter(c => !c.isDead && c.favorite).length}명)</span>
           </button>
         </div>
 
         {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-2.5 sm:p-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto mx-1.5 mb-1.5 rounded-b-lg border border-[#9fb0c6] bg-[#e9edf3] p-2.5 sm:p-4 custom-scrollbar">
           
           {tab === 'active' && (() => {
             const alivePartyCompanions = character.companions
@@ -918,24 +861,24 @@ export const CompanionModal: React.FC<Props> = ({
                     return (
                       <div
                         key={`active-${comp.id || idx}`}
-                        className="bg-[#070b16]/70 border border-white/10 hover:border-amber-500/40 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all shadow-md flex flex-col justify-between space-y-2 sm:space-y-3 group"
+                        className="bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-400 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all shadow-md flex flex-col justify-between space-y-2 sm:space-y-3 group"
                       >
                         {/* Top Info */}
                         <div className="flex items-start justify-between gap-2 sm:gap-3">
                           <div className="flex items-center gap-2 sm:gap-3">
                             <div 
                               onClick={() => displayVisualUrl && onZoom(displayVisualUrl)}
-                              className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border-2 border-amber-500/30 overflow-hidden shrink-0 cursor-zoom-in hover:border-amber-400 transition-all shadow-inner"
+                              className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border-2 border-amber-400 overflow-hidden shrink-0 cursor-zoom-in hover:border-amber-400 transition-all shadow-inner"
                             >
                               <img src={displayVisualUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                             </div>
                             <div>
                               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                <h3 className="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+                                <h3 className="text-xs sm:text-sm font-bold text-[#2b3648] group-hover:text-amber-700 transition-colors">
                                   {comp.name}
                                 </h3>
                                 {comp.isCustom && (
-                                  <span className="text-[9px] sm:text-[10px] font-black bg-purple-950/90 text-purple-300 border border-purple-500/60 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
+                                  <span className="text-[9px] sm:text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-400 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
                                     ✨ 커스텀
                                   </span>
                                 )}
@@ -951,13 +894,13 @@ export const CompanionModal: React.FC<Props> = ({
                                       e.stopPropagation();
                                       onToggleFavoriteCompanion(comp.id);
                                     }}
-                                    className="p-1 hover:bg-[#16203a] rounded text-amber-400 hover:text-amber-300 transition-colors"
+                                    className="p-1 hover:bg-[#e3e8ef] rounded text-amber-700 hover:text-amber-700 transition-colors"
                                     title="즐겨찾기 토글"
                                   >
-                                    <Star size={14} className={comp.favorite ? "fill-amber-400 text-amber-400" : "text-slate-500 hover:text-amber-400"} />
+                                    <Star size={14} className={comp.favorite ? "fill-amber-400 text-amber-700" : "text-[#6b7a90] hover:text-amber-700"} />
                                   </button>
                                 )}
-                                <span className="text-[10px] bg-[#0c1324] text-slate-400 px-2 py-0.5 rounded-md border border-white/10 font-mono">
+                                <span className="text-[10px] bg-white text-[#5b6a82] px-2 py-0.5 rounded-md border border-[#c3cdda] font-mono">
                                   Lv.{comp.level}
                                 </span>
                                 <button
@@ -969,13 +912,13 @@ export const CompanionModal: React.FC<Props> = ({
                                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold border transition-all ${
                                     compareIds.includes(comp.id)
                                       ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
-                                      : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-amber-400 hover:border-amber-900'
+                                      : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-amber-700 hover:border-amber-300'
                                   }`}
                                 >
                                   {compareIds.includes(comp.id) ? '비교 중' : '비교'}
                                 </button>
                               </div>
-                              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 mt-1 flex-wrap">
+                              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#5b6a82] mt-1 flex-wrap">
                                 <span className={`font-bold px-1.5 py-0.5 rounded border flex items-center gap-1 ${classInfo.badgeColor}`}>
                                   <Sparkles size={10} className="shrink-0" />
                                   <span>{classInfo.tierLabel}</span>
@@ -1000,14 +943,14 @@ export const CompanionModal: React.FC<Props> = ({
                                     e.stopPropagation();
                                     setSelectedCpDetailCompanion(comp);
                                   }}
-                                  className="text-[10px] bg-amber-950/60 hover:bg-amber-900/80 border border-amber-500/40 text-amber-300 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer hover:border-amber-400 transition-all flex items-center gap-1"
+                                  className="text-[10px] bg-amber-100 hover:bg-amber-100 border border-amber-400 text-amber-700 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer hover:border-amber-400 transition-all flex items-center gap-1"
                                   title="자세한 전투력 계산 및 순수 전투력 보기"
                                 >
                                   <span>전투력: {getCompanionCP(comp).toLocaleString()}</span>
-                                  <span className="text-[9px] text-amber-400 bg-amber-950/60 px-1 rounded border border-amber-500/40 font-sans">상세</span>
+                                  <span className="text-[9px] text-amber-700 bg-amber-100 px-1 rounded border border-amber-400 font-sans">상세</span>
                                 </span>
                                 {comp.shinryokuType && (
-                                  <span className="text-[10px] bg-[#0c1324] border border-amber-950 text-amber-400 font-bold px-1.5 py-0.5 rounded">
+                                  <span className="text-[10px] bg-white border border-amber-300 text-amber-700 font-bold px-1.5 py-0.5 rounded">
                                     신력: {comp.shinryokuType}
                                   </span>
                                 )}
@@ -1023,10 +966,10 @@ export const CompanionModal: React.FC<Props> = ({
                           </div>
 
                           <div className="flex flex-col items-end gap-1.5 text-xs">
-                            <div className="flex items-center gap-1 text-pink-400 font-mono font-bold bg-pink-950/30 px-2 py-0.5 rounded-lg border border-pink-900/40">
+                            <div className="flex items-center gap-1 text-pink-700 font-mono font-bold bg-pink-100 px-2 py-0.5 rounded-lg border border-pink-300">
                               <Heart size={12} className="fill-current" /> {comp.affection}
                             </div>
-                            <div className="flex items-center gap-1 text-blue-400 font-mono font-bold bg-blue-950/30 px-2 py-0.5 rounded-lg border border-blue-900/40">
+                            <div className="flex items-center gap-1 text-blue-700 font-mono font-bold bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-300">
                               <Shield size={12} /> {comp.loyalty}
                             </div>
                           </div>
@@ -1040,7 +983,7 @@ export const CompanionModal: React.FC<Props> = ({
                             shield={comp.statusEffects?.find(s => s.name === '마나 쉴드')?.val || 0}
                           />
                           <HealthBar current={comp.stats.mp} max={finalStats.maxMp} color="bg-blue-600" />
-                          <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
+                          <div className="h-2 bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda]">
                             <div className="h-full bg-amber-600 transition-all" style={{ width: `${Math.min(100, expPercent)}%` }}></div>
                           </div>
                           
@@ -1049,7 +992,7 @@ export const CompanionModal: React.FC<Props> = ({
                             const isPartyMember = (character.companions || []).some(c => c.id === comp.id);
                             if (isPartyMember) {
                               return (
-                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-950/40 border-amber-800 text-amber-300">
+                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-100 border-amber-300 text-amber-700">
                                   <span>일과: <strong>파티 동행</strong></span>
                                   <span>플레이어와 함께 모험 진행 중</span>
                                 </div>
@@ -1066,10 +1009,10 @@ export const CompanionModal: React.FC<Props> = ({
                         </div>
 
                         {/* Action */}
-                        <div className="pt-2 border-t border-white/10 flex gap-1.5">
+                        <div className="pt-2 border-t border-[#c3cdda] flex gap-1.5">
                           <button
                             onClick={() => onSelectCompanion(idx)}
-                            className="flex-1 py-2 bg-amber-950/70 hover:bg-amber-900 text-amber-300 hover:text-white rounded-xl text-xs font-bold border border-amber-700/50 transition-all flex items-center justify-center gap-1.5 active:scale-98 shadow-sm"
+                            className="flex-1 py-2 bg-amber-100 hover:bg-amber-100 text-amber-700 hover:text-[#2b3648] rounded-xl text-xs font-bold border border-amber-400 transition-all flex items-center justify-center gap-1.5 active:scale-98 shadow-sm"
                           >
                             <span>상세 정보 및 관리</span>
                           </button>
@@ -1084,7 +1027,7 @@ export const CompanionModal: React.FC<Props> = ({
                                   onDismissCompanion(idx);
                                 }
                               }}
-                              className={isMonster ? "px-3 py-2 bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 hover:text-amber-100 rounded-xl text-xs font-bold border border-amber-800/80 hover:border-amber-600 transition-all flex items-center justify-center gap-1 shadow-sm" : "px-3 py-2 bg-[#0c1324]/50 hover:bg-red-950/40 text-slate-400 hover:text-red-400 rounded-xl text-xs font-bold border border-white/10 hover:border-red-900/40 transition-all flex items-center justify-center gap-1"}
+                              className={isMonster ? "px-3 py-2 bg-amber-100 hover:bg-amber-100 text-amber-700 hover:text-amber-700 rounded-xl text-xs font-bold border border-amber-300 hover:border-amber-600 transition-all flex items-center justify-center gap-1 shadow-sm" : "px-3 py-2 bg-white hover:bg-red-100 text-[#5b6a82] hover:text-red-700 rounded-xl text-xs font-bold border border-[#c3cdda] hover:border-red-300 transition-all flex items-center justify-center gap-1"}
                               title={isMonster ? "몬스터 사육소로 복귀" : "잠시 대기명단으로 보내기"}
                             >
                               <LogOut size={13} />
@@ -1097,10 +1040,10 @@ export const CompanionModal: React.FC<Props> = ({
                   })}
                 </div>
               ) : (
-                <div className="text-center py-16 text-slate-500 space-y-3 bg-[#070b16]/30 rounded-2xl border border-dashed border-white/10">
-                  <Users size={36} className="mx-auto opacity-30 text-amber-400" />
+                <div className="text-center py-16 text-[#6b7a90] space-y-3 bg-[#eef1f6] rounded-2xl border border-dashed border-[#c3cdda]">
+                  <Users size={36} className="mx-auto opacity-30 text-amber-700" />
                   <p className="text-sm font-medium">현재 파티에 배속된 동료가 없습니다.</p>
-                  <p className="text-xs text-slate-600">대기 명단에서 동료를 파티에 합류시키거나 주점/이벤트를 통해 영입하세요.</p>
+                  <p className="text-xs text-[#8d99ab]">대기 명단에서 동료를 파티에 합류시키거나 주점/이벤트를 통해 영입하세요.</p>
                 </div>
               )}
             </div>
@@ -1113,14 +1056,14 @@ export const CompanionModal: React.FC<Props> = ({
             return (
               <div>
                 {/* 분류 및 정렬 컨트롤러 바 */}
-                <div className="bg-[#070b16]/40 border border-white/10 rounded-2xl p-4 mb-4 flex flex-col gap-3.5 shrink-0 animate-in fade-in duration-150">
+                <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 mb-4 flex flex-col gap-3.5 shrink-0 animate-in fade-in duration-150">
                   {/* 정렬 방식 바 (최상위 배치) */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
-                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                      <Sparkles size={12} className="text-amber-500" />
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#c3cdda]">
+                    <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest flex items-center gap-1.5">
+                      <Sparkles size={12} className="text-amber-700" />
                       <span>정렬 방식 선택</span>
                     </div>
-                    <div className="flex flex-wrap sm:flex-nowrap gap-1 bg-[#0c1324] p-1 rounded-xl border border-white/10 w-full sm:w-auto">
+                    <div className="flex flex-wrap sm:flex-nowrap gap-1 bg-white p-1 rounded-xl border border-[#c3cdda] w-full sm:w-auto">
                       {[
                         { key: 'default', label: '기본' },
                         { key: 'level', label: '레벨순' },
@@ -1138,7 +1081,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`flex-1 sm:flex-initial px-2 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black transition-all text-center whitespace-nowrap ${
                             sortBy === opt.key
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                              : 'text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/50'
+                              : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
                           }`}
                         >
                           {opt.label}
@@ -1151,19 +1094,19 @@ export const CompanionModal: React.FC<Props> = ({
                   
                   {/* (1) 레벨순 또는 전투력순 선택 시: 오름차순/내림차순 토글 노출 */}
                   {(sortBy === 'level' || sortBy === 'combatPower' || sortBy === 'custom') && (
-                    <div className="flex items-center justify-between bg-[#0c1324]/40 border border-white/10 p-2.5 rounded-xl gap-3 animate-in slide-in-from-top-1 duration-200">
-                      <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                        <Filter size={12} className="text-amber-400" />
+                    <div className="flex items-center justify-between bg-white border border-[#c3cdda] p-2.5 rounded-xl gap-3 animate-in slide-in-from-top-1 duration-200">
+                      <span className="text-[11px] font-bold text-[#5b6a82] flex items-center gap-1">
+                        <Filter size={12} className="text-amber-700" />
                         정렬 방향 설정
                       </span>
-                      <div className="flex gap-1.5 bg-[#070b16] p-1 rounded-lg border border-white/10">
+                      <div className="flex gap-1.5 bg-[#eef1f6] p-1 rounded-lg border border-[#c3cdda]">
                         <button
                           type="button"
                           onClick={() => setSortOrder('desc')}
                           className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
                             sortOrder === 'desc'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                              : 'text-slate-500 hover:text-slate-300'
+                              : 'text-[#6b7a90] hover:text-[#3d4b61]'
                           }`}
                         >
                           내림차순 ↓ (높은순)
@@ -1174,7 +1117,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
                             sortOrder === 'asc'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                              : 'text-slate-500 hover:text-slate-300'
+                              : 'text-[#6b7a90] hover:text-[#3d4b61]'
                           }`}
                         >
                           오름차순 ↑ (낮은순)
@@ -1186,8 +1129,8 @@ export const CompanionModal: React.FC<Props> = ({
                   {/* (2) 신력계통 정렬 선택 시: 어떤 계통만 필터링할 것인지 칩 리스트 노출 */}
                   {sortBy === 'shinryoku' && (
                     <div className="w-full animate-in slide-in-from-top-1 duration-200">
-                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                        <Filter size={12} className="text-amber-400" />
+                      <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <Filter size={12} className="text-amber-700" />
                         <span>어떤 계통만 볼 것인지 선택 (신력 필터)</span>
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto pb-1.5 whitespace-nowrap max-w-full no-scrollbar">
@@ -1197,7 +1140,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             shinryokuFilter === 'all'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           전체 신력 ({inactiveCompanions.length}명)
@@ -1212,7 +1155,7 @@ export const CompanionModal: React.FC<Props> = ({
                               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                                 shinryokuFilter === shType
                                   ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                                  : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                               }`}
                             >
                               {shType} ({count}명)
@@ -1226,8 +1169,8 @@ export const CompanionModal: React.FC<Props> = ({
                   {/* (3) 직업순 정렬 선택 시: 현재 분류처럼 직업별 기준분류 생겨서 직업별 조회 지원 */}
                   {sortBy === 'job' && (
                     <div className="w-full animate-in slide-in-from-top-1 duration-200">
-                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                        <Filter size={12} className="text-amber-400" />
+                      <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <Filter size={12} className="text-amber-700" />
                         <span>직업군 기준 분류 (클릭하여 필터링)</span>
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto pb-1.5 whitespace-nowrap max-w-full no-scrollbar">
@@ -1237,7 +1180,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             classFilter === 'all'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           전체 직업 ({inactiveCompanions.length}명)
@@ -1252,7 +1195,7 @@ export const CompanionModal: React.FC<Props> = ({
                               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                                 classFilter === jobName
                                   ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                                  : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                               }`}
                             >
                               {jobName} ({count}명)
@@ -1267,8 +1210,8 @@ export const CompanionModal: React.FC<Props> = ({
                   {/* (5) 커스텀 동료 정렬 선택 시 필터링 */}
                   {sortBy === 'custom' && (
                     <div className="w-full animate-in slide-in-from-top-1 duration-200">
-                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                        <Filter size={12} className="text-purple-400" />
+                      <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <Filter size={12} className="text-purple-700" />
                         <span>커스텀 여부 기준 필터</span>
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto pb-1.5 whitespace-nowrap max-w-full no-scrollbar">
@@ -1278,7 +1221,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             customFilter === 'all'
                               ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           전체 동료 ({inactiveCompanions.length}명)
@@ -1289,7 +1232,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             customFilter === 'custom'
                               ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           ✨ 커스텀 동료 ({inactiveCompanions.filter(c => c.isCustom).length}명)
@@ -1300,7 +1243,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             customFilter === 'normal'
                               ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           👤 일반 동료 ({inactiveCompanions.filter(c => !c.isCustom).length}명)
@@ -1312,8 +1255,8 @@ export const CompanionModal: React.FC<Props> = ({
                   {/* (4) 전투계열 정렬 선택 시: 전투계열별 기준분류 및 조회 지원 */}
                   {sortBy === 'combatStyle' && (
                     <div className="w-full animate-in slide-in-from-top-1 duration-200">
-                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                        <Filter size={12} className="text-amber-400" />
+                      <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <Filter size={12} className="text-amber-700" />
                         <span>전투 계열 기준 분류 (클릭하여 필터링)</span>
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto pb-1.5 whitespace-nowrap max-w-full no-scrollbar">
@@ -1323,7 +1266,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             combatStyleFilter === 'all'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           전체 계열 ({inactiveCompanions.length}명)
@@ -1339,7 +1282,7 @@ export const CompanionModal: React.FC<Props> = ({
                               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                                 combatStyleFilter === styleKey
                                   ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                                  : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                               }`}
                             >
                               {label} ({count}명)
@@ -1353,8 +1296,8 @@ export const CompanionModal: React.FC<Props> = ({
                   {/* (5) 전투역할 정렬 선택 시: 역할별 기준분류 및 조회 지원 */}
                   {sortBy === 'combatRole' && (
                     <div className="w-full animate-in slide-in-from-top-1 duration-200">
-                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                        <Filter size={12} className="text-amber-400" />
+                      <div className="text-[10px] font-black text-[#6b7a90] uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <Filter size={12} className="text-amber-700" />
                         <span>전투 역할 기준 분류 (클릭하여 필터링)</span>
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto pb-1.5 whitespace-nowrap max-w-full no-scrollbar">
@@ -1364,7 +1307,7 @@ export const CompanionModal: React.FC<Props> = ({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                             combatRoleFilter === 'all'
                               ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                              : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                              : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                           }`}
                         >
                           전체 역할 ({inactiveCompanions.length}명)
@@ -1385,7 +1328,7 @@ export const CompanionModal: React.FC<Props> = ({
                               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
                                 combatRoleFilter === role.key
                                   ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20'
-                                  : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200 hover:border-amber-200/15'
+                                  : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:border-[#c3cdda]'
                               }`}
                             >
                               {role.label} ({count}명)
@@ -1419,24 +1362,24 @@ export const CompanionModal: React.FC<Props> = ({
                       return (
                         <div
                           key={`inactive-${comp.id || originalIdx}`}
-                          className="bg-[#070b16]/70 border border-dashed border-amber-200/15 hover:border-slate-500 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all flex flex-col justify-between space-y-2 sm:space-y-3 group"
+                          className="bg-[#eef1f6] border border-dashed border-[#c3cdda] hover:border-slate-500 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all flex flex-col justify-between space-y-2 sm:space-y-3 group"
                         >
                           {/* Top Info */}
                           <div className="flex items-start justify-between gap-2 sm:gap-3">
                             <div className="flex items-center gap-2 sm:gap-3">
                               <div 
                                 onClick={() => displayVisualUrl && onZoom(displayVisualUrl)}
-                                className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border border-amber-200/15 overflow-hidden shrink-0 cursor-zoom-in hover:border-amber-400 transition-all"
+                                className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border border-[#c3cdda] overflow-hidden shrink-0 cursor-zoom-in hover:border-amber-400 transition-all"
                               >
                                 <img src={displayVisualUrl} alt="" className="w-full h-full object-cover" />
                               </div>
                               <div>
                                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                  <h3 className="text-xs sm:text-sm font-bold text-slate-300">
+                                  <h3 className="text-xs sm:text-sm font-bold text-[#3d4b61]">
                                     {comp.name}
                                   </h3>
                                   {comp.isCustom && (
-                                    <span className="text-[9px] sm:text-[10px] font-black bg-purple-950/90 text-purple-300 border border-purple-500/60 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
+                                    <span className="text-[9px] sm:text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-400 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
                                       ✨ 커스텀
                                     </span>
                                   )}
@@ -1452,13 +1395,13 @@ export const CompanionModal: React.FC<Props> = ({
                                         e.stopPropagation();
                                         onToggleFavoriteCompanion(comp.id);
                                       }}
-                                      className="p-1 hover:bg-[#16203a] rounded text-amber-400 hover:text-amber-300 transition-colors"
+                                      className="p-1 hover:bg-[#e3e8ef] rounded text-amber-700 hover:text-amber-700 transition-colors"
                                       title="즐겨찾기 토글"
                                     >
-                                      <Star size={14} className={comp.favorite ? "fill-amber-400 text-amber-400" : "text-slate-500 hover:text-amber-400"} />
+                                      <Star size={14} className={comp.favorite ? "fill-amber-400 text-amber-700" : "text-[#6b7a90] hover:text-amber-700"} />
                                     </button>
                                   )}
-                                  <span className="text-[10px] bg-[#0c1324] text-slate-400 px-2 py-0.5 rounded-md border border-white/10 font-mono">
+                                  <span className="text-[10px] bg-white text-[#5b6a82] px-2 py-0.5 rounded-md border border-[#c3cdda] font-mono">
                                     Lv.{comp.level}
                                   </span>
                                   <button
@@ -1470,13 +1413,13 @@ export const CompanionModal: React.FC<Props> = ({
                                     className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold border transition-all ${
                                       compareIds.includes(comp.id)
                                         ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
-                                        : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-amber-400 hover:border-amber-900'
+                                        : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-amber-700 hover:border-amber-300'
                                     }`}
                                   >
                                     {compareIds.includes(comp.id) ? '비교 중' : '비교'}
                                   </button>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 mt-1 flex-wrap">
+                                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#5b6a82] mt-1 flex-wrap">
                                   <span className={`font-bold px-1.5 py-0.5 rounded border flex items-center gap-1 ${classInfo.badgeColor}`}>
                                     <Sparkles size={10} className="shrink-0" />
                                     <span>{classInfo.tierLabel}</span>
@@ -1499,14 +1442,14 @@ export const CompanionModal: React.FC<Props> = ({
                                       e.stopPropagation();
                                       setSelectedCpDetailCompanion(comp);
                                     }}
-                                    className="text-[10px] bg-[#0c1324] hover:bg-amber-950/50 border border-amber-200/15 hover:border-amber-500/50 text-amber-400 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer transition-all flex items-center gap-1"
+                                    className="text-[10px] bg-white hover:bg-amber-100 border border-[#c3cdda] hover:border-amber-400 text-amber-700 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer transition-all flex items-center gap-1"
                                     title="자세한 전투력 계산 및 순수 전투력 보기"
                                   >
                                     <span>전투력: {combatPower.toLocaleString()}</span>
-                                    <span className="text-[9px] text-amber-400 bg-amber-950/60 px-1 rounded border border-amber-500/40 font-sans">상세</span>
+                                    <span className="text-[9px] text-amber-700 bg-amber-100 px-1 rounded border border-amber-400 font-sans">상세</span>
                                   </span>
                                   {comp.shinryokuType && (
-                                    <span className="text-[10px] bg-[#0c1324] border border-amber-950 text-amber-400 font-bold px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] bg-white border border-amber-300 text-amber-700 font-bold px-1.5 py-0.5 rounded">
                                       신력: {comp.shinryokuType}
                                     </span>
                                   )}
@@ -1517,29 +1460,29 @@ export const CompanionModal: React.FC<Props> = ({
                             </div>
 
                             <div className="flex flex-col items-end gap-1.5 text-xs shrink-0">
-                              <div className="flex items-center gap-1 text-pink-400 font-mono font-bold bg-pink-950/30 px-2 py-0.5 rounded-lg border border-pink-900/40">
+                              <div className="flex items-center gap-1 text-pink-700 font-mono font-bold bg-pink-100 px-2 py-0.5 rounded-lg border border-pink-300">
                                 <Heart size={12} className="fill-current" /> {comp.affection}
                               </div>
-                              <div className="flex items-center gap-1 text-blue-400 font-mono font-bold bg-blue-950/30 px-2 py-0.5 rounded-lg border border-blue-900/40">
+                              <div className="flex items-center gap-1 text-blue-700 font-mono font-bold bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-300">
                                 <Shield size={12} /> {comp.loyalty}
                               </div>
                               {comp.isDead ? (
-                                <span className="text-[10px] text-red-400 bg-red-950/50 px-2 py-0.5 rounded-lg border border-red-800 font-bold mt-0.5">
+                                <span className="text-[10px] text-red-700 bg-red-100 px-2 py-0.5 rounded-lg border border-red-300 font-bold mt-0.5">
                                   사망
                                 </span>
                               ) : isDispatched ? (
                                 <div className="flex flex-col items-end gap-0.5 mt-0.5">
-                                  <span className="text-[10px] text-amber-400 bg-amber-950/50 px-2 py-0.5 rounded-lg border border-amber-800 font-bold flex items-center gap-1">
+                                  <span className="text-[10px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-300 font-bold flex items-center gap-1">
                                     <Clock size={11} /> 업무 중
                                   </span>
                                   {getCompanionWorkStatus(comp.id) && (
-                                    <span className="text-[9px] text-amber-300 font-medium">
+                                    <span className="text-[9px] text-amber-700 font-medium">
                                       {getCompanionWorkStatus(comp.id)}
                                     </span>
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-[10px] text-slate-400 bg-[#0c1324] px-2 py-0.5 rounded-lg border border-white/10 mt-0.5">
+                                <span className="text-[10px] text-[#5b6a82] bg-white px-2 py-0.5 rounded-lg border border-[#c3cdda] mt-0.5">
                                   대기 중
                                 </span>
                               )}
@@ -1551,7 +1494,7 @@ export const CompanionModal: React.FC<Props> = ({
                             const isPartyMember = (character.companions || []).some(c => c.id === comp.id);
                             if (isPartyMember) {
                               return (
-                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-950/40 border-amber-800 text-amber-300">
+                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-100 border-amber-300 text-amber-700">
                                   <span>일과: <strong>파티 동행</strong></span>
                                   <span>플레이어와 함께 모험 진행 중</span>
                                 </div>
@@ -1566,15 +1509,15 @@ export const CompanionModal: React.FC<Props> = ({
                           })()}
 
                           {/* Actions */}
-                          <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+                          <div className="flex items-center gap-2 pt-2 border-t border-[#c3cdda]">
                             {onRejoinCompanion && (
                               <button
                                 onClick={() => onRejoinCompanion(originalIdx)}
                                 disabled={!canRecruit}
                                 className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                                   canRecruit
-                                    ? 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border-emerald-700/60 shadow-sm active:scale-98'
-                                    : 'bg-[#0c1324] text-slate-600 border-white/10 cursor-not-allowed'
+                                    ? 'bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border-emerald-400 shadow-sm active:scale-98'
+                                    : 'bg-white text-[#8d99ab] border-[#c3cdda] cursor-not-allowed'
                                 }`}
                               >
                                 <UserPlus size={13} />
@@ -1584,7 +1527,7 @@ export const CompanionModal: React.FC<Props> = ({
                             {onPermanentlyDismissCompanion && (
                               <button
                                 onClick={() => setDismissConfirmIdx(originalIdx)}
-                                className="px-3 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 rounded-xl text-xs font-bold border border-red-900/50 transition-colors flex items-center gap-1"
+                                className="px-3 py-2 bg-red-100 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-300 transition-colors flex items-center gap-1"
                                 title="대원에서 영구 삭제"
                               >
                                 <Trash2 size={13} />
@@ -1597,8 +1540,8 @@ export const CompanionModal: React.FC<Props> = ({
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-16 text-slate-500 space-y-3 bg-[#070b16]/30 rounded-2xl border border-dashed border-white/10">
-                    <LogOut size={36} className="mx-auto opacity-30 text-amber-400" />
+                  <div className="text-center py-16 text-[#6b7a90] space-y-3 bg-[#eef1f6] rounded-2xl border border-dashed border-[#c3cdda]">
+                    <LogOut size={36} className="mx-auto opacity-30 text-amber-700" />
                     <p className="text-sm font-medium">조건에 만족하는 대기 동료가 없습니다.</p>
                   </div>
                 )}
@@ -1622,19 +1565,19 @@ export const CompanionModal: React.FC<Props> = ({
               <div>
                 {/* 즐겨찾기 정렬 헤더 바 */}
                 {favoriteCompanions.length > 0 && (
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-3.5 bg-[#070b16]/60 p-2.5 sm:p-3 rounded-xl border border-white/10">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
-                      <Star size={14} className="fill-amber-400 text-amber-400" />
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 mb-3.5 bg-[#eef1f6] p-2.5 sm:p-3 rounded-xl border border-[#c3cdda]">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-700">
+                      <Star size={14} className="fill-amber-400 text-amber-700" />
                       <span>즐겨찾기 동료 ({favoriteCompanions.length}명)</span>
                     </div>
-                    <div className="flex items-center gap-1 bg-[#0c1324] p-1 rounded-lg border border-white/10 w-full sm:w-auto">
+                    <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#c3cdda] w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => setFavoriteSortBy('combatPower')}
                         className={`flex-1 sm:flex-initial px-2.5 py-1 rounded text-[11px] font-bold transition-all text-center ${
                           favoriteSortBy === 'combatPower'
                             ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                       >
                         전투력순
@@ -1645,7 +1588,7 @@ export const CompanionModal: React.FC<Props> = ({
                         className={`flex-1 sm:flex-initial px-2.5 py-1 rounded text-[11px] font-bold transition-all text-center ${
                           favoriteSortBy === 'level'
                             ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                       >
                         레벨순
@@ -1656,7 +1599,7 @@ export const CompanionModal: React.FC<Props> = ({
                         className={`flex-1 sm:flex-initial px-2.5 py-1 rounded text-[11px] font-bold transition-all text-center ${
                           favoriteSortBy === 'default'
                             ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                       >
                         기본순
@@ -1688,8 +1631,8 @@ export const CompanionModal: React.FC<Props> = ({
                       return (
                         <div
                           key={`favorite-${comp.id || originalIdx}-${isActive ? 'active' : 'inactive'}`}
-                          className={`bg-[#070b16]/70 border rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all shadow-md flex flex-col justify-between space-y-2 sm:space-y-3 group ${
-                            isActive ? 'border-amber-500/30 hover:border-amber-500/50' : 'border-dashed border-amber-200/15 hover:border-slate-500'
+                          className={`bg-[#eef1f6] border rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all shadow-md flex flex-col justify-between space-y-2 sm:space-y-3 group ${
+                            isActive ? 'border-amber-400 hover:border-amber-400' : 'border-dashed border-[#c3cdda] hover:border-slate-500'
                           }`}
                         >
                           {/* Top Info */}
@@ -1698,18 +1641,18 @@ export const CompanionModal: React.FC<Props> = ({
                               <div 
                                 onClick={() => displayVisualUrl && onZoom(displayVisualUrl)}
                                 className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 cursor-zoom-in transition-all ${
-                                  isActive ? 'border-2 border-amber-500/30 hover:border-amber-400 shadow-inner' : 'border border-amber-200/15 hover:border-amber-400'
+                                  isActive ? 'border-2 border-amber-400 hover:border-amber-400 shadow-inner' : 'border border-[#c3cdda] hover:border-amber-400'
                                 }`}
                               >
                                 <img src={displayVisualUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                               </div>
                               <div>
                                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                  <h3 className="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+                                  <h3 className="text-xs sm:text-sm font-bold text-[#2b3648] group-hover:text-amber-700 transition-colors">
                                     {comp.name}
                                   </h3>
                                   {comp.isCustom && (
-                                    <span className="text-[9px] sm:text-[10px] font-black bg-purple-950/90 text-purple-300 border border-purple-500/60 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
+                                    <span className="text-[9px] sm:text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-400 px-1.5 py-0.2 sm:py-0.5 rounded shadow-sm shrink-0 flex items-center gap-0.5" title="커스텀 동료">
                                       ✨ 커스텀
                                     </span>
                                   )}
@@ -1725,13 +1668,13 @@ export const CompanionModal: React.FC<Props> = ({
                                         e.stopPropagation();
                                         onToggleFavoriteCompanion(comp.id);
                                       }}
-                                      className="p-1 hover:bg-[#16203a] rounded text-amber-400 hover:text-amber-300 transition-colors"
+                                      className="p-1 hover:bg-[#e3e8ef] rounded text-amber-700 hover:text-amber-700 transition-colors"
                                       title="즐겨찾기 토글"
                                     >
-                                      <Star size={14} className="fill-amber-400 text-amber-400" />
+                                      <Star size={14} className="fill-amber-400 text-amber-700" />
                                     </button>
                                   )}
-                                  <span className="text-[10px] bg-[#0c1324] text-slate-400 px-2 py-0.5 rounded-md border border-white/10 font-mono">
+                                  <span className="text-[10px] bg-white text-[#5b6a82] px-2 py-0.5 rounded-md border border-[#c3cdda] font-mono">
                                     Lv.{comp.level}
                                   </span>
                                   <button
@@ -1743,13 +1686,13 @@ export const CompanionModal: React.FC<Props> = ({
                                     className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold border transition-all ${
                                       compareIds.includes(comp.id)
                                         ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
-                                        : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-amber-400 hover:border-amber-900'
+                                        : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-amber-700 hover:border-amber-300'
                                     }`}
                                   >
                                     {compareIds.includes(comp.id) ? '비교 중' : '비교'}
                                   </button>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 mt-1 flex-wrap">
+                                <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#5b6a82] mt-1 flex-wrap">
                                   <span className={`font-bold px-1.5 py-0.5 rounded border flex items-center gap-1 ${classInfo.badgeColor}`}>
                                     <Sparkles size={10} className="shrink-0" />
                                     <span>{classInfo.tierLabel}</span>
@@ -1772,40 +1715,40 @@ export const CompanionModal: React.FC<Props> = ({
                                       e.stopPropagation();
                                       setSelectedCpDetailCompanion(comp);
                                     }}
-                                    className="text-[10px] bg-[#0c1324] hover:bg-amber-950/50 border border-amber-200/15 hover:border-amber-500/50 text-amber-400 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer transition-all flex items-center gap-1"
+                                    className="text-[10px] bg-white hover:bg-amber-100 border border-[#c3cdda] hover:border-amber-400 text-amber-700 font-mono font-bold px-1.5 py-0.5 rounded cursor-pointer transition-all flex items-center gap-1"
                                     title="자세한 전투력 계산 및 순수 전투력 보기"
                                   >
                                     <span>전투력: {getCompanionCP(comp).toLocaleString()}</span>
-                                    <span className="text-[9px] text-amber-400 bg-amber-950/60 px-1 rounded border border-amber-500/40 font-sans">상세</span>
+                                    <span className="text-[9px] text-amber-700 bg-amber-100 px-1 rounded border border-amber-400 font-sans">상세</span>
                                   </span>
                                   {comp.shinryokuType && (
-                                    <span className="text-[10px] bg-[#0c1324] border border-amber-950 text-amber-400 font-bold px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] bg-white border border-amber-300 text-amber-700 font-bold px-1.5 py-0.5 rounded">
                                       신력: {comp.shinryokuType}
                                     </span>
                                   )}
                                   {renderCombatRoleBadge(comp)}
                                   {renderSecondaryRoleBadge(comp)}
                                   {isActive ? (
-                                    <span className="text-[9px] text-amber-300 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800 font-bold">
+                                    <span className="text-[9px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-300 font-bold">
                                       파티 배속 중
                                     </span>
                                   ) : comp.isDead ? (
-                                    <span className="text-[9px] text-red-400 bg-red-950/50 px-2 py-0.5 rounded border border-red-800 font-bold">
+                                    <span className="text-[9px] text-red-700 bg-red-100 px-2 py-0.5 rounded border border-red-300 font-bold">
                                       사망
                                     </span>
                                   ) : isDispatched ? (
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="text-[9px] text-amber-400 bg-amber-950/50 px-2 py-0.5 rounded border border-amber-800 font-bold flex items-center gap-1">
+                                      <span className="text-[9px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-300 font-bold flex items-center gap-1">
                                         <Clock size={10} /> 업무 중
                                       </span>
                                       {getCompanionWorkStatus(comp.id) && (
-                                        <span className="text-[9px] text-amber-300 font-semibold bg-[#0c1324]/60 px-1.5 py-0.5 rounded border border-amber-950/50">
+                                        <span className="text-[9px] text-amber-700 font-semibold bg-white px-1.5 py-0.5 rounded border border-amber-300">
                                           {getCompanionWorkStatus(comp.id)}
                                         </span>
                                       )}
                                     </div>
                                   ) : (
-                                    <span className="text-[9px] text-slate-400 bg-[#0c1324] px-2 py-0.5 rounded border border-white/10">
+                                    <span className="text-[9px] text-[#5b6a82] bg-white px-2 py-0.5 rounded border border-[#c3cdda]">
                                       대기 중
                                     </span>
                                   )}
@@ -1814,10 +1757,10 @@ export const CompanionModal: React.FC<Props> = ({
                             </div>
 
                             <div className="flex flex-col items-end gap-1.5 text-xs">
-                              <div className="flex items-center gap-1 text-pink-400 font-mono font-bold bg-pink-950/30 px-2 py-0.5 rounded-lg border border-pink-900/40">
+                              <div className="flex items-center gap-1 text-pink-700 font-mono font-bold bg-pink-100 px-2 py-0.5 rounded-lg border border-pink-300">
                                 <Heart size={12} className="fill-current" /> {comp.affection}
                               </div>
-                              <div className="flex items-center gap-1 text-blue-400 font-mono font-bold bg-blue-950/30 px-2 py-0.5 rounded-lg border border-blue-900/40">
+                              <div className="flex items-center gap-1 text-blue-700 font-mono font-bold bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-300">
                                 <Shield size={12} /> {comp.loyalty}
                               </div>
                             </div>
@@ -1831,7 +1774,7 @@ export const CompanionModal: React.FC<Props> = ({
                               shield={comp.statusEffects?.find(s => s.name === '마나 쉴드')?.val || 0}
                             />
                             <HealthBar current={comp.stats.mp} max={finalStats.maxMp} color="bg-blue-600" />
-                            <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
+                            <div className="h-2 bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda]">
                               <div className="h-full bg-amber-600 transition-all" style={{ width: `${Math.min(100, expPercent)}%` }}></div>
                             </div>
                           </div>
@@ -1841,7 +1784,7 @@ export const CompanionModal: React.FC<Props> = ({
                             const isPartyMember = (character.companions || []).some(c => c.id === comp.id);
                             if (isPartyMember) {
                               return (
-                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-950/40 border-amber-800 text-amber-300">
+                                <div className="text-[10px] sm:text-[11px] px-2.5 py-1.5 rounded-lg border font-medium flex items-center justify-between bg-amber-100 border-amber-300 text-amber-700">
                                   <span>일과: <strong>파티 동행</strong></span>
                                   <span>플레이어와 함께 모험 진행 중</span>
                                 </div>
@@ -1856,11 +1799,11 @@ export const CompanionModal: React.FC<Props> = ({
                           })()}
 
                           {/* Actions */}
-                          <div className="pt-2 border-t border-white/10">
+                          <div className="pt-2 border-t border-[#c3cdda]">
                             {isActive ? (
                               <button
                                 onClick={() => onSelectCompanion(originalIdx)}
-                                className="w-full py-2 bg-amber-950/70 hover:bg-amber-900 text-amber-300 hover:text-white rounded-xl text-xs font-bold border border-amber-700/50 transition-all flex items-center justify-center gap-1.5 active:scale-98 shadow-sm"
+                                className="w-full py-2 bg-amber-100 hover:bg-amber-100 text-amber-700 hover:text-[#2b3648] rounded-xl text-xs font-bold border border-amber-400 transition-all flex items-center justify-center gap-1.5 active:scale-98 shadow-sm"
                               >
                                 <span>상세 정보 및 관리</span>
                               </button>
@@ -1872,8 +1815,8 @@ export const CompanionModal: React.FC<Props> = ({
                                     disabled={!canRecruit}
                                     className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                                       canRecruit
-                                        ? 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border-emerald-700/60 shadow-sm active:scale-98'
-                                        : 'bg-[#0c1324] text-slate-600 border-white/10 cursor-not-allowed'
+                                        ? 'bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border-emerald-400 shadow-sm active:scale-98'
+                                        : 'bg-white text-[#8d99ab] border-[#c3cdda] cursor-not-allowed'
                                     }`}
                                   >
                                     <UserPlus size={13} />
@@ -1883,7 +1826,7 @@ export const CompanionModal: React.FC<Props> = ({
                                 {onPermanentlyDismissCompanion && (
                                   <button
                                     onClick={() => setDismissConfirmIdx(originalIdx)}
-                                    className="px-3 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 rounded-xl text-xs font-bold border border-red-900/50 transition-colors flex items-center gap-1"
+                                    className="px-3 py-2 bg-red-100 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-300 transition-colors flex items-center gap-1"
                                     title="대원에서 영구 삭제"
                                   >
                                     <Trash2 size={13} />
@@ -1898,10 +1841,10 @@ export const CompanionModal: React.FC<Props> = ({
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-16 text-slate-500 space-y-3 bg-[#070b16]/30 rounded-2xl border border-dashed border-white/10">
-                    <Star size={36} className="mx-auto opacity-30 text-amber-400 animate-pulse" />
+                  <div className="text-center py-16 text-[#6b7a90] space-y-3 bg-[#eef1f6] rounded-2xl border border-dashed border-[#c3cdda]">
+                    <Star size={36} className="mx-auto opacity-30 text-amber-700 animate-pulse" />
                     <p className="text-sm font-medium">즐겨찾기한 동료가 없습니다.</p>
-                    <p className="text-xs text-slate-600">동료 카드의 별표(<Star size={11} className="inline fill-current text-amber-500" />)를 클릭하여 즐겨찾기에 등록해 보세요.</p>
+                    <p className="text-xs text-[#8d99ab]">동료 카드의 별표(<Star size={11} className="inline fill-current text-amber-700" />)를 클릭하여 즐겨찾기에 등록해 보세요.</p>
                   </div>
                 )}
               </div>
@@ -1912,25 +1855,25 @@ export const CompanionModal: React.FC<Props> = ({
 
         {/* Floating Bottom Comparison Bar */}
         {compareIds.length > 0 && (
-          <div className="bg-amber-950/95 border-t border-b border-amber-500/40 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in slide-in-from-bottom duration-200 backdrop-blur-md shrink-0">
+          <div className="bg-amber-100 border-t border-b border-amber-400 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in slide-in-from-bottom duration-200 backdrop-blur-md shrink-0">
             <div className="flex items-center gap-3">
-              <div className="p-1.5 bg-amber-500/20 text-amber-300 rounded-lg border border-amber-500/30">
+              <div className="p-1.5 bg-amber-100 text-amber-700 rounded-lg border border-amber-400">
                 <Sparkles size={16} className="animate-pulse" />
               </div>
-              <div className="text-xs text-slate-200 flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-amber-400">동료 스탯 비교기</span>
-                <span className="text-slate-500">|</span>
+              <div className="text-xs text-[#2b3648] flex items-center gap-1.5 flex-wrap">
+                <span className="font-bold text-amber-700">동료 스탯 비교기</span>
+                <span className="text-[#6b7a90]">|</span>
                 {compareIds.map((id, index) => {
                   const comp = character.companions.find(c => c.id === id) || inactiveCompanions.find(c => c.id === id);
                   return (
                     <span key={id} className="flex items-center gap-1">
-                      {index > 0 && <span className="text-amber-500 font-extrabold mx-1">VS</span>}
-                      <span className="text-white font-semibold bg-[#0c1324] px-2 py-0.5 rounded border border-amber-500/20">{comp?.name || '동료'}</span>
+                      {index > 0 && <span className="text-amber-700 font-extrabold mx-1">VS</span>}
+                      <span className="text-[#2b3648] font-semibold bg-white px-2 py-0.5 rounded border border-amber-400">{comp?.name || '동료'}</span>
                     </span>
                   );
                 })}
                 {compareIds.length < 2 && (
-                  <span className="text-amber-300/80 ml-2 animate-pulse">(한 명 더 선택하세요)</span>
+                  <span className="text-amber-700 ml-2 animate-pulse">(한 명 더 선택하세요)</span>
                 )}
               </div>
             </div>
@@ -1939,7 +1882,7 @@ export const CompanionModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setCompareIds([])}
-                className="px-3 py-1.5 bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-slate-200 text-xs font-bold rounded-xl border border-white/10 transition-colors"
+                className="px-3 py-1.5 bg-white hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648] text-xs font-bold rounded-xl border border-[#c3cdda] transition-colors"
               >
                 선택 해제
               </button>
@@ -1950,7 +1893,7 @@ export const CompanionModal: React.FC<Props> = ({
                 className={`flex-1 sm:flex-none px-5 py-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all ${
                   compareIds.length === 2
                     ? 'bg-gradient-to-b from-amber-200 to-amber-400 hover:brightness-110 text-slate-950 border border-amber-400 cursor-pointer active:scale-95'
-                    : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                    : 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                 }`}
               >
                 <span>📊 스탯 비교하기</span>
@@ -1959,15 +1902,6 @@ export const CompanionModal: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Footer */}
-        <div className="bg-[#070b16] px-6 py-3 border-t border-white/10 flex justify-end shrink-0">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-amber-200/15 transition-colors"
-          >
-            확인 및 닫기
-          </button>
-        </div>
         {/* 우측 하단 크기 조절 손잡이 */}
         {!isMobile && (
           <div 
@@ -1976,7 +1910,7 @@ export const CompanionModal: React.FC<Props> = ({
             className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-50 flex items-end justify-end pointer-events-auto"
             title="드래그하여 크기 조절"
           >
-            <svg width="10" height="10" viewBox="0 0 10 10" className="text-amber-500/60 fill-current m-0.5 pointer-events-none">
+            <svg width="10" height="10" viewBox="0 0 10 10" className="text-amber-700 fill-current m-0.5 pointer-events-none">
               <path d="M10,0 L0,10 L10,10 Z" />
             </svg>
           </div>
@@ -2033,20 +1967,20 @@ export const CompanionModal: React.FC<Props> = ({
 
         return (
           <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
-            <div className="bg-[#070b16] border border-amber-500/50 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="bg-[#eef1f6] border border-amber-400 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
               
               {/* Header */}
-              <div className="bg-[#0c1324]/90 px-4 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
+              <div className="bg-white px-4 py-3.5 border-b border-[#c3cdda] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs bg-amber-950 text-amber-400 px-2 py-0.5 rounded border border-amber-500/40 font-black">
+                  <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-400 font-black">
                     COMPARE
                   </span>
-                  <h3 className="text-sm font-extrabold text-slate-100">동료 능력치 정밀 비교</h3>
+                  <h3 className="text-sm font-extrabold text-[#2b3648]">동료 능력치 정밀 비교</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowCompareModal(false)}
-                  className="p-1.5 hover:bg-[#16203a] rounded-lg text-slate-400 hover:text-white transition-colors"
+                  className="p-1.5 hover:bg-[#e3e8ef] rounded-lg text-[#5b6a82] hover:text-[#2b3648] transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -2056,20 +1990,20 @@ export const CompanionModal: React.FC<Props> = ({
               <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
                 
                 {/* 1. 두 동료 프로필 헤더 */}
-                <div className="grid grid-cols-7 items-center bg-[#0c1324]/50 border border-white/10 rounded-2xl p-3.5">
+                <div className="grid grid-cols-7 items-center bg-white border border-[#c3cdda] rounded-2xl p-3.5">
                   
                   {/* Companion 1 (Left, Blue) */}
                   <div className="col-span-3 flex flex-col items-center text-center space-y-1">
                     <div className="w-14 h-14 rounded-full border-2 border-sky-500 overflow-hidden shadow-md">
                       <img src={displayVisualUrl1} alt="" className="w-full h-full object-cover" />
                     </div>
-                    <span className="text-xs font-bold text-sky-400 truncate max-w-[90px] block">{comp1.name}</span>
-                    <span className="text-[10px] text-slate-500 font-medium">{comp1.classType || '동료'}</span>
+                    <span className="text-xs font-bold text-sky-700 truncate max-w-[90px] block">{comp1.name}</span>
+                    <span className="text-[10px] text-[#6b7a90] font-medium">{comp1.classType || '동료'}</span>
                   </div>
 
                   {/* VS center badge */}
                   <div className="col-span-1 flex flex-col items-center justify-center">
-                    <span className="text-[10px] font-black text-amber-400 bg-amber-950/60 w-8 h-8 rounded-full border border-amber-500/30 flex items-center justify-center shadow-inner">
+                    <span className="text-[10px] font-black text-amber-700 bg-amber-100 w-8 h-8 rounded-full border border-amber-400 flex items-center justify-center shadow-inner">
                       VS
                     </span>
                   </div>
@@ -2079,44 +2013,44 @@ export const CompanionModal: React.FC<Props> = ({
                     <div className="w-14 h-14 rounded-full border-2 border-amber-500 overflow-hidden shadow-md">
                       <img src={displayVisualUrl2} alt="" className="w-full h-full object-cover" />
                     </div>
-                    <span className="text-xs font-bold text-amber-400 truncate max-w-[90px] block">{comp2.name}</span>
-                    <span className="text-[10px] text-slate-500 font-medium">{comp2.classType || '동료'}</span>
+                    <span className="text-xs font-bold text-amber-700 truncate max-w-[90px] block">{comp2.name}</span>
+                    <span className="text-[10px] text-[#6b7a90] font-medium">{comp2.classType || '동료'}</span>
                   </div>
 
                 </div>
 
                 {/* 2. 종합 전투력 (Combat Power) */}
-                <div className="bg-gradient-to-r from-amber-950/40 via-purple-950/30 to-amber-950/40 border border-amber-500/30 rounded-2xl p-4 shadow-md">
-                  <div className="text-center text-[9px] font-black text-amber-400 uppercase tracking-widest mb-1.5">Estimated Combat Power</div>
+                <div className="bg-gradient-to-r from-amber-50 via-purple-50 to-amber-50 border border-amber-400 rounded-2xl p-4 shadow-md">
+                  <div className="text-center text-[9px] font-black text-amber-700 uppercase tracking-widest mb-1.5">Estimated Combat Power</div>
                   <div className="flex justify-between items-center mb-2.5">
-                    <span className={`text-sm font-black font-mono ${cpDiff > 0 ? 'text-sky-400' : 'text-slate-400'}`}>
+                    <span className={`text-sm font-black font-mono ${cpDiff > 0 ? 'text-sky-700' : 'text-[#5b6a82]'}`}>
                       CP {cp1.toLocaleString()}
                     </span>
-                    <span className="text-xs font-bold text-amber-300">종합 전투력</span>
-                    <span className={`text-sm font-black font-mono ${cpDiff < 0 ? 'text-amber-400' : 'text-slate-400'}`}>
+                    <span className="text-xs font-bold text-amber-700">종합 전투력</span>
+                    <span className={`text-sm font-black font-mono ${cpDiff < 0 ? 'text-amber-700' : 'text-[#5b6a82]'}`}>
                       CP {cp2.toLocaleString()}
                     </span>
                   </div>
                   
                   <div className="space-y-1.5">
-                    <div className="h-2.5 w-full bg-[#070b16] rounded-full overflow-hidden relative">
+                    <div className="h-2.5 w-full bg-[#eef1f6] rounded-full overflow-hidden relative">
                       <div 
                         className="h-full bg-gradient-to-r from-sky-600 to-sky-400 rounded-full transition-all duration-500" 
                         style={{ width: `${(cp1 / cpMax) * 100}%` }}
                       />
                     </div>
-                    <div className="h-2.5 w-full bg-[#070b16] rounded-full overflow-hidden relative">
+                    <div className="h-2.5 w-full bg-[#eef1f6] rounded-full overflow-hidden relative">
                       <div 
                         className="h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full transition-all duration-500" 
                         style={{ width: `${(cp2 / cpMax) * 100}%` }}
                       />
                     </div>
                   </div>
-                  <div className="text-center text-[10px] text-slate-300 mt-2 leading-relaxed">
+                  <div className="text-center text-[10px] text-[#3d4b61] mt-2 leading-relaxed">
                     {cpDiff > 0 ? (
-                      <span><strong className="text-sky-400 font-bold">{comp1.name}</strong>이(가) 전투력이 <strong className="text-green-400 font-bold">{cpDiff.toLocaleString()}</strong> 더 높습니다.</span>
+                      <span><strong className="text-sky-700 font-bold">{comp1.name}</strong>이(가) 전투력이 <strong className="text-green-700 font-bold">{cpDiff.toLocaleString()}</strong> 더 높습니다.</span>
                     ) : cpDiff < 0 ? (
-                      <span><strong className="text-amber-400 font-bold">{comp2.name}</strong>이(가) 전투력이 <strong className="text-green-400 font-bold">{Math.abs(cpDiff).toLocaleString()}</strong> 더 높습니다.</span>
+                      <span><strong className="text-amber-700 font-bold">{comp2.name}</strong>이(가) 전투력이 <strong className="text-green-700 font-bold">{Math.abs(cpDiff).toLocaleString()}</strong> 더 높습니다.</span>
                     ) : (
                       <span>두 동료의 종합 전투력이 완벽하게 대등합니다.</span>
                     )}
@@ -2146,26 +2080,26 @@ export const CompanionModal: React.FC<Props> = ({
                     const maxVal = Math.max(val1, val2, 1);
 
                     return (
-                      <div key={stat.key} className="bg-[#0c1324]/60 border border-white/10 rounded-xl p-3">
-                        <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-2">
+                      <div key={stat.key} className="bg-white border border-[#c3cdda] rounded-xl p-3">
+                        <div className="flex items-center justify-between text-xs font-bold text-[#3d4b61] mb-2">
                           <div className="flex items-center gap-1 min-w-[70px]">
-                            <span className={diff > 0 ? 'text-sky-400 font-extrabold font-mono' : 'text-slate-400 font-mono'}>
+                            <span className={diff > 0 ? 'text-sky-700 font-extrabold font-mono' : 'text-[#5b6a82] font-mono'}>
                               {val1.toLocaleString()}
                             </span>
                             {diff > 0 && (
-                              <span className="text-[9px] text-green-400 font-bold bg-green-950/40 px-1.5 py-0.2 rounded border border-green-900/30 font-mono">
+                              <span className="text-[9px] text-green-700 font-bold bg-green-100 px-1.5 py-0.2 rounded border border-green-300 font-mono">
                                 {`+${diff}`}
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-slate-400 font-semibold tracking-wide">{stat.label}</span>
+                          <span className="text-[10px] text-[#5b6a82] font-semibold tracking-wide">{stat.label}</span>
                           <div className="flex items-center gap-1 min-w-[70px] justify-end">
                             {diff < 0 && (
-                              <span className="text-[9px] text-green-400 font-bold bg-green-950/40 px-1.5 py-0.2 rounded border border-green-900/30 font-mono">
+                              <span className="text-[9px] text-green-700 font-bold bg-green-100 px-1.5 py-0.2 rounded border border-green-300 font-mono">
                                 {`+${Math.abs(diff)}`}
                               </span>
                             )}
-                            <span className={diff < 0 ? 'text-amber-400 font-extrabold font-mono' : 'text-slate-400 font-mono'}>
+                            <span className={diff < 0 ? 'text-amber-700 font-extrabold font-mono' : 'text-[#5b6a82] font-mono'}>
                               {val2.toLocaleString()}
                             </span>
                           </div>
@@ -2173,13 +2107,13 @@ export const CompanionModal: React.FC<Props> = ({
                         
                         {/* Stacked Comparative Bars */}
                         <div className="space-y-1">
-                          <div className="h-1.5 w-full bg-[#070b16] rounded-full overflow-hidden relative">
+                          <div className="h-1.5 w-full bg-[#eef1f6] rounded-full overflow-hidden relative">
                             <div 
                               className="h-full bg-sky-500 rounded-full transition-all duration-500" 
                               style={{ width: `${(val1 / maxVal) * 100}%` }}
                             />
                           </div>
-                          <div className="h-1.5 w-full bg-[#070b16] rounded-full overflow-hidden relative">
+                          <div className="h-1.5 w-full bg-[#eef1f6] rounded-full overflow-hidden relative">
                             <div 
                               className="h-full bg-amber-500 rounded-full transition-all duration-500" 
                               style={{ width: `${(val2 / maxVal) * 100}%` }}
@@ -2194,11 +2128,11 @@ export const CompanionModal: React.FC<Props> = ({
               </div>
 
               {/* Footer */}
-              <div className="bg-[#0c1324]/90 px-4 py-3 border-t border-white/10 flex justify-end shrink-0">
+              <div className="bg-white px-4 py-3 border-t border-[#c3cdda] flex justify-end shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowCompareModal(false)}
-                  className="w-full sm:w-auto px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 hover:brightness-110 text-slate-950 font-bold text-xs rounded-xl border border-amber-500/30 transition-colors shadow-md"
+                  className="w-full sm:w-auto px-5 py-2 bg-gradient-to-b from-amber-200 to-amber-400 hover:brightness-110 text-slate-950 font-bold text-xs rounded-xl border border-amber-400 transition-colors shadow-md"
                 >
                   비교 완료 (확인)
                 </button>

@@ -1,8 +1,12 @@
 /**
- * 가방 화면 시험 (개발 전용): ?tester=bag
+ * 가방 화면 시험 (개발 전용): ?tester=bag (&view=stats|equip|companion), 창 위 버튼으로도 옮겨 간다
  */
 import React, { useState } from 'react';
 import { InventoryModal } from '../components/InventoryModal';
+import StatsModal from '../components/StatsModal';
+import EquipmentModal from '../components/EquipmentModal';
+import CompanionModal from '../components/CompanionModal';
+import type { GamePanel } from '../components/common/gameWindow';
 import { INITIAL_CHARACTER } from '../constants';
 import { Character, Item, ItemRarity } from '../types';
 
@@ -20,24 +24,35 @@ const bag: Item[] = [
     item('마정석', '기타', ItemRarity.UNIQUE)
 ];
 
+const mates = ['아린', '카일'].map((name, i) => ({
+    ...(INITIAL_CHARACTER as any), id: `mate${i}`, name, job: '검사', gender: i ? '남성' : '여성', age: '20세', level: 7 + i,
+    hp: 120, maxHp: 150, mp: 40, maxMp: 60, currentExp: 30, maxExp: 100, affinity: 50, skills: []
+}));
+
 const BagTester: React.FC = () => {
-    const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag }));
+    const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag, statPoints: 7, equipment: { weapon: bag[0], body: bag[1], accessory: bag[2] }, companions: mates }) as Character);
+    const [view, setView] = useState<GamePanel>(() => (new URLSearchParams(window.location.search).get('view') as GamePanel) || 'inventory');
     const noop = () => { };
     return (
         <div className="w-screen h-screen bg-[#070b16]">
-            <InventoryModal
-                character={character}
-                onClose={noop}
-                onUseItem={noop}
-                onEquipItem={noop}
-                onSellClick={noop}
-                onDiscardClick={noop}
-                onToggleLock={noop}
-                onToggleFavorite={noop}
-                onAutoSell={noop}
-                onChangeModal={noop}
-                onUpdateCharacter={setCharacter}
-            />
+            {view === 'stats' && <StatsModal character={character} onClose={noop} onIncreaseStat={noop} onChangeModal={setView} />}
+            {view === 'equip' && <EquipmentModal character={character} onClose={noop} onUnequipItem={noop} onChangeModal={setView} />}
+            {view === 'companion' && <CompanionModal character={character} onClose={noop} onChangeModal={setView} {...({ onSelectCompanion: noop, onZoom: noop, onDismissCompanion: noop } as any)} {...({ companions: character.companions, inactiveCompanions: [] } as any)} />}
+            {view === 'inventory' && (
+                <InventoryModal
+                    character={character}
+                    onClose={noop}
+                    onUseItem={noop}
+                    onEquipItem={noop}
+                    onSellClick={noop}
+                    onDiscardClick={noop}
+                    onToggleLock={noop}
+                    onToggleFavorite={noop}
+                    onAutoSell={noop}
+                    onChangeModal={setView}
+                    onUpdateCharacter={setCharacter}
+                />
+            )}
         </div>
     );
 };
