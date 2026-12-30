@@ -6,6 +6,7 @@ import { InventoryModal } from '../components/InventoryModal';
 import StatsModal from '../components/StatsModal';
 import EquipmentModal from '../components/EquipmentModal';
 import CompanionModal from '../components/CompanionModal';
+import { CompanionStatusModal } from '../components/CompanionStatusModal';
 import type { GamePanel } from '../components/common/gameWindow';
 import { INITIAL_CHARACTER } from '../constants';
 import { Character, Item, ItemRarity } from '../types';
@@ -33,11 +34,13 @@ const BagTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag, statPoints: 7, equipment: { weapon: bag[0], body: bag[1], accessory: bag[2] }, companions: mates }) as Character);
     const [view, setView] = useState<GamePanel>(() => (new URLSearchParams(window.location.search).get('view') as GamePanel) || 'inventory');
     const noop = () => { };
+    const [detail, setDetail] = useState<any>(null);
     return (
         <div className="w-screen h-screen bg-[#070b16]">
             {view === 'stats' && <StatsModal character={character} onClose={noop} onIncreaseStat={noop} onChangeModal={setView} />}
             {view === 'equip' && <EquipmentModal character={character} onClose={noop} onUnequipItem={noop} onChangeModal={setView} />}
-            {view === 'companion' && <CompanionModal character={character} onClose={noop} onChangeModal={setView} {...({ onSelectCompanion: noop, onZoom: noop, onDismissCompanion: noop } as any)} {...({ companions: character.companions, inactiveCompanions: [] } as any)} />}
+            {view === 'companion' && <CompanionModal character={character} onClose={noop} onChangeModal={setView} {...({ onSelectCompanion: (c: any) => setDetail(typeof c === 'number' ? character.companions[c] : c), onZoom: noop, onDismissCompanion: noop } as any)} {...({ companions: character.companions, inactiveCompanions: [] } as any)} />}
+            {detail && <CompanionStatusModal {...(new Proxy({}, { get: () => noop }) as any)} character={character} companion={detail} playerInventory={[]} onClose={() => setDetail(null)} />}
             {view === 'inventory' && (
                 <InventoryModal
                     character={character}

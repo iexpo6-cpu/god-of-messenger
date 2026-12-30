@@ -6,6 +6,12 @@ import { X, BarChart2, Shield, Backpack, User } from 'lucide-react';
 
 export const GAME_WINDOW = 'flex flex-col overflow-hidden pointer-events-auto select-none relative rounded-xl border-2 border-[#2c4a73] bg-[#cfd9e6] text-[#2b3648] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)]';
 
+/** 가운데 뜨는 모달용 틀·제목줄·본문·닫기 버튼 */
+export const GAME_PANEL = 'rounded-xl border-2 border-[#2c4a73] bg-[#cfd9e6] text-[#2b3648] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)]';
+export const GAME_HEAD = 'rounded-t-lg border border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)]';
+export const GAME_BODY = 'rounded-b-lg border border-[#9fb0c6] bg-[#f7f8fa]';
+export const GAME_CLOSE = 'shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] active:translate-y-px cursor-pointer';
+
 export const GameTitleBar: React.FC<{
   title: string;
   icon: React.ReactNode;
@@ -17,7 +23,7 @@ export const GameTitleBar: React.FC<{
   <div
     onMouseDown={onMouseDown}
     onTouchStart={onTouchStart}
-    className="cursor-move shrink-0 flex items-center justify-between gap-2 rounded-t-lg border border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.55)]"
+    className={`${onMouseDown ? 'cursor-move ' : ''}shrink-0 flex items-center justify-between gap-2 rounded-t-lg border border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.55)]`}
   >
     <div className="flex items-center gap-1.5 min-w-0">
       <span className="shrink-0 text-white drop-shadow-[0_1px_0_#173a66]">{icon}</span>
