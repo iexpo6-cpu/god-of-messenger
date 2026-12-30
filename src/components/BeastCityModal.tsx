@@ -583,22 +583,22 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             {/* 상점 수량 선택 오버레이 */}
             {selectedBuyItem && (
                 <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-[#0c1324] border border-orange-500/50 rounded-3xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-5 sm:p-6 w-full max-w-sm ">
                         <div className="text-center mb-5">
-                            <h3 className="text-lg font-bold text-white mb-1">{selectedBuyItem.name}</h3>
-                            <p className="text-xs text-orange-400/80">구매 수량을 선택하십시오.</p>
+                            <h3 className="text-lg font-bold text-[#2b3648] mb-1">{selectedBuyItem.name}</h3>
+                            <p className="text-xs text-orange-700">구매 수량을 선택하십시오.</p>
                         </div>
 
                         <div className="flex items-center justify-center gap-6 mb-5">
                             <button 
                                 onClick={() => setBuyQuantity(prev => Math.max(1, prev - 1))}
-                                className="w-11 h-11 flex items-center justify-center bg-[#16203a] rounded-2xl hover:bg-slate-700 text-white border border-amber-200/15 active:scale-90 transition-transform"
+                                className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] rounded-2xl hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] active:scale-90 transition-transform"
                             >
                                 <Minus size={18}/>
                             </button>
                             <div className="flex flex-col items-center min-w-[70px]">
-                                <span className="text-3xl font-black font-mono text-orange-400">{buyQuantity}</span>
-                                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">수량</span>
+                                <span className="text-3xl font-black font-mono text-orange-700">{buyQuantity}</span>
+                                <span className="text-[10px] text-[#5b6a82] font-bold uppercase tracking-widest">수량</span>
                             </div>
                             <button 
                                 onClick={() => {
@@ -607,25 +607,25 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     const limit = Math.min(maxAffordable, maxSpace, 99);
                                     if (buyQuantity < limit) setBuyQuantity(prev => prev + 1);
                                 }}
-                                className="w-11 h-11 flex items-center justify-center bg-[#16203a] rounded-2xl hover:bg-slate-700 text-white border border-amber-200/15 active:scale-90 transition-transform"
+                                className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] rounded-2xl hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] active:scale-90 transition-transform"
                             >
                                 <Plus size={18}/>
                             </button>
                         </div>
 
-                        <div className="bg-[#070b16] p-3.5 rounded-2xl border border-white/10 mb-5 space-y-1.5">
-                            <div className="flex justify-between items-center text-xs text-slate-400">
+                        <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda] mb-5 space-y-1.5">
+                            <div className="flex justify-between items-center text-xs text-[#5b6a82]">
                                 <span>단가</span>
-                                <span className="font-mono text-slate-200">{selectedBuyItem.cost.toLocaleString()} G</span>
+                                <span className="font-mono text-[#2b3648]">{selectedBuyItem.cost.toLocaleString()} G</span>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold text-white pt-2 border-t border-white/10">
+                            <div className="flex justify-between items-center text-sm font-bold text-[#2b3648] pt-2 border-t border-[#c3cdda]">
                                 <span>총 결제 금액</span>
-                                <span className="text-orange-400 font-mono">{(selectedBuyItem.cost * buyQuantity).toLocaleString()} G</span>
+                                <span className="text-orange-700 font-mono">{(selectedBuyItem.cost * buyQuantity).toLocaleString()} G</span>
                             </div>
                         </div>
 
                         <div className="flex gap-2.5">
-                            <button onClick={() => setSelectedBuyItem(null)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors">취소</button>
+                            <button onClick={() => setSelectedBuyItem(null)} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors">취소</button>
                             <button onClick={handleConfirmBuy} className="flex-[2] py-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow-md shadow-orange-900/40 transform active:scale-95 transition-all">거래 확정</button>
                         </div>
                     </div>
@@ -635,14 +635,14 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             {/* 비기 전수 대상 선택 오버레이 */}
             {skillTargetPicker && (
                 <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4">
-                    <div className="bg-[#0c1324] border border-orange-500/50 rounded-3xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-5 sm:p-6 w-full max-w-sm ">
                         <div className="text-center mb-5">
-                            <div className="w-14 h-14 bg-orange-950/50 rounded-full flex items-center justify-center mx-auto mb-3 border border-orange-500/30">
-                                <Sparkles size={28} className="text-orange-400"/>
+                            <div className="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3 border border-orange-400">
+                                <Sparkles size={28} className="text-orange-700"/>
                             </div>
-                            <h3 className="text-lg font-bold text-white">비기 전수 대상 선택</h3>
-                            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                                <span className="text-orange-400 font-bold">'{skillTargetPicker.skillName}'</span> 기술을 전수받을 대상을 선택하세요.
+                            <h3 className="text-lg font-bold text-[#2b3648]">비기 전수 대상 선택</h3>
+                            <p className="text-xs text-[#5b6a82] mt-1 leading-relaxed">
+                                <span className="text-orange-700 font-bold">'{skillTargetPicker.skillName}'</span> 기술을 전수받을 대상을 선택하세요.
                             </p>
                         </div>
 
@@ -650,18 +650,18 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                             {(character.shinryokuType === "신체강화계" || character.shinryokuType === "무기강화계") && (
                                 <button 
                                     onClick={() => confirmLearnBeastSkill('player')}
-                                    className="w-full p-3.5 rounded-2xl bg-[#070b16] border border-white/10 hover:border-orange-500 flex justify-between items-center group transition-all active:scale-95"
+                                    className="w-full p-3.5 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] hover:border-orange-500 flex justify-between items-center group transition-all active:scale-95"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 bg-[#0c1324] rounded-xl flex items-center justify-center border border-white/10 group-hover:border-orange-500/50">
-                                            <User size={18} className="text-slate-400 group-hover:text-orange-400"/>
+                                        <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center border border-[#c3cdda] group-hover:border-orange-400">
+                                            <User size={18} className="text-[#5b6a82] group-hover:text-orange-700"/>
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-bold text-xs sm:text-sm text-slate-200">{character.name} (나)</div>
-                                            <div className="text-[10px] text-slate-400">{character.shinryokuType}</div>
+                                            <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{character.name} (나)</div>
+                                            <div className="text-[10px] text-[#5b6a82]">{character.shinryokuType}</div>
                                         </div>
                                     </div>
-                                    <ChevronRight size={15} className="text-slate-500 group-hover:text-orange-400"/>
+                                    <ChevronRight size={15} className="text-[#6b7a90] group-hover:text-orange-700"/>
                                 </button>
                             )}
 
@@ -669,30 +669,30 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 <button 
                                     key={comp.id}
                                     onClick={() => confirmLearnBeastSkill(comp.id)}
-                                    className="w-full p-3.5 rounded-2xl bg-[#070b16] border border-white/10 hover:border-orange-500 flex justify-between items-center group transition-all active:scale-95"
+                                    className="w-full p-3.5 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] hover:border-orange-500 flex justify-between items-center group transition-all active:scale-95"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 bg-[#0c1324] rounded-xl flex items-center justify-center border border-white/10 group-hover:border-orange-500/50">
-                                            <Users size={18} className="text-slate-400 group-hover:text-orange-400"/>
+                                        <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center border border-[#c3cdda] group-hover:border-orange-400">
+                                            <Users size={18} className="text-[#5b6a82] group-hover:text-orange-700"/>
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-bold text-xs sm:text-sm text-slate-200">{comp.name}</div>
-                                            <div className="text-[10px] text-slate-400">{comp.shinryokuType}</div>
+                                            <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{comp.name}</div>
+                                            <div className="text-[10px] text-[#5b6a82]">{comp.shinryokuType}</div>
                                         </div>
                                     </div>
-                                    <ChevronRight size={15} className="text-slate-500 group-hover:text-orange-400"/>
+                                    <ChevronRight size={15} className="text-[#6b7a90] group-hover:text-orange-700"/>
                                 </button>
                             ))}
                             
                             {!(character.shinryokuType === "신체강화계" || character.shinryokuType === "무기강화계") && 
                              character.companions.filter(c => c.shinryokuType === "신체강화계" || c.shinryokuType === "무기강화계").length === 0 && (
-                                <div className="py-8 text-center text-slate-400 text-xs italic">
+                                <div className="py-8 text-center text-[#5b6a82] text-xs italic">
                                     전수 가능한 대상이 없습니다.
                                 </div>
                             )}
                         </div>
 
-                        <button onClick={() => setSkillTargetPicker(null)} className="w-full py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors active:scale-95">취소</button>
+                        <button onClick={() => setSkillTargetPicker(null)} className="w-full py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors active:scale-95">취소</button>
                     </div>
                 </div>
             )}
@@ -700,30 +700,30 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
             {/* 자원 정기 공급 계약 설정 모달 */}
             {isMiningContractModalOpen && (
                 <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-                    <div className="bg-[#0c1324] border border-orange-500/50 rounded-3xl p-4 sm:p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[92vh] overflow-y-auto custom-scrollbar">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-4 sm:p-6 w-full max-w-md  flex flex-col max-h-[92vh] overflow-y-auto custom-scrollbar">
                         {/* 모달 헤더 */}
-                        <div className="flex items-center justify-between border-b border-orange-900/40 pb-3 mb-4">
+                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between  border-orange-900/40 pb-3 mb-4">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-2xl bg-orange-950/80 border border-orange-500/40 flex items-center justify-center text-orange-400 shrink-0">
+                                <div className="w-9 h-9 rounded-2xl bg-orange-100 border border-orange-400 flex items-center justify-center text-orange-700 shrink-0">
                                     <Pickaxe size={18} />
                                 </div>
                                 <div>
-                                    <h3 className="text-base sm:text-lg font-bold text-white">
+                                    <h3 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66]">
                                         {contractResourceType === 'stone' ? '석재 독점 공급 계약' : '철광석 독점 공급 계약'}
                                     </h3>
-                                    <p className="text-[11px] text-orange-300/80">수인 연맹 정기 채굴 납품 계약</p>
+                                    <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">수인 연맹 정기 채굴 납품 계약</p>
                                 </div>
                             </div>
                             <button 
                                 onClick={() => setIsMiningContractModalOpen(false)}
-                                className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors"
+                                className="p-1.5 text-[#5b6a82] hover:text-white rounded-xl hover:bg-[#e3e8ef] transition-colors"
                             >
                                 <X size={18} />
                             </button>
                         </div>
 
                         {/* 계약 자원 종류 전환 탭 */}
-                        <div className="grid grid-cols-2 gap-2 mb-4 bg-[#070b16] p-1.5 rounded-2xl border border-white/10">
+                        <div className="grid grid-cols-2 gap-2 mb-4 bg-[#eef1f6] p-1.5 rounded-2xl border border-[#c3cdda]">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -733,7 +733,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                                     contractResourceType === 'stone'
                                         ? 'bg-orange-700 text-white shadow-md'
-                                        : 'text-slate-400 hover:text-slate-200'
+                                        : 'text-[#5b6a82] hover:text-[#2b3648]'
                                 }`}
                             >
                                 <Pickaxe size={14} />
@@ -748,7 +748,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                                     contractResourceType === 'iron'
                                         ? 'bg-amber-700 text-white shadow-md'
-                                        : 'text-slate-400 hover:text-slate-200'
+                                        : 'text-[#5b6a82] hover:text-[#2b3648]'
                                 }`}
                             >
                                 <Pickaxe size={14} />
@@ -757,41 +757,41 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                         </div>
 
                         {/* 계약 안내 설명 */}
-                        <p className="text-xs text-slate-300 leading-relaxed bg-orange-950/40 p-3 rounded-2xl border border-orange-900/40 mb-4">
-                            수인 연맹과 30일간의 {contractResourceType === 'stone' ? '석재' : '철광석'} 정기 공급 계약을 체결합니다. 기본 평판 30점 외에 <strong className="text-orange-300">추가 평판</strong>을 투입하여 일일 공급량을 대폭 늘릴 수 있습니다.
+                        <p className="text-xs text-[#3d4b61] leading-relaxed bg-orange-100 p-3 rounded-2xl border border-orange-300 mb-4">
+                            수인 연맹과 30일간의 {contractResourceType === 'stone' ? '석재' : '철광석'} 정기 공급 계약을 체결합니다. 기본 평판 30점 외에 <strong className="text-orange-700">추가 평판</strong>을 투입하여 일일 공급량을 대폭 늘릴 수 있습니다.
                         </p>
 
                         {/* 평판 투입 설정 컨트롤 */}
-                        <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 mb-4 space-y-3">
+                        <div className="bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda] mb-4 space-y-3">
                             <div className="flex justify-between items-center text-xs">
-                                <span className="text-slate-400 font-bold">추가 투입 평판</span>
-                                <span className="text-orange-400 font-bold font-mono text-sm">+{extraReputation}점</span>
+                                <span className="text-[#5b6a82] font-bold">추가 투입 평판</span>
+                                <span className="text-orange-700 font-bold font-mono text-sm">+{extraReputation}점</span>
                             </div>
 
                             {/* 증감 버튼 및 입력 */}
                             <div className="flex items-center justify-center gap-2 sm:gap-3">
                                 <button
                                     onClick={() => setExtraReputation(prev => Math.max(0, prev - 10))}
-                                    className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
+                                    className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-xs font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
                                 >
                                     -10
                                 </button>
                                 <button
                                     onClick={() => setExtraReputation(prev => Math.max(0, prev - 1))}
-                                    className="w-11 h-11 flex items-center justify-center bg-[#16203a] hover:bg-slate-700 text-white rounded-xl text-sm font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
+                                    className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-sm font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
                                 >
                                     <Minus size={16} />
                                 </button>
-                                <div className="flex-1 text-center py-2 px-2 bg-[#0c1324] rounded-xl border border-orange-500/30 min-h-[44px] flex flex-col justify-center">
-                                    <div className="text-xl sm:text-2xl font-black font-mono text-orange-300">+{extraReputation}</div>
-                                    <div className="text-[10px] text-slate-400 font-medium">추가분</div>
+                                <div className="flex-1 text-center py-2 px-2 bg-white rounded-xl border border-orange-400 min-h-[44px] flex flex-col justify-center">
+                                    <div className="text-xl sm:text-2xl font-black font-mono text-orange-700">+{extraReputation}</div>
+                                    <div className="text-[10px] text-[#5b6a82] font-medium">추가분</div>
                                 </div>
                                 <button
                                     onClick={() => {
                                         const maxExtra = Math.max(0, beastRep - 30);
                                         setExtraReputation(prev => Math.min(maxExtra, prev + 1));
                                     }}
-                                    className="w-11 h-11 flex items-center justify-center bg-[#16203a] hover:bg-slate-700 text-white rounded-xl text-sm font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
+                                    className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-sm font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -800,7 +800,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         const maxExtra = Math.max(0, beastRep - 30);
                                         setExtraReputation(prev => Math.min(maxExtra, prev + 10));
                                     }}
-                                    className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
+                                    className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-xs font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
                                 >
                                     +10
                                 </button>
@@ -814,21 +814,21 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                     max={Math.max(0, beastRep - 30)}
                                     value={extraReputation}
                                     onChange={(e) => setExtraReputation(Number(e.target.value))}
-                                    className="w-full accent-orange-500 h-2 bg-[#16203a] rounded-lg cursor-pointer"
+                                    className="w-full accent-orange-500 h-2 bg-[#e3e8ef] rounded-lg cursor-pointer"
                                 />
                                 <div className="flex justify-between items-center gap-2">
                                     <button
                                         onClick={() => setExtraReputation(0)}
-                                        className="px-2.5 py-1 text-[11px] bg-[#0c1324] hover:bg-[#16203a] text-slate-400 rounded-lg border border-white/10 transition-colors font-medium"
+                                        className="px-2.5 py-1 text-[11px] bg-white hover:bg-[#e3e8ef] text-[#5b6a82] rounded-lg border border-[#c3cdda] transition-colors font-medium"
                                     >
                                         기본 (0)
                                     </button>
-                                    <span className="text-[10px] text-slate-400 font-mono">
+                                    <span className="text-[10px] text-[#5b6a82] font-mono">
                                         보유 평판: {beastRep}점
                                     </span>
                                     <button
                                         onClick={() => setExtraReputation(Math.max(0, beastRep - 30))}
-                                        className="px-2.5 py-1 text-[11px] bg-orange-950/60 hover:bg-orange-900/60 text-orange-300 rounded-lg border border-orange-800/40 transition-colors font-bold"
+                                        className="px-2.5 py-1 text-[11px] bg-orange-100 hover:bg-orange-100 text-orange-700 rounded-lg border border-orange-300 transition-colors font-bold"
                                     >
                                         최대치 (+{Math.max(0, beastRep - 30)})
                                     </button>
@@ -837,27 +837,27 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                         </div>
 
                         {/* 계약 혜택 및 정산 미리보기 카드 */}
-                        <div className="bg-[#070b16] p-3.5 rounded-2xl border border-orange-500/30 mb-5 space-y-2">
-                            <div className="flex justify-between items-center text-xs text-slate-300">
+                        <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-orange-400 mb-5 space-y-2">
+                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
                                 <span>총 소모 평판</span>
-                                <span className="font-mono text-slate-100 font-bold">기본 30 + 추가 {extraReputation} = <span className="text-orange-400">{30 + extraReputation}점</span></span>
+                                <span className="font-mono text-[#2b3648] font-bold">기본 30 + 추가 {extraReputation} = <span className="text-orange-700">{30 + extraReputation}점</span></span>
                             </div>
-                            <div className="flex justify-between items-center text-xs text-slate-300">
+                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
                                 <span>계약 유지 기간</span>
-                                <span className="font-mono text-slate-200">30일</span>
+                                <span className="font-mono text-[#2b3648]">30일</span>
                             </div>
-                            <div className="flex justify-between items-center text-xs text-slate-300">
+                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
                                 <span>일일 기지 배송량</span>
-                                <span className="font-mono text-orange-400 font-bold">
+                                <span className="font-mono text-orange-700 font-bold">
                                     매일 +{30 + extraReputation}개 ({contractResourceType === 'stone' ? '석재' : '철광석'})
                                 </span>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold text-white pt-2 border-t border-white/10">
+                            <div className="flex justify-between items-center text-sm font-bold text-[#2b3648] pt-2 border-t border-[#c3cdda]">
                                 <span className="flex items-center gap-1.5">
-                                    <Pickaxe size={15} className="text-orange-400" />
+                                    <Pickaxe size={15} className="text-orange-700" />
                                     <span>30일간 총 공급량</span>
                                 </span>
-                                <span className="text-orange-400 font-mono font-black text-base">
+                                <span className="text-orange-700 font-mono font-black text-base">
                                     +{((30 + extraReputation) * 30).toLocaleString()}개
                                 </span>
                             </div>
@@ -867,14 +867,14 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                         <div className="flex gap-2.5">
                             <button
                                 onClick={() => setIsMiningContractModalOpen(false)}
-                                className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors min-h-[44px]"
+                                className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors min-h-[44px]"
                             >
                                 취소
                             </button>
                             <button
                                 onClick={handleConfirmMiningContract}
                                 disabled={beastRep < (30 + extraReputation)}
-                                className="flex-[2] py-3 bg-orange-600 hover:bg-orange-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white rounded-xl text-xs font-bold shadow-md shadow-orange-900/40 transform active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[44px]"
+                                className="flex-[2] py-3 bg-orange-600 hover:bg-orange-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white rounded-xl text-xs font-bold shadow-md shadow-orange-900/40 transform active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[44px]"
                             >
                                 <CheckCircle size={15} />
                                 <span>계약 체결하기</span>
@@ -884,87 +884,87 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                 </div>
             )}
             
-            <div className="bg-[#0c1324] border border-orange-500/40 w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+            <div className="bg-white border border-orange-400 w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 
                 {/* 헤더 */}
-                <div className="p-3.5 sm:p-5 border-b border-orange-900/30 bg-orange-950/30 flex justify-between items-center shrink-0">
+                <div className="p-3.5 sm:p-5 border-b border-orange-300 bg-orange-100 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-orange-900/40 border border-orange-500/40 flex items-center justify-center shrink-0">
-                            <PawPrint size={22} className="text-orange-400" />
+                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-orange-100 border border-orange-400 flex items-center justify-center shrink-0">
+                            <PawPrint size={22} className="text-orange-700" />
                         </div>
                         <div>
-                            <h2 className="text-base sm:text-xl font-bold text-white tracking-wide">수인 투기광장</h2>
-                            <p className="text-xs text-orange-300/80">{loc.nation} • {loc.city}</p>
+                            <h2 className="text-base sm:text-xl font-bold text-[#2b3648] tracking-wide">수인 투기광장</h2>
+                            <p className="text-xs text-orange-700">{loc.nation} • {loc.city}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="bg-orange-900/40 px-3 py-1 rounded-full border border-orange-500/30 flex items-center gap-1.5">
-                            <Activity size={13} className="text-orange-400"/>
-                            <span className="text-xs font-bold text-orange-100">평판: {beastRep}</span>
+                        <div className="bg-orange-100 px-3 py-1 rounded-full border border-orange-400 flex items-center gap-1.5">
+                            <Activity size={13} className="text-orange-700"/>
+                            <span className="text-xs font-bold text-orange-700">평판: {beastRep}</span>
                         </div>
-                        <button onClick={onClose} className="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-[#16203a] transition-colors"><X size={18} /></button>
+                        <button onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-1.5 rounded-xl hover:bg-[#e3e8ef] transition-colors"><X size={18} /></button>
                     </div>
                 </div>
 
                 {/* 탭 네비게이션 */}
                 {!singleTabOnly && (
-                <div className="grid grid-cols-4 border-b border-white/10 bg-[#070b16] shrink-0">
-                    <button onClick={() => setActiveTab('audience')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'audience' ? 'text-orange-400 border-orange-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
+                <div className="grid grid-cols-4 border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
+                    <button onClick={() => setActiveTab('audience')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'audience' ? 'text-orange-700 border-orange-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
                         <Crown size={14} className="mr-1 hidden sm:inline shrink-0"/> 투기장 및 임무
                     </button>
-                    <button onClick={() => setActiveTab('recruits')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'recruits' ? 'text-orange-400 border-orange-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
+                    <button onClick={() => setActiveTab('recruits')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'recruits' ? 'text-orange-700 border-orange-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
                         <Users size={14} className="mr-1 hidden sm:inline shrink-0"/> 전사 영입
                     </button>
-                    <button onClick={() => setActiveTab('shop')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'shop' ? 'text-orange-400 border-orange-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
+                    <button onClick={() => setActiveTab('shop')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'shop' ? 'text-orange-700 border-orange-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
                         <ShoppingBag size={14} className="mr-1 hidden sm:inline shrink-0"/> 수인 상점
                     </button>
-                    <button onClick={() => setActiveTab('skills')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'skills' ? 'text-orange-400 border-orange-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
+                    <button onClick={() => setActiveTab('skills')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'skills' ? 'text-orange-700 border-orange-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
                         <BookOpen size={14} className="mr-1 hidden sm:inline shrink-0"/> 야성의 비기
                     </button>
                 </div>
                 )}
 
                 {/* 메인 컨텐츠 영역 */}
-                <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c1324] custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-white custom-scrollbar">
                     {activeTab === 'audience' && (
                         <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
-                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center bg-[#070b16]/70 p-4 sm:p-5 rounded-2xl border border-orange-500/20 shadow-sm">
-                                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-orange-900/20 border border-orange-500/40 flex items-center justify-center shrink-0 p-2">
+                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-orange-400 shadow-sm">
+                                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-orange-100 border border-orange-400 flex items-center justify-center shrink-0 p-2">
                                     <span className="text-4xl sm:text-5xl">{isCapital ? '🦁' : isHowlgar ? '🐺' : '🦌'}</span>
                                 </div>
                                 <div className="text-center sm:text-left flex-1">
-                                    <h3 className="text-base sm:text-lg font-bold text-orange-100 mb-1">{leaderTitle}</h3>
-                                    <p className="text-xs text-slate-300 leading-relaxed mb-3">"오직 강한 자만이 이 땅의 주인이 될 수 있다. 너의 발톱과 기백을 증명해보아라!"</p>
+                                    <h3 className="text-base sm:text-lg font-bold text-orange-700 mb-1">{leaderTitle}</h3>
+                                    <p className="text-xs text-[#3d4b61] leading-relaxed mb-3">"오직 강한 자만이 이 땅의 주인이 될 수 있다. 너의 발톱과 기백을 증명해보아라!"</p>
                                     <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
-                                        <div className="text-xs px-3 py-1 bg-orange-950/50 text-orange-200 border border-orange-700/50 rounded-xl font-medium">
+                                        <div className="text-xs px-3 py-1 bg-orange-100 text-orange-700 border border-orange-400 rounded-xl font-medium">
                                             {isCapital ? "백수왕의 혈통" : isHowlgar ? "늑대 무리의 규율" : "야생의 생존 지혜"}
                                         </div>
                                         <button 
                                             onClick={() => handleMiningContract('stone')} 
                                             className={`text-xs px-3 py-1.5 rounded-xl border flex items-center transition-all active:scale-95 ${
                                                 isStoneContractActive 
-                                                    ? 'bg-orange-900/60 text-orange-200 border-orange-500/50' 
-                                                    : 'bg-orange-900/40 text-orange-200 border-orange-700/50 hover:bg-orange-800/40'
+                                                    ? 'bg-orange-100 text-orange-700 border-orange-400' 
+                                                    : 'bg-orange-100 text-orange-700 border-orange-400 hover:bg-orange-100'
                                             }`}
                                         >
                                             {isStoneContractActive ? (
-                                                <><Clock size={13} className="mr-1 text-orange-400" /> 석재 공급 계약 진행 중 (매일 +{character.beastStoneDailySupply || 30}개 | 만료: {character.beastStoneContractEndDate})</>
+                                                <><Clock size={13} className="mr-1 text-orange-700" /> 석재 공급 계약 진행 중 (매일 +{character.beastStoneDailySupply || 30}개 | 만료: {character.beastStoneContractEndDate})</>
                                             ) : (
-                                                <><Pickaxe size={13} className="mr-1 text-orange-400" /> 석재 정기 공급 계약 (평판 30+추가 투입)</>
+                                                <><Pickaxe size={13} className="mr-1 text-orange-700" /> 석재 정기 공급 계약 (평판 30+추가 투입)</>
                                             )}
                                         </button>
                                         <button 
                                             onClick={() => handleMiningContract('iron')} 
                                             className={`text-xs px-3 py-1.5 rounded-xl border flex items-center transition-all active:scale-95 ${
                                                 isIronContractActive 
-                                                    ? 'bg-amber-900/60 text-amber-200 border-amber-500/50' 
-                                                    : 'bg-amber-900/40 text-amber-200 border-amber-700/50 hover:bg-amber-800/40'
+                                                    ? 'bg-amber-100 text-amber-700 border-amber-400' 
+                                                    : 'bg-amber-100 text-amber-700 border-amber-400 hover:bg-amber-100'
                                             }`}
                                         >
                                             {isIronContractActive ? (
-                                                <><Clock size={13} className="mr-1 text-amber-400" /> 철광석 공급 계약 진행 중 (매일 +{character.beastIronDailySupply || 30}개 | 만료: {character.beastIronContractEndDate})</>
+                                                <><Clock size={13} className="mr-1 text-amber-700" /> 철광석 공급 계약 진행 중 (매일 +{character.beastIronDailySupply || 30}개 | 만료: {character.beastIronContractEndDate})</>
                                             ) : (
-                                                <><Pickaxe size={13} className="mr-1 text-amber-400" /> 철광석 정기 공급 계약 (평판 30+추가 투입)</>
+                                                <><Pickaxe size={13} className="mr-1 text-amber-700" /> 철광석 정기 공급 계약 (평판 30+추가 투입)</>
                                             )}
                                         </button>
                                     </div>
@@ -973,30 +973,30 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
 
                             <div className="space-y-3">
                                 <div className="flex justify-between items-center px-1">
-                                    <h4 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center">
-                                        <ScrollText size={15} className="mr-1.5 text-orange-400"/> 투기장 임무 목록
+                                    <h4 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center">
+                                        <ScrollText size={15} className="mr-1.5 text-orange-700"/> 투기장 임무 목록
                                     </h4>
-                                    <button onClick={() => handleRefreshQuests()} disabled={isQuestLoading} className="text-xs flex items-center gap-1 px-2.5 py-1.5 bg-orange-950/50 hover:bg-orange-900/50 text-orange-300 border border-orange-700/40 rounded-xl transition-all">
+                                    <button onClick={() => handleRefreshQuests()} disabled={isQuestLoading} className="text-xs flex items-center gap-1 px-2.5 py-1.5 bg-orange-100 hover:bg-orange-100 text-orange-700 border border-orange-400 rounded-xl transition-all">
                                         {isQuestLoading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} 목록 갱신
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {availableBeastQuests.map(quest => (
-                                        <div key={quest.id} className="bg-[#070b16]/80 p-4 rounded-2xl border border-orange-900/40 hover:border-orange-500/50 transition-all flex flex-col justify-between shadow-sm">
+                                        <div key={quest.id} className="bg-[#eef1f6] p-4 rounded-2xl border border-orange-300 hover:border-orange-400 transition-all flex flex-col justify-between shadow-sm">
                                             <div>
                                                 <div className="flex justify-between items-start mb-1.5 gap-2">
-                                                    <h5 className="font-bold text-orange-100 text-xs sm:text-sm">{quest.title}</h5>
-                                                    <span className="text-[10px] bg-red-950 text-red-300 border border-red-800/60 px-2 py-0.5 rounded-full shrink-0 font-bold">투기</span>
+                                                    <h5 className="font-bold text-orange-700 text-xs sm:text-sm">{quest.title}</h5>
+                                                    <span className="text-[10px] bg-red-100 text-red-700 border border-red-300 px-2 py-0.5 rounded-full shrink-0 font-bold">투기</span>
                                                 </div>
-                                                <p className="text-xs text-slate-400 mb-2 line-clamp-2 leading-relaxed">{quest.details}</p>
-                                                <div className="bg-[#0c1324] p-2 rounded-xl mb-2 border border-white/10 text-xs text-orange-300 font-bold flex items-center">
-                                                    <Sword size={12} className="mr-1.5 text-orange-400 shrink-0"/> {quest.goal}
+                                                <p className="text-xs text-[#5b6a82] mb-2 line-clamp-2 leading-relaxed">{quest.details}</p>
+                                                <div className="bg-white p-2 rounded-xl mb-2 border border-[#c3cdda] text-xs text-orange-700 font-bold flex items-center">
+                                                    <Sword size={12} className="mr-1.5 text-orange-700 shrink-0"/> {quest.goal}
                                                 </div>
                                             </div>
                                             <div>
-                                                <div className="flex justify-between text-xs text-slate-400 mb-2 font-mono">
+                                                <div className="flex justify-between text-xs text-[#5b6a82] mb-2 font-mono">
                                                     <span>평판: +{quest.rewardBeastRep}</span>
-                                                    <span className="text-amber-400 font-bold">{quest.rewardGold.toLocaleString()} G</span>
+                                                    <span className="text-amber-700 font-bold">{quest.rewardGold.toLocaleString()} G</span>
                                                 </div>
                                                 <button onClick={() => handleAcceptQuest(quest)} className="w-full py-2 bg-orange-700 hover:bg-orange-600 text-white rounded-xl font-bold text-xs transition-all active:scale-95 shadow-sm">
                                                     수락 및 도전
@@ -1005,7 +1005,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                         </div>
                                     ))}
                                     {availableBeastQuests.length === 0 && (
-                                        <div className="col-span-full py-10 text-center text-slate-400 text-xs border border-dashed border-white/10 rounded-2xl">
+                                        <div className="col-span-full py-10 text-center text-[#5b6a82] text-xs border border-dashed border-[#c3cdda] rounded-2xl">
                                             현재 수주 가능한 투기장 의뢰가 없습니다. [목록 갱신]을 눌러주세요.
                                         </div>
                                     )}
@@ -1016,30 +1016,30 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
 
                     {activeTab === 'recruits' && (
                         <div className="space-y-3 sm:space-y-4">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-[#070b16]/70 p-3.5 rounded-2xl border border-orange-900/30">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-[#eef1f6] p-3.5 rounded-2xl border border-orange-300">
                                 <div>
-                                    <h3 className="text-sm sm:text-base font-bold text-orange-100 flex items-center">
-                                        <UserPlus size={16} className="mr-1.5 text-orange-400"/> 수인 전사 영입
+                                    <h3 className="text-sm sm:text-base font-bold text-orange-700 flex items-center">
+                                        <UserPlus size={16} className="mr-1.5 text-orange-700"/> 수인 전사 영입
                                     </h3>
-                                    <p className="text-xs text-slate-400 mt-0.5">수인들은 오직 실력자와 강한 명성을 가진 자만을 따릅니다.</p>
+                                    <p className="text-xs text-[#5b6a82] mt-0.5">수인들은 오직 실력자와 강한 명성을 가진 자만을 따릅니다.</p>
                                 </div>
-                                <button onClick={() => generateBeasts()} disabled={isLoading} className="text-xs bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-300 hover:text-orange-300 px-3 py-1.5 rounded-xl flex items-center transition-all shrink-0">
+                                <button onClick={() => generateBeasts()} disabled={isLoading} className="text-xs bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] hover:text-orange-700 px-3 py-1.5 rounded-xl flex items-center transition-all shrink-0">
                                     <RefreshCw size={12} className={`mr-1.5 ${isLoading ? 'animate-spin' : ''}`}/> {lastRecruitRefresh === currentMonth ? '이번 달 갱신 완료' : '명단 갱신'}
                                 </button>
                             </div>
 
                             {isLoading ? (
-                                <div className="flex flex-col items-center justify-center py-16 text-orange-400 space-y-2">
+                                <div className="flex flex-col items-center justify-center py-16 text-orange-700 space-y-2">
                                     <Loader2 size={32} className="animate-spin"/>
-                                    <p className="font-mono text-xs text-slate-400">투기장의 강자들을 찾는 중...</p>
+                                    <p className="font-mono text-xs text-[#5b6a82]">투기장의 강자들을 찾는 중...</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {recruits.map(beast => (
-                                        <div key={beast.id} className="bg-[#070b16]/80 p-4 rounded-2xl border border-orange-900/40 hover:border-orange-500/50 transition-all group flex flex-col justify-between shadow-sm">
+                                        <div key={beast.id} className="bg-[#eef1f6] p-4 rounded-2xl border border-orange-300 hover:border-orange-400 transition-all group flex flex-col justify-between shadow-sm">
                                             <div>
                                                 <div className="flex items-center gap-3 mb-2.5">
-                                                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0c1324] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                                                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#c3cdda] flex items-center justify-center overflow-hidden shrink-0">
                                                         {beast.visualUrl ? (
                                                             <img 
                                                                 src={beast.visualUrl} 
@@ -1052,11 +1052,11 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <h4 className="font-bold text-slate-100 text-sm sm:text-base group-hover:text-orange-300 transition-colors">{beast.name}</h4>
+                                                        <h4 className="font-bold text-[#2b3648] text-sm sm:text-base group-hover:text-orange-700 transition-colors">{beast.name}</h4>
                                                         <div className="flex gap-1 items-center mt-1 flex-wrap">
-                                                            <span className="text-[10px] text-amber-400 font-bold bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-800/40">Lv.{beast.level}</span>
-                                                            <span className="text-[10px] text-orange-300 font-bold bg-orange-950/50 px-1.5 py-0.5 rounded border border-orange-800/50">{beast.race}</span>
-                                                            <span className="text-[9px] text-orange-400 font-bold bg-orange-950/40 px-1.5 py-0.5 rounded border border-orange-800/40">{beast.nation || '레오니스 투기국'}</span>
+                                                            <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">Lv.{beast.level}</span>
+                                                            <span className="text-[10px] text-orange-700 font-bold bg-orange-100 px-1.5 py-0.5 rounded border border-orange-300">{beast.race}</span>
+                                                            <span className="text-[9px] text-orange-700 font-bold bg-orange-100 px-1.5 py-0.5 rounded border border-orange-300">{beast.nation || '레오니스 투기국'}</span>
                                                             {beast.combatStyle && COMBAT_STYLE_CONFIG[beast.combatStyle] && (
                                                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${COMBAT_STYLE_CONFIG[beast.combatStyle].bgColor} ${COMBAT_STYLE_CONFIG[beast.combatStyle].borderColor} ${COMBAT_STYLE_CONFIG[beast.combatStyle].color}`}>
                                                                     {COMBAT_STYLE_CONFIG[beast.combatStyle].label}
@@ -1065,19 +1065,19 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="bg-black/20 p-2.5 rounded-xl mb-2.5">
-                                                    <p className="text-xs text-slate-400 italic line-clamp-2 leading-relaxed">"{beast.appearance}"</p>
+                                                <div className="bg-[#eef1f6] p-2.5 rounded-xl mb-2.5">
+                                                    <p className="text-xs text-[#5b6a82] italic line-clamp-2 leading-relaxed">"{beast.appearance}"</p>
                                                 </div>
-                                                <div className="grid grid-cols-3 gap-1.5 mb-3 bg-[#0c1324] p-2 rounded-xl text-center border border-white/10">
-                                                    <div className="flex flex-col"><span className="text-[9px] text-slate-400 font-bold uppercase">근력</span><span className="text-xs font-bold text-red-400 font-mono">{beast.stats.str}</span></div>
-                                                    <div className="flex flex-col border-x border-white/10"><span className="text-[9px] text-slate-400 font-bold uppercase">민첩</span><span className="text-xs font-bold text-yellow-400 font-mono">{beast.stats.agi}</span></div>
-                                                    <div className="flex flex-col"><span className="text-[9px] text-slate-400 font-bold uppercase">방어</span><span className="text-xs font-bold text-emerald-400 font-mono">{beast.stats.def}</span></div>
+                                                <div className="grid grid-cols-3 gap-1.5 mb-3 bg-white p-2 rounded-xl text-center border border-[#c3cdda]">
+                                                    <div className="flex flex-col"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">근력</span><span className="text-xs font-bold text-red-700 font-mono">{beast.stats.str}</span></div>
+                                                    <div className="flex flex-col border-x border-[#c3cdda]"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">민첩</span><span className="text-xs font-bold text-yellow-700 font-mono">{beast.stats.agi}</span></div>
+                                                    <div className="flex flex-col"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">방어</span><span className="text-xs font-bold text-emerald-700 font-mono">{beast.stats.def}</span></div>
                                                 </div>
                                             </div>
 
                                             <button 
                                                 onClick={() => handleRecruit(beast)}
-                                                className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 ${beastRep >= 40 ? 'bg-orange-700 hover:bg-orange-600 text-white' : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'}`}
+                                                className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 ${beastRep >= 40 ? 'bg-orange-700 hover:bg-orange-600 text-white' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'}`}
                                             >
                                                 {beastRep >= 40 ? "영입 제안" : "약한 자는 거부한다 (평판 40 필요)"}
                                             </button>
@@ -1086,7 +1086,7 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 </div>
                             )}
                             {recruits.length === 0 && !isLoading && (
-                                <div className="text-center py-12 text-slate-400 border border-dashed border-white/10 rounded-2xl">
+                                <div className="text-center py-12 text-[#5b6a82] border border-dashed border-[#c3cdda] rounded-2xl">
                                     <Users size={32} className="mx-auto mb-2 opacity-30"/>
                                     <p className="text-xs">현재 동행을 원하는 수인 전사가 없습니다.</p>
                                 </div>
@@ -1101,28 +1101,28 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 return (
                                     <div 
                                         key={idx} 
-                                        className={`bg-[#070b16]/80 rounded-2xl border transition-all flex flex-col overflow-hidden text-left group ${isLocked ? 'opacity-40 border-white/10 grayscale' : 'border-orange-900/40 hover:border-orange-500/50 shadow-sm'}`}
+                                        className={`bg-[#eef1f6] rounded-2xl border transition-all flex flex-col overflow-hidden text-left group ${isLocked ? 'opacity-40 border-[#c3cdda] grayscale' : 'border-orange-300 hover:border-orange-400 shadow-sm'}`}
                                     >
-                                        <div className="h-28 w-full bg-[#0c1324] border-b border-white/10 relative overflow-hidden">
+                                        <div className="h-28 w-full bg-white border-b border-[#c3cdda] relative overflow-hidden">
                                             <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover opacity-70 group-hover:opacity-95 transition-opacity" />
                                             <div className="absolute top-2 left-2">
-                                                <span className="text-[10px] font-bold text-orange-300 bg-orange-950/90 px-2 py-0.5 rounded-full border border-orange-500/30">{item.type}</span>
+                                                <span className="text-[10px] font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full border border-orange-400">{item.type}</span>
                                             </div>
                                             {isLocked && (
-                                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                                    <Lock size={20} className="text-red-400" />
+                                                <div className="absolute inset-0 bg-[#eef1f6] flex items-center justify-center">
+                                                    <Lock size={20} className="text-red-700" />
                                                 </div>
                                             )}
                                         </div>
                                         <div className="p-3.5 flex flex-col flex-1">
-                                            <h4 className="font-bold text-slate-100 text-xs sm:text-sm mb-1">{item.name}</h4>
-                                            <p className="text-xs text-slate-400 mb-3 flex-1 leading-relaxed">{item.desc}</p>
-                                            <div className="flex justify-between items-center pt-2.5 border-t border-white/10 mt-auto">
-                                                <span className="text-amber-400 font-mono text-xs font-bold">{item.cost.toLocaleString()} G</span>
+                                            <h4 className="font-bold text-[#2b3648] text-xs sm:text-sm mb-1">{item.name}</h4>
+                                            <p className="text-xs text-[#5b6a82] mb-3 flex-1 leading-relaxed">{item.desc}</p>
+                                            <div className="flex justify-between items-center pt-2.5 border-t border-[#c3cdda] mt-auto">
+                                                <span className="text-amber-700 font-mono text-xs font-bold">{item.cost.toLocaleString()} G</span>
                                                 <button 
                                                     onClick={() => handleBuyItemClick(item)} 
                                                     disabled={isLocked} 
-                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isLocked ? 'bg-[#0c1324] text-slate-600' : 'bg-orange-700 text-white hover:bg-orange-600 active:scale-95'}`}
+                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isLocked ? 'bg-white !text-[#6b7a90] text-[#8d99ab]' : 'bg-orange-700 text-white hover:bg-orange-600 active:scale-95'}`}
                                                 >
                                                     {isLocked ? `평판 ${item.req}` : '구매'}
                                                 </button>
@@ -1137,9 +1137,9 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
 
                     {activeTab === 'skills' && (
                         <div className="max-w-2xl mx-auto space-y-4">
-                            <div className="bg-orange-950/30 p-4 sm:p-5 rounded-2xl border border-orange-500/30 text-center shadow-sm">
-                                <h3 className="text-sm sm:text-base font-bold text-orange-100 mb-1">야성의 비기 전수</h3>
-                                <p className="text-xs text-slate-300 leading-relaxed">
+                            <div className="bg-orange-100 p-4 sm:p-5 rounded-2xl border border-orange-400 text-center shadow-sm">
+                                <h3 className="text-sm sm:text-base font-bold text-orange-700 mb-1">야성의 비기 전수</h3>
+                                <p className="text-xs text-[#3d4b61] leading-relaxed">
                                     수인들의 신체 능력을 극대화하는 비기를 전수받습니다.<br/>
                                     일행 중 '신체강화계' 혹은 '무기강화계' 능력자만 학습 가능합니다.
                                 </p>
@@ -1152,29 +1152,29 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                                 ].map((skill, idx) => {
                                     const isLocked = beastRep < skill.req;
                                     return (
-                                        <div key={idx} className={`p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isLocked ? 'bg-[#070b16] border-white/10 opacity-50' : 'bg-[#070b16]/80 border-orange-500/40 shadow-md hover:border-orange-500'}`}>
+                                        <div key={idx} className={`p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isLocked ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50' : 'bg-[#eef1f6] border-orange-400 shadow-md hover:border-orange-500'}`}>
                                             <div className="flex-1">
-                                                <h4 className="font-bold text-orange-300 text-sm sm:text-base flex items-center gap-1.5">
+                                                <h4 className="font-bold text-orange-700 text-sm sm:text-base flex items-center gap-1.5">
                                                     {skill.name}
-                                                    {!isLocked && <Sparkles size={13} className="text-amber-400"/>}
+                                                    {!isLocked && <Sparkles size={13} className="text-amber-700"/>}
                                                 </h4>
-                                                <p className="text-xs text-slate-400 mt-0.5">{skill.desc}</p>
+                                                <p className="text-xs text-[#5b6a82] mt-0.5">{skill.desc}</p>
                                             </div>
                                             <button 
                                                 onClick={() => handleOpenLearnPicker(skill.name, skill.desc)}
                                                 disabled={isLocked}
-                                                className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 flex flex-col items-center justify-center ${isLocked ? 'bg-[#0c1324] text-slate-600' : 'bg-orange-600 hover:bg-orange-500 text-white'}`}
+                                                className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 flex flex-col items-center justify-center ${isLocked ? 'bg-white !text-[#6b7a90] text-[#8d99ab]' : 'bg-orange-600 hover:bg-orange-500 text-white'}`}
                                             >
                                                 <span>{isLocked ? `평판 ${skill.req} 필요` : "비기 전수"}</span>
-                                                {!isLocked && <span className="text-[10px] text-orange-200 mt-0.5 opacity-80">(마정석 100 소모)</span>}
+                                                {!isLocked && <span className="text-[10px] text-orange-700 mt-0.5 opacity-80">(마정석 100 소모)</span>}
                                             </button>
                                         </div>
                                     );
                                 })}
                             </div>
                             
-                            <div className="bg-[#070b16]/70 p-3.5 rounded-2xl border border-white/10 text-xs text-slate-400 text-center">
-                                <Info size={13} className="inline mr-1 text-orange-400"/>
+                            <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda] text-xs text-[#5b6a82] text-center">
+                                <Info size={13} className="inline mr-1 text-orange-700"/>
                                 비기 전수에는 마정석 100개가 소모되며, 대상 대원의 신력 계통이 반드시 '신체강화계' 혹은 '무기강화계'여야 합니다.
                             </div>
                         </div>
@@ -1182,12 +1182,12 @@ const BeastCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
                 </div>
                 
                 {/* 푸터 */}
-                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
+                <div className="p-3 sm:p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-between items-center shrink-0">
                     <div className="flex gap-4 sm:gap-6 text-xs font-mono">
-                        <div className="flex items-center text-amber-400"><Coins size={13} className="mr-1"/> {(character.money || 0).toLocaleString()} G</div>
-                        <div className="flex items-center text-purple-400"><Zap size={13} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
+                        <div className="flex items-center text-amber-700"><Coins size={13} className="mr-1"/> {(character.money || 0).toLocaleString()} G</div>
+                        <div className="flex items-center text-purple-700"><Zap size={13} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-5 sm:px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold text-xs transition-colors border border-amber-200/15">닫기</button>
+                    <button onClick={onClose} className="px-5 sm:px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl font-bold text-xs transition-colors border border-[#c3cdda]">닫기</button>
                 </div>
             </div>
         </div>

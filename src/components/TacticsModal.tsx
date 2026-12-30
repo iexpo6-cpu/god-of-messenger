@@ -489,24 +489,24 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
-      <div className="bg-gradient-to-b from-[#0c1324] to-[#070b16] border border-amber-200/25 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden relative">
+      <div className="bg-gradient-to-b from-white to-[#eef1f6] border border-[#c3cdda] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden relative">
         {/* Toast Banner */}
         {toast && (
           <div className={`absolute top-16 left-1/2 -translate-x-1/2 z-50 border px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold animate-in fade-in slide-in-from-top-2 duration-200 backdrop-blur-md ${
             toast.type === 'success' 
-              ? 'bg-emerald-950/95 border-emerald-500 text-emerald-200' 
-              : 'bg-red-950/95 border-red-500 text-red-200'
+              ? 'bg-emerald-100 border-emerald-500 text-emerald-700' 
+              : 'bg-red-100 border-red-500 text-red-700'
           }`}>
             {toast.type === 'success' ? (
-              <Shield size={18} className="text-emerald-400 shrink-0 animate-pulse" />
+              <Shield size={18} className="text-emerald-700 shrink-0 animate-pulse" />
             ) : (
-              <AlertTriangle size={18} className="text-red-400 shrink-0 animate-bounce" />
+              <AlertTriangle size={18} className="text-red-700 shrink-0 animate-bounce" />
             )}
             <span>{toast.message}</span>
             <button 
               onClick={() => setToast(null)}
               className={`ml-2 p-0.5 rounded ${
-                toast.type === 'success' ? 'hover:bg-emerald-900/50 text-emerald-400 hover:text-emerald-200' : 'hover:bg-red-900/50 text-red-400 hover:text-red-200'
+                toast.type === 'success' ? 'hover:bg-emerald-100 text-emerald-700 hover:text-emerald-700' : 'hover:bg-red-100 text-red-700 hover:text-red-700'
               }`}
             >
               <X size={14} />
@@ -515,21 +515,21 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
         )}
 
         {/* Header */}
-        <div className="p-3 sm:p-4 border-b border-amber-200/15 flex justify-between items-center bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] shrink-0">
+        <div className="p-3 sm:p-4 border-b border-[#c3cdda] flex justify-between items-center bg-gradient-to-b from-amber-500/[.08] via-white to-[#eef1f6] shrink-0">
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-1.5 sm:p-2 bg-amber-500/10 border border-amber-300/40 rounded-xl shadow-[0_0_14px_rgba(251,191,36,.2)]">
-              <Grid3X3 className="text-amber-300" size={20} />
+            <div className="p-1.5 sm:p-2 bg-amber-100 border border-amber-400 rounded-xl shadow-[0_0_14px_rgba(251,191,36,.2)]">
+              <Grid3X3 className="text-amber-700" size={20} />
             </div>
             <div>
-              <div className="text-[9px] tracking-[0.4em] text-amber-200/70 font-cinzel">PARTY TACTICS</div><h3 className="font-black text-base sm:text-xl text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100">파티 역할 및 AI 전술 설정</h3>
-              <p className="text-[10px] sm:text-xs text-slate-400">파티원의 전투 역할(탱커/딜러/서포터)과 AI 행동 성향을 구성합니다. (위치 배치는 BG3 무격자 전장에서 자유롭게 이동)</p>
+              <div className="text-[9px] tracking-[0.4em] text-amber-700 font-cinzel">PARTY TACTICS</div><h3 className="font-black text-base sm:text-xl text-transparent bg-clip-text bg-gradient-to-r from-[#1d2c44] via-[#2f66a8] to-[#1d2c44]">파티 역할 및 AI 전술 설정</h3>
+              <p className="text-[10px] sm:text-xs text-[#5b6a82]">파티원의 전투 역할(탱커/딜러/서포터)과 AI 행동 성향을 구성합니다. (위치 배치는 BG3 무격자 전장에서 자유롭게 이동)</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setIsEstimateModalOpen(true)}
-              className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-rose-950/40 transition-all border border-rose-400/40 active:scale-95"
+              className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-rose-950/40 transition-all border border-rose-400 active:scale-95"
               title="파티 및 스킬별 전투 피해량/회복량/버프 예상 분석"
             >
               <BarChart2 size={16} />
@@ -537,7 +537,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
             </button>
             <button 
               onClick={onClose} 
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-black/40 border border-white/10 hover:border-amber-300/60 text-slate-300 hover:text-white transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-400 text-[#3d4b61] hover:text-[#2b3648] transition-colors"
             >
               <X size={20} />
             </button>
@@ -545,10 +545,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
         </div>
 
         {/* 전술 슬롯 바 */}
-        <div className="bg-[#070b16]/80 border-b border-white/10 p-3 sm:px-6 shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="bg-[#eef1f6] border-b border-[#c3cdda] p-3 sm:px-6 shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="text-xs font-bold text-slate-400 mr-1 flex items-center gap-1 shrink-0">
-              <Sword size={14} className="text-indigo-400" /> 전술 슬롯:
+            <span className="text-xs font-bold text-[#5b6a82] mr-1 flex items-center gap-1 shrink-0">
+              <Sword size={14} className="text-indigo-700" /> 전술 슬롯:
             </span>
             {['1', '2', '3', '4', '5'].map(slotId => {
               const preset = localCharacter.tacticalPresets?.find(p => p.id === slotId);
@@ -566,7 +566,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                     isSelected
                       ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-b-2 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.35)]'
-                      : 'bg-[#0c1324] hover:bg-[#16203a] text-slate-400 hover:text-slate-200'
+                      : 'bg-white hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648]'
                   }`}
                 >
                   <span>{slotName}</span>
@@ -580,13 +580,13 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
           <div className="flex items-center gap-2">
             {isRenaming ? (
-              <div className="flex items-center gap-1 bg-[#0c1324] p-1 rounded-lg border border-amber-200/15 w-full sm:w-auto">
+              <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#c3cdda] w-full sm:w-auto">
                 <input
                   type="text"
                   value={tempRenameValue}
                   onChange={(e) => setTempRenameValue(e.target.value)}
                   placeholder="슬롯 이름"
-                  className="bg-transparent border-none text-slate-100 px-2 py-1 text-xs focus:ring-0 focus:outline-none w-28 font-semibold"
+                  className="bg-transparent border-none text-[#2b3648] px-2 py-1 text-xs focus:ring-0 focus:outline-none w-28 font-semibold"
                   maxLength={10}
                 />
                 <button
@@ -600,7 +600,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                 </button>
                 <button
                   onClick={() => setIsRenaming(false)}
-                  className="px-2 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-400 text-[10px] rounded"
+                  className="px-2 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#5b6a82] text-[10px] rounded"
                 >
                   취소
                 </button>
@@ -612,7 +612,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                   setTempRenameValue(preset ? preset.name : `${selectedSlotId}전술`);
                   setIsRenaming(true);
                 }}
-                className="px-2.5 py-1.5 bg-[#0c1324] hover:bg-[#16203a] border border-white/10 hover:border-amber-200/15 text-slate-400 hover:text-slate-200 text-xs font-semibold rounded-lg flex items-center gap-1 transition-all"
+                className="px-2.5 py-1.5 bg-white hover:bg-[#e3e8ef] border border-[#c3cdda] hover:border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] text-xs font-semibold rounded-lg flex items-center gap-1 transition-all"
               >
                 <Edit2 size={12} />
                 <span>이름 변경</span>
@@ -630,7 +630,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
             <button
               onClick={() => loadPreset(selectedSlotId)}
               disabled={!localCharacter.tacticalPresets?.some(p => p.id === selectedSlotId)}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition-all shadow-md shadow-emerald-950/20 disabled:shadow-none"
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white text-xs font-bold rounded-lg flex items-center gap-1 transition-all shadow-md shadow-emerald-950/20 disabled:shadow-none"
             >
               <Download size={12} />
               <span>전술 불러오기</span>
@@ -639,11 +639,11 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar bg-[#070b16]/30">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar bg-[#eef1f6]">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
             {/* Left: Member List */}
             <div className="space-y-4 sm:space-y-6">
-              <h4 className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+              <h4 className="text-xs sm:text-sm font-semibold text-[#6b7a90] uppercase tracking-wider flex items-center gap-2">
                 <Users size={16} /> 파티 구성원 상세 설정
               </h4>
               <div className="space-y-4 sm:space-y-6">
@@ -658,19 +658,19 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                   const availableSkills = memberEntity ? getEntityAllCombatSkills(memberEntity).filter(s => s.type !== SkillType.PASSIVE) : [];
 
                   return (
-                    <div key={member.id} className="bg-[#0c1324]/80 border border-white/10 rounded-xl p-3 sm:p-5 transition-all hover:border-amber-200/15 shadow-sm">
+                    <div key={member.id} className="bg-white border border-[#c3cdda] rounded-xl p-3 sm:p-5 transition-all hover:border-[#c3cdda] shadow-sm">
                     <div className="flex justify-between items-center mb-3 sm:mb-4">
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <div className={`p-1.5 sm:p-2 rounded-lg ${member.isPlayer ? 'bg-amber-500/10 text-amber-500' : 'bg-indigo-500/10 text-indigo-400'}`}>
+                        <div className={`p-1.5 sm:p-2 rounded-lg ${member.isPlayer ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}>
                           {member.isPlayer ? <User size={18} /> : <Users size={18} />}
                         </div>
-                        <span className="font-bold text-slate-100 text-sm sm:text-lg">{member.name}</span>
+                        <span className="font-bold text-[#2b3648] text-sm sm:text-lg">{member.name}</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => toggleCollapse(member.id)}
-                          className="p-1.5 text-slate-400 hover:text-white transition-colors bg-[#070b16] rounded-lg border border-white/10 hover:border-amber-200/25"
+                          className="p-1.5 text-[#5b6a82] hover:text-[#2b3648] transition-colors bg-[#eef1f6] rounded-lg border border-[#c3cdda] hover:border-[#c3cdda]"
                         >
                           {collapsedMembers[member.id] ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
                         </button>
@@ -682,8 +682,8 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                       {/* Battle Role */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase block">전투 역할 (Role)</label>
-                          <span className="text-[10px] text-amber-400 font-medium">※ 숙련도 100 달성 시 설정 가능</span>
+                          <label className="text-[10px] font-bold text-[#6b7a90] uppercase block">전투 역할 (Role)</label>
+                          <span className="text-[10px] text-amber-700 font-medium">※ 숙련도 100 달성 시 설정 가능</span>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
                           {(Object.values(BattleRole) as BattleRole[]).map((role) => {
@@ -710,10 +710,10 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                       role === BattleRole.DEALER ? 'bg-red-600 border-red-400 text-white shadow-lg shadow-red-900/30' :
                                       role === BattleRole.SUPPORTER ? 'bg-emerald-600 border-emerald-400 text-white shadow-lg shadow-emerald-900/30' :
                                       role === BattleRole.ALLROUNDER ? 'bg-yellow-600 border-yellow-400 text-white shadow-lg shadow-yellow-900/30' :
-                                      'bg-slate-700 border-slate-500 text-slate-100 shadow-lg'
+                                      'bg-[#e3e8ef] border-slate-500 text-[#2b3648] shadow-lg'
                                     : !isUnlocked
-                                    ? 'bg-[#070b16]/80 border-white/10 text-slate-600 hover:border-amber-500/50 hover:text-slate-400'
-                                    : 'bg-[#070b16] border-white/10 text-slate-400 hover:border-amber-200/25 hover:text-slate-200'
+                                    ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] hover:border-amber-400 hover:text-[#5b6a82]'
+                                    : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda] hover:text-[#2b3648]'
                                 }`}
                               >
                                 <div className="flex items-center gap-1 font-bold">
@@ -727,14 +727,14 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                 {!isNone && (
                                   <div className="mt-0.5 text-[8px] font-mono flex items-center gap-0.5">
                                     {isUnlocked ? (
-                                      <span className={isSelected ? 'text-white/90 font-bold' : 'text-emerald-400'}>
+                                      <span className={isSelected ? 'text-[#2b3648] font-bold' : 'text-emerald-700'}>
                                         {isAllRounder ? '★해금완료' : `${prof}/100 🔓`}
                                         {inactiveDays >= 30 ? (
-                                          <span className="text-red-400 ml-1 font-bold">⚠️하락중</span>
+                                          <span className="text-red-700 ml-1 font-bold">⚠️하락중</span>
                                         ) : null}
                                       </span>
                                     ) : (
-                                      <span className="text-amber-500 flex items-center gap-0.5">
+                                      <span className="text-amber-700 flex items-center gap-0.5">
                                         <Lock size={8} /> {isAllRounder ? '3종100필요' : `${prof}/100`}
                                       </span>
                                     )}
@@ -748,17 +748,17 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
                       {/* 2차 세부 특화 역할 선택 (해당 1차 역할이 선택된 경우) */}
                       {member.role !== BattleRole.NONE && (
-                        <div className="p-2.5 bg-[#070b16]/60 border border-white/10 rounded-xl space-y-1.5">
+                        <div className="p-2.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl space-y-1.5">
                           <div className="flex items-center justify-between">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
+                            <label className="text-[10px] font-bold text-[#5b6a82] uppercase flex items-center gap-1">
                               <span>2차 세부 특화 역할</span>
-                              <span className="text-[9px] text-indigo-400 font-normal">※ 2차 숙련도 100 달성 시 설정 가능</span>
+                              <span className="text-[9px] text-indigo-700 font-normal">※ 2차 숙련도 100 달성 시 설정 가능</span>
                             </label>
                             {member.secondaryRole !== SecondaryBattleRole.NONE && (
                               <button
                                 type="button"
                                 onClick={() => updateSecondaryRole(member.id, SecondaryBattleRole.NONE)}
-                                className="text-[9px] text-slate-400 hover:text-rose-400 underline"
+                                className="text-[9px] text-[#5b6a82] hover:text-rose-700 underline"
                               >
                                 2차 역할 해제
                               </button>
@@ -783,23 +783,23 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                     isSecSelected
                                       ? 'bg-gradient-to-b from-amber-200 to-amber-400 border-amber-100 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,.3)]'
                                       : !isSecUnlocked
-                                      ? 'bg-[#070b16]/90 border-slate-900 text-slate-600 hover:border-white/10'
-                                      : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/25'
+                                      ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] hover:border-[#c3cdda]'
+                                      : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="font-bold text-[11px] truncate">{sInfo.title}</span>
                                     {isSecUnlocked ? (
-                                      <span className={`text-[8px] font-mono px-1 rounded ${isSecSelected ? 'bg-indigo-800 text-white' : 'bg-emerald-950 text-emerald-300'}`}>
+                                      <span className={`text-[8px] font-mono px-1 rounded ${isSecSelected ? 'bg-indigo-100 text-white' : 'bg-emerald-100 text-emerald-700'}`}>
                                         100/100
                                       </span>
                                     ) : (
-                                      <span className="text-[8px] font-mono text-amber-500 flex items-center gap-0.5">
+                                      <span className="text-[8px] font-mono text-amber-700 flex items-center gap-0.5">
                                         <Lock size={7} /> {secProf}/100
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-[9px] mt-1 text-slate-400 truncate">
+                                  <div className="text-[9px] mt-1 text-[#5b6a82] truncate">
                                     {sInfo.effects.join(', ')}
                                   </div>
                                 </button>
@@ -819,8 +819,8 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                           return (
                             <div key={group.key}>
                               <div className="flex items-baseline justify-between gap-2 mb-1">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase shrink-0">{group.title}</label>
-                                <span className="text-[10px] text-slate-400 text-right">{group.options.find(o => o.id === value)?.desc}</span>
+                                <label className="text-[10px] font-bold text-[#6b7a90] uppercase shrink-0">{group.title}</label>
+                                <span className="text-[10px] text-[#5b6a82] text-right">{group.options.find(o => o.id === value)?.desc}</span>
                               </div>
                               <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                                 {group.options.filter(o => !member.isPlayer || (o.id !== 'GUARD' && o.id !== 'FOCUS')).map(o => (
@@ -832,7 +832,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                     className={`text-[10px] py-1.5 px-1 rounded-lg border font-bold whitespace-nowrap ${
                                       value === o.id
                                         ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100'
-                                        : 'bg-[#070b16] text-slate-400 border-white/10 hover:border-amber-200/25 hover:text-slate-200'
+                                        : 'bg-[#eef1f6] text-[#5b6a82] border-[#c3cdda] hover:border-[#c3cdda] hover:text-[#2b3648]'
                                     }`}
                                   >
                                     {o.label}
@@ -842,7 +842,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                             </div>
                           );
                         })}
-                        <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                        <label className="flex items-center gap-2 text-[11px] text-[#3d4b61] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={(memberEntity as any)?.tacticsAvoidDanger !== false}
@@ -855,14 +855,14 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                       {/* Tactical Instructions */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase block">개별 전술 명령 (Tactics)</label>
+                          <label className="text-[10px] font-bold text-[#6b7a90] uppercase block">개별 전술 명령 (Tactics)</label>
                           {currentTactic === "스킬 위주" && (
-                            <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-amber-700 flex items-center gap-1">
                               <Zap size={12} className="animate-pulse" /> 세부 스킬 모드 활성화
                             </span>
                           )}
                           {currentTactic === "힐/지원 집중" && (
-                            <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
                               <Heart size={12} className="animate-pulse" /> 회복 발동 임계치 설정됨
                             </span>
                           )}
@@ -877,7 +877,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                 className={`text-[9px] sm:text-[10px] py-1.5 sm:py-2 rounded-lg border transition-all font-bold ${
                                   isSelected
                                     ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
-                                    : 'bg-[#070b16] text-slate-400 border-white/10 hover:border-amber-200/25 hover:text-slate-200'
+                                    : 'bg-[#eef1f6] text-[#5b6a82] border-[#c3cdda] hover:border-[#c3cdda] hover:text-[#2b3648]'
                                 }`}
                               >
                                 {tactic}
@@ -888,21 +888,21 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
                         {/* 힐/지원 집중 세부 설정 서브 패널 */}
                         {currentTactic === "힐/지원 집중" && (
-                          <div className="mt-3 p-3 bg-emerald-950/40 border border-emerald-700/50 rounded-xl space-y-3 animate-in fade-in slide-in-from-top-1">
+                          <div className="mt-3 p-3 bg-emerald-100 border border-emerald-400 rounded-xl space-y-3 animate-in fade-in slide-in-from-top-1">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-bold text-emerald-200 flex items-center gap-1.5">
-                                <Heart size={14} className="text-emerald-400" /> 회복 스킬 발동 기준 설정
+                              <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
+                                <Heart size={14} className="text-emerald-700" /> 회복 스킬 발동 기준 설정
                               </span>
-                              <span className="text-[9px] text-slate-400">아군 HP/MP 감소 시 자동 발동</span>
+                              <span className="text-[9px] text-[#5b6a82]">아군 HP/MP 감소 시 자동 발동</span>
                             </div>
 
                             {/* HP 회복 임계치 */}
-                            <div className="bg-[#0c1324]/90 border border-white/10 rounded-lg p-2.5 space-y-2">
+                            <div className="bg-white border border-[#c3cdda] rounded-lg p-2.5 space-y-2">
                               <div className="flex items-center justify-between text-[10px]">
-                                <span className="font-bold text-rose-300 flex items-center gap-1">
+                                <span className="font-bold text-rose-700 flex items-center gap-1">
                                   <span>❤️</span> HP 회복 스킬 사용 기준
                                 </span>
-                                <span className="font-mono font-bold text-rose-400 bg-rose-950/80 px-2 py-0.5 rounded border border-rose-800/60">
+                                <span className="font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-300">
                                   아군 HP {currentHpThreshold}% 이하 시
                                 </span>
                               </div>
@@ -914,7 +914,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                   step="5"
                                   value={currentHpThreshold}
                                   onChange={(e) => updateTacticsThresholds(member.id, parseInt(e.target.value), undefined)}
-                                  className="flex-1 accent-rose-500 h-2 bg-[#070b16] rounded-lg appearance-none cursor-pointer"
+                                  className="flex-1 accent-rose-500 h-2 bg-[#eef1f6] rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex gap-1 flex-wrap">
                                   {[30, 50, 70, 80, 90].map(val => (
@@ -925,7 +925,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                       className={`px-1.5 py-0.5 text-[9px] font-bold rounded border transition-all ${
                                         currentHpThreshold === val
                                           ? 'bg-rose-600 border-rose-400 text-white'
-                                          : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
+                                          : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
                                       }`}
                                     >
                                       {val}%
@@ -933,18 +933,18 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                   ))}
                                 </div>
                               </div>
-                              <p className="text-[8.5px] text-slate-400">
-                                자신 또는 아군 중 1명이라도 체력이 <span className="text-rose-300 font-bold">{currentHpThreshold}%</span> 이하로 떨어지면 HP 회복 스킬을 최우선으로 시전합니다.
+                              <p className="text-[8.5px] text-[#5b6a82]">
+                                자신 또는 아군 중 1명이라도 체력이 <span className="text-rose-700 font-bold">{currentHpThreshold}%</span> 이하로 떨어지면 HP 회복 스킬을 최우선으로 시전합니다.
                               </p>
                             </div>
 
                             {/* MP 회복 임계치 */}
-                            <div className="bg-[#0c1324]/90 border border-white/10 rounded-lg p-2.5 space-y-2">
+                            <div className="bg-white border border-[#c3cdda] rounded-lg p-2.5 space-y-2">
                               <div className="flex items-center justify-between text-[10px]">
-                                <span className="font-bold text-sky-300 flex items-center gap-1">
+                                <span className="font-bold text-sky-700 flex items-center gap-1">
                                   <span>💧</span> MP 회복 스킬 사용 기준
                                 </span>
-                                <span className="font-mono font-bold text-sky-400 bg-sky-950/80 px-2 py-0.5 rounded border border-sky-800/60">
+                                <span className="font-mono font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded border border-sky-300">
                                   아군 MP {currentMpThreshold}% 이하 시
                                 </span>
                               </div>
@@ -956,7 +956,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                   step="5"
                                   value={currentMpThreshold}
                                   onChange={(e) => updateTacticsThresholds(member.id, undefined, parseInt(e.target.value))}
-                                  className="flex-1 accent-sky-500 h-2 bg-[#070b16] rounded-lg appearance-none cursor-pointer"
+                                  className="flex-1 accent-sky-500 h-2 bg-[#eef1f6] rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex gap-1 flex-wrap">
                                   {[20, 30, 50, 70, 80].map(val => (
@@ -967,7 +967,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                       className={`px-1.5 py-0.5 text-[9px] font-bold rounded border transition-all ${
                                         currentMpThreshold === val
                                           ? 'bg-sky-600 border-sky-400 text-white'
-                                          : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
+                                          : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
                                       }`}
                                     >
                                       {val}%
@@ -975,8 +975,8 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                   ))}
                                 </div>
                               </div>
-                              <p className="text-[8.5px] text-slate-400">
-                                자신 또는 아군의 마나가 <span className="text-sky-300 font-bold">{currentMpThreshold}%</span> 이하로 떨어지면 MP 회복 스킬을 시전합니다.
+                              <p className="text-[8.5px] text-[#5b6a82]">
+                                자신 또는 아군의 마나가 <span className="text-sky-700 font-bold">{currentMpThreshold}%</span> 이하로 떨어지면 MP 회복 스킬을 시전합니다.
                               </p>
                             </div>
                           </div>
@@ -984,12 +984,12 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
                         {/* 스킬 위주 세부 설정 서브 패널 */}
                         {currentTactic === "스킬 위주" && (
-                          <div className="mt-3 p-3 bg-indigo-950/40 border border-indigo-700/50 rounded-xl space-y-2.5 animate-in fade-in slide-in-from-top-1">
+                          <div className="mt-3 p-3 bg-indigo-100 border border-indigo-400 rounded-xl space-y-2.5 animate-in fade-in slide-in-from-top-1">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-bold text-indigo-200 flex items-center gap-1">
-                                <Zap size={14} className="text-amber-400 animate-pulse" /> 스킬 활용 상황별 우선순위 설정
+                              <span className="text-[11px] font-bold text-indigo-700 flex items-center gap-1">
+                                <Zap size={14} className="text-amber-700 animate-pulse" /> 스킬 활용 상황별 우선순위 설정
                               </span>
-                              <span className="text-[9px] text-slate-400">전투 시 주력으로 사용할 스킬 성향</span>
+                              <span className="text-[9px] text-[#5b6a82]">전투 시 주력으로 사용할 스킬 성향</span>
                             </div>
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -1003,14 +1003,14 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                     className={`p-2 rounded-lg border text-left transition-all ${
                                       isFocusSelected
                                         ? 'bg-gradient-to-b from-amber-200 to-amber-400 border-amber-100 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,.3)] ring-1 ring-amber-300/50'
-                                        : 'bg-[#0c1324]/90 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
+                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
                                     }`}
                                   >
                                     <div className="flex items-center gap-1 font-bold text-[10px] sm:text-[11px]">
                                       <span>{opt.icon}</span>
                                       <span>{opt.label}</span>
                                     </div>
-                                    <p className="text-[8px] sm:text-[9px] text-slate-300/80 mt-0.5 leading-tight">{opt.desc}</p>
+                                    <p className="text-[8px] sm:text-[9px] text-[#3d4b61] mt-0.5 leading-tight">{opt.desc}</p>
                                   </button>
                                 );
                               })}
@@ -1018,12 +1018,12 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
                             {/* SPECIFIC 지정 스킬 선택 서브 블록 */}
                             {currentFocus === 'SPECIFIC' && (
-                              <div className="pt-2 border-t border-indigo-800/40 space-y-1.5">
-                                <label className="text-[10px] font-bold text-amber-300 block">
+                              <div className="pt-2 border-t border-indigo-300 space-y-1.5">
+                                <label className="text-[10px] font-bold text-amber-700 block">
                                   ⭐ 최우선 발동 지정 스킬 선택 (MP 충족 시 우선 발동)
                                 </label>
                                 {availableSkills.length > 0 ? (
-                                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto custom-scrollbar p-1.5 bg-[#0c1324]/80 rounded-lg border border-white/10">
+                                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto custom-scrollbar p-1.5 bg-white rounded-lg border border-[#c3cdda]">
                                     {availableSkills.map((sk) => {
                                       const isChosen = currentPreferredSkill === sk.name;
                                       return (
@@ -1034,7 +1034,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                           className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all flex items-center gap-1 ${
                                             isChosen
                                               ? 'bg-amber-500 border-amber-300 text-slate-950 shadow-md shadow-amber-950/40'
-                                              : 'bg-[#070b16] border-amber-200/15 text-slate-300 hover:border-amber-400/80 hover:text-white'
+                                              : 'bg-[#eef1f6] border-[#c3cdda] text-[#3d4b61] hover:border-amber-400 hover:text-white'
                                           }`}
                                         >
                                           <span>{sk.name}</span>
@@ -1044,7 +1044,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
                                     })}
                                   </div>
                                 ) : (
-                                  <p className="text-[10px] text-amber-400/80 italic">사용 가능한 액티브 스킬이 없습니다.</p>
+                                  <p className="text-[10px] text-amber-700 italic">사용 가능한 액티브 스킬이 없습니다.</p>
                                 )}
                               </div>
                             )}
@@ -1063,53 +1063,53 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
 
             {/* Right: BG3 무격자 전술 안내 & 역할 버프 정보 */}
             <div className="flex flex-col">
-              <div className="mb-4 sm:mb-6 p-4 rounded-2xl bg-sky-950/30 border border-sky-500/40 space-y-1.5">
-                <div className="text-xs font-black text-sky-300 flex items-center gap-2">
-                  <Zap size={15} className="text-amber-400" /> BG3 무격자 자유 전술 전투 적용 중
+              <div className="mb-4 sm:mb-6 p-4 rounded-2xl bg-sky-100 border border-sky-400 space-y-1.5">
+                <div className="text-xs font-black text-sky-700 flex items-center gap-2">
+                  <Zap size={15} className="text-amber-700" /> BG3 무격자 자유 전술 전투 적용 중
                 </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
+                <p className="text-[11px] text-[#3d4b61] leading-relaxed">
                   모든 전투가 무격자 자유 이동 아레나로 통합되어 기존 3×3 고정 진형 배치는 제거되었습니다. 전장에 진입한 뒤 각 캐릭터의 AGI 기반 이동 거리와 무기·스킬 범위(Cone / Square / Target)를 활용해 자유롭게 포지셔닝하세요!
                 </p>
               </div>
               
               {/* Buff & Targeting Info */}
               <div className="space-y-3 sm:space-y-4">
-                <div className="p-3 sm:p-5 bg-[#0c1324]/60 rounded-xl sm:rounded-2xl border border-white/10">
-                  <h5 className="text-[11px] sm:text-xs font-bold text-slate-300 mb-2 sm:mb-4 flex items-center gap-2">
-                    <Shield size={14} className="text-indigo-400" /> 전투 역할별 특수 효과 (Role Buffs)
+                <div className="p-3 sm:p-5 bg-white rounded-xl sm:rounded-2xl border border-[#c3cdda]">
+                  <h5 className="text-[11px] sm:text-xs font-bold text-[#3d4b61] mb-2 sm:mb-4 flex items-center gap-2">
+                    <Shield size={14} className="text-indigo-700" /> 전투 역할별 특수 효과 (Role Buffs)
                   </h5>
                   <div className="grid grid-cols-1 gap-2 sm:gap-3">
-                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-red-900/10 rounded-xl border border-red-900/20">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-500/20 flex items-center justify-center text-red-400 shrink-0 font-bold text-xs">딜러</div>
+                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-red-100 rounded-xl border border-red-300">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 shrink-0 font-bold text-xs">딜러</div>
                       <div className="text-[10px] sm:text-[11px]">
-                        <p className="text-red-300 font-bold mb-0.5">화력 및 명중 집중</p>
-                        <p className="text-slate-400">보너스: <span className="text-red-400 font-bold">공격력 및 명중률 +8%</span></p>
+                        <p className="text-red-700 font-bold mb-0.5">화력 및 명중 집중</p>
+                        <p className="text-[#5b6a82]">보너스: <span className="text-red-700 font-bold">공격력 및 명중률 +8%</span></p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-blue-900/10 rounded-xl border border-blue-900/20">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 shrink-0 font-bold text-xs">탱커</div>
+                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-blue-100 rounded-xl border border-blue-300">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 shrink-0 font-bold text-xs">탱커</div>
                       <div className="text-[10px] sm:text-[11px]">
-                        <p className="text-blue-300 font-bold mb-0.5">방어 및 최전방 도발</p>
-                        <p className="text-slate-400">보너스: <span className="text-blue-400 font-bold">물리방어력 및 마법방어력 +10%</span></p>
+                        <p className="text-blue-700 font-bold mb-0.5">방어 및 최전방 도발</p>
+                        <p className="text-[#5b6a82]">보너스: <span className="text-blue-700 font-bold">물리방어력 및 마법방어력 +10%</span></p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-emerald-900/10 rounded-xl border border-emerald-900/20">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 font-bold text-xs">서포터</div>
+                    <div className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 bg-emerald-100 rounded-xl border border-emerald-300">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0 font-bold text-xs">서포터</div>
                       <div className="text-[10px] sm:text-[11px]">
-                        <p className="text-emerald-300 font-bold mb-0.5">아군 보조 및 마력 순환</p>
-                        <p className="text-slate-400">보너스: <span className="text-emerald-400 font-bold">턴당 MP 회복 1%</span></p>
+                        <p className="text-emerald-700 font-bold mb-0.5">아군 보조 및 마력 순환</p>
+                        <p className="text-[#5b6a82]">보너스: <span className="text-emerald-700 font-bold">턴당 MP 회복 1%</span></p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 sm:p-4 bg-indigo-900/10 rounded-xl border border-indigo-900/20 flex gap-2.5 sm:gap-3">
-                   <div className="p-1.5 sm:p-2 bg-indigo-500/20 rounded-lg shrink-0 h-fit">
-                     <Sword size={16} className="text-indigo-400" />
+                <div className="p-3 sm:p-4 bg-indigo-100 rounded-xl border border-indigo-300 flex gap-2.5 sm:gap-3">
+                   <div className="p-1.5 sm:p-2 bg-indigo-100 rounded-lg shrink-0 h-fit">
+                     <Sword size={16} className="text-indigo-700" />
                    </div>
-                   <div className="text-[9px] sm:text-[10px] text-slate-400 leading-relaxed">
-                     <strong className="text-indigo-300 block mb-0.5 underline">타겟팅 시스템 안내</strong>
-                     적들은 <span className="text-slate-200">탱커를 먼저</span> 노리고 서포터는 덜 노립니다. 아군의 자동 행동은 위의 움직임·노릴 적 설정을 따르며, 직접 조작할 때는 적용되지 않습니다.
+                   <div className="text-[9px] sm:text-[10px] text-[#5b6a82] leading-relaxed">
+                     <strong className="text-indigo-700 block mb-0.5 underline">타겟팅 시스템 안내</strong>
+                     적들은 <span className="text-[#2b3648]">탱커를 먼저</span> 노리고 서포터는 덜 노립니다. 아군의 자동 행동은 위의 움직임·노릴 적 설정을 따르며, 직접 조작할 때는 적용되지 않습니다.
                    </div>
                 </div>
               </div>
@@ -1118,7 +1118,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
         </div>
         
         {/* Footer */}
-        <div className="p-3 sm:p-5 bg-[#0c1324] border-t border-white/10 flex justify-end gap-3 shrink-0">
+        <div className="p-3 sm:p-5 bg-white border-t border-[#c3cdda] flex justify-end gap-3 shrink-0">
           <button 
             onClick={() => {
               onUpdateCharacter(localCharacter);

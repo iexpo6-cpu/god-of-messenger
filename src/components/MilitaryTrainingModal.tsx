@@ -16,18 +16,18 @@ interface Props {
 type TrainingIntensity = 'Low' | 'Medium' | 'High';
 
 const INTENSITY_CONFIG = {
-    Low: { label: '저강도 훈련', costMult: 1000, statGain: 1, success: 100, icon: Smile, color: 'text-emerald-400', badgeColor: 'bg-emerald-950/40 text-emerald-300 border-emerald-800/60' },
-    Medium: { label: '중강도 훈련', costMult: 3000, statGain: 2, success: 50, icon: Activity, color: 'text-sky-400', badgeColor: 'bg-sky-950/40 text-sky-300 border-sky-800/60' },
-    High: { label: '고강도 훈련', costMult: 10000, statGain: 5, success: 25, icon: Flame, color: 'text-rose-400', badgeColor: 'bg-rose-950/40 text-rose-300 border-rose-800/60' }
+    Low: { label: '저강도 훈련', costMult: 1000, statGain: 1, success: 100, icon: Smile, color: 'text-emerald-700', badgeColor: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
+    Medium: { label: '중강도 훈련', costMult: 3000, statGain: 2, success: 50, icon: Activity, color: 'text-sky-700', badgeColor: 'bg-sky-100 text-sky-700 border-sky-300' },
+    High: { label: '고강도 훈련', costMult: 10000, statGain: 5, success: 25, icon: Flame, color: 'text-rose-700', badgeColor: 'bg-rose-100 text-rose-700 border-rose-300' }
 };
 
 const STAT_OPTIONS = [
-    { k: 'str' as keyof Stats, l: '힘', i: Sword, c: 'text-rose-400' },
-    { k: 'int' as keyof Stats, l: '지력', i: Zap, c: 'text-purple-400' },
-    { k: 'def' as keyof Stats, l: '방어', i: Shield, c: 'text-emerald-400' },
-    { k: 'agi' as keyof Stats, l: '민첩', i: Activity, c: 'text-amber-400' },
-    { k: 'wis' as keyof Stats, l: '지혜', i: Brain, c: 'text-sky-400' },
-    { k: 'ctrl' as keyof Stats, l: '제어', i: Target, c: 'text-cyan-400' }
+    { k: 'str' as keyof Stats, l: '힘', i: Sword, c: 'text-rose-700' },
+    { k: 'int' as keyof Stats, l: '지력', i: Zap, c: 'text-purple-700' },
+    { k: 'def' as keyof Stats, l: '방어', i: Shield, c: 'text-emerald-700' },
+    { k: 'agi' as keyof Stats, l: '민첩', i: Activity, c: 'text-amber-700' },
+    { k: 'wis' as keyof Stats, l: '지혜', i: Brain, c: 'text-sky-700' },
+    { k: 'ctrl' as keyof Stats, l: '제어', i: Target, c: 'text-cyan-700' }
 ];
 
 const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, effectiveCommander }) => {
@@ -153,19 +153,19 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if(resultData.type !== 'warning') onClose(); }} />}
 
-            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-lg max-h-[92vh] rounded-2xl md:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-lg max-h-[92vh] rounded-2xl md:rounded-3xl  flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="px-5 py-4 border-b border-white/10 bg-[#070b16]/70 flex justify-between items-center shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4    flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-sky-950/60 border border-sky-800/60 flex items-center justify-center text-sky-400">
+                        <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-sky-700">
                             <Dumbbell size={20} />
                         </div>
                         <div>
-                            <h2 className="text-base md:text-lg font-bold text-white tracking-wide">부대 합동 훈련</h2>
-                            <p className="text-xs text-slate-400">총괄 지휘: {effectiveCommander.name} ({effectiveCommander.rank})</p>
+                            <h2 className="text-base md:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-wide">부대 합동 훈련</h2>
+                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">총괄 지휘: {effectiveCommander.name} ({effectiveCommander.rank})</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors">
+                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
                         <X size={20}/>
                     </button>
                 </div>
@@ -173,12 +173,12 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 {/* 본문 */}
                 <div className="p-4 md:p-6 flex-1 overflow-y-auto space-y-5">
                     {isTrainedThisMonth ? (
-                        <div className="bg-[#070b16] border border-white/10 p-6 rounded-2xl flex flex-col items-center text-center space-y-3">
-                            <div className="w-14 h-14 rounded-full bg-sky-950/50 border border-sky-800/60 flex items-center justify-center text-sky-400">
+                        <div className="bg-[#eef1f6] border border-[#c3cdda] p-6 rounded-2xl flex flex-col items-center text-center space-y-3">
+                            <div className="w-14 h-14 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sky-700">
                                 <CheckCircle size={30} />
                             </div>
-                            <h3 className="font-bold text-white text-base">이번 달 훈련 완료</h3>
-                            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+                            <h3 className="font-bold text-[#2b3648] text-base">이번 달 훈련 완료</h3>
+                            <p className="text-xs text-[#5b6a82] leading-relaxed max-w-sm">
                                 부대원들이 휴식을 취하며 지휘관의 지침을 숙지하고 있습니다. 다음 달에 다시 훈련을 실시할 수 있습니다.
                             </p>
                         </div>
@@ -186,7 +186,7 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         <>
                             {/* 훈련 강도 */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-300">훈련 강도 선택</label>
+                                <label className="text-xs font-bold text-[#3d4b61]">훈련 강도 선택</label>
                                 <div className="grid grid-cols-1 gap-2">
                                     {(Object.entries(INTENSITY_CONFIG) as [TrainingIntensity, any][]).map(([key, cfg]) => {
                                         const Icon = cfg.icon;
@@ -197,20 +197,20 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 key={key}
                                                 type="button"
                                                 onClick={() => setIntensity(key)}
-                                                className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-sky-950/40 border-sky-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
+                                                className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-sky-100 border-sky-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className={`p-2 rounded-lg bg-[#0c1324] border border-white/10 ${isSelected ? cfg.color : 'text-slate-500'}`}>
+                                                    <div className={`p-2 rounded-lg bg-white border border-[#c3cdda] ${isSelected ? cfg.color : 'text-[#6b7a90]'}`}>
                                                         <Icon size={18}/>
                                                     </div>
                                                     <div>
-                                                        <div className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-slate-300'}`}>{cfg.label}</div>
-                                                        <div className="text-xs text-slate-400 mt-0.5">기본 성공률 {cfg.success}% · 능력치 +{cfg.statGain}</div>
+                                                        <div className={`text-sm font-bold ${isSelected ? 'text-[#2b3648]' : 'text-[#3d4b61]'}`}>{cfg.label}</div>
+                                                        <div className="text-xs text-[#5b6a82] mt-0.5">기본 성공률 {cfg.success}% · 능력치 +{cfg.statGain}</div>
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="text-xs font-bold text-amber-400 font-mono">{cost.toLocaleString()} 골드</div>
-                                                    <div className="text-[11px] text-slate-400">인당 {cfg.costMult.toLocaleString()} 골드</div>
+                                                    <div className="text-xs font-bold text-amber-700 font-mono">{cost.toLocaleString()} 골드</div>
+                                                    <div className="text-[11px] text-[#5b6a82]">인당 {cfg.costMult.toLocaleString()} 골드</div>
                                                 </div>
                                             </button>
                                         );
@@ -220,7 +220,7 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                             {/* 집중 훈련 항목 */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-300">강화 능력치 선택</label>
+                                <label className="text-xs font-bold text-[#3d4b61]">강화 능력치 선택</label>
                                 <div className="grid grid-cols-3 gap-2">
                                     {STAT_OPTIONS.map(s => {
                                         const Icon = s.i;
@@ -230,10 +230,10 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 key={s.k}
                                                 type="button"
                                                 onClick={() => setTargetStat(s.k)}
-                                                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${isSelected ? 'bg-sky-950/50 border-sky-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
+                                                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${isSelected ? 'bg-sky-100 border-sky-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                             >
-                                                <Icon size={18} className={isSelected ? s.c : 'text-slate-500'} />
-                                                <span className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-slate-400'}`}>{s.l}</span>
+                                                <Icon size={18} className={isSelected ? s.c : 'text-[#6b7a90]'} />
+                                                <span className={`text-xs font-bold ${isSelected ? 'text-[#2b3648]' : 'text-[#5b6a82]'}`}>{s.l}</span>
                                             </button>
                                         );
                                     })}
@@ -241,17 +241,17 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             </div>
 
                             {/* 참여 부대원 */}
-                            <div className="bg-[#070b16]/80 p-4 rounded-xl border border-white/10 space-y-2">
-                                <div className="flex justify-between items-center text-xs font-bold text-slate-300">
-                                    <span className="flex items-center gap-1.5"><Users size={14} className="text-sky-400"/> 참여 부대원</span>
-                                    <span className="text-slate-400 font-mono">{totalTrainees}명</span>
+                            <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] space-y-2">
+                                <div className="flex justify-between items-center text-xs font-bold text-[#3d4b61]">
+                                    <span className="flex items-center gap-1.5"><Users size={14} className="text-sky-700"/> 참여 부대원</span>
+                                    <span className="text-[#5b6a82] font-mono">{totalTrainees}명</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
-                                    <span className="text-xs bg-sky-950/60 text-sky-300 px-2.5 py-1 rounded-lg border border-sky-800/60 font-bold">
+                                    <span className="text-xs bg-sky-100 text-sky-700 px-2.5 py-1 rounded-lg border border-sky-300 font-bold">
                                         {effectiveCommander.name} (지휘관)
                                     </span>
                                     {allMilitaryComps.filter(c => c.id !== effectiveCommander.id).map(c => (
-                                        <span key={c.id} className="text-xs bg-[#0c1324] text-slate-300 px-2.5 py-1 rounded-lg border border-white/10">
+                                        <span key={c.id} className="text-xs bg-white text-[#3d4b61] px-2.5 py-1 rounded-lg border border-[#c3cdda]">
                                             {c.name}
                                         </span>
                                     ))}
@@ -259,7 +259,7 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             </div>
 
                             {intensity === 'High' && (
-                                <div className="p-3 bg-rose-950/25 border border-rose-800/50 rounded-xl text-xs text-rose-300 leading-relaxed">
+                                <div className="p-3 bg-rose-100 border border-rose-300 rounded-xl text-xs text-rose-700 leading-relaxed">
                                     주의: 고강도 훈련은 부대원들에게 극심한 피로를 주어 호감도가 다소 하락할 수 있습니다.
                                 </div>
                             )}
@@ -268,12 +268,12 @@ const MilitaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 </div>
 
                 {/* 푸터 */}
-                <div className="p-4 bg-[#070b16] border-t border-white/10">
+                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda]">
                     <button 
                         type="button"
                         onClick={handleStartTraining}
                         disabled={isTrainedThisMonth || isProcessing}
-                        className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99] ${isTrainedThisMonth ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15' : 'bg-sky-600 hover:bg-sky-500 text-white'}`}
+                        className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99] ${isTrainedThisMonth ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]' : 'bg-sky-600 hover:bg-sky-500 text-white'}`}
                     >
                         {isProcessing ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18}/>}
                         {isTrainedThisMonth ? '훈련 완료 상태' : '훈련 개시'}

@@ -842,33 +842,33 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
-                className="bg-[#0c1324] border border-amber-900/40 rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100"
+                className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col  overflow-hidden text-slate-100"
             >
                 {/* Header Bar */}
-                <div className="px-5 py-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 border-b border-white/10 flex flex-wrap justify-between items-center gap-3">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4       flex flex-wrap justify-between items-center gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-inner">
+                        <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700 shadow-inner">
                             <Home size={22} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-lg font-bold text-slate-100">통합 주거 & 주택 단지</h2>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800 font-mono font-bold">
+                                <h2 className="text-lg font-bold text-white [text-shadow:0_1px_0_#173a66]">통합 주거 & 주택 단지</h2>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300 font-mono font-bold">
                                     건설 주택 {houses.length} / {maxCount}채
                                 </span>
                             </div>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5b6a82] mt-0.5">
                                 <span>
-                                    거주 인원: <span className="text-amber-300 font-bold">{allCompanions.length}</span> / {totalCapacity}명
+                                    거주 인원: <span className="text-white [text-shadow:0_1px_0_#173a66] font-bold">{allCompanions.length}</span> / {totalCapacity}명
                                 </span>
-                                <span className="text-emerald-400 font-medium flex items-center gap-1">
+                                <span className="text-white [text-shadow:0_1px_0_#173a66] font-medium flex items-center gap-1">
                                     <Utensils size={12} />
-                                    일일 식량 소모: <span className="font-bold text-amber-300">{foodStats.dailyFoodNeed}</span>개/일
-                                    {foodStats.exemptResidents > 0 && <span className="text-[10px] text-emerald-300 font-normal">({foodStats.exemptResidents}명 전담요리 면제)</span>}
-                                    {foodStats.hasFacilityChef && <span className="text-[10px] text-amber-400 font-normal">(주방 요리사 50% 절감 중)</span>}
+                                    일일 식량 소모: <span className="font-bold text-white [text-shadow:0_1px_0_#173a66]">{foodStats.dailyFoodNeed}</span>개/일
+                                    {foodStats.exemptResidents > 0 && <span className="text-[10px] text-white [text-shadow:0_1px_0_#173a66] font-normal">({foodStats.exemptResidents}명 전담요리 면제)</span>}
+                                    {foodStats.hasFacilityChef && <span className="text-[10px] text-white [text-shadow:0_1px_0_#173a66] font-normal">(주방 요리사 50% 절감 중)</span>}
                                 </span>
                                 {unassignedResidents.length > 0 && (
-                                    <span className="text-rose-400 font-medium flex items-center gap-0.5">
+                                    <span className="text-white [text-shadow:0_1px_0_#173a66] font-medium flex items-center gap-0.5">
                                         <AlertTriangle size={12} /> (미배치/노숙 {unassignedResidents.length}명)
                                     </span>
                                 )}
@@ -880,33 +880,33 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setIsBuildModalOpen(true)}
-                            className="px-3.5 py-1.5 bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-600 hover:to-amber-800 text-amber-100 border border-amber-500/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                            className="px-3.5 py-1.5 bg-gradient-to-r from-amber-700 to-amber-50 hover:from-amber-600 hover:to-amber-800 text-amber-700 border border-amber-400 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
                             title="새 주택을 건축하여 수용 정원을 확장합니다."
                         >
-                            <Plus size={15} className="text-amber-300" /> 주택 신축
+                            <Plus size={15} className="text-amber-700" /> 주택 신축
                         </button>
                         <button
                             onClick={handleAutoDistribute}
-                            className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
+                            className="px-3 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
                             title="모든 동료를 보유 주택 정원에 맞게 자동으로 균등 배치합니다."
                         >
-                            <RefreshCw size={14} className="text-cyan-400" /> 자동 이사
+                            <RefreshCw size={14} className="text-cyan-700" /> 자동 이사
                         </button>
                         <button
                             onClick={() => { setPartySelection([]); setIsPartyModalOpen(true); }}
-                            className="px-3 py-1.5 bg-pink-950/50 hover:bg-pink-900/60 text-pink-200 border border-pink-800/60 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
+                            className="px-3 py-1.5 bg-pink-100 hover:bg-pink-100 text-pink-700 border border-pink-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
                         >
-                            <Sparkles size={14} className="text-pink-400 fill-pink-400" /> 파티 주최
+                            <Sparkles size={14} className="text-pink-700 fill-pink-400" /> 파티 주최
                         </button>
                         <button
                             onClick={() => setIsMyHomeOpen(true)}
-                            className="px-3 py-1.5 bg-rose-900/40 hover:bg-rose-800/60 text-rose-200 border border-rose-700/60 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
+                            className="px-3 py-1.5 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-400 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
                         >
-                            <Home size={14} className="text-rose-400" /> 나의 집 (가족 공간)
+                            <Home size={14} className="text-rose-700" /> 나의 집 (가족 공간)
                         </button>
                         <button
                             onClick={onClose}
-                            className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors ml-1"
+                            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                         >
                             <X size={20} />
                         </button>
@@ -914,25 +914,25 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                 </div>
 
                 {/* Sub-Banner: Housekeeper & Housing Limit Status */}
-                <div className="px-5 py-2.5 bg-[#070b16]/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 text-slate-300">
-                        <Award size={15} className="text-amber-400 shrink-0" />
+                <div className="px-5 py-2.5 bg-[#eef1f6] border-b border-[#c3cdda] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 text-[#3d4b61]">
+                        <Award size={15} className="text-amber-700 shrink-0" />
                         <span>
-                            건설 가능 주택 한도: <strong className="text-amber-300">{maxCount}채</strong> 
-                            <span className="text-slate-500 mx-1.5">|</span>
+                            건설 가능 주택 한도: <strong className="text-amber-700">{maxCount}채</strong> 
+                            <span className="text-[#6b7a90] mx-1.5">|</span>
                             숙소 기본 한도: {housingLv * 5 * housingCount}채 (레벨 {housingLv} * 5 * {housingCount}개)
                         </span>
                     </div>
 
                     <div className="flex items-center gap-2">
                         {housekeeperName ? (
-                            <span className="bg-amber-950/90 text-amber-300 border border-amber-700/60 px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1">
-                                <Crown size={13} className="text-amber-400" />
+                            <span className="bg-amber-100 text-amber-700 border border-amber-400 px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1">
+                                <Crown size={13} className="text-amber-700" />
                                 대표 하우스키퍼: <strong>{housekeeperName}</strong> ({housekeeperRank}) → 추가 건설 +{housekeeperCoef}채
                             </span>
                         ) : (
-                            <span className="bg-[#0c1324] text-slate-400 border border-white/10 px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1">
-                                <Info size={13} className="text-slate-500" />
+                            <span className="bg-white text-[#5b6a82] border border-[#c3cdda] px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1">
+                                <Info size={13} className="text-[#6b7a90]" />
                                 하우스키퍼 미배치 (동료에게 하우스키퍼 직업을 권유하면 건설 한도 및 주택 수용량이 증대됩니다)
                             </span>
                         )}
@@ -940,14 +940,14 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                 </div>
 
                 {/* Main Tab Navigation */}
-                <div className="px-5 py-3 bg-[#070b16]/60 border-b border-white/10 flex flex-wrap justify-between items-center gap-3">
-                    <div className="flex bg-[#0c1324] p-1 rounded-xl border border-white/10">
+                <div className="px-5 py-3 bg-[#eef1f6] border-b border-[#c3cdda] flex flex-wrap justify-between items-center gap-3">
+                    <div className="flex bg-white p-1 rounded-xl border border-[#c3cdda]">
                         <button
                             onClick={() => setActiveTab('houses')}
                             className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 activeTab === 'houses' 
-                                ? 'bg-amber-950 text-amber-200 border border-amber-700/60 shadow-sm' 
-                                : 'text-slate-400 hover:text-slate-200'
+                                ? 'bg-amber-100 text-amber-700 border border-amber-400 shadow-sm' 
+                                : 'text-[#5b6a82] hover:text-[#2b3648]'
                             }`}
                         >
                             <Building size={14} /> 🏘️ 주택 건물 관리 ({houses.length})
@@ -956,8 +956,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                             onClick={() => setActiveTab('residents')}
                             className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 activeTab === 'residents' 
-                                ? 'bg-amber-950 text-amber-200 border border-amber-700/60 shadow-sm' 
-                                : 'text-slate-400 hover:text-slate-200'
+                                ? 'bg-amber-100 text-amber-700 border border-amber-400 shadow-sm' 
+                                : 'text-[#5b6a82] hover:text-[#2b3648]'
                             }`}
                         >
                             <Users size={14} /> 👥 전체 거주자 명단 ({allCompanions.length})
@@ -966,27 +966,27 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                             onClick={() => setActiveTab('housekeepers')}
                             className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 activeTab === 'housekeepers' 
-                                ? 'bg-amber-950 text-amber-200 border border-amber-700/60 shadow-sm' 
-                                : 'text-slate-400 hover:text-slate-200'
+                                ? 'bg-amber-100 text-amber-700 border border-amber-400 shadow-sm' 
+                                : 'text-[#5b6a82] hover:text-[#2b3648]'
                             }`}
                         >
-                            <Wrench size={14} className="text-amber-400" /> 🧹 하우스키퍼 & 요리사 관리 ({housekeeperCompanions.length + chefCompanions.length})
+                            <Wrench size={14} className="text-amber-700" /> 🧹 하우스키퍼 & 요리사 관리 ({housekeeperCompanions.length + chefCompanions.length})
                         </button>
                     </div>
 
                     {activeTab === 'residents' && (
                         <div className="flex items-center gap-2">
-                            <div className="flex bg-[#0c1324] p-1 rounded-xl border border-white/10">
+                            <div className="flex bg-white p-1 rounded-xl border border-[#c3cdda]">
                                 <button
                                     onClick={() => setViewMode('grid')}
-                                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-amber-900/50 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}
+                                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-amber-100 text-amber-700' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                                     title="그리드 뷰"
                                 >
                                     <LayoutGrid size={15} />
                                 </button>
                                 <button
                                     onClick={() => setViewMode('list')}
-                                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-amber-900/50 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}
+                                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-amber-100 text-amber-700' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                                     title="목록 보기"
                                 >
                                     <List size={15} />
@@ -1019,11 +1019,11 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     return (
                                         <div 
                                             key={house.id}
-                                            className="bg-[#070b16]/80 border border-white/10 hover:border-amber-700/50 rounded-xl p-3 flex flex-col justify-between transition-all shadow-sm group relative overflow-hidden text-xs"
+                                            className="bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-400 rounded-xl p-3 flex flex-col justify-between transition-all shadow-sm group relative overflow-hidden text-xs"
                                         >
                                             {/* Luxury house glow effect */}
                                             {house.type === HouseType.LUXURY && (
-                                                <div className="absolute -top-12 -right-12 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+                                                <div className="absolute -top-12 -right-12 w-24 h-24 bg-amber-100 rounded-full blur-2xl pointer-events-none" />
                                             )}
 
                                             <div>
@@ -1037,7 +1037,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                     value={editingHouseName}
                                                                     onChange={e => setEditingHouseName(e.target.value)}
                                                                     placeholder="집 이름 입력"
-                                                                    className="bg-[#0c1324] border border-amber-500 text-xs rounded px-1.5 py-0.5 text-amber-200 focus:outline-none w-full"
+                                                                    className="bg-white border border-amber-500 text-xs rounded px-1.5 py-0.5 text-amber-700 focus:outline-none w-full"
                                                                     autoFocus
                                                                 />
                                                                 <button 
@@ -1049,12 +1049,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                             </div>
                                                         ) : (
                                                             <div className="flex items-center gap-1 group/title">
-                                                                <h3 className="font-bold text-xs sm:text-sm text-slate-100 truncate">
+                                                                <h3 className="font-bold text-xs sm:text-sm text-[#2b3648] truncate">
                                                                     {houseName}
                                                                 </h3>
                                                                 <button 
                                                                     onClick={() => { setEditingHouseId(house.id); setEditingHouseName(houseName); }}
-                                                                    className="text-slate-500 hover:text-amber-400 opacity-0 group-hover/title:opacity-100 transition-opacity"
+                                                                    className="text-[#6b7a90] hover:text-amber-700 opacity-0 group-hover/title:opacity-100 transition-opacity"
                                                                     title="집 이름 수정"
                                                                 >
                                                                     <Edit2 size={11} />
@@ -1063,21 +1063,21 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         )}
                                                         <div className="flex flex-wrap items-center gap-1 mt-0.5">
                                                             {house.underConstruction ? (
-                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-500/70 font-bold flex items-center gap-1 animate-pulse">
-                                                                    <Hammer size={10} className="text-amber-400" /> 공사 중 (Lv.{house.targetLevel || (house.level + 1)} 목표)
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-400 font-bold flex items-center gap-1 animate-pulse">
+                                                                    <Hammer size={10} className="text-amber-700" /> 공사 중 (Lv.{house.targetLevel || (house.level + 1)} 목표)
                                                                 </span>
                                                             ) : (
-                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0c1324] text-amber-400 border border-white/10 font-medium">
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-amber-700 border border-[#c3cdda] font-medium">
                                                                     {typeCfg.name} (Lv.{house.level})
                                                                 </span>
                                                             )}
                                                             {house.type === HouseType.LUXURY && (
-                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/60 font-bold flex items-center gap-0.5">
-                                                                    <Sparkles size={9} className="text-amber-400" /> 호감MAX
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-400 font-bold flex items-center gap-0.5">
+                                                                    <Sparkles size={9} className="text-amber-700" /> 호감MAX
                                                                 </span>
                                                             )}
                                                             {(house.id === 'my_home_default' || house.type === HouseType.MY_HOME) && (
-                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 font-bold">
                                                                     가족 전용
                                                                 </span>
                                                             )}
@@ -1085,10 +1085,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     </div>
 
                                                     <div className="text-right shrink-0">
-                                                        <div className={`text-xs font-bold ${isFull ? 'text-rose-400' : 'text-amber-300'}`}>
+                                                        <div className={`text-xs font-bold ${isFull ? 'text-rose-700' : 'text-amber-700'}`}>
                                                             {residents.length} / {effectiveCapacity}명
                                                         </div>
-                                                        {hkCapacityBonus > 0 && <span className="text-[10px] text-emerald-400 block font-medium">(+{hkCapacityBonus})</span>}
+                                                        {hkCapacityBonus > 0 && <span className="text-[10px] text-emerald-700 block font-medium">(+{hkCapacityBonus})</span>}
                                                     </div>
                                                 </div>
 
@@ -1097,12 +1097,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, house.constructionCompletionDate, house.constructionCompletionTime);
                                                     const progress = getConstructionProgress(house.totalConstructionMinutes, rem.remainingMinutes);
                                                     return (
-                                                        <div className="bg-amber-950/30 border border-amber-600/40 rounded-lg p-2 mb-1.5">
-                                                            <div className="flex justify-between items-center text-[10px] text-amber-300 font-bold mb-1">
+                                                        <div className="bg-amber-100 border border-amber-400 rounded-lg p-2 mb-1.5">
+                                                            <div className="flex justify-between items-center text-[10px] text-amber-700 font-bold mb-1">
                                                                 <span>공사 진행률 ({progress}%)</span>
                                                                 <span>남은 시간: {rem.text}</span>
                                                             </div>
-                                                            <div className="w-full bg-[#070b16] rounded-full h-1.5 overflow-hidden">
+                                                            <div className="w-full bg-[#eef1f6] rounded-full h-1.5 overflow-hidden">
                                                                 <div className="bg-gradient-to-r from-amber-500 to-yellow-400 h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
                                                             </div>
                                                         </div>
@@ -1110,7 +1110,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 })()}
 
                                                 {/* Capacity progress bar */}
-                                                <div className="w-full h-1 bg-[#0c1324] rounded-full overflow-hidden mb-1.5 border border-white/10">
+                                                <div className="w-full h-1 bg-white rounded-full overflow-hidden mb-1.5 border border-[#c3cdda]">
                                                     <div 
                                                         className={`h-full transition-all duration-300 ${isFull ? 'bg-rose-500' : 'bg-gradient-to-r from-amber-600 to-amber-400'}`} 
                                                         style={{ width: `${Math.min(100, (residents.length / effectiveCapacity) * 100)}%` }}
@@ -1119,32 +1119,32 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                                                 {/* Cleanliness & Housekeeper Compact Row */}
                                                 <div className="grid grid-cols-2 gap-1.5 mb-1.5 text-[10px]">
-                                                    <div className="bg-[#0c1324]/60 border border-white/10 rounded-lg px-2 py-1 flex items-center justify-between">
-                                                        <span className="text-slate-400 flex items-center gap-1 truncate">
-                                                            <Wrench size={10} className={cleanliness < 40 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'} />
+                                                    <div className="bg-white border border-[#c3cdda] rounded-lg px-2 py-1 flex items-center justify-between">
+                                                        <span className="text-[#5b6a82] flex items-center gap-1 truncate">
+                                                            <Wrench size={10} className={cleanliness < 40 ? 'text-rose-700 animate-pulse' : 'text-emerald-700'} />
                                                             청결
                                                         </span>
                                                         <span className={`font-mono font-bold ${
-                                                            cleanliness >= 80 ? 'text-emerald-400' :
-                                                            cleanliness >= 40 ? 'text-amber-300' : 'text-rose-400'
+                                                            cleanliness >= 80 ? 'text-emerald-700' :
+                                                            cleanliness >= 40 ? 'text-amber-700' : 'text-rose-700'
                                                         }`}>
                                                             {cleanliness}%
                                                         </span>
                                                     </div>
-                                                    <div className="bg-[#0c1324]/60 border border-white/10 rounded-lg px-1.5 py-0.5 flex items-center gap-1">
-                                                        <Crown size={10} className="text-amber-400 shrink-0" />
+                                                    <div className="bg-white border border-[#c3cdda] rounded-lg px-1.5 py-0.5 flex items-center gap-1">
+                                                        <Crown size={10} className="text-amber-700 shrink-0" />
                                                         <select
                                                             value={house.assignedHousekeeperId || ''}
                                                             onChange={e => handleAssignHousekeeper(house.id, e.target.value || null)}
                                                             disabled={house.underConstruction && (!house.level || house.level === 0)}
-                                                            className="w-full bg-transparent text-[10px] text-slate-300 focus:outline-none truncate cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                                            className="w-full bg-transparent text-[10px] text-[#3d4b61] focus:outline-none truncate cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                             title="전담 하우스키퍼 지정"
                                                         >
-                                                            <option value="" className="bg-[#0c1324] text-slate-400">{house.underConstruction && (!house.level || house.level === 0) ? '공사 중 (배치 불가)' : '키퍼 없음'}</option>
+                                                            <option value="" className="bg-white text-[#5b6a82]">{house.underConstruction && (!house.level || house.level === 0) ? '공사 중 (배치 불가)' : '키퍼 없음'}</option>
                                                             {housekeeperCompanions.map(hk => {
                                                                 const assignedOtherHouse = houses.find(h => h.id !== house.id && h.assignedHousekeeperId === hk.id);
                                                                 return (
-                                                                    <option key={hk.id} value={hk.id} className="bg-[#0c1324] text-slate-200">
+                                                                    <option key={hk.id} value={hk.id} className="bg-white text-[#2b3648]">
                                                                         {hk.name} {assignedOtherHouse ? `(${getHouseDisplayName(assignedOtherHouse)} 담당 중)` : ''}
                                                                     </option>
                                                                 );
@@ -1154,17 +1154,17 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 </div>
 
                                                 {/* Chef Assignment & Food Status Compact Row */}
-                                                <div className="bg-[#0c1324]/60 border border-white/10 rounded-lg px-2 py-1 mb-1.5 flex items-center justify-between gap-1.5 text-[10px]">
+                                                <div className="bg-white border border-[#c3cdda] rounded-lg px-2 py-1 mb-1.5 flex items-center justify-between gap-1.5 text-[10px]">
                                                     <div className="flex items-center gap-1 min-w-0 flex-1">
-                                                        <Utensils size={10} className={house.assignedChefId ? 'text-emerald-400 shrink-0' : 'text-slate-500 shrink-0'} />
+                                                        <Utensils size={10} className={house.assignedChefId ? 'text-emerald-700 shrink-0' : 'text-[#6b7a90] shrink-0'} />
                                                         <select
                                                             value={house.assignedChefId || ''}
                                                             onChange={e => handleAssignChef(house.id, e.target.value || null)}
                                                             disabled={house.underConstruction && (!house.level || house.level === 0)}
-                                                            className="w-full bg-transparent text-[10px] text-slate-300 focus:outline-none truncate cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                                            className="w-full bg-transparent text-[10px] text-[#3d4b61] focus:outline-none truncate cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                             title="전담 요리사 지정 (배치 시 해당 주택 거주자 식량 소모 0)"
                                                         >
-                                                            <option value="" className="bg-[#0c1324] text-slate-400">{house.underConstruction && (!house.level || house.level === 0) ? '공사 중 (배치 불가)' : '요리사 없음 (식량 소모)'}</option>
+                                                            <option value="" className="bg-white text-[#5b6a82]">{house.underConstruction && (!house.level || house.level === 0) ? '공사 중 (배치 불가)' : '요리사 없음 (식량 소모)'}</option>
                                                             {chefCompanions.map(chef => {
                                                                 const chefRankInfo = getCompanionChefRank(chef);
                                                                 const allowedCheck = canChefManageHouse(chef, house.type);
@@ -1174,7 +1174,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                         key={chef.id} 
                                                                         value={chef.id} 
                                                                         disabled={!allowedCheck.allowed}
-                                                                        className={`bg-[#0c1324] ${!allowedCheck.allowed ? 'text-slate-600' : 'text-slate-200'}`}
+                                                                        className={`bg-white ${!allowedCheck.allowed ? 'text-[#8d99ab]' : 'text-[#2b3648]'}`}
                                                                     >
                                                                         {chef.name} ({chefRankInfo.label} Lv.{chefRankInfo.level})
                                                                         {!allowedCheck.allowed ? ` [배치불가: ${chefRankInfo.label}]` : assignedOtherHouse ? ` (${getHouseDisplayName(assignedOtherHouse)} 담당 중)` : ''}
@@ -1185,11 +1185,11 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     </div>
                                                     <div className="shrink-0">
                                                         {house.assignedChefId && allCompanions.some(c => c.id === house.assignedChefId && canChefManageHouse(c, house.type).allowed) ? (
-                                                            <span className="text-emerald-400 font-bold text-[9px] bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded">
+                                                            <span className="text-emerald-700 font-bold text-[9px] bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">
                                                                 식량 면제
                                                             </span>
                                                         ) : (
-                                                            <span className="text-amber-400 text-[9px] bg-amber-950/60 border border-amber-900/60 px-1.5 py-0.5 rounded font-mono">
+                                                            <span className="text-amber-700 text-[9px] bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-mono">
                                                                 소모 {residents.length}개/일
                                                             </span>
                                                         )}
@@ -1198,37 +1198,37 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                                                 {/* Special Effect Banner */}
                                                 {typeCfg.specialEffect && (
-                                                    <div className="px-2 py-0.5 mb-1.5 bg-amber-950/30 border border-amber-800/40 rounded-lg text-[10px] text-amber-300/90 truncate" title={typeCfg.specialEffect}>
+                                                    <div className="px-2 py-0.5 mb-1.5 bg-amber-100 border border-amber-300 rounded-lg text-[10px] text-amber-700 truncate" title={typeCfg.specialEffect}>
                                                         ✨ {typeCfg.specialEffect}
                                                     </div>
                                                 )}
 
                                                 {/* Resident Avatars / Chips */}
                                                 <div className="space-y-1 mb-2">
-                                                    <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
+                                                    <div className="flex items-center justify-between text-[10px] text-[#5b6a82] px-0.5">
                                                         <span>거주 동료 ({residents.length})</span>
                                                     </div>
-                                                    <div className="max-h-20 overflow-y-auto custom-scrollbar flex flex-wrap gap-1 p-1 bg-[#0c1324]/40 rounded-lg border border-white/10 min-h-[28px] items-center">
+                                                    <div className="max-h-20 overflow-y-auto custom-scrollbar flex flex-wrap gap-1 p-1 bg-white rounded-lg border border-[#c3cdda] min-h-[28px] items-center">
                                                         {residents.length === 0 ? (
-                                                            <span className="text-[10px] text-slate-500 px-1">거주자 없음</span>
+                                                            <span className="text-[10px] text-[#6b7a90] px-1">거주자 없음</span>
                                                         ) : (
                                                             residents.map(comp => {
                                                                 const avatar = getCompanionAvatar(comp);
                                                                 return (
                                                                     <div 
                                                                         key={comp.id}
-                                                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#16203a]/90 hover:bg-[#16203a] border border-amber-200/15 rounded-md text-[10px] text-slate-200"
+                                                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] rounded-md text-[10px] text-[#2b3648]"
                                                                     >
-                                                                        <div className="w-3.5 h-3.5 rounded-full bg-slate-700 overflow-hidden shrink-0 flex items-center justify-center font-bold text-[8px] text-amber-300">
+                                                                        <div className="w-3.5 h-3.5 rounded-full bg-[#e3e8ef] overflow-hidden shrink-0 flex items-center justify-center font-bold text-[8px] text-amber-700">
                                                                             {avatar ? (
                                                                                 <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                                             ) : comp.name[0]}
                                                                         </div>
                                                                         <span className="truncate max-w-[65px]">{comp.name}</span>
-                                                                        {comp.isLover && <Heart size={8} className="text-rose-400 fill-rose-400 shrink-0" />}
+                                                                        {comp.isLover && <Heart size={8} className="text-rose-700 fill-rose-400 shrink-0" />}
                                                                         <button
                                                                             onClick={() => handleAssignHouse(comp.id, null)}
-                                                                            className="text-slate-500 hover:text-rose-400 ml-0.5"
+                                                                            className="text-[#6b7a90] hover:text-rose-700 ml-0.5"
                                                                             title="퇴거"
                                                                         >
                                                                             ✕
@@ -1242,14 +1242,14 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             </div>
 
                                             {/* Card Footer Actions */}
-                                            <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-1.5">
+                                            <div className="mt-2 pt-2 border-t border-[#c3cdda] flex items-center justify-between gap-1.5">
                                                 {(house.id === 'my_home_default' || house.type === HouseType.MY_HOME) ? (
                                                     <>
                                                         <button
                                                             onClick={() => setIsMyHomeOpen(true)}
-                                                            className="flex-1 py-1.5 bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-700/60 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                                                            className="flex-1 py-1.5 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-400 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all"
                                                         >
-                                                            <Home size={12} className="text-rose-400" /> 나의 집 이동
+                                                            <Home size={12} className="text-rose-700" /> 나의 집 이동
                                                         </button>
                                                         <button
                                                             onClick={() => {
@@ -1263,8 +1263,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                             disabled={house.underConstruction && (!house.level || house.level === 0)}
                                                             className={`flex-1 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all shrink-0 max-w-[80px] ${
                                                                 house.underConstruction && (!house.level || house.level === 0)
-                                                                    ? 'bg-[#0c1324]/40 text-slate-600 border border-white/10 cursor-not-allowed'
-                                                                    : 'bg-[#0c1324] hover:bg-amber-950 text-slate-300 hover:text-amber-200 border border-white/10 hover:border-amber-700/60'
+                                                                    ? 'bg-white text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed'
+                                                                    : 'bg-white hover:bg-amber-100 text-[#3d4b61] hover:text-amber-700 border border-[#c3cdda] hover:border-amber-400'
                                                             }`}
                                                         >
                                                             <UserPlus size={12} /> 배치
@@ -1283,8 +1283,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         disabled={house.underConstruction && (!house.level || house.level === 0)}
                                                         className={`flex-1 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
                                                             house.underConstruction && (!house.level || house.level === 0)
-                                                                ? 'bg-[#0c1324]/40 text-slate-600 border border-white/10 cursor-not-allowed'
-                                                                : 'bg-[#0c1324] hover:bg-amber-950 text-slate-300 hover:text-amber-200 border border-white/10 hover:border-amber-700/60'
+                                                                ? 'bg-white text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed'
+                                                                : 'bg-white hover:bg-amber-100 text-[#3d4b61] hover:text-amber-700 border border-[#c3cdda] hover:border-amber-400'
                                                         }`}
                                                     >
                                                         <UserPlus size={12} /> 배치
@@ -1297,17 +1297,17 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                             const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, house.constructionCompletionDate, house.constructionCompletionTime);
                                                             alert(`[${house.name}] 공사가 진행 중입니다.\n\n완공 예정: ${house.constructionCompletionDate} ${house.constructionCompletionTime}\n남은 시간: ${rem.text}`);
                                                         }}
-                                                        className="py-1.5 px-2.5 bg-amber-950/90 hover:bg-amber-900 text-amber-300 border border-amber-600/70 rounded-xl text-xs font-bold flex items-center gap-1 transition-all shrink-0 animate-pulse"
+                                                        className="py-1.5 px-2.5 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 rounded-xl text-xs font-bold flex items-center gap-1 transition-all shrink-0 animate-pulse"
                                                     >
-                                                        <Hammer size={12} className="text-amber-400 animate-bounce" /> 공사 중
+                                                        <Hammer size={12} className="text-amber-700 animate-bounce" /> 공사 중
                                                     </button>
                                                 ) : (
                                                     <button
                                                         onClick={() => setUpgradingHouseId(house.id)}
-                                                        className="py-1.5 px-2.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 rounded-xl text-xs font-bold flex items-center gap-1 transition-all shrink-0"
+                                                        className="py-1.5 px-2.5 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 rounded-xl text-xs font-bold flex items-center gap-1 transition-all shrink-0"
                                                         title={`증축 비용: ${(5000 * house.level).toLocaleString()}골드, 목재 ${10 * house.level}, 석재 ${10 * house.level}`}
                                                     >
-                                                        <ArrowUpCircle size={12} className="text-amber-400" /> 증축
+                                                        <ArrowUpCircle size={12} className="text-amber-700" /> 증축
                                                     </button>
                                                 )}
                                             </div>
@@ -1322,16 +1322,16 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     {activeTab === 'residents' && (
                         <div className="space-y-4">
                             {/* Filter Bar */}
-                            <div className="bg-[#070b16]/80 border border-white/10 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+                            <div className="bg-[#eef1f6] border border-[#c3cdda] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex flex-wrap items-center gap-2 flex-1">
                                     <div className="relative min-w-[180px] flex-1 max-w-xs">
-                                        <Search size={14} className="absolute left-3 top-2.5 text-slate-500" />
+                                        <Search size={14} className="absolute left-3 top-2.5 text-[#6b7a90]" />
                                         <input 
                                             type="text"
                                             value={searchQuery}
                                             onChange={e => setSearchQuery(e.target.value)}
                                             placeholder="이름/직업 검색..."
-                                            className="w-full bg-[#0c1324] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                            className="w-full bg-white border border-[#c3cdda] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#2b3648] focus:outline-none focus:border-amber-500"
                                         />
                                     </div>
 
@@ -1339,7 +1339,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     <select
                                         value={statusFilter}
                                         onChange={e => setStatusFilter(e.target.value as any)}
-                                        className="bg-[#0c1324] border border-white/10 text-xs text-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
+                                        className="bg-white border border-[#c3cdda] text-xs text-[#3d4b61] rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
                                     >
                                         <option value="all">전체 상태</option>
                                         <option value="assigned">주택 배치 완료</option>
@@ -1353,7 +1353,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     <select
                                         value={houseFilter}
                                         onChange={e => setHouseFilter(e.target.value)}
-                                        className="bg-[#0c1324] border border-white/10 text-xs text-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
+                                        className="bg-white border border-[#c3cdda] text-xs text-[#3d4b61] rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-amber-500"
                                     >
                                         <option value="all">모든 주택 보기</option>
                                         <option value="unassigned">미배치 인원만</option>
@@ -1367,14 +1367,14 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 <div className="flex items-center gap-2">
                                     <button
                                         onClick={toggleSelectAll}
-                                        className="px-2.5 py-1.5 bg-[#0c1324] hover:bg-[#16203a] text-slate-300 border border-white/10 rounded-xl text-xs font-medium"
+                                        className="px-2.5 py-1.5 bg-white hover:bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda] rounded-xl text-xs font-medium"
                                     >
                                         {selectedCompanionIds.length === filteredResidents.length ? '선택 해제' : '전체 선택'}
                                     </button>
 
                                     {selectedCompanionIds.length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-1.5 bg-amber-950/60 border border-amber-800/80 p-1 rounded-xl">
-                                            <span className="text-xs text-amber-300 font-bold px-2">
+                                        <div className="flex flex-wrap items-center gap-1.5 bg-amber-100 border border-amber-300 p-1 rounded-xl">
+                                            <span className="text-xs text-amber-700 font-bold px-2">
                                                 {selectedCompanionIds.length}명 선택됨
                                             </span>
                                             <select
@@ -1385,7 +1385,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     }
                                                 }}
                                                 defaultValue=""
-                                                className="bg-[#0c1324] border border-amber-700 text-xs text-amber-200 rounded-lg px-2 py-1 focus:outline-none"
+                                                className="bg-white border border-amber-700 text-xs text-amber-700 rounded-lg px-2 py-1 focus:outline-none"
                                             >
                                                 <option value="" disabled>이동할 주택 선택...</option>
                                                 <option value="unassigned">퇴거 (미배치)</option>
@@ -1410,7 +1410,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     }
                                                 }}
                                                 defaultValue=""
-                                                className="bg-[#0c1324] border border-amber-700 text-xs text-amber-200 rounded-lg px-2 py-1 focus:outline-none"
+                                                className="bg-white border border-amber-700 text-xs text-amber-700 rounded-lg px-2 py-1 focus:outline-none"
                                             >
                                                 <option value="" disabled>일괄 보너스 지급...</option>
                                                 <option value="10000,2,1">기본 격려금 (각 10,000G, 호감+2, 충성+1)</option>
@@ -1424,7 +1424,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                             {/* Residents Grid/List Display */}
                             {filteredResidents.length === 0 ? (
-                                <div className="py-12 text-center text-slate-500 text-sm bg-[#070b16]/40 rounded-2xl border border-white/10">
+                                <div className="py-12 text-center text-[#6b7a90] text-sm bg-[#eef1f6] rounded-2xl border border-[#c3cdda]">
                                     조건에 해당하는 거주자가 없습니다.
                                 </div>
                             ) : viewMode === 'grid' ? (
@@ -1441,77 +1441,77 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 onClick={() => toggleSelectCompanion(comp.id)}
                                                 className={`p-3 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between ${
                                                     isSelected 
-                                                    ? 'bg-amber-950/40 border-amber-500 shadow-md' 
-                                                    : 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15'
+                                                    ? 'bg-amber-100 border-amber-500 shadow-md' 
+                                                    : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'
                                                 }`}
                                             >
                                                 <div>
                                                     <div className="flex items-center gap-2.5 mb-2">
-                                                        <div className="w-10 h-10 rounded-xl bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0 flex items-center justify-center font-bold text-amber-400">
+                                                        <div className="w-10 h-10 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] overflow-hidden shrink-0 flex items-center justify-center font-bold text-amber-700">
                                                             {avatar ? (
                                                                 <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                             ) : comp.name[0]}
                                                         </div>
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-1">
-                                                                <span className="font-bold text-xs text-slate-100 truncate">{comp.name}</span>
-                                                                {comp.isLover && <Heart size={12} className="text-rose-400 fill-rose-400 shrink-0" />}
+                                                                <span className="font-bold text-xs text-[#2b3648] truncate">{comp.name}</span>
+                                                                {comp.isLover && <Heart size={12} className="text-rose-700 fill-rose-400 shrink-0" />}
                                                             </div>
-                                                            <div className="text-[10px] text-slate-400 truncate">
+                                                            <div className="text-[10px] text-[#5b6a82] truncate">
                                                                 Lv.{comp.level} | {comp.job || '무직'}
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <div className="p-1.5 bg-[#0c1324]/80 border border-white/10 rounded-xl text-[11px] mb-2">
-                                                        <span className="text-slate-400">현재 거주: </span>
-                                                        <span className={currentHouse ? 'text-amber-300 font-semibold' : (partyIdSet.has(comp.id) ? 'text-slate-300 font-medium' : 'text-rose-400 font-medium')}>
+                                                    <div className="p-1.5 bg-white border border-[#c3cdda] rounded-xl text-[11px] mb-2">
+                                                        <span className="text-[#5b6a82]">현재 거주: </span>
+                                                        <span className={currentHouse ? 'text-amber-700 font-semibold' : (partyIdSet.has(comp.id) ? 'text-[#3d4b61] font-medium' : 'text-rose-700 font-medium')}>
                                                             {currentHouse ? getHouseDisplayName(currentHouse) : (partyIdSet.has(comp.id) ? '미배치 (파티 동행)' : '미배치 (노숙/호감도 감소)')}
                                                         </span>
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-1.5 mb-2 text-[10px]">
-                                                        <div className="p-1 bg-[#0c1324]/60 border border-white/10 rounded-lg text-center">
-                                                            <span className="text-slate-400 block text-[9px]">호감도</span>
-                                                            <span className="text-rose-400 font-semibold">{comp.affection || 0} / 100</span>
+                                                        <div className="p-1 bg-white border border-[#c3cdda] rounded-lg text-center">
+                                                            <span className="text-[#5b6a82] block text-[9px]">호감도</span>
+                                                            <span className="text-rose-700 font-semibold">{comp.affection || 0} / 100</span>
                                                         </div>
-                                                        <div className="p-1 bg-[#0c1324]/60 border border-white/10 rounded-lg text-center">
-                                                            <span className="text-slate-400 block text-[9px]">충성도</span>
-                                                            <span className="text-amber-400 font-semibold">{comp.loyalty || 0} / 100</span>
+                                                        <div className="p-1 bg-white border border-[#c3cdda] rounded-lg text-center">
+                                                            <span className="text-[#5b6a82] block text-[9px]">충성도</span>
+                                                            <span className="text-amber-700 font-semibold">{comp.loyalty || 0} / 100</span>
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-white/10 flex items-center justify-between" onClick={e => e.stopPropagation()}>
+                                                <div className="pt-2 border-t border-[#c3cdda] flex items-center justify-between" onClick={e => e.stopPropagation()}>
                                                     {bonusTargetId === comp.id ? (
-                                                        <div className="flex flex-col gap-1 w-full bg-[#0c1324] p-2 border border-amber-600/50 rounded-xl">
-                                                            <div className="text-[10px] text-amber-300 font-semibold mb-1 text-center">보너스 금액 선택</div>
+                                                        <div className="flex flex-col gap-1 w-full bg-white p-2 border border-amber-400 rounded-xl">
+                                                            <div className="text-[10px] text-amber-700 font-semibold mb-1 text-center">보너스 금액 선택</div>
                                                             <div className="grid grid-cols-3 gap-1">
                                                                 <button
                                                                     onClick={() => handleGiveBonus(comp.id, 10000, 2, 1)}
-                                                                    className="py-1 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded text-[9px] font-semibold"
+                                                                    className="py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded text-[9px] font-semibold"
                                                                 >
                                                                     10,000G
-                                                                    <span className="block text-[8px] text-rose-400 font-mono">호감+2</span>
+                                                                    <span className="block text-[8px] text-rose-700 font-mono">호감+2</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleGiveBonus(comp.id, 50000, 12, 6)}
-                                                                    className="py-1 bg-[#16203a] hover:bg-amber-900/40 hover:border-amber-700 text-amber-200 border border-amber-200/15 rounded text-[9px] font-semibold"
+                                                                    className="py-1 bg-[#e3e8ef] hover:bg-amber-100 hover:border-amber-700 text-amber-700 border border-[#c3cdda] rounded text-[9px] font-semibold"
                                                                 >
                                                                     50,000G
-                                                                    <span className="block text-[8px] text-rose-400 font-mono">호감+12</span>
+                                                                    <span className="block text-[8px] text-rose-700 font-mono">호감+12</span>
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleGiveBonus(comp.id, 100000, 30, 15)}
-                                                                    className="py-1 bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-700 rounded text-[9px] font-bold"
+                                                                    className="py-1 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-700 rounded text-[9px] font-bold"
                                                                 >
                                                                     100,000G
-                                                                    <span className="block text-[8px] text-rose-400 font-mono">호감+30</span>
+                                                                    <span className="block text-[8px] text-rose-700 font-mono">호감+30</span>
                                                                 </button>
                                                             </div>
                                                             <button
                                                                 onClick={() => setBonusTargetId(null)}
-                                                                className="mt-1 py-0.5 text-[9px] text-slate-400 hover:text-slate-200"
+                                                                className="mt-1 py-0.5 text-[9px] text-[#5b6a82] hover:text-[#2b3648]"
                                                             >
                                                                 취소
                                                             </button>
@@ -1521,7 +1521,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                             <select
                                                                 value={currentHouseId || 'unassigned'}
                                                                 onChange={e => handleAssignHouse(comp.id, e.target.value === 'unassigned' ? null : e.target.value)}
-                                                                className="bg-[#0c1324] border border-amber-200/15 text-[11px] text-slate-200 rounded-lg px-2 py-1 flex-1 focus:outline-none focus:border-amber-500"
+                                                                className="bg-white border border-[#c3cdda] text-[11px] text-[#2b3648] rounded-lg px-2 py-1 flex-1 focus:outline-none focus:border-amber-500"
                                                             >
                                                                 <option value="unassigned">퇴거 / 미배치 (노숙)</option>
                                                                 {houses.map(h => {
@@ -1553,9 +1553,9 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 </div>
                             ) : (
                                 /* List View Table */
-                                <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl overflow-hidden">
-                                    <table className="w-full text-left text-xs text-slate-300">
-                                        <thead className="bg-[#0c1324] border-b border-white/10 text-slate-400 font-semibold">
+                                <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl overflow-hidden">
+                                    <table className="w-full text-left text-xs text-[#3d4b61]">
+                                        <thead className="bg-white border-b border-[#c3cdda] text-[#5b6a82] font-semibold">
                                             <tr>
                                                 <th className="p-3 w-10 text-center">선택</th>
                                                 <th className="p-3">동료 이름</th>
@@ -1573,60 +1573,60 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 const avatar = getCompanionAvatar(comp);
 
                                                 return (
-                                                    <tr key={comp.id} className={isSelected ? 'bg-amber-950/30' : 'hover:bg-[#0c1324]/50'}>
+                                                    <tr key={comp.id} className={isSelected ? 'bg-amber-100' : 'hover:bg-white'}>
                                                         <td className="p-3 text-center">
                                                             <input 
                                                                 type="checkbox"
                                                                 checked={isSelected}
                                                                 onChange={() => toggleSelectCompanion(comp.id)}
-                                                                className="rounded border-amber-200/15 bg-[#0c1324] text-amber-500 focus:ring-0 cursor-pointer"
+                                                                className="rounded border-[#c3cdda] bg-white text-amber-700 focus:ring-0 cursor-pointer"
                                                             />
                                                         </td>
-                                                        <td className="p-3 font-medium text-slate-100 flex items-center gap-2">
-                                                            <div className="w-6 h-6 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0 flex items-center justify-center font-bold text-[10px] text-amber-300">
+                                                        <td className="p-3 font-medium text-[#2b3648] flex items-center gap-2">
+                                                            <div className="w-6 h-6 rounded-full bg-[#e3e8ef] border border-[#c3cdda] overflow-hidden shrink-0 flex items-center justify-center font-bold text-[10px] text-amber-700">
                                                                 {avatar ? (
                                                                     <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                                 ) : comp.name[0]}
                                                             </div>
                                                             <span>{comp.name}</span>
-                                                            {comp.isLover && <Heart size={10} className="text-rose-400 fill-rose-400" />}
+                                                            {comp.isLover && <Heart size={10} className="text-rose-700 fill-rose-400" />}
                                                         </td>
-                                                        <td className="p-3 text-slate-400">Lv.{comp.level} ({comp.job || '무직'})</td>
+                                                        <td className="p-3 text-[#5b6a82]">Lv.{comp.level} ({comp.job || '무직'})</td>
                                                         <td className="p-3 font-mono text-[11px]">
-                                                            <div className="text-rose-400">♥ {comp.affection || 0} / 100</div>
-                                                            <div className="text-amber-400">★ {comp.loyalty || 0} / 100</div>
+                                                            <div className="text-rose-700">♥ {comp.affection || 0} / 100</div>
+                                                            <div className="text-amber-700">★ {comp.loyalty || 0} / 100</div>
                                                         </td>
-                                                        <td className="p-3 font-semibold text-amber-200">
-                                                            {currentHouse ? getHouseDisplayName(currentHouse) : (partyIdSet.has(comp.id) ? <span className="text-slate-400">미배치 (파티 동행)</span> : <span className="text-rose-400">미배치 (노숙)</span>)}
+                                                        <td className="p-3 font-semibold text-amber-700">
+                                                            {currentHouse ? getHouseDisplayName(currentHouse) : (partyIdSet.has(comp.id) ? <span className="text-[#5b6a82]">미배치 (파티 동행)</span> : <span className="text-rose-700">미배치 (노숙)</span>)}
                                                         </td>
                                                         <td className="p-3 text-right">
                                                             <div className="flex items-center justify-end gap-1.5" onClick={e => e.stopPropagation()}>
                                                                 {bonusTargetId === comp.id ? (
-                                                                    <div className="flex items-center gap-1 bg-[#0c1324] border border-amber-600/50 p-1 rounded-lg">
+                                                                    <div className="flex items-center gap-1 bg-white border border-amber-400 p-1 rounded-lg">
                                                                         <button
                                                                             onClick={() => handleGiveBonus(comp.id, 10000, 2, 1)}
-                                                                            className="px-1.5 py-0.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded text-[10px] font-semibold"
+                                                                            className="px-1.5 py-0.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded text-[10px] font-semibold"
                                                                             title="호감+2, 충성+1"
                                                                         >
                                                                             10,000G
                                                                         </button>
                                                                         <button
                                                                             onClick={() => handleGiveBonus(comp.id, 50000, 12, 6)}
-                                                                            className="px-1.5 py-0.5 bg-[#16203a] hover:bg-amber-900/40 text-amber-200 rounded text-[10px] font-semibold"
+                                                                            className="px-1.5 py-0.5 bg-[#e3e8ef] hover:bg-amber-100 text-amber-700 rounded text-[10px] font-semibold"
                                                                             title="호감+12, 충성+6"
                                                                         >
                                                                             50,000G
                                                                         </button>
                                                                         <button
                                                                             onClick={() => handleGiveBonus(comp.id, 100000, 30, 15)}
-                                                                            className="px-1.5 py-0.5 bg-amber-950 hover:bg-amber-900 text-amber-300 rounded text-[10px] font-bold"
+                                                                            className="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-100 text-amber-700 rounded text-[10px] font-bold"
                                                                             title="호감+30, 충성+15"
                                                                         >
                                                                             100,000G
                                                                         </button>
                                                                         <button
                                                                             onClick={() => setBonusTargetId(null)}
-                                                                            className="px-1 text-[10px] text-slate-500 hover:text-slate-300"
+                                                                            className="px-1 text-[10px] text-[#6b7a90] hover:text-[#3d4b61]"
                                                                         >
                                                                             취소
                                                                         </button>
@@ -1636,7 +1636,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                         <select
                                                                             value={currentHouseId || 'unassigned'}
                                                                             onChange={e => handleAssignHouse(comp.id, e.target.value === 'unassigned' ? null : e.target.value)}
-                                                                            className="bg-[#0c1324] border border-amber-200/15 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none"
+                                                                            className="bg-white border border-[#c3cdda] text-xs text-[#2b3648] rounded-lg px-2 py-1 focus:outline-none"
                                                                         >
                                                                             <option value="unassigned">미배치 (노숙)</option>
                                                                             {houses.map(h => {
@@ -1679,20 +1679,20 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                             <div className="lg:col-span-2 space-y-6">
                                 {/* Housekeeper List Header */}
                                 <div className="flex justify-between items-center">
-                                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                                        <Crown size={18} className="text-amber-400" />
+                                    <h3 className="text-sm font-bold text-[#2b3648] flex items-center gap-2">
+                                        <Crown size={18} className="text-amber-700" />
                                         영지 지정 하우스키퍼 명단 ({housekeeperCompanions.length}명)
                                     </h3>
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-[#5b6a82]">
                                         *하우스키퍼 1명당 하루 1회 선택한 주택을 청소할 수 있습니다. (1시간 소요)
                                     </p>
                                 </div>
 
                                 {housekeeperCompanions.length === 0 ? (
-                                    <div className="p-8 text-center text-slate-400 bg-[#070b16]/60 rounded-2xl border border-white/10">
-                                        <Wrench size={36} className="mx-auto text-slate-600 mb-2 animate-pulse" />
-                                        <p className="font-bold text-sm text-slate-300">현재 하우스키퍼 직업을 가진 동료가 없습니다.</p>
-                                        <p className="text-xs text-slate-500 mt-1">동료 상태창의 [직업 권유] 메뉴를 통해 '하우스 키퍼'로 지정할 수 있습니다.</p>
+                                    <div className="p-8 text-center text-[#5b6a82] bg-[#eef1f6] rounded-2xl border border-[#c3cdda]">
+                                        <Wrench size={36} className="mx-auto text-[#8d99ab] mb-2 animate-pulse" />
+                                        <p className="font-bold text-sm text-[#3d4b61]">현재 하우스키퍼 직업을 가진 동료가 없습니다.</p>
+                                        <p className="text-xs text-[#6b7a90] mt-1">동료 상태창의 [직업 권유] 메뉴를 통해 '하우스 키퍼'로 지정할 수 있습니다.</p>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1772,33 +1772,33 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             };
 
                                             return (
-                                                <div key={comp.id} className="bg-[#070b16]/80 border border-white/10 hover:border-amber-700/60 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div key={comp.id} className="bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between">
                                                     <div>
                                                         <div className="flex justify-between items-start mb-3">
                                                             <div className="flex items-center gap-3">
-                                                                <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 overflow-hidden flex items-center justify-center font-bold text-amber-400 text-sm">
+                                                                <div className="w-12 h-12 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] overflow-hidden flex items-center justify-center font-bold text-amber-700 text-sm">
                                                                     {avatar ? (
                                                                         <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                                     ) : comp.name[0]}
                                                                 </div>
                                                                 <div>
-                                                                    <h4 className="font-bold text-sm text-slate-100 flex items-center gap-1.5">
+                                                                    <h4 className="font-bold text-sm text-[#2b3648] flex items-center gap-1.5">
                                                                         {comp.name}
-                                                                        {comp.isLover && <Heart size={12} className="text-rose-400 fill-rose-400" />}
+                                                                        {comp.isLover && <Heart size={12} className="text-rose-700 fill-rose-400" />}
                                                                     </h4>
-                                                                    <span className="text-xs text-amber-300 font-semibold bg-amber-950/80 border border-amber-800/80 px-2 py-0.5 rounded-md inline-block mt-0.5">
+                                                                    <span className="text-xs text-amber-700 font-semibold bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md inline-block mt-0.5">
                                                                         {rankCfg?.label || rank} (Lv.{level}) (수용 보너스 +{rankCfg?.coef}채)
                                                                     </span>
                                                                 </div>
                                                             </div>
 
-                                                            <span className="text-[11px] text-slate-400 font-mono">
+                                                            <span className="text-[11px] text-[#5b6a82] font-mono">
                                                                 Exp: {exp} / {level >= 100 ? 'MAX' : reqExp}
                                                             </span>
                                                         </div>
 
                                                         {/* EXP Bar */}
-                                                        <div className="w-full h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10 mb-3">
+                                                        <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-[#c3cdda] mb-3">
                                                             <div 
                                                                 className="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-300"
                                                                 style={{ width: `${level >= 100 ? 100 : Math.min(100, (exp / reqExp) * 100)}%` }}
@@ -1806,32 +1806,32 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         </div>
 
                                                         <div className="grid grid-cols-2 gap-2 mb-2">
-                                                            <div className="p-2 bg-[#0c1324]/60 border border-white/10 rounded-xl text-xs flex justify-between items-center">
-                                                                <span className="text-slate-400">지혜 스탯:</span>
-                                                                <span className={`font-semibold ${nextRank ? (hasWisReq ? 'text-emerald-400' : 'text-rose-400') : 'text-amber-300'}`}>
+                                                            <div className="p-2 bg-white border border-[#c3cdda] rounded-xl text-xs flex justify-between items-center">
+                                                                <span className="text-[#5b6a82]">지혜 스탯:</span>
+                                                                <span className={`font-semibold ${nextRank ? (hasWisReq ? 'text-emerald-700' : 'text-rose-700') : 'text-amber-700'}`}>
                                                                     {currentWis} {nextRank ? `/ ${reqWis}` : ''}
                                                                 </span>
                                                             </div>
-                                                            <div className="p-2 bg-[#0c1324]/60 border border-white/10 rounded-xl text-xs flex justify-between items-center">
-                                                                <span className="text-slate-400">담당 전담 주택:</span>
-                                                                <span className={assignedHouse ? 'text-amber-300 font-semibold' : 'text-slate-500'}>
+                                                            <div className="p-2 bg-white border border-[#c3cdda] rounded-xl text-xs flex justify-between items-center">
+                                                                <span className="text-[#5b6a82]">담당 전담 주택:</span>
+                                                                <span className={assignedHouse ? 'text-amber-700 font-semibold' : 'text-[#6b7a90]'}>
                                                                     {assignedHouse ? getHouseDisplayName(assignedHouse) : '미지정'}
                                                                 </span>
                                                             </div>
                                                         </div>
 
                                                         {/* 개별 청소 기능 */}
-                                                        <div className="p-2.5 bg-[#0c1324]/90 border border-white/10 rounded-xl space-y-2">
+                                                        <div className="p-2.5 bg-white border border-[#c3cdda] rounded-xl space-y-2">
                                                             <div className="flex items-center justify-between text-xs">
-                                                                <span className="text-slate-300 font-semibold flex items-center gap-1">
-                                                                    <Wrench size={13} className="text-amber-400" /> 청소 대상 주택 선택
+                                                                <span className="text-[#3d4b61] font-semibold flex items-center gap-1">
+                                                                    <Wrench size={13} className="text-amber-700" /> 청소 대상 주택 선택
                                                                 </span>
                                                                 {isCleanedToday ? (
-                                                                    <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                                                                    <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
                                                                         오늘 청소 완료됨
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="text-[10px] text-amber-400 font-medium">
+                                                                    <span className="text-[10px] text-amber-700 font-medium">
                                                                         일일 1회 가능
                                                                     </span>
                                                                 )}
@@ -1840,12 +1840,12 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                 <select
                                                                     value={targetHouseId}
                                                                     onChange={(e) => setSelectedCleanHouses(prev => ({ ...prev, [comp.id]: e.target.value }))}
-                                                                    className="flex-1 bg-[#070b16] border border-amber-200/15 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-amber-500 truncate cursor-pointer"
+                                                                    className="flex-1 bg-[#eef1f6] border border-[#c3cdda] text-xs text-[#2b3648] rounded-lg px-2 py-1.5 focus:outline-none focus:border-amber-500 truncate cursor-pointer"
                                                                 >
                                                                     {houses.map(h => {
                                                                         const c = h.cleanliness !== undefined ? h.cleanliness : 100;
                                                                         return (
-                                                                            <option key={h.id} value={h.id} className="bg-[#070b16] text-slate-200">
+                                                                            <option key={h.id} value={h.id} className="bg-[#eef1f6] text-[#2b3648]">
                                                                                 {getHouseDisplayName(h)} (청결도 {c}%)
                                                                             </option>
                                                                         );
@@ -1856,7 +1856,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                     disabled={isCleanedToday || !targetHouseId}
                                                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 ${
                                                                         isCleanedToday
-                                                                            ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                                                                            ? 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                                                                             : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold active:scale-95 shadow-md shadow-amber-900/20'
                                                                     }`}
                                                                 >
@@ -1867,14 +1867,14 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between">
+                                                    <div className="mt-3 pt-2 border-t border-[#c3cdda] flex items-center justify-between">
                                                         {nextRankCfg ? (
-                                                            <div className="text-[10px] text-slate-400">
-                                                                다음: <span className="font-semibold text-amber-300">{nextRankCfg.label}</span>
-                                                                <span className="ml-1 text-slate-500">(Lv.{reqLevel}, WIS {reqWis} 필요)</span>
+                                                            <div className="text-[10px] text-[#5b6a82]">
+                                                                다음: <span className="font-semibold text-amber-700">{nextRankCfg.label}</span>
+                                                                <span className="ml-1 text-[#6b7a90]">(Lv.{reqLevel}, WIS {reqWis} 필요)</span>
                                                             </div>
                                                         ) : (
-                                                            <div className="text-[10px] text-amber-400 font-semibold">
+                                                            <div className="text-[10px] text-amber-700 font-semibold">
                                                                 최고 계급 달성
                                                             </div>
                                                         )}
@@ -1885,7 +1885,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                     className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                                                                         canPromote 
                                                                             ? 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-md shadow-amber-900/30' 
-                                                                            : 'bg-[#0c1324] text-slate-500 hover:bg-[#16203a] hover:text-slate-300 border border-white/10'
+                                                                            : 'bg-white text-[#6b7a90] hover:bg-[#e3e8ef] hover:text-[#3d4b61] border border-[#c3cdda]'
                                                                     }`}
                                                                 >
                                                                     <ArrowUpCircle size={14} />
@@ -1894,7 +1894,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                             )}
                                                             <button
                                                                 onClick={() => onInteractClick(comp)}
-                                                                className="px-3 py-1 bg-[#0c1324] hover:bg-[#16203a] text-slate-300 rounded-lg text-xs font-semibold border border-amber-200/15"
+                                                                className="px-3 py-1 bg-white hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-semibold border border-[#c3cdda]"
                                                             >
                                                                 대화 및 상태
                                                             </button>
@@ -1907,21 +1907,21 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 )}
 
                                 {/* Chef List Header */}
-                                <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                                        <Utensils size={18} className="text-emerald-400" />
+                                <div className="flex justify-between items-center pt-4 border-t border-[#c3cdda]">
+                                    <h3 className="text-sm font-bold text-[#2b3648] flex items-center gap-2">
+                                        <Utensils size={18} className="text-emerald-700" />
                                         영지 지정 전담 요리사 명단 ({chefCompanions.length}명)
                                     </h3>
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-[#5b6a82]">
                                         *동료 상태 창에서 직업을 '요리사'로 권유하거나 요리 숙련도를 훈련할 수 있습니다.
                                     </p>
                                 </div>
 
                                 {chefCompanions.length === 0 ? (
-                                    <div className="p-8 text-center text-slate-400 bg-[#070b16]/60 rounded-2xl border border-white/10">
-                                        <Utensils size={36} className="mx-auto text-slate-600 mb-2 animate-pulse" />
-                                        <p className="font-bold text-sm text-slate-300">현재 요리사 직업 또는 요리 숙련도를 보유한 동료가 없습니다.</p>
-                                        <p className="text-xs text-slate-500 mt-1">동료 상태창의 [직업 권유] 메뉴를 통해 '요리사'로 지정하여 숙소의 식량을 면제할 수 있습니다.</p>
+                                    <div className="p-8 text-center text-[#5b6a82] bg-[#eef1f6] rounded-2xl border border-[#c3cdda]">
+                                        <Utensils size={36} className="mx-auto text-[#8d99ab] mb-2 animate-pulse" />
+                                        <p className="font-bold text-sm text-[#3d4b61]">현재 요리사 직업 또는 요리 숙련도를 보유한 동료가 없습니다.</p>
+                                        <p className="text-xs text-[#6b7a90] mt-1">동료 상태창의 [직업 권유] 메뉴를 통해 '요리사'로 지정하여 숙소의 식량을 면제할 수 있습니다.</p>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1932,59 +1932,59 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             const mastery = comp.professions?.cooking || { level: 1, exp: 0, maxExp: 100 };
 
                                             return (
-                                                <div key={comp.id} className="bg-[#070b16]/80 border border-white/10 hover:border-emerald-700/60 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div key={comp.id} className="bg-[#eef1f6] border border-[#c3cdda] hover:border-emerald-400 rounded-2xl p-4 flex flex-col justify-between">
                                                     <div>
                                                         <div className="flex justify-between items-start mb-3">
                                                             <div className="flex items-center gap-3">
-                                                                <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 overflow-hidden flex items-center justify-center font-bold text-emerald-400 text-sm">
+                                                                <div className="w-12 h-12 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] overflow-hidden flex items-center justify-center font-bold text-emerald-700 text-sm">
                                                                     {avatar ? (
                                                                         <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                                     ) : comp.name[0]}
                                                                 </div>
                                                                 <div>
-                                                                    <h4 className="font-bold text-sm text-slate-100 flex items-center gap-1.5">
+                                                                    <h4 className="font-bold text-sm text-[#2b3648] flex items-center gap-1.5">
                                                                         {comp.name}
-                                                                        {comp.isLover && <Heart size={12} className="text-rose-400 fill-rose-400" />}
+                                                                        {comp.isLover && <Heart size={12} className="text-rose-700 fill-rose-400" />}
                                                                     </h4>
-                                                                    <span className="text-xs text-emerald-300 font-semibold bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-md inline-block mt-0.5">
+                                                                    <span className="text-xs text-emerald-700 font-semibold bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md inline-block mt-0.5">
                                                                         {chefInfo.label} (Lv.{chefInfo.level})
                                                                     </span>
                                                                 </div>
                                                             </div>
 
-                                                            <span className="text-[11px] text-slate-400 font-mono">
+                                                            <span className="text-[11px] text-[#5b6a82] font-mono">
                                                                 Exp: {mastery.exp} / {mastery.maxExp}
                                                             </span>
                                                         </div>
 
                                                         {/* EXP Bar */}
-                                                        <div className="w-full h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10 mb-3">
+                                                        <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-[#c3cdda] mb-3">
                                                             <div 
                                                                 className="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300"
                                                                 style={{ width: `${Math.min(100, (mastery.exp / (mastery.maxExp || 100)) * 100)}%` }}
                                                             />
                                                         </div>
 
-                                                        <div className="p-2 bg-[#0c1324]/60 border border-white/10 rounded-xl text-xs space-y-1">
+                                                        <div className="p-2 bg-white border border-[#c3cdda] rounded-xl text-xs space-y-1">
                                                             <div className="flex justify-between items-center">
-                                                                <span className="text-slate-400">전담 주택:</span>
-                                                                <span className={assignedHouse ? 'text-emerald-300 font-semibold' : 'text-slate-500'}>
+                                                                <span className="text-[#5b6a82]">전담 주택:</span>
+                                                                <span className={assignedHouse ? 'text-emerald-700 font-semibold' : 'text-[#6b7a90]'}>
                                                                     {assignedHouse ? getHouseDisplayName(assignedHouse) : '미지정'}
                                                                 </span>
                                                             </div>
                                                             <div className="flex justify-between items-center text-[11px]">
-                                                                <span className="text-slate-400">배치 가능 주택:</span>
-                                                                <span className="text-slate-300 font-mono">
+                                                                <span className="text-[#5b6a82]">배치 가능 주택:</span>
+                                                                <span className="text-[#3d4b61] font-mono">
                                                                     {chefInfo.config.allowedHouses.length === 5 ? '모든 주택 가능' : chefInfo.config.allowedHouses.length === 1 ? '1층 주택 전용' : '2층 주택 이하'}
                                                                 </span>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-3 pt-2 border-t border-white/10 flex justify-end">
+                                                    <div className="mt-3 pt-2 border-t border-[#c3cdda] flex justify-end">
                                                         <button
                                                             onClick={() => onInteractClick(comp)}
-                                                            className="px-3 py-1 bg-[#0c1324] hover:bg-[#16203a] text-slate-300 rounded-lg text-xs font-semibold border border-amber-200/15"
+                                                            className="px-3 py-1 bg-white hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-semibold border border-[#c3cdda]"
                                                         >
                                                             대화 및 상태
                                                         </button>
@@ -1998,13 +1998,13 @@ export const HousingModal: React.FC<HousingModalProps> = ({
 
                             {/* Right Section (Column span 1) */}
                             <div className="lg:col-span-1 space-y-5">
-                                <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl p-4 space-y-4 shadow-xl">
+                                <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 space-y-4 shadow-xl">
                                     <div>
-                                        <h4 className="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+                                        <h4 className="text-sm font-bold text-amber-700 flex items-center gap-1.5">
                                             <Award size={16} />
                                             하우스키퍼 직급 정보
                                         </h4>
-                                        <p className="text-[11px] text-slate-400 mt-1">
+                                        <p className="text-[11px] text-[#5b6a82] mt-1">
                                             하우스키퍼는 청소 시 숙련도(Exp)를 획득하며 아래 단계로 자동 승급합니다.
                                         </p>
                                     </div>
@@ -2012,7 +2012,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left text-xs border-collapse">
                                             <thead>
-                                                <tr className="border-b border-white/10 text-slate-500 text-[10px] uppercase font-bold">
+                                                <tr className="border-b border-[#c3cdda] text-[#6b7a90] text-[10px] uppercase font-bold">
                                                     <th className="pb-2">직급</th>
                                                     <th className="pb-2 text-center">건설한도</th>
                                                     <th className="pb-2 text-right">숙련 레벨 범위</th>
@@ -2031,10 +2031,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         return "100";
                                                     };
                                                     return (
-                                                        <tr key={rank} className="hover:bg-[#0c1324]/40">
-                                                            <td className="py-2.5 font-medium text-slate-200">{cfg.label}</td>
-                                                            <td className="py-2.5 text-center text-amber-300 font-bold">+{cfg.coef}채</td>
-                                                            <td className="py-2.5 text-right font-mono text-slate-400">
+                                                        <tr key={rank} className="hover:bg-white">
+                                                            <td className="py-2.5 font-medium text-[#2b3648]">{cfg.label}</td>
+                                                            <td className="py-2.5 text-center text-amber-700 font-bold">+{cfg.coef}채</td>
+                                                            <td className="py-2.5 text-right font-mono text-[#5b6a82]">
                                                                 Lv. {getLevelRange(rank)}
                                                             </td>
                                                         </tr>
@@ -2044,20 +2044,20 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                         </table>
                                     </div>
 
-                                    <div className="p-3 bg-[#0c1324]/60 border border-white/10 rounded-xl text-[11px] text-slate-400 space-y-1.5">
-                                        <p className="font-bold text-slate-300">💡 하우스키퍼 전담 효과</p>
+                                    <div className="p-3 bg-white border border-[#c3cdda] rounded-xl text-[11px] text-[#5b6a82] space-y-1.5">
+                                        <p className="font-bold text-[#3d4b61]">💡 하우스키퍼 전담 효과</p>
                                         <p>• 각 주택에 하우스키퍼를 전담 배치하면 수용 능력이 <strong>직급 계수(건설한도)</strong>만큼 추가 보너스로 증가합니다.</p>
                                         <p>• 전담 하우스키퍼가 있는 주택은 일일 청결도가 <strong>100%</strong>로 항시 유지됩니다.</p>
                                     </div>
                                 </div>
 
-                                <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl p-4 space-y-4 shadow-xl">
+                                <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 space-y-4 shadow-xl">
                                     <div>
-                                        <h4 className="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+                                        <h4 className="text-sm font-bold text-emerald-700 flex items-center gap-1.5">
                                             <Utensils size={16} />
                                             요리사 등급 및 숙소 배치 기준
                                         </h4>
-                                        <p className="text-[11px] text-slate-400 mt-1">
+                                        <p className="text-[11px] text-[#5b6a82] mt-1">
                                             요리사는 숙소 식사 준비 시 숙련도를 획득하며 등급에 따라 배치 가능한 주택이 확장됩니다.
                                         </p>
                                     </div>
@@ -2065,7 +2065,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left text-xs border-collapse">
                                             <thead>
-                                                <tr className="border-b border-white/10 text-slate-500 text-[10px] uppercase font-bold">
+                                                <tr className="border-b border-[#c3cdda] text-[#6b7a90] text-[10px] uppercase font-bold">
                                                     <th className="pb-2">등급</th>
                                                     <th className="pb-2 text-center">요구레벨</th>
                                                     <th className="pb-2 text-right">배치 가능 숙소</th>
@@ -2080,10 +2080,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     else if (rank === ChefRank.LEGEND) allowedText = "아파트 포함 전체";
 
                                                     return (
-                                                        <tr key={rank} className="hover:bg-[#0c1324]/40">
-                                                            <td className="py-2 font-medium text-emerald-300">{cfg.label}</td>
-                                                            <td className="py-2 text-center text-slate-300 font-mono">Lv.{cfg.minLevel}+</td>
-                                                            <td className="py-2 text-right text-amber-300 text-[11px]">{allowedText}</td>
+                                                        <tr key={rank} className="hover:bg-white">
+                                                            <td className="py-2 font-medium text-emerald-700">{cfg.label}</td>
+                                                            <td className="py-2 text-center text-[#3d4b61] font-mono">Lv.{cfg.minLevel}+</td>
+                                                            <td className="py-2 text-right text-amber-700 text-[11px]">{allowedText}</td>
                                                         </tr>
                                                     );
                                                 })}
@@ -2091,8 +2091,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                         </table>
                                     </div>
 
-                                    <div className="p-3 bg-[#0c1324]/60 border border-white/10 rounded-xl text-[11px] text-slate-400 space-y-1.5">
-                                        <p className="font-bold text-emerald-300">🍳 요리사 식량 절감 규칙</p>
+                                    <div className="p-3 bg-white border border-[#c3cdda] rounded-xl text-[11px] text-[#5b6a82] space-y-1.5">
+                                        <p className="font-bold text-emerald-700">🍳 요리사 식량 절감 규칙</p>
                                         <p>• <strong>숙소 전담 요리사</strong>: 해당 주택의 모든 거주자는 일일 식량 소모가 <strong>0개</strong>로 완전 면제됩니다.</p>
                                         <p>• <strong>요리 시설 담당 요리사</strong>: 기지 요리 시설에 요리사가 근무 중이면 전체 식량 소모량이 <strong>50% 절반</strong>으로 줄어듭니다.</p>
                                         <p>• <strong>식량 고갈 패널티</strong>: 식량이 부족해 굶주릴 경우 거주자들의 <strong>호감도와 충성도</strong>가 하락합니다.</p>
@@ -2112,19 +2112,19 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="bg-[#0c1324] border border-amber-600/60 rounded-2xl max-w-2xl w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] text-slate-100"
+                            className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-2xl w-full p-5  text-slate-100"
                         >
-                            <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-3">
-                                <h3 className="text-base font-bold text-amber-300 flex items-center gap-2">
+                            <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center mb-4   pb-3">
+                                <h3 className="text-base font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2">
                                     <Building size={18} /> 신규 주택 건축 지정
                                 </h3>
-                                <button onClick={() => setIsBuildModalOpen(false)} className="text-slate-400 hover:text-white">
+                                <button onClick={() => setIsBuildModalOpen(false)} className="text-[#5b6a82] hover:text-[#2b3648]">
                                     <X size={18} />
                                 </button>
                             </div>
 
-                            <p className="text-xs text-slate-400 mb-4">
-                                건립할 주택의 양식과 종류를 선택해주세요. (현재 건축 가능: <strong className="text-amber-300">{houses.length}/{maxCount}채</strong>)
+                            <p className="text-xs text-[#5b6a82] mb-4">
+                                건립할 주택의 양식과 종류를 선택해주세요. (현재 건축 가능: <strong className="text-amber-700">{houses.length}/{maxCount}채</strong>)
                             </p>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1 mb-5">
@@ -2139,38 +2139,38 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             onClick={() => setSelectedHouseTypeToBuild(type)}
                                             className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                                                 isSelected 
-                                                ? 'bg-amber-950/60 border-amber-400 shadow-md ring-1 ring-amber-400' 
-                                                : 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15'
+                                                ? 'bg-amber-100 border-amber-400 shadow-md ring-1 ring-amber-400' 
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'
                                             }`}
                                         >
                                             <div>
                                                 <div className="flex justify-between items-start mb-1">
-                                                    <h4 className="font-bold text-sm text-slate-100">{cfg.name}</h4>
-                                                    <span className="text-xs font-bold text-amber-300 bg-amber-950/80 border border-amber-800 px-2 py-0.5 rounded-md">
+                                                    <h4 className="font-bold text-sm text-[#2b3648]">{cfg.name}</h4>
+                                                    <span className="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
                                                         {cfg.capacity}명 거주
                                                     </span>
                                                 </div>
-                                                <p className="text-[11px] text-slate-400 mb-2 leading-relaxed">
+                                                <p className="text-[11px] text-[#5b6a82] mb-2 leading-relaxed">
                                                     {cfg.description}
                                                 </p>
 
                                                 {cfg.specialEffect && (
-                                                    <div className="p-1.5 mb-2 bg-amber-900/40 border border-amber-700/60 rounded-lg text-[10px] text-amber-200 font-semibold">
+                                                    <div className="p-1.5 mb-2 bg-amber-100 border border-amber-400 rounded-lg text-[10px] text-amber-700 font-semibold">
                                                         ✨ {cfg.specialEffect}
                                                     </div>
                                                 )}
                                             </div>
 
-                                            <div className="pt-2 border-t border-white/10 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-1 font-mono">
+                                            <div className="pt-2 border-t border-[#c3cdda] text-[11px] text-[#3d4b61] flex flex-wrap items-center justify-between gap-1 font-mono">
                                                 <div className="flex flex-wrap gap-x-2 gap-y-1">
                                                     <span>비용:</span>
-                                                    {gold > 0 && <span className="text-amber-300">{gold.toLocaleString()}G</span>}
-                                                    {wood > 0 && <span className="text-emerald-300">목재 {wood}</span>}
-                                                    {stone > 0 && <span className="text-slate-300">석재 {stone}</span>}
-                                                    {iron > 0 && <span className="text-cyan-300">철 {iron}</span>}
-                                                    {gold === 0 && wood === 0 && <span className="text-emerald-400 font-bold">무료 (0G)</span>}
+                                                    {gold > 0 && <span className="text-amber-700">{gold.toLocaleString()}G</span>}
+                                                    {wood > 0 && <span className="text-emerald-700">목재 {wood}</span>}
+                                                    {stone > 0 && <span className="text-[#3d4b61]">석재 {stone}</span>}
+                                                    {iron > 0 && <span className="text-cyan-700">철 {iron}</span>}
+                                                    {gold === 0 && wood === 0 && <span className="text-emerald-700 font-bold">무료 (0G)</span>}
                                                 </div>
-                                                <div className="flex items-center gap-1 text-[10px] text-amber-300/90 font-bold">
+                                                <div className="flex items-center gap-1 text-[10px] text-amber-700 font-bold">
                                                     <Clock size={10} />
                                                     {(() => {
                                                         const dur = getHouseConstructionDuration(type, false, 1);
@@ -2185,10 +2185,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 })}
                             </div>
 
-                            <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
+                            <div className="flex justify-end gap-2 pt-3 border-t border-[#c3cdda]">
                                 <button
                                     onClick={() => setIsBuildModalOpen(false)}
-                                    className="px-4 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl"
+                                    className="px-4 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-xs font-semibold rounded-xl"
                                 >
                                     취소
                                 </button>
@@ -2240,32 +2240,32 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
-                                className="bg-[#0c1324] border border-amber-200/15 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] text-slate-100 flex flex-col max-h-[85vh]"
+                                className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-lg w-full p-4 sm:p-5  text-slate-100 flex flex-col max-h-[85vh]"
                             >
                                 {/* 모달 헤더 */}
-                                <div className="flex justify-between items-start mb-3 border-b border-white/10 pb-2.5">
+                                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-start mb-3   pb-2.5">
                                     <div className="min-w-0 flex-1 pr-2">
-                                        <h3 className="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-1.5 truncate">
-                                            <UserPlus size={16} className="text-amber-400 shrink-0" /> 
+                                        <h3 className="text-sm sm:text-base font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-1.5 truncate">
+                                            <UserPlus size={16} className="text-amber-700 shrink-0" /> 
                                             '{targetHouseDisplayName}' 거주자 배치
                                         </h3>
                                         <div className="flex flex-wrap items-center gap-2 mt-1 text-xs">
                                             {isUnderConstruction ? (
-                                                <span className="text-[11px] px-2 py-0.5 rounded bg-amber-950 border border-amber-600 text-amber-300 font-bold flex items-center gap-1">
+                                                <span className="text-[11px] px-2 py-0.5 rounded bg-amber-100 border border-amber-600 text-amber-700 font-bold flex items-center gap-1">
                                                     <Hammer size={12} className="animate-bounce" /> 공사 진행 중 (완공 전 입주 불가)
                                                 </span>
                                             ) : (
                                                 <>
-                                                    <span className="text-slate-400">수용 정원:</span>
-                                                    <span className={`font-bold ${isTargetFull ? 'text-rose-400' : 'text-amber-300'}`}>
+                                                    <span className="text-white [text-shadow:0_1px_0_#173a66]">수용 정원:</span>
+                                                    <span className={`font-bold ${isTargetFull ? 'text-white [text-shadow:0_1px_0_#173a66]' : 'text-white [text-shadow:0_1px_0_#173a66]'}`}>
                                                         {currentResidents.length} / {targetCapacity}명
                                                     </span>
                                                     {isTargetFull ? (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-300 font-bold">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 border border-rose-700 text-rose-700 font-bold">
                                                             만실 (입주 불가)
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 font-medium">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-700 text-emerald-700 font-medium">
                                                             {targetCapacity - currentResidents.length}명 여유
                                                         </span>
                                                     )}
@@ -2279,7 +2279,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             setAssignSearchQuery('');
                                             setAssignFilter('all');
                                         }} 
-                                        className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                                        className="p-1.5 rounded-xl text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                                         title="닫기"
                                     >
                                         <X size={18} />
@@ -2289,13 +2289,13 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 {/* 검색 및 빠른 필터 (모바일 최적화) */}
                                 <div className="space-y-2 mb-3">
                                     <div className="relative">
-                                        <Search size={13} className="absolute left-2.5 top-2.5 text-slate-500" />
+                                        <Search size={13} className="absolute left-2.5 top-2.5 text-[#6b7a90]" />
                                         <input
                                             type="text"
                                             value={assignSearchQuery}
                                             onChange={e => setAssignSearchQuery(e.target.value)}
                                             placeholder="동료 이름 또는 직업 검색..."
-                                            className="w-full bg-[#070b16] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                            className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#2b3648] focus:outline-none focus:border-amber-500"
                                         />
                                     </div>
                                     <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
@@ -2304,7 +2304,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors text-[11px] ${
                                                 assignFilter === 'all'
                                                 ? 'bg-amber-600 text-slate-950 font-bold'
-                                                : 'bg-[#16203a] text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648]'
                                             }`}
                                         >
                                             전체 ({allCompanions.length})
@@ -2314,7 +2314,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors text-[11px] ${
                                                 assignFilter === 'unassigned'
                                                 ? 'bg-rose-600 text-white font-bold'
-                                                : 'bg-[#16203a] text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648]'
                                             }`}
                                         >
                                             노숙자만 ({unassignedResidents.length})
@@ -2324,7 +2324,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors text-[11px] ${
                                                 assignFilter === 'thisHouse'
                                                 ? 'bg-emerald-600 text-white font-bold'
-                                                : 'bg-[#16203a] text-slate-400 hover:text-slate-200'
+                                                : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648]'
                                             }`}
                                         >
                                             현재 주택 거주 ({currentResidents.length})
@@ -2335,7 +2335,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 {/* 동료 목록 */}
                                 <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-0.5">
                                     {assignableCompanions.length === 0 ? (
-                                        <div className="py-8 text-center text-slate-500 text-xs bg-[#070b16]/40 rounded-xl border border-white/10">
+                                        <div className="py-8 text-center text-[#6b7a90] text-xs bg-[#eef1f6] rounded-xl border border-[#c3cdda]">
                                             해당 조건의 동료가 없습니다.
                                         </div>
                                     ) : (
@@ -2352,39 +2352,39 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                     key={comp.id}
                                                     className={`p-2.5 rounded-xl border flex items-center justify-between gap-2.5 transition-colors ${
                                                         isResidentInThisHouse 
-                                                        ? 'bg-amber-950/40 border-amber-600/70 shadow-sm' 
+                                                        ? 'bg-amber-100 border-amber-400 shadow-sm' 
                                                         : isUnassigned
-                                                        ? 'bg-rose-950/20 border-rose-900/40 hover:bg-rose-950/30'
-                                                        : 'bg-[#070b16]/60 border-white/10 hover:bg-[#0c1324]'
+                                                        ? 'bg-rose-100 border-rose-300 hover:bg-rose-100'
+                                                        : 'bg-[#eef1f6] border-[#c3cdda] hover:bg-white'
                                                     }`}
                                                 >
                                                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                                        <div className="w-8 h-8 rounded-full bg-[#16203a] border border-amber-200/15 overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs text-amber-400">
+                                                        <div className="w-8 h-8 rounded-full bg-[#e3e8ef] border border-[#c3cdda] overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs text-amber-700">
                                                             {avatar ? (
                                                                 <img src={avatar} alt={comp.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                             ) : comp.name[0]}
                                                         </div>
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                                <span className="text-xs font-bold text-slate-100 truncate">{comp.name}</span>
-                                                                {comp.isLover && <Heart size={10} className="text-rose-400 fill-rose-400 shrink-0" />}
+                                                                <span className="text-xs font-bold text-[#2b3648] truncate">{comp.name}</span>
+                                                                {comp.isLover && <Heart size={10} className="text-rose-700 fill-rose-400 shrink-0" />}
                                                                 
                                                                 {/* 거주 상태 배지 (현재 주택, 타 숙소 거주, 노숙 중) */}
                                                                 {isResidentInThisHouse ? (
-                                                                    <span className="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-600 text-emerald-300 text-[10px] font-bold shrink-0">
+                                                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-600 text-emerald-700 text-[10px] font-bold shrink-0">
                                                                         현재 주택 거주
                                                                     </span>
                                                                 ) : otherHouse ? (
-                                                                    <span className="px-1.5 py-0.5 rounded bg-[#16203a] border border-amber-200/15 text-amber-300 text-[10px] font-medium shrink-0 truncate max-w-[130px]">
+                                                                    <span className="px-1.5 py-0.5 rounded bg-[#e3e8ef] border border-[#c3cdda] text-amber-700 text-[10px] font-medium shrink-0 truncate max-w-[130px]">
                                                                         📍 {getHouseDisplayName(otherHouse)} 거주
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-700 text-rose-300 text-[10px] font-bold shrink-0">
+                                                                    <span className="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-700 text-rose-700 text-[10px] font-bold shrink-0">
                                                                         ⚠️ {isParty ? '파티 동행 (노숙)' : '노숙 중'}
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                                            <div className="text-[10px] text-[#5b6a82] mt-0.5 truncate">
                                                                 Lv.{comp.level} | {comp.job || '무직'}
                                                             </div>
                                                         </div>
@@ -2394,7 +2394,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                         {isResidentInThisHouse ? (
                                                             <button
                                                                 onClick={() => handleAssignHouse(comp.id, null)}
-                                                                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700 transition-all active:scale-95 min-h-[36px] flex items-center justify-center"
+                                                                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-700 transition-all active:scale-95 min-h-[36px] flex items-center justify-center"
                                                             >
                                                                 퇴거
                                                             </button>
@@ -2404,7 +2404,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                                 onClick={() => handleAssignHouse(comp.id, selectedHouseForAssign)}
                                                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] flex items-center justify-center ${
                                                                     isTargetFull
-                                                                    ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                                                                    ? 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                                                                     : 'bg-amber-600 hover:bg-amber-500 active:scale-95 text-slate-950 font-extrabold shadow-sm'
                                                                 }`}
                                                             >
@@ -2419,9 +2419,9 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 </div>
 
                                 {/* 모달 푸터 */}
-                                <div className="mt-3 pt-2.5 border-t border-white/10 flex justify-between items-center">
-                                    <span className="text-[11px] text-slate-500">
-                                        현재 주택 거주: <strong className="text-slate-300">{currentResidents.length}</strong> / {targetCapacity}명
+                                <div className="mt-3 pt-2.5 border-t border-[#c3cdda] flex justify-between items-center">
+                                    <span className="text-[11px] text-[#6b7a90]">
+                                        현재 주택 거주: <strong className="text-[#3d4b61]">{currentResidents.length}</strong> / {targetCapacity}명
                                     </span>
                                     <button
                                         onClick={() => {
@@ -2429,7 +2429,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                             setAssignSearchQuery('');
                                             setAssignFilter('all');
                                         }}
-                                        className="px-4 py-2 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-bold rounded-xl transition-all"
+                                        className="px-4 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#2b3648] text-xs font-bold rounded-xl transition-all"
                                     >
                                         완료
                                     </button>
@@ -2530,62 +2530,62 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
-                                className="bg-[#0c1324] border border-amber-500/50 rounded-2xl max-w-md w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] text-slate-100 animate-in fade-in duration-200"
+                                className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-md w-full p-5  text-slate-100 animate-in fade-in duration-200"
                             >
-                                <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-3">
-                                    <h3 className="text-base font-bold text-amber-300 flex items-center gap-2">
-                                        <ArrowUpCircle size={18} className="text-amber-400" /> 주택 증축 계획 수립
+                                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center mb-4   pb-3">
+                                    <h3 className="text-base font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2">
+                                        <ArrowUpCircle size={18} className="text-amber-700" /> 주택 증축 계획 수립
                                     </h3>
-                                    <button onClick={() => setUpgradingHouseId(null)} className="text-slate-400 hover:text-white">
+                                    <button onClick={() => setUpgradingHouseId(null)} className="text-[#5b6a82] hover:text-[#2b3648]">
                                         <X size={18} />
                                     </button>
                                 </div>
 
                                 <div className="space-y-4">
                                     {/* 대상 주택 정보 */}
-                                    <div className="bg-[#070b16] p-3 rounded-xl border border-white/10">
-                                        <div className="text-[10px] text-slate-400 font-semibold mb-1">증축 대상 주택</div>
+                                    <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
+                                        <div className="text-[10px] text-[#5b6a82] font-semibold mb-1">증축 대상 주택</div>
                                         <div className="flex justify-between items-baseline">
-                                            <span className="font-bold text-slate-200 text-sm">{getHouseDisplayName(house)}</span>
-                                            <span className="text-xs text-slate-400">현재 Lv.{house.level} (정원 {house.capacity}명)</span>
+                                            <span className="font-bold text-[#2b3648] text-sm">{getHouseDisplayName(house)}</span>
+                                            <span className="text-xs text-[#5b6a82]">현재 Lv.{house.level} (정원 {house.capacity}명)</span>
                                         </div>
                                     </div>
 
                                     {/* 필요한 소모 재료 */}
                                     <div>
-                                        <div className="text-xs font-bold text-amber-300/90 mb-2 flex items-center gap-1">
+                                        <div className="text-xs font-bold text-amber-700 mb-2 flex items-center gap-1">
                                             <Wrench size={12} /> 필요 재료 및 자원
                                         </div>
                                         <div className="grid grid-cols-3 gap-2">
                                             {/* 골드 */}
-                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasGold ? 'bg-emerald-950/20 border-emerald-800/60' : 'bg-rose-950/20 border-rose-800/60'}`}>
-                                                <div className="text-[10px] text-slate-400 mb-0.5">골드</div>
-                                                <div className={`text-xs font-bold ${hasGold ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasGold ? 'bg-emerald-100 border-emerald-300' : 'bg-rose-100 border-rose-300'}`}>
+                                                <div className="text-[10px] text-[#5b6a82] mb-0.5">골드</div>
+                                                <div className={`text-xs font-bold ${hasGold ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                     {costGold.toLocaleString()}G
                                                 </div>
-                                                <div className="text-[9px] text-slate-500 mt-0.5">
+                                                <div className="text-[9px] text-[#6b7a90] mt-0.5">
                                                     보유: {userGold.toLocaleString()}G
                                                 </div>
                                             </div>
 
                                             {/* 목재 */}
-                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasWood ? 'bg-emerald-950/20 border-emerald-800/60' : 'bg-rose-950/20 border-rose-800/60'}`}>
-                                                <div className="text-[10px] text-slate-400 mb-0.5">목재</div>
-                                                <div className={`text-xs font-bold ${hasWood ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasWood ? 'bg-emerald-100 border-emerald-300' : 'bg-rose-100 border-rose-300'}`}>
+                                                <div className="text-[10px] text-[#5b6a82] mb-0.5">목재</div>
+                                                <div className={`text-xs font-bold ${hasWood ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                     {costWood}개
                                                 </div>
-                                                <div className="text-[9px] text-slate-500 mt-0.5">
+                                                <div className="text-[9px] text-[#6b7a90] mt-0.5">
                                                     보유: {userWood}개
                                                 </div>
                                             </div>
 
                                             {/* 석재 */}
-                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasStone ? 'bg-emerald-950/20 border-emerald-800/60' : 'bg-rose-950/20 border-rose-800/60'}`}>
-                                                <div className="text-[10px] text-slate-400 mb-0.5">석재</div>
-                                                <div className={`text-xs font-bold ${hasStone ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                            <div className={`p-2.5 rounded-xl border text-center font-mono ${hasStone ? 'bg-emerald-100 border-emerald-300' : 'bg-rose-100 border-rose-300'}`}>
+                                                <div className="text-[10px] text-[#5b6a82] mb-0.5">석재</div>
+                                                <div className={`text-xs font-bold ${hasStone ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                     {costStone}개
                                                 </div>
-                                                <div className="text-[9px] text-slate-500 mt-0.5">
+                                                <div className="text-[9px] text-[#6b7a90] mt-0.5">
                                                     보유: {userStone}개
                                                 </div>
                                             </div>
@@ -2593,25 +2593,25 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     </div>
 
                                     {/* 증축 예상 결과 */}
-                                    <div className="bg-[#070b16]/60 border border-amber-500/20 p-3.5 rounded-xl space-y-2">
-                                        <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                    <div className="bg-[#eef1f6] border border-amber-400 p-3.5 rounded-xl space-y-2">
+                                        <div className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
                                             <Sparkles size={12} /> 증축 시 예상되는 변화
                                         </div>
-                                        <div className="space-y-1.5 text-xs text-slate-300">
+                                        <div className="space-y-1.5 text-xs text-[#3d4b61]">
                                             <div className="flex justify-between items-center">
                                                 <span>건물 레벨:</span>
                                                 <div className="flex items-center gap-1 font-mono font-bold">
-                                                    <span className="text-slate-400">Lv.{house.level}</span>
-                                                    <span className="text-slate-500">→</span>
-                                                    <span className="text-amber-400">Lv.{nextLevelReal}</span>
+                                                    <span className="text-[#5b6a82]">Lv.{house.level}</span>
+                                                    <span className="text-[#6b7a90]">→</span>
+                                                    <span className="text-amber-700">Lv.{nextLevelReal}</span>
                                                 </div>
                                             </div>
                                             <div className="flex justify-between items-center">
                                                 <span>수용 정원:</span>
                                                 <div className="flex items-center gap-1 font-mono font-bold">
-                                                    <span className="text-slate-400">{house.capacity}명</span>
-                                                    <span className="text-slate-500">→</span>
-                                                    <span className="text-emerald-400">{newCapacity}명</span>
+                                                    <span className="text-[#5b6a82]">{house.capacity}명</span>
+                                                    <span className="text-[#6b7a90]">→</span>
+                                                    <span className="text-emerald-700">{newCapacity}명</span>
                                                 </div>
                                             </div>
                                             {(() => {
@@ -2624,31 +2624,31 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                                 const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, completionDate, completionTime);
                                                 return (
                                                     <>
-                                                        <div className="flex justify-between items-center pt-1 border-t border-white/10">
-                                                            <span className="flex items-center gap-1 text-slate-400">
-                                                                <Clock size={11} className="text-amber-400" /> 공사 소요 시간:
+                                                        <div className="flex justify-between items-center pt-1 border-t border-[#c3cdda]">
+                                                            <span className="flex items-center gap-1 text-[#5b6a82]">
+                                                                <Clock size={11} className="text-amber-700" /> 공사 소요 시간:
                                                             </span>
-                                                            <span className="font-bold text-amber-300">{rem.text}</span>
+                                                            <span className="font-bold text-amber-700">{rem.text}</span>
                                                         </div>
                                                         <div className="flex justify-between items-center">
-                                                            <span className="text-slate-400">완공 예정 일시:</span>
-                                                            <span className="font-mono text-white font-bold">{completionDate} {completionTime}</span>
+                                                            <span className="text-[#5b6a82]">완공 예정 일시:</span>
+                                                            <span className="font-mono text-[#2b3648] font-bold">{completionDate} {completionTime}</span>
                                                         </div>
                                                     </>
                                                 );
                                             })()}
                                             {isPromotion && (
-                                                <div className="p-2 bg-amber-950/40 border border-amber-800/50 rounded-lg text-[11px] text-amber-300 font-medium mt-1 leading-relaxed">
+                                                <div className="p-2 bg-amber-100 border border-amber-300 rounded-lg text-[11px] text-amber-700 font-medium mt-1 leading-relaxed">
                                                     🎉 <strong>최고 레벨 돌파 승격!</strong>
-                                                    <div className="mt-0.5 text-slate-400">건물이 한 단계 높은 양식인 <span className="text-amber-200">'{promotionTitle}'</span>(으)로 리모델링 및 승격됩니다!</div>
+                                                    <div className="mt-0.5 text-[#5b6a82]">건물이 한 단계 높은 양식인 <span className="text-amber-700">'{promotionTitle}'</span>(으)로 리모델링 및 승격됩니다!</div>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
 
                                     {!canAfford && (
-                                        <div className="p-2.5 bg-rose-950/40 border border-rose-800/60 rounded-xl flex items-start gap-2 text-[11px] text-rose-300 leading-normal">
-                                            <AlertTriangle size={14} className="shrink-0 text-rose-400 mt-0.5" />
+                                        <div className="p-2.5 bg-rose-100 border border-rose-300 rounded-xl flex items-start gap-2 text-[11px] text-rose-700 leading-normal">
+                                            <AlertTriangle size={14} className="shrink-0 text-rose-700 mt-0.5" />
                                             <div>
                                                 일부 증축 재료가 부족하여 증축을 진행할 수 없습니다. 던전 채굴이나 상점, 탐험 등을 통해 필요한 자원을 확보하십시오.
                                             </div>
@@ -2656,10 +2656,10 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                     )}
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-white/10">
+                                <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-[#c3cdda]">
                                     <button
                                         onClick={() => setUpgradingHouseId(null)}
-                                        className="px-4 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl"
+                                        className="px-4 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-xs font-semibold rounded-xl"
                                     >
                                         취소
                                     </button>
@@ -2673,7 +2673,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                                         className={`px-5 py-2 text-xs font-bold rounded-xl shadow-md transition-all ${
                                             canAfford
                                             ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-slate-950 active:scale-95'
-                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
+                                            : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
                                         }`}
                                     >
                                         증축 시작

@@ -129,69 +129,69 @@ const TeamBattleRun: React.FC<Props> = ({ character, party, leader, onFinish }) 
     }
 
     const hpBar = (hp: number, max: number) => (
-        <div className="h-1.5 bg-slate-800 rounded mt-0.5"><div className={`h-1.5 rounded ${hp > 0 ? 'bg-emerald-400' : 'bg-slate-600'}`} style={{ width: `${Math.max(0, Math.min(100, (hp / max) * 100))}%` }} /></div>
+        <div className="h-1.5 bg-[#e3e8ef] rounded mt-0.5"><div className={`h-1.5 rounded ${hp > 0 ? 'bg-emerald-400' : 'bg-slate-600'}`} style={{ width: `${Math.max(0, Math.min(100, (hp / max) * 100))}%` }} /></div>
     );
 
     return (
         <div className="fixed inset-0 z-[1080] bg-[#0b1220] flex items-center justify-center p-3">
-            <div className="w-full max-w-lg bg-[#0c1324] border border-orange-400/30 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-lg bg-[#cfd9e6]   rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto">
                 <div className="flex items-center justify-between">
                     <div className="text-base font-black text-white">⚔ 팀 전투 수행평가 · {Math.min(wave + 1, WAVES)} / {WAVES} 웨이브</div>
-                    <div className="text-[11px] text-orange-200 font-bold">팀워크 {Math.min(16, teamwork)}/16</div>
+                    <div className="text-[11px] text-orange-700 font-bold">팀워크 {Math.min(16, teamwork)}/16</div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs">
-                        <div className="font-bold text-amber-100 truncate">{playerLeads ? '👑 ' : ''}{character.name} (나){roleOfBattleRole(character.battleRole as any) ? ` · ${ROLE_INFO[roleOfBattleRole(character.battleRole as any)!].label}` : ''}</div>
+                    <div className="p-2 rounded-xl bg-amber-100 border border-amber-400 text-xs">
+                        <div className="font-bold text-amber-700 truncate">{playerLeads ? '👑 ' : ''}{character.name} (나){roleOfBattleRole(character.battleRole as any) ? ` · ${ROLE_INFO[roleOfBattleRole(character.battleRole as any)!].label}` : ''}</div>
                         {hpBar(playerHp, maxHpOf(character))}
                     </div>
                     {party.map((c, i) => {
                         const r = roleOfBattleRole(c.battleRole as any) || 'dealer';
                         const hp = hps[c.id] ?? 0;
                         return (
-                            <div key={c.id} className={`p-2 rounded-xl border text-xs ${hp > 0 ? 'bg-white/5 border-white/10' : 'bg-black/30 border-white/5 opacity-60'}`}>
-                                <div className="font-bold text-slate-100 truncate">{!playerLeads && i === 0 ? '👑 ' : ''}{ROLE_INFO[r].emoji} {c.name} <span className={`${ROLE_INFO[r].color} font-normal`}>{ROLE_INFO[r].label}</span></div>
-                                {hp > 0 ? hpBar(hp, maxHpOf(c)) : <div className="text-[10px] text-slate-500">이탈</div>}
+                            <div key={c.id} className={`p-2 rounded-xl border text-xs ${hp > 0 ? 'bg-white border-[#c3cdda]' : 'bg-[#eef1f6] border-[#c3cdda] opacity-60'}`}>
+                                <div className="font-bold text-[#2b3648] truncate">{!playerLeads && i === 0 ? '👑 ' : ''}{ROLE_INFO[r].emoji} {c.name} <span className={`${ROLE_INFO[r].color} font-normal`}>{ROLE_INFO[r].label}</span></div>
+                                {hp > 0 ? hpBar(hp, maxHpOf(c)) : <div className="text-[10px] text-[#6b7a90]">이탈</div>}
                             </div>
                         );
                     })}
                 </div>
 
-                <div className="p-3 rounded-xl bg-red-950/30 border border-red-400/20 text-xs space-y-1">
-                    <div className="font-bold text-red-200">이번 웨이브 적 ({enemies.length})</div>
-                    <div className="text-slate-300">{enemies.map(e => `${e.name} Lv${e.level}`).join(' · ')}</div>
+                <div className="p-3 rounded-xl bg-red-100 border border-red-400 text-xs space-y-1">
+                    <div className="font-bold text-red-700">이번 웨이브 적 ({enemies.length})</div>
+                    <div className="text-[#3d4b61]">{enemies.map(e => `${e.name} Lv${e.level}`).join(' · ')}</div>
                 </div>
 
                 {playerLeads ? (
                     <div className="space-y-2">
-                        <div className="text-xs font-bold text-slate-200">👑 리더 작전 선택 — 상황에 맞는 작전이면 팀워크 +3</div>
+                        <div className="text-xs font-bold text-[#2b3648]">👑 리더 작전 선택 — 상황에 맞는 작전이면 팀워크 +3</div>
                         <div className="grid grid-cols-3 gap-2">
                             {(Object.keys(TACTIC_INFO) as ExamTactic[]).map(t => (
                                 <button
                                     key={t}
                                     onClick={() => setTactic(t)}
-                                    className={`p-2 rounded-xl border text-left ${tactic === t ? 'bg-orange-500/25 border-orange-300 text-white' : 'bg-white/5 border-white/10 text-slate-300'}`}
+                                    className={`p-2 rounded-xl border text-left ${tactic === t ? 'bg-orange-100 border-orange-300 text-[#2b3648]' : 'bg-white border-[#c3cdda] text-[#3d4b61]'}`}
                                 >
                                     <div className="text-sm font-black">{TACTIC_INFO[t].emoji} {TACTIC_INFO[t].label}</div>
-                                    <div className="text-[10px] text-slate-300">{TACTIC_INFO[t].desc}</div>
-                                    <div className="text-[10px] text-slate-500 mt-0.5">좋을 때: {TACTIC_INFO[t].goodWhen}</div>
+                                    <div className="text-[10px] text-[#3d4b61]">{TACTIC_INFO[t].desc}</div>
+                                    <div className="text-[10px] text-[#6b7a90] mt-0.5">좋을 때: {TACTIC_INFO[t].goodWhen}</div>
                                 </button>
                             ))}
                         </div>
                     </div>
                 ) : (
-                    <div className="p-3 rounded-xl bg-sky-950/40 border border-sky-400/30 text-xs space-y-1">
-                        <div><b className="text-sky-200">👑 {npcLeader?.name} 선배</b>: "{TACTIC_INFO[npcTactic].emoji} {TACTIC_INFO[npcTactic].label}으로 간다! {TACTIC_INFO[npcTactic].goodWhen.replace(' 때', '')} 땐 이게 맞아."</div>
-                        <div className="text-slate-400">작전 효과: {TACTIC_INFO[npcTactic].desc} · 이번 웨이브에서 팀원이 아무도 쓰러지지 않으면 팀워크 +3</div>
+                    <div className="p-3 rounded-xl bg-sky-100 border border-sky-400 text-xs space-y-1">
+                        <div><b className="text-sky-700">👑 {npcLeader?.name} 선배</b>: "{TACTIC_INFO[npcTactic].emoji} {TACTIC_INFO[npcTactic].label}으로 간다! {TACTIC_INFO[npcTactic].goodWhen.replace(' 때', '')} 땐 이게 맞아."</div>
+                        <div className="text-[#5b6a82]">작전 효과: {TACTIC_INFO[npcTactic].desc} · 이번 웨이브에서 팀원이 아무도 쓰러지지 않으면 팀워크 +3</div>
                     </div>
                 )}
 
-                {log.length > 0 && <div className="text-[11px] text-slate-400 space-y-0.5">{log.map((l, i) => <div key={i}>✓ {l}</div>)}</div>}
+                {log.length > 0 && <div className="text-[11px] text-[#5b6a82] space-y-0.5">{log.map((l, i) => <div key={i}>✓ {l}</div>)}</div>}
 
                 <button
                     disabled={playerLeads && !tactic}
                     onClick={startWave}
-                    className={`w-full py-3 rounded-xl font-black text-sm ${playerLeads && !tactic ? 'bg-slate-800 text-slate-500' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white'}`}
+                    className={`w-full py-3 rounded-xl font-black text-sm ${playerLeads && !tactic ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90]' : 'bg-gradient-to-r from-orange-500 to-rose-500 text-white'}`}
                 >
                     {playerLeads && !tactic ? '작전을 골라 주세요' : `${wave + 1}웨이브 전투 시작`}
                 </button>

@@ -193,36 +193,36 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-4xl max-h-[92vh] rounded-2xl md:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-4xl max-h-[92vh] rounded-2xl md:rounded-3xl  flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="px-5 py-4 border-b border-white/10 bg-[#070b16]/70 flex justify-between items-center shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4    flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-rose-950/60 border border-rose-800/60 flex items-center justify-center text-rose-400">
+                        <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700">
                             <ShieldAlert size={20} />
                         </div>
                         <div>
-                            <h2 className="text-base md:text-lg font-bold text-white tracking-wide">기밀 특수 작전실</h2>
-                            <p className="text-xs text-slate-400">정예 및 친위 대원 전용 국가 기밀 작전 하달</p>
+                            <h2 className="text-base md:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-wide">기밀 특수 작전실</h2>
+                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">정예 및 친위 대원 전용 국가 기밀 작전 하달</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors">
+                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 탭 네비게이션 */}
-                <div className="flex border-b border-white/10 bg-[#070b16]/90 shrink-0">
+                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
                     <button 
                         type="button"
                         onClick={() => setActiveTab('new')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-rose-700 border-b-2 border-rose-500 bg-white' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
                     >
                         <Send size={15}/> 작전 하달
                     </button>
                     <button 
                         type="button"
                         onClick={() => setActiveTab('status')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-rose-400 border-b-2 border-rose-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-rose-700 border-b-2 border-rose-500 bg-white' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
                     >
                         <Clock size={15}/> 진행 현황 ({activeSpecialDispatches.length})
                     </button>
@@ -233,9 +233,9 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                     {activeTab === 'new' ? (
                         <>
                             {/* 좌측: 특수 대원 선택 */}
-                            <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-[#070b16]/40 p-4 overflow-y-auto shrink-0">
-                                <h3 className="text-xs font-bold text-slate-300 mb-3 flex items-center gap-1.5">
-                                    <Users size={14} className="text-rose-400"/> 가용 특수 대원
+                            <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#c3cdda] bg-[#eef1f6] p-4 overflow-y-auto shrink-0">
+                                <h3 className="text-xs font-bold text-[#3d4b61] mb-3 flex items-center gap-1.5">
+                                    <Users size={14} className="text-rose-700"/> 가용 특수 대원
                                 </h3>
                                 <div className="space-y-2">
                                     {specialMembers.map(m => {
@@ -246,23 +246,23 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                 key={m.id} 
                                                 type="button"
                                                 onClick={() => setSelectedMemberId(m.id)} 
-                                                className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
+                                                className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-rose-100 border-rose-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                             >
                                                 <div>
-                                                    <div className="font-bold text-xs md:text-sm text-slate-200">{m.name}</div>
+                                                    <div className="font-bold text-xs md:text-sm text-[#2b3648]">{m.name}</div>
                                                     <div className="flex items-center gap-1.5 mt-1">
-                                                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${isRoyal ? 'text-amber-300 border-amber-800/60 bg-amber-950/40' : 'text-sky-300 border-sky-800/60 bg-sky-950/40'}`}>
+                                                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${isRoyal ? 'text-amber-700 border-amber-300 bg-amber-100' : 'text-sky-700 border-sky-300 bg-sky-100'}`}>
                                                             {isRoyal ? '친위대' : '정예'}
                                                         </span>
-                                                        <span className="text-[11px] text-slate-400">Lv.{m.level}</span>
+                                                        <span className="text-[11px] text-[#5b6a82]">Lv.{m.level}</span>
                                                     </div>
                                                 </div>
-                                                {isSelected && <CheckCircle size={16} className="text-rose-400 shrink-0"/>}
+                                                {isSelected && <CheckCircle size={16} className="text-rose-700 shrink-0"/>}
                                             </button>
                                         );
                                     })}
                                     {specialMembers.length === 0 && (
-                                        <div className="text-xs text-slate-500 text-center py-8 border border-dashed border-white/10 rounded-xl">
+                                        <div className="text-xs text-[#6b7a90] text-center py-8 border border-dashed border-[#c3cdda] rounded-xl">
                                             가용 특수 대원이 없습니다.
                                         </div>
                                     )}
@@ -271,8 +271,8 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
 
                             {/* 우측: 기밀 작전 목록 */}
                             <div className="flex-1 p-4 md:p-6 overflow-y-auto space-y-3">
-                                <h3 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                                    <Target size={14} className="text-rose-400"/> 기밀 작전 선택
+                                <h3 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                                    <Target size={14} className="text-rose-700"/> 기밀 작전 선택
                                 </h3>
                                 {selectedMemberId ? (
                                     <div className="grid grid-cols-1 gap-2.5">
@@ -288,37 +288,37 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                                     type="button"
                                                     disabled={!canTake} 
                                                     onClick={() => setSelectedMissionKey(m.id)} 
-                                                    className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden ${!canTake ? 'opacity-40 cursor-not-allowed border-white/10 bg-[#070b16]/30' : isSelected ? 'bg-rose-950/40 border-rose-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
+                                                    className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden ${!canTake ? 'opacity-40 cursor-not-allowed border-[#c3cdda] bg-[#eef1f6]' : isSelected ? 'bg-rose-100 border-rose-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                                 >
                                                     <div className="flex justify-between items-start mb-2">
                                                         <div className="flex items-center gap-3">
-                                                            <div className={`p-2 rounded-lg ${isSelected ? 'bg-rose-600 text-white' : 'bg-[#0c1324] border border-white/10 text-rose-400'}`}>
+                                                            <div className={`p-2 rounded-lg ${isSelected ? 'bg-rose-600 text-white' : 'bg-white !text-[#6b7a90] border border-[#c3cdda] text-rose-700'}`}>
                                                                 <Icon size={18}/>
                                                             </div>
                                                             <div>
-                                                                <div className="font-bold text-xs md:text-sm text-slate-100">{m.label}</div>
-                                                                <div className="text-[11px] text-slate-400 mt-0.5">{m.category === 'Elite' ? '정예 대원 전용' : '친위 대원 전용'}</div>
+                                                                <div className="font-bold text-xs md:text-sm text-[#2b3648]">{m.label}</div>
+                                                                <div className="text-[11px] text-[#5b6a82] mt-0.5">{m.category === 'Elite' ? '정예 대원 전용' : '친위 대원 전용'}</div>
                                                             </div>
                                                         </div>
                                                         <div className="text-right">
-                                                            <div className={`text-xs font-bold ${successRate >= 80 ? 'text-emerald-400' : successRate >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
+                                                            <div className={`text-xs font-bold ${successRate >= 80 ? 'text-emerald-700' : successRate >= 50 ? 'text-amber-700' : 'text-rose-700'}`}>
                                                                 성공률 {successRate}%
                                                             </div>
-                                                            <div className="text-[10px] text-slate-400">위험도: {m.danger}</div>
+                                                            <div className="text-[10px] text-[#5b6a82]">위험도: {m.danger}</div>
                                                         </div>
                                                     </div>
-                                                    <p className="text-xs text-slate-400 mb-3">{m.desc}</p>
-                                                    <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-2.5 text-xs">
-                                                        <span className="text-amber-400 font-bold font-mono">+{m.gold.toLocaleString()} 골드</span>
-                                                        <span className="text-sky-400 font-bold font-mono">+{m.merit} 공적치</span>
-                                                        <span className="text-slate-400 ml-auto font-mono">{m.days}일 소요</span>
+                                                    <p className="text-xs text-[#5b6a82] mb-3">{m.desc}</p>
+                                                    <div className="flex flex-wrap items-center gap-3 border-t border-[#c3cdda] pt-2.5 text-xs">
+                                                        <span className="text-amber-700 font-bold font-mono">+{m.gold.toLocaleString()} 골드</span>
+                                                        <span className="text-sky-700 font-bold font-mono">+{m.merit} 공적치</span>
+                                                        <span className="text-[#5b6a82] ml-auto font-mono">{m.days}일 소요</span>
                                                     </div>
                                                 </button>
                                             );
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="h-48 md:h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-white/10 rounded-2xl">
+                                    <div className="h-48 md:h-64 flex flex-col items-center justify-center text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-2xl">
                                         <Users size={36} className="mb-2 opacity-40"/>
                                         <p className="text-xs">먼저 좌측에서 투입할 특수 대원을 선택하십시오.</p>
                                     </div>
@@ -327,8 +327,8 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                         </>
                     ) : (
                         <div className="flex-1 p-4 md:p-6 overflow-y-auto space-y-3">
-                            <h3 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                                <Clock size={14} className="text-rose-400"/> 작전 진행 및 복귀 현황
+                            <h3 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                                <Clock size={14} className="text-rose-700"/> 작전 진행 및 복귀 현황
                             </h3>
                             {activeSpecialDispatches.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-3">
@@ -336,31 +336,31 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                         const comp = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === m.companionId);
                                         const isDone = character.currentDate! >= m.expectedReturnDate;
                                         return (
-                                            <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-amber-500/70 bg-amber-950/20' : 'border-white/10 bg-[#070b16]/80'}`}>
+                                            <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-amber-400 bg-amber-100' : 'border-[#c3cdda] bg-[#eef1f6]'}`}>
                                                 <div className="flex justify-between items-start mb-3">
                                                     <div>
-                                                        <div className="font-bold text-slate-200 text-xs md:text-sm">{comp?.name || '대원'}</div>
-                                                        <div className="text-[11px] text-slate-400">극비 임무 수행 중 (성공률: {m.successRate}%)</div>
+                                                        <div className="font-bold text-[#2b3648] text-xs md:text-sm">{comp?.name || '대원'}</div>
+                                                        <div className="text-[11px] text-[#5b6a82]">극비 임무 수행 중 (성공률: {m.successRate}%)</div>
                                                     </div>
                                                     {isDone ? (
-                                                        <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded-md font-bold">
+                                                        <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-300 px-2 py-0.5 rounded-md font-bold">
                                                             작전 완료
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
+                                                        <span className="text-[10px] text-[#5b6a82] bg-white border border-[#c3cdda] px-2 py-0.5 rounded-md">
                                                             복귀 예정: {m.expectedReturnDate}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="bg-[#0c1324]/60 p-3 rounded-lg border border-white/10 mb-3 flex justify-between text-xs text-slate-300">
-                                                    <span className="text-slate-400">예상 보상</span>
-                                                    <span className="font-bold text-amber-400 font-mono">{m.rewards?.gold.toLocaleString()} 골드 / +{m.rewards?.merit} 공적치</span>
+                                                <div className="bg-white p-3 rounded-lg border border-[#c3cdda] mb-3 flex justify-between text-xs text-[#3d4b61]">
+                                                    <span className="text-[#5b6a82]">예상 보상</span>
+                                                    <span className="font-bold text-amber-700 font-mono">{m.rewards?.gold.toLocaleString()} 골드 / +{m.rewards?.merit} 공적치</span>
                                                 </div>
                                                 <button 
                                                     type="button"
                                                     onClick={() => handleCompleteSpecialMission(m)} 
                                                     disabled={!isDone} 
-                                                    className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-slate-950 shadow-md' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
+                                                    className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-amber-600 hover:bg-amber-500 text-slate-950 shadow-md' : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'}`}
                                                 >
                                                     {isDone ? '작전 결과 보고 수령' : '작전 완료 대기 중'}
                                                 </button>
@@ -369,8 +369,8 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
                                     })}
                                 </div>
                             ) : (
-                                <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl">
-                                    <ShieldAlert size={40} className="mx-auto mb-3 opacity-30 text-slate-400"/>
+                                <div className="text-center py-16 text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-2xl">
+                                    <ShieldAlert size={40} className="mx-auto mb-3 opacity-30 text-[#5b6a82]"/>
                                     <p className="text-xs">현재 진행 중인 기밀 특수 작전이 없습니다.</p>
                                 </div>
                             )}
@@ -380,12 +380,12 @@ const MilitarySpecialDispatchModal: React.FC<Props> = ({ character, onClose, onU
 
                 {/* 하단 작전 투입 버튼 */}
                 {activeTab === 'new' && (
-                    <div className="p-4 bg-[#070b16] border-t border-white/10">
+                    <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda]">
                         <button 
                             type="button"
                             onClick={handleDispatch} 
                             disabled={!selectedMemberId || !selectedMissionKey} 
-                            className="w-full py-3.5 bg-rose-600 hover:bg-rose-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm flex items-center justify-center gap-2"
+                            className="w-full py-3.5 bg-rose-600 hover:bg-rose-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm flex items-center justify-center gap-2"
                         >
                             <Send size={16}/> 기밀 작전 투입 명령
                         </button>

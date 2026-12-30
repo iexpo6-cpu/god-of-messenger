@@ -21,16 +21,16 @@ interface Props {
     onUpdateCharacter: (newChar: Character, logMsg: string) => void;
 }
 
-const card = 'bg-[#0c1324]/70 border border-white/10 rounded-xl p-4 space-y-3';
-const inputCls = 'w-full bg-[#070b16] border border-white/15 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-purple-400';
-const chip = (on: boolean) => `px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-colors ${on ? 'bg-purple-600/30 border-purple-400 text-purple-100' : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'}`;
+const card = 'bg-white border border-[#c3cdda] rounded-xl p-4 space-y-3';
+const inputCls = 'w-full bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-3 py-2 text-sm text-[#2b3648] placeholder:text-[#8d99ab] focus:outline-none focus:border-purple-400';
+const chip = (on: boolean) => `px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-colors ${on ? 'bg-purple-100 border-purple-400 text-purple-700' : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'}`;
 
 const StepHead: React.FC<{ n: number; title: string; desc?: string }> = ({ n, title, desc }) => (
     <div className="flex items-start gap-2">
-        <span className="shrink-0 w-6 h-6 rounded-full bg-purple-600/40 border border-purple-400/60 text-purple-100 text-xs font-extrabold flex items-center justify-center">{n}</span>
+        <span className="shrink-0 w-6 h-6 rounded-full bg-purple-100 border border-purple-400 text-purple-700 text-xs font-extrabold flex items-center justify-center">{n}</span>
         <div>
-            <div className="text-sm font-extrabold text-slate-100">{title}</div>
-            {desc && <div className="text-[11px] text-slate-400">{desc}</div>}
+            <div className="text-sm font-extrabold text-[#2b3648]">{title}</div>
+            {desc && <div className="text-[11px] text-[#5b6a82]">{desc}</div>}
         </div>
     </div>
 );
@@ -65,8 +65,8 @@ const PortraitPicker: React.FC<{ value?: string; onChange: (url: string) => void
     return (
         <div className="space-y-2">
             <div className="flex items-center gap-3">
-                <div className="w-16 h-24 rounded-lg overflow-hidden border border-white/15 bg-[#070b16] shrink-0">
-                    {value ? <img src={value} alt="초상화" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-600">없음</div>}
+                <div className="w-16 h-24 rounded-lg overflow-hidden border border-[#c3cdda] bg-[#eef1f6] shrink-0">
+                    {value ? <img src={value} alt="초상화" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <div className="w-full h-full flex items-center justify-center text-[10px] text-[#8d99ab]">없음</div>}
                 </div>
                 <label className="px-3 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
                     <Upload size={14} />
@@ -85,7 +85,7 @@ const PortraitPicker: React.FC<{ value?: string; onChange: (url: string) => void
                         key={p.id + p.url}
                         type="button"
                         onClick={() => onChange(p.url)}
-                        className={`shrink-0 w-14 h-20 rounded-lg overflow-hidden border-2 ${value === p.url ? 'border-purple-400' : 'border-white/10 hover:border-white/30'}`}
+                        className={`shrink-0 w-14 h-20 rounded-lg overflow-hidden border-2 ${value === p.url ? 'border-purple-400' : 'border-[#c3cdda] hover:border-[#c3cdda]'}`}
                         title={p.label}
                     >
                         <img src={p.url} alt={p.label} className="w-full h-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
@@ -102,7 +102,7 @@ const LinesEditor: React.FC<{ personality: string; lines: ArtificialLines; onCha
         <div className="space-y-2">
             {ARTIFICIAL_LINE_FIELDS.map(f => (
                 <label key={f.key} className="block">
-                    <span className="text-[11px] font-bold text-slate-300">{f.label} <span className="text-slate-500 font-normal">· {f.hint}</span></span>
+                    <span className="text-[11px] font-bold text-[#3d4b61]">{f.label} <span className="text-[#6b7a90] font-normal">· {f.hint}</span></span>
                     <input
                         className={inputCls + ' mt-1'}
                         value={lines[f.key] || ''}
@@ -112,7 +112,7 @@ const LinesEditor: React.FC<{ personality: string; lines: ArtificialLines; onCha
                     />
                 </label>
             ))}
-            <p className="text-[10px] text-slate-500">비워 두면 성격에 맞는 기본 대사가 나옵니다.</p>
+            <p className="text-[10px] text-[#6b7a90]">비워 두면 성격에 맞는 기본 대사가 나옵니다.</p>
         </div>
     );
 };
@@ -121,13 +121,13 @@ const CostLine: React.FC<{ gold: number; mana: number; magic: number; flower?: n
     const haveMana = (character.base?.resources as any)?.manaCrystal || 0;
     const haveMagic = (character.base?.resources as any)?.magicCrystal || 0;
     const haveFlower = (character.base?.resources as any)?.shinryoku_flower || 0;
-    const cell = (ok: boolean) => (ok ? 'text-emerald-300' : 'text-rose-300');
+    const cell = (ok: boolean) => (ok ? 'text-emerald-700' : 'text-rose-700');
     return (
         <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-            <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(character.money >= gold)}`}>골드 {gold.toLocaleString()}G</span>
-            {mana > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMana >= mana)}`}>마정석 {mana} (보유 {haveMana})</span>}
-            {magic > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveMagic >= magic)}`}>마법 결정 {magic} (보유 {haveMagic})</span>}
-            {flower > 0 && <span className={`px-2 py-1 rounded-md bg-[#070b16] border border-white/10 ${cell(haveFlower >= flower)}`}>신력꽃 {flower} (보유 {haveFlower})</span>}
+            <span className={`px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda] ${cell(character.money >= gold)}`}>골드 {gold.toLocaleString()}G</span>
+            {mana > 0 && <span className={`px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda] ${cell(haveMana >= mana)}`}>마정석 {mana} (보유 {haveMana})</span>}
+            {magic > 0 && <span className={`px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda] ${cell(haveMagic >= magic)}`}>마법 결정 {magic} (보유 {haveMagic})</span>}
+            {flower > 0 && <span className={`px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda] ${cell(haveFlower >= flower)}`}>신력꽃 {flower} (보유 {haveFlower})</span>}
         </div>
     );
 };
@@ -162,30 +162,30 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
         const doInstall = installLab;
         return (
             <div className="p-4 sm:p-6 flex flex-col items-center text-center gap-3">
-                <div className="w-16 h-16 rounded-full bg-purple-950/60 border border-purple-400/50 flex items-center justify-center text-3xl">🧬</div>
-                <h4 className="text-base font-extrabold text-slate-100">인공개조시설을 설치해 주세요</h4>
-                <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-                    연금술 실험실이 Lv.{ARTIFICIAL_UNLOCK_LEVEL}이 되어, 실험실 안쪽에 <span className="text-purple-300 font-bold">인공개조시설</span>을 들일 수 있습니다. 설치하면 인공인간을 만들 수 있고, 시설 레벨만큼 코어 등급을 올릴 수 있습니다.
+                <div className="w-16 h-16 rounded-full bg-purple-100 border border-purple-400 flex items-center justify-center text-3xl">🧬</div>
+                <h4 className="text-base font-extrabold text-[#2b3648]">인공개조시설을 설치해 주세요</h4>
+                <p className="text-sm text-[#5b6a82] max-w-md leading-relaxed">
+                    연금술 실험실이 Lv.{ARTIFICIAL_UNLOCK_LEVEL}이 되어, 실험실 안쪽에 <span className="text-purple-700 font-bold">인공개조시설</span>을 들일 수 있습니다. 설치하면 인공인간을 만들 수 있고, 시설 레벨만큼 코어 등급을 올릴 수 있습니다.
                 </p>
                 {!artLabBuilding && (
-                    <div className="flex flex-wrap justify-center gap-2 text-[11px] font-bold text-slate-200">
-                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">골드 {(labCost.gold || 0).toLocaleString()}G</span>
-                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">목재 {labCost.wood || 0}</span>
-                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">석재 {labCost.stone || 0}</span>
-                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">철 {labCost.iron || 0}</span>
-                        <span className="px-2 py-1 rounded-md bg-[#070b16] border border-white/10">마정석 {labCost.manaCrystal || 0}</span>
+                    <div className="flex flex-wrap justify-center gap-2 text-[11px] font-bold text-[#2b3648]">
+                        <span className="px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda]">골드 {(labCost.gold || 0).toLocaleString()}G</span>
+                        <span className="px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda]">목재 {labCost.wood || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda]">석재 {labCost.stone || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda]">철 {labCost.iron || 0}</span>
+                        <span className="px-2 py-1 rounded-md bg-[#eef1f6] border border-[#c3cdda]">마정석 {labCost.manaCrystal || 0}</span>
                     </div>
                 )}
                 <button
                     type="button"
                     onClick={doInstall}
                     disabled={Boolean(installProblem)}
-                    className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-400 text-white text-sm font-extrabold active:scale-[0.98] transition-all"
+                    className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-[#e3e8ef] disabled:text-[#5b6a82] text-white text-sm font-extrabold active:scale-[0.98] transition-all"
                 >
                     {artLabBuilding ? '공사 중…' : '🧬 인공개조시설 설치'}
                 </button>
-                {installProblem && <div className="text-[11px] text-amber-300">{installProblem}</div>}
-                {message && <div className="px-3 py-2 rounded-lg bg-slate-900 border border-purple-500/40 text-xs text-purple-100">{message}</div>}
+                {installProblem && <div className="text-[11px] text-amber-700">{installProblem}</div>}
+                {message && <div className="px-3 py-2 rounded-lg bg-[#e3e8ef] border border-purple-400 text-xs text-purple-700">{message}</div>}
             </div>
         );
     }
@@ -193,9 +193,9 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
     if (locked) {
         return (
             <div className="p-6 flex flex-col items-center text-center gap-3">
-                <div className="w-14 h-14 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-slate-400"><Lock size={24} /></div>
-                <h4 className="text-base font-extrabold text-slate-100">인공인간 제작</h4>
-                <p className="text-sm text-slate-400 max-w-sm">연금술 실험실이 <span className="text-purple-300 font-bold">Lv.{ARTIFICIAL_UNLOCK_LEVEL}</span>이 되면 인공인간을 만들 수 있습니다. (현재 Lv.{labLevel})</p>
+                <div className="w-14 h-14 rounded-full bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-[#5b6a82]"><Lock size={24} /></div>
+                <h4 className="text-base font-extrabold text-[#2b3648]">인공인간 제작</h4>
+                <p className="text-sm text-[#5b6a82] max-w-sm">연금술 실험실이 <span className="text-purple-700 font-bold">Lv.{ARTIFICIAL_UNLOCK_LEVEL}</span>이 되면 인공인간을 만들 수 있습니다. (현재 Lv.{labLevel})</p>
             </div>
         );
     }
@@ -252,29 +252,29 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
 
     return (
         <div className="p-3 sm:p-4 space-y-4">
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-purple-950/30 border border-purple-500/40">
-                <Cpu size={22} className="text-purple-300 shrink-0 mt-0.5" />
-                <div className="text-xs text-slate-300 leading-relaxed">
-                    <span className="font-extrabold text-purple-200">인공인간</span>은 이름·외형·성격·대사를 직접 정해 만드는 동료입니다. 만들면 파티(6명 미만일 때) 또는 기지 거주자로 합류하고, 파티 편성·시설 담당 배치·기존 성장 화면을 그대로 쓸 수 있습니다.
-                    육성은 <span className="text-purple-300 font-bold">코어 조율</span>(등급 최대 {CORE_MAX_GRADE}, 능력치 ×{CORE_TUNE_MULT.toFixed(2)})로 더 강해집니다.
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-purple-100 border border-purple-400">
+                <Cpu size={22} className="text-purple-700 shrink-0 mt-0.5" />
+                <div className="text-xs text-[#3d4b61] leading-relaxed">
+                    <span className="font-extrabold text-purple-700">인공인간</span>은 이름·외형·성격·대사를 직접 정해 만드는 동료입니다. 만들면 파티(6명 미만일 때) 또는 기지 거주자로 합류하고, 파티 편성·시설 담당 배치·기존 성장 화면을 그대로 쓸 수 있습니다.
+                    육성은 <span className="text-purple-700 font-bold">코어 조율</span>(등급 최대 {CORE_MAX_GRADE}, 능력치 ×{CORE_TUNE_MULT.toFixed(2)})로 더 강해집니다.
                 </div>
             </div>
 
-            {message && <div className="px-3 py-2 rounded-lg bg-slate-900 border border-purple-500/40 text-xs text-purple-100">{message}</div>}
+            {message && <div className="px-3 py-2 rounded-lg bg-[#e3e8ef] border border-purple-400 text-xs text-purple-700">{message}</div>}
 
-            <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-[#0c1324]/70 border border-white/10">
-                <span className="text-xs font-extrabold text-purple-200">🧬 인공개조시설 Lv.{artLabLevel} / 5</span>
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#c3cdda]">
+                <span className="text-xs font-extrabold text-purple-700">🧬 인공개조시설 Lv.{artLabLevel} / 5</span>
                 {artLabLevel < 5 ? (
                     <>
                         <button type="button" onClick={installLab} className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold">증축 (Lv.{artLabLevel + 1})</button>
-                        <span className="text-[11px] text-slate-400">골드 {labCostNow.gold.toLocaleString()}G · 목재 {labCostNow.wood} · 석재 {labCostNow.stone} · 마정석 {labCostNow.manaCrystal} · 식량 {labCostNow.food}</span>
+                        <span className="text-[11px] text-[#5b6a82]">골드 {labCostNow.gold.toLocaleString()}G · 목재 {labCostNow.wood} · 석재 {labCostNow.stone} · 마정석 {labCostNow.manaCrystal} · 식량 {labCostNow.food}</span>
                     </>
-                ) : <span className="text-[11px] text-emerald-300 font-bold">최고 레벨</span>}
+                ) : <span className="text-[11px] text-emerald-700 font-bold">최고 레벨</span>}
             </div>
 
             {mine.length > 0 && (
                 <div className={card}>
-                    <div className="text-sm font-extrabold text-slate-100">내 인공인간 ({mine.length})</div>
+                    <div className="text-sm font-extrabold text-[#2b3648]">내 인공인간 ({mine.length})</div>
                     <div className="space-y-3">
                         {mine.map(c => {
                             const d = c.artificialData!;
@@ -282,36 +282,36 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                             const cost = getCoreTuneCost(d.coreGrade);
                             const open = editId === c.id;
                             return (
-                                <div key={c.id} className="rounded-xl bg-[#070b16]/70 border border-white/10 p-3 space-y-3">
+                                <div key={c.id} className="rounded-xl bg-[#eef1f6] border border-[#c3cdda] p-3 space-y-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-16 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
+                                        <div className="w-12 h-16 rounded-lg overflow-hidden border border-[#c3cdda] bg-black shrink-0">
                                             {c.visualUrl ? <img src={c.visualUrl} alt={c.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : null}
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="text-sm font-extrabold text-slate-100 truncate">{c.name}</span>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-900/60 border border-purple-500/40 text-purple-200 font-bold">코어 {d.coreGrade}/{CORE_MAX_GRADE}</span>
-                                                <span className="text-[10px] text-slate-500">Lv.{c.level} · {c.combatStyle}</span>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/40 border border-amber-500/40 text-amber-200 font-bold">
+                                                <span className="text-sm font-extrabold text-[#2b3648] truncate">{c.name}</span>
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 border border-purple-400 text-purple-700 font-bold">코어 {d.coreGrade}/{CORE_MAX_GRADE}</span>
+                                                <span className="text-[10px] text-[#6b7a90]">Lv.{c.level} · {c.combatStyle}</span>
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-700 font-bold">
                                                     수명 {d.lifespanYears || LIFE_BASE_YEARS}년 · 남은 {getArtificialRemainingYears(c, currentYear) ?? '?'}년
                                                 </span>
                                             </div>
-                                            <div className="text-[11px] text-slate-400 truncate">“{d.lines?.greet || getDefaultArtificialLines(c.personality || '').greet}”</div>
+                                            <div className="text-[11px] text-[#5b6a82] truncate">“{d.lines?.greet || getDefaultArtificialLines(c.personality || '').greet}”</div>
                                         </div>
-                                        <button type="button" onClick={() => openEdit(c)} className="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1">
+                                        <button type="button" onClick={() => openEdit(c)} className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-xs font-bold text-[#2b3648] flex items-center gap-1">
                                             {open ? <ChevronUp size={13} /> : <Pencil size={13} />} 설정
                                         </button>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
                                         {maxed ? (
-                                            <span className="text-[11px] font-bold text-emerald-300">코어가 최고 등급입니다.</span>
+                                            <span className="text-[11px] font-bold text-emerald-700">코어가 최고 등급입니다.</span>
                                         ) : (
                                             <>
                                                 <button
                                                     type="button"
                                                     onClick={() => tune(c)}
                                                     disabled={Boolean(getMissingCost(character, cost))}
-                                                    className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 disabled:text-slate-400 text-white text-xs font-extrabold flex items-center gap-1.5"
+                                                    className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 disabled:bg-[#e3e8ef] disabled:text-[#5b6a82] text-white text-xs font-extrabold flex items-center gap-1.5"
                                                 >
                                                     <Sparkles size={13} /> 코어 조율 ({d.coreGrade}→{d.coreGrade + 1}등급)
                                                 </button>
@@ -320,27 +320,27 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                                         )}
                                     </div>
                                     {open && (
-                                        <div className="space-y-3 pt-2 border-t border-white/10">
-                                            <label className="block text-[11px] font-bold text-slate-300">이름
+                                        <div className="space-y-3 pt-2 border-t border-[#c3cdda]">
+                                            <label className="block text-[11px] font-bold text-[#3d4b61]">이름
                                                 <input className={inputCls + ' mt-1'} value={edit.name} maxLength={12} onChange={e => setEdit({ ...edit, name: e.target.value })} />
                                             </label>
                                             <div>
-                                                <div className="text-[11px] font-bold text-slate-300 mb-1">성격</div>
+                                                <div className="text-[11px] font-bold text-[#3d4b61] mb-1">성격</div>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {ARTIFICIAL_PERSONALITIES.map(p => <button key={p} type="button" onClick={() => setEdit({ ...edit, personality: p })} className={chip(edit.personality === p)}>{p}</button>)}
                                                 </div>
                                             </div>
-                                            <label className="block text-[11px] font-bold text-slate-300">말투·성격 설명
+                                            <label className="block text-[11px] font-bold text-[#3d4b61]">말투·성격 설명
                                                 <textarea className={inputCls + ' mt-1 h-16 resize-none'} value={edit.persona} maxLength={200} onChange={e => setEdit({ ...edit, persona: e.target.value })} />
                                             </label>
                                             <LinesEditor personality={edit.personality} lines={edit.lines} onChange={lines => setEdit({ ...edit, lines })} />
                                             <div>
-                                                <div className="text-[11px] font-bold text-slate-300 mb-1">초상화 <span className="text-slate-500 font-normal">· 바꾸면 {ARTIFICIAL_APPEARANCE_CHANGE_GOLD.toLocaleString()}G</span></div>
+                                                <div className="text-[11px] font-bold text-[#3d4b61] mb-1">초상화 <span className="text-[#6b7a90] font-normal">· 바꾸면 {ARTIFICIAL_APPEARANCE_CHANGE_GOLD.toLocaleString()}G</span></div>
                                                 <PortraitPicker value={edit.visualUrl} onChange={url => setEdit({ ...edit, visualUrl: url })} />
                                             </div>
                                             <div className="flex gap-2">
                                                 <button type="button" onClick={() => saveEdit(c)} className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold">저장</button>
-                                                <button type="button" onClick={() => setEditId(null)} className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">닫기</button>
+                                                <button type="button" onClick={() => setEditId(null)} className="px-4 py-2 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] text-xs font-bold">닫기</button>
                                             </div>
                                         </div>
                                     )}
@@ -354,10 +354,10 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
             <div className={card}>
                 <StepHead n={1} title="기본" desc="이름과 성별, 겉모습 나이, 싸우는 방식을 정합니다." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="block text-[11px] font-bold text-slate-300">이름
+                    <label className="block text-[11px] font-bold text-[#3d4b61]">이름
                         <input className={inputCls + ' mt-1'} value={form.name} maxLength={12} placeholder="예: 리라" onChange={e => setForm({ ...form, name: e.target.value })} />
                     </label>
-                    <label className="block text-[11px] font-bold text-slate-300">겉모습 나이
+                    <label className="block text-[11px] font-bold text-[#3d4b61]">겉모습 나이
                         <input type="number" min={14} max={80} className={inputCls + ' mt-1'} value={form.ageYears} onChange={e => setForm({ ...form, ageYears: Number(e.target.value) })} />
                     </label>
                 </div>
@@ -365,13 +365,13 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                     {(['여성', '남성'] as const).map(g => <button key={g} type="button" onClick={() => setForm({ ...form, gender: g })} className={chip(form.gender === g)}>{g}</button>)}
                 </div>
                 <div>
-                    <div className="text-[11px] font-bold text-slate-300 mb-1">전투 계열</div>
+                    <div className="text-[11px] font-bold text-[#3d4b61] mb-1">전투 계열</div>
                     <div className="flex flex-wrap gap-1.5">
                         {ARTIFICIAL_COMBAT_STYLES.map(s => <button key={s} type="button" onClick={() => setForm({ ...form, combatStyle: s })} className={chip(form.combatStyle === s)}>{s}</button>)}
                     </div>
                 </div>
                 <div>
-                    <div className="text-[11px] font-bold text-slate-300 mb-1">전투 역할</div>
+                    <div className="text-[11px] font-bold text-[#3d4b61] mb-1">전투 역할</div>
                     <div className="flex flex-wrap gap-1.5">
                         {ARTIFICIAL_ROLES.map(r => <button key={r.role} type="button" onClick={() => setForm({ ...form, battleRole: r.role })} className={chip(form.battleRole === r.role)}>{r.label}</button>)}
                     </div>
@@ -385,17 +385,17 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
                     <button type="button" onClick={() => setForm({ ...form, appearanceMode: 'custom' })} className={chip(form.appearanceMode === 'custom')}>🎨 직접 설정 (재료 추가)</button>
                 </div>
                 {form.appearanceMode === 'random' ? (
-                    <div className="text-[11px] text-slate-400 leading-relaxed px-3 py-2 rounded-lg bg-[#070b16]/70 border border-white/10">
+                    <div className="text-[11px] text-[#5b6a82] leading-relaxed px-3 py-2 rounded-lg bg-[#eef1f6] border border-[#c3cdda]">
                         선택한 성별에 맞는 초상화와 그에 연결된 도트(걷기·전투 모습)가 만들어질 때 무작위로 정해집니다. 만든 뒤에는 `설정 다시 고치기`에서 골드를 내고 바꿀 수 있습니다.
                     </div>
                 ) : (
                     <>
-                        <div className="text-[11px] text-amber-200 px-3 py-2 rounded-lg bg-amber-950/30 border border-amber-500/30">
+                        <div className="text-[11px] text-amber-700 px-3 py-2 rounded-lg bg-amber-100 border border-amber-400">
                             직접 설정은 골드 +{CUSTOM_APPEARANCE_COST.gold.toLocaleString()}G, 마정석 +{CUSTOM_APPEARANCE_COST.manaCrystal}, 마법 결정 +{CUSTOM_APPEARANCE_COST.magicCrystal}이 더 듭니다. 초상화는 꼭 골라야 하고, 도트 파츠는 비워 두면 기본 모습이 됩니다.
                         </div>
                         <PortraitPicker value={form.visualUrl} onChange={url => setForm({ ...form, visualUrl: url })} />
-                        <div className="pt-2 border-t border-white/10">
-                            <div className="text-[11px] font-bold text-slate-300 mb-1">도트 외형 (파츠 조합)</div>
+                        <div className="pt-2 border-t border-[#c3cdda]">
+                            <div className="text-[11px] font-bold text-[#3d4b61] mb-1">도트 외형 (파츠 조합)</div>
                             <LpcCustomizerSection
                                 appearance={form.lpcAppearance || null}
                                 onChange={a => setForm(f => ({ ...f, lpcAppearance: a }))}
@@ -428,41 +428,41 @@ const AlchemyArtificialPanel: React.FC<Props> = ({ character, labLevel, onUpdate
 
             <div className={card}>
                 <StepHead n={5} title="능력 배분" desc={`모든 능력치는 ${ARTIFICIAL_STAT_BASE}에서 시작하고, 자유 포인트 ${ARTIFICIAL_FREE_POINTS}점을 나눕니다.`} />
-                <div className="text-xs font-bold text-purple-200">남은 포인트: {left}</div>
+                <div className="text-xs font-bold text-purple-700">남은 포인트: {left}</div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {ARTIFICIAL_STAT_KEYS.map(k => (
-                        <div key={k.key} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#070b16] border border-white/10">
-                            <span className="text-xs font-bold text-slate-300">{k.label}</span>
+                        <div key={k.key} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#eef1f6] border border-[#c3cdda]">
+                            <span className="text-xs font-bold text-[#3d4b61]">{k.label}</span>
                             <div className="flex items-center gap-2">
-                                <button type="button" onClick={() => setAlloc(k.key, -1)} className="w-6 h-6 rounded bg-slate-800 text-slate-200 font-bold">−</button>
-                                <span className="w-6 text-center text-sm font-extrabold text-slate-100">{ARTIFICIAL_STAT_BASE + (form.alloc[k.key] || 0)}</span>
-                                <button type="button" onClick={() => setAlloc(k.key, 1)} disabled={left <= 0} className="w-6 h-6 rounded bg-slate-800 text-slate-200 font-bold disabled:opacity-40">＋</button>
+                                <button type="button" onClick={() => setAlloc(k.key, -1)} className="w-6 h-6 rounded bg-[#e3e8ef] text-[#2b3648] font-bold">−</button>
+                                <span className="w-6 text-center text-sm font-extrabold text-[#2b3648]">{ARTIFICIAL_STAT_BASE + (form.alloc[k.key] || 0)}</span>
+                                <button type="button" onClick={() => setAlloc(k.key, 1)} disabled={left <= 0} className="w-6 h-6 rounded bg-[#e3e8ef] text-[#2b3648] font-bold disabled:opacity-40">＋</button>
                             </div>
                         </div>
                     ))}
                 </div>
-                <div className="pt-2 border-t border-white/10 space-y-2">
-                    <div className="text-[11px] font-bold text-slate-300">수명 정하기 <span className="text-slate-500 font-normal">· 만든 뒤에는 바꿀 수 없고, 정한 햇수가 지나면 코어가 멈춥니다</span></div>
+                <div className="pt-2 border-t border-[#c3cdda] space-y-2">
+                    <div className="text-[11px] font-bold text-[#3d4b61]">수명 정하기 <span className="text-[#6b7a90] font-normal">· 만든 뒤에는 바꿀 수 없고, 정한 햇수가 지나면 코어가 멈춥니다</span></div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label className="block text-[11px] font-bold text-slate-300">마정석 ({MANA_PER_LIFE_YEAR}개당 +1년, 최소 {LIFE_MIN_MANA}개)
+                        <label className="block text-[11px] font-bold text-[#3d4b61]">마정석 ({MANA_PER_LIFE_YEAR}개당 +1년, 최소 {LIFE_MIN_MANA}개)
                             <input type="number" min={LIFE_MIN_MANA} max={550} className={inputCls + ' mt-1'} value={form.lifeMana} onChange={e => setForm({ ...form, lifeMana: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
                         </label>
-                        <label className="block text-[11px] font-bold text-slate-300">신력꽃 (+{LIFE_PER_FLOWER}년씩, 보유 {haveFlower}개)
+                        <label className="block text-[11px] font-bold text-[#3d4b61]">신력꽃 (+{LIFE_PER_FLOWER}년씩, 보유 {haveFlower}개)
                             <input type="number" min={0} max={30} className={inputCls + ' mt-1'} value={form.lifeFlower} onChange={e => setForm({ ...form, lifeFlower: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
                         </label>
                     </div>
-                    <div className="text-xs font-extrabold text-amber-200">정해진 수명: {lifespan}년 <span className="text-slate-500 font-normal">(기본 {LIFE_BASE_YEARS}년 + 재료, 최대 {LIFE_MAX_YEARS}년)</span></div>
-                    <div className="text-[11px] font-bold text-slate-300 pt-1">제작 재료</div>
+                    <div className="text-xs font-extrabold text-amber-700">정해진 수명: {lifespan}년 <span className="text-[#6b7a90] font-normal">(기본 {LIFE_BASE_YEARS}년 + 재료, 최대 {LIFE_MAX_YEARS}년)</span></div>
+                    <div className="text-[11px] font-bold text-[#3d4b61] pt-1">제작 재료</div>
                     <CostLine {...(() => { const c = getCreateCost(form); return { gold: c.gold, mana: c.manaCrystal, magic: c.magicCrystal, flower: c.shinryokuFlower || 0 }; })()} character={character} />
                     <button
                         type="button"
                         onClick={create}
                         disabled={Boolean(problem)}
-                        className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-400 text-white text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                        className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-[#e3e8ef] disabled:text-[#5b6a82] text-white text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
                     >
                         <Cpu size={16} /> 인공인간 만들기
                     </button>
-                    {problem && <div className="text-[11px] text-amber-300">{problem}</div>}
+                    {problem && <div className="text-[11px] text-amber-700">{problem}</div>}
                 </div>
             </div>
         </div>

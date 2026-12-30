@@ -698,18 +698,18 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-in fade-in duration-200">
-            <div className="bg-[#0c1324] border border-amber-500/50 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col  overflow-hidden text-slate-100">
                 {/* 헤더 */}
-                <div className="p-4 border-b border-white/10 bg-[#070b16]/70 flex items-center justify-between shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4    flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
+                        <div className="p-2 rounded-xl bg-amber-100 text-amber-700 border border-amber-400 shrink-0">
                             <Sparkles size={20} />
                         </div>
                         <div className="min-w-0">
-                            <h3 className="font-extrabold text-sm sm:text-base text-amber-200 truncate">
+                            <h3 className="font-extrabold text-sm sm:text-base text-white [text-shadow:0_1px_0_#173a66] truncate">
                                 {currentTierName} 스킬 슬롯 강화
                             </h3>
-                            <p className="text-[11px] text-slate-400 truncate">
+                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] truncate">
                                 {isFinalTier
                                     ? `보유 중인 파이널 슬롯(제 ${nextSlot}슬롯)을 1개 소모하여 기존 스킬을 강화합니다.`
                                     : `보유 중인 ${currentTierName} 스킬 슬롯을 1개 소모하여 기존 스킬을 강화합니다.`}
@@ -719,7 +719,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -731,18 +731,18 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                     {/* 1단계: 강화할 기존 스킬 선택 */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                                <span className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[10px] text-amber-400 font-mono">1</span>
+                            <span className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
+                                <span className="w-5 h-5 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center text-[10px] text-amber-700 font-mono">1</span>
                                 강화할 스킬 선택
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-[#5b6a82]">
                                 {selectedSkill ? `선택됨: ${selectedSkill.name}` : '스킬을 선택해주세요'}
                             </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto custom-scrollbar p-1 bg-[#070b16]/60 rounded-xl border border-white/10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto custom-scrollbar p-1 bg-[#eef1f6] rounded-xl border border-[#c3cdda]">
                             {availableSkills.length === 0 ? (
-                                <div className="col-span-full text-center py-6 text-slate-500 text-xs">
+                                <div className="col-span-full text-center py-6 text-[#6b7a90] text-xs">
                                     강화할 수 있는 {currentTierName} 스킬이 없습니다. 먼저 스킬북에서 해당 클래스의 스킬을 습득하세요.
                                 </div>
                             ) : (
@@ -780,24 +780,24 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         }}
                                         className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 min-h-[46px] ${
                                             isSelected
-                                                ? 'bg-amber-950/50 border-amber-500 shadow-sm text-amber-200'
-                                                : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-amber-100 border-amber-500 shadow-sm text-amber-700'
+                                                : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                 <span className="text-xs font-bold truncate">{sk.name}</span>
                                                 {count > 0 && (
-                                                    <span className="text-[9px] bg-rose-950/80 text-rose-300 px-1 rounded border border-rose-600/60 font-mono font-bold">
+                                                    <span className="text-[9px] bg-rose-100 text-rose-700 px-1 rounded border border-rose-400 font-mono font-bold">
                                                         +{count}강화
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-[10px] text-slate-500 mt-0.5">
+                                            <div className="text-[10px] text-[#6b7a90] mt-0.5">
                                                 <span>{sk.type}</span> • <span>Lv.{sk.level || 1}</span> • <span>{sk.targetType === 'aoe' ? '광역' : '단일'}</span>
                                             </div>
                                         </div>
-                                        {isSelected && <CheckCircle2 size={16} className="text-amber-400 shrink-0" />}
+                                        {isSelected && <CheckCircle2 size={16} className="text-amber-700 shrink-0" />}
                                     </button>
                                 );
                             })
@@ -807,25 +807,25 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                     {/* 2단계: 특화 강화 효과 선택 */}
                     {selectedSkill && (
-                        <div className="space-y-3 pt-2 border-t border-white/10 animate-in fade-in duration-200">
+                        <div className="space-y-3 pt-2 border-t border-[#c3cdda] animate-in fade-in duration-200">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[10px] text-amber-400 font-mono">2</span>
+                                <span className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
+                                    <span className="w-5 h-5 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center text-[10px] text-amber-700 font-mono">2</span>
                                     특화 강화 효과 선택 ({selectedSkill.type})
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
+                                <span className="text-[10px] text-[#5b6a82] font-mono">
                                     현재 누적: {currentCount}회 강화됨
                                 </span>
                             </div>
 
                             {currentCount > 0 && (
-                                <div className="bg-rose-950/40 border border-rose-700/50 p-3 rounded-xl space-y-2.5 shadow-md">
+                                <div className="bg-rose-100 border border-rose-400 p-3 rounded-xl space-y-2.5 shadow-md">
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="min-w-0">
-                                            <span className="text-xs font-bold text-rose-300 block">
+                                            <span className="text-xs font-bold text-rose-700 block">
                                                 현재 {currentTierName} +{currentCount}회 강화 적용됨
                                             </span>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 강화를 취소하면 부여된 특화 효과가 해제되고 소모된 {currentTierName} 스킬 슬롯이 즉시 반환됩니다.
                                             </p>
                                         </div>
@@ -833,7 +833,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             <button
                                                 type="button"
                                                 onClick={() => setShowResetConfirm(true)}
-                                                className="px-3.5 py-2 bg-rose-900 hover:bg-rose-800 active:scale-95 text-rose-100 rounded-xl font-bold text-xs border border-rose-600 transition-all shrink-0 flex items-center gap-1.5 min-h-[44px] shadow-sm"
+                                                className="px-3.5 py-2 bg-rose-100 hover:bg-rose-100 active:scale-95 text-rose-700 rounded-xl font-bold text-xs border border-rose-600 transition-all shrink-0 flex items-center gap-1.5 min-h-[44px] shadow-sm"
                                             >
                                                 <RotateCcw size={14} />
                                                 <span>강화 취소</span>
@@ -842,8 +842,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                     </div>
 
                                     {showResetConfirm && (
-                                        <div className="p-3 bg-rose-950/90 rounded-xl border border-rose-600/80 space-y-2 animate-in fade-in duration-150">
-                                            <p className="text-xs font-bold text-rose-200">
+                                        <div className="p-3 bg-rose-100 rounded-xl border border-rose-400 space-y-2 animate-in fade-in duration-150">
+                                            <p className="text-xs font-bold text-rose-700">
                                                 정말로 [{selectedSkill.name}] 스킬의 {currentTierName} 강화를 취소하시겠습니까?
                                             </p>
                                             <div className="flex gap-2">
@@ -857,7 +857,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowResetConfirm(false)}
-                                                    className="px-4 py-2.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs rounded-lg transition-all min-h-[40px]"
+                                                    className="px-4 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#3d4b61] font-bold text-xs rounded-lg transition-all min-h-[40px]"
                                                 >
                                                     아니오
                                                 </button>
@@ -875,8 +875,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                          onClick={() => setSelectedOption('scale_breakthrough')}
                                          className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                              selectedOption === 'scale_breakthrough'
-                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                 ? 'bg-amber-100 border-amber-500 text-amber-700'
+                                                 : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                          }`}
                                      >
                                          <input
@@ -884,14 +884,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                              name="enhance_option"
                                              checked={selectedOption === 'scale_breakthrough'}
                                              onChange={() => setSelectedOption('scale_breakthrough')}
-                                             className="mt-1 text-amber-500 focus:ring-0"
+                                             className="mt-1 text-amber-700 focus:ring-0"
                                          />
                                          <div className="flex-1 min-w-0">
                                              <div className="flex items-center justify-between">
-                                                 <span className="text-xs font-bold text-white">계수 한계 돌파</span>
-                                                 <span className="text-[10px] text-amber-400 font-bold">+{tierConfig.attackScaleBonus}% 증가</span>
+                                                 <span className="text-xs font-bold text-[#2b3648]">계수 한계 돌파</span>
+                                                 <span className="text-[10px] text-amber-700 font-bold">+{tierConfig.attackScaleBonus}% 증가</span>
                                              </div>
-                                             <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                             <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                  스킬의 레벨별 공격력 계수 증가량이 강화 횟수당 +{tierConfig.attackScaleBonus}%씩 대폭 증가합니다.
                                              </p>
                                          </div>
@@ -913,12 +913,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                  if (isNativeAoE) {
                                                      return (
-                                                         <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-amber-500/30">
+                                                         <div className="space-y-2 p-2.5 rounded-xl bg-[#eef1f6] border border-amber-400">
                                                              <div className="flex items-center justify-between px-1">
-                                                                 <span className="text-[11px] font-extrabold text-amber-300">
+                                                                 <span className="text-[11px] font-extrabold text-amber-700">
                                                                      광역 공격 궁극 특화 (택1)
                                                                  </span>
-                                                                 <span className="text-[10px] text-amber-400 font-bold">
+                                                                 <span className="text-[10px] text-amber-700 font-bold">
                                                                      {alreadyAoESpecial ? '특화 선택 완료됨' : '10회 강화 시 해금'}
                                                                  </span>
                                                              </div>
@@ -930,10 +930,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_battlefield_zone'
-                                                                         ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                         ? 'bg-amber-100 border-amber-500 text-amber-700 cursor-pointer'
+                                                                         : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -942,16 +942,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                      disabled={!isUnlocked || alreadyAoESpecial}
                                                                      checked={selectedOption === 'aoe_battlefield_zone'}
                                                                      onChange={() => setSelectedOption('aoe_battlefield_zone')}
-                                                                     className="mt-1 text-amber-500 focus:ring-0"
+                                                                     className="mt-1 text-amber-700 focus:ring-0"
                                                                  />
                                                                  <div className="flex-1 min-w-0">
                                                                      <div className="flex items-center justify-between">
-                                                                         <span className="text-xs font-bold text-amber-300">지속 전장 결계</span>
-                                                                         <span className="text-[10px] text-amber-400 font-bold">
+                                                                         <span className="text-xs font-bold text-amber-700">지속 전장 결계</span>
+                                                                         <span className="text-[10px] text-amber-700 font-bold">
                                                                              {alreadyZone ? '적용됨' : '매 턴 20% 지속 피해'}
                                                                          </span>
                                                                      </div>
-                                                                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                     <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                          시전 후 2~3턴간 전장에 결계를 남겨, 매 턴 적 전체에게 원래 피해의 20% 지속 피해를 입힙니다.
                                                                      </p>
                                                                  </div>
@@ -964,10 +964,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_focus_fusion'
-                                                                         ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                         ? 'bg-amber-100 border-amber-500 text-amber-700 cursor-pointer'
+                                                                         : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -976,16 +976,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                      disabled={!isUnlocked || alreadyAoESpecial}
                                                                      checked={selectedOption === 'aoe_focus_fusion'}
                                                                      onChange={() => setSelectedOption('aoe_focus_fusion')}
-                                                                     className="mt-1 text-amber-500 focus:ring-0"
+                                                                     className="mt-1 text-amber-700 focus:ring-0"
                                                                  />
                                                                  <div className="flex-1 min-w-0">
                                                                      <div className="flex items-center justify-between">
-                                                                         <span className="text-xs font-bold text-rose-300">집집중 융합</span>
-                                                                         <span className="text-[10px] text-rose-400 font-bold">
+                                                                         <span className="text-xs font-bold text-rose-700">집집중 융합</span>
+                                                                         <span className="text-[10px] text-rose-700 font-bold">
                                                                              {alreadyFocus ? '적용됨' : '적 수 반비례 위력 증폭'}
                                                                          </span>
                                                                      </div>
-                                                                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                     <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                          생존한 적 수에 반비례하여 화력을 집중시킵니다. 적 1명일 때 최종 피해 +50%, 2명일 때 +25% 증폭됩니다.
                                                                      </p>
                                                                  </div>
@@ -998,10 +998,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'aoe_echo_aftershock'
-                                                                         ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                         ? 'bg-amber-100 border-amber-500 text-amber-700 cursor-pointer'
+                                                                         : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <input
@@ -1010,16 +1010,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                      disabled={!isUnlocked || alreadyAoESpecial}
                                                                      checked={selectedOption === 'aoe_echo_aftershock'}
                                                                      onChange={() => setSelectedOption('aoe_echo_aftershock')}
-                                                                     className="mt-1 text-amber-500 focus:ring-0"
+                                                                     className="mt-1 text-amber-700 focus:ring-0"
                                                                  />
                                                                  <div className="flex-1 min-w-0">
                                                                      <div className="flex items-center justify-between">
-                                                                         <span className="text-xs font-bold text-orange-300">신력 여진</span>
-                                                                         <span className="text-[10px] text-orange-400 font-bold">
+                                                                         <span className="text-xs font-bold text-orange-700">신력 여진</span>
+                                                                         <span className="text-[10px] text-orange-700 font-bold">
                                                                              {alreadyAftershock ? '적용됨' : '즉시 추가 폭발 타격'}
                                                                          </span>
                                                                      </div>
-                                                                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                     <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                          광역 공격 적중 직후 신력 여진이 일제히 폭발하여 원래 피해의 50% 추가 광역 타격을 즉시 가합니다.
                                                                      </p>
                                                                  </div>
@@ -1032,10 +1032,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  }}
                                                                  className={`p-2.5 rounded-xl border flex flex-col gap-2 transition-all ${
                                                                      !isUnlocked || alreadyAoESpecial
-                                                                         ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                         ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                          : selectedOption === 'buff_battlefield_zone'
-                                                                         ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                         : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                         ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                         : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                  }`}
                                                              >
                                                                  <div className="flex items-start gap-2.5">
@@ -1045,32 +1045,32 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          disabled={!isUnlocked || alreadyAoESpecial}
                                                                          checked={selectedOption === 'buff_battlefield_zone'}
                                                                          onChange={() => setSelectedOption('buff_battlefield_zone')}
-                                                                         className="mt-1 text-emerald-500 focus:ring-0"
+                                                                         className="mt-1 text-emerald-700 focus:ring-0"
                                                                      />
                                                                      <div className="flex-1 min-w-0">
                                                                          <div className="flex items-center justify-between">
-                                                                             <span className="text-xs font-bold text-emerald-300">지속 회복 결계</span>
-                                                                             <span className="text-[10px] text-emerald-400 font-bold">
+                                                                             <span className="text-xs font-bold text-emerald-700">지속 회복 결계</span>
+                                                                             <span className="text-[10px] text-emerald-700 font-bold">
                                                                                  {alreadyBuffZone ? '적용됨' : '매 턴 아군 전체 회복'}
                                                                              </span>
                                                                          </div>
-                                                                         <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                         <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                              시전 시 아군 전원에게 2~3턴간 매 턴 체력 또는 마나를 15%씩 지속 회복시키는 결계를 부여합니다.
                                                                          </p>
                                                                      </div>
                                                                  </div>
 
                                                                  {selectedOption === 'buff_battlefield_zone' && !alreadyAoESpecial && (
-                                                                     <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
-                                                                         <span className="text-slate-400 font-bold">지속 회복 종류 선택:</span>
+                                                                     <div className="mt-1 p-2 bg-[#eef1f6] rounded-lg border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                                         <span className="text-[#5b6a82] font-bold">지속 회복 종류 선택:</span>
                                                                          <div className="flex gap-2">
                                                                              <button
                                                                                  type="button"
                                                                                  onClick={(e) => { e.stopPropagation(); setExtraBuffZoneType('HP'); }}
                                                                                  className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                      extraBuffZoneType === 'HP'
-                                                                                         ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200'
-                                                                                         : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                         ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                                                                         : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                                  }`}
                                                                              >
                                                                                  매턴 체력 회복
@@ -1080,8 +1080,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                  onClick={(e) => { e.stopPropagation(); setExtraBuffZoneType('MP'); }}
                                                                                  className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                      extraBuffZoneType === 'MP'
-                                                                                         ? 'bg-cyan-900/60 border-cyan-500 text-cyan-200'
-                                                                                         : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                         ? 'bg-cyan-100 border-cyan-500 text-cyan-700'
+                                                                                         : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                                  }`}
                                                                              >
                                                                                  매턴 마나 회복
@@ -1101,10 +1101,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                          }}
                                                          className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                              !isUnlocked || isSingleConverted
-                                                                 ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                 ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                  : selectedOption === 'aoe_expand'
-                                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                 ? 'bg-amber-100 border-amber-500 text-amber-700 cursor-pointer'
+                                                                 : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                          }`}
                                                      >
                                                          <input
@@ -1113,16 +1113,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                              disabled={!isUnlocked || isSingleConverted}
                                                              checked={selectedOption === 'aoe_expand'}
                                                              onChange={() => setSelectedOption('aoe_expand')}
-                                                             className="mt-1 text-amber-500 focus:ring-0"
+                                                             className="mt-1 text-amber-700 focus:ring-0"
                                                          />
                                                          <div className="flex-1 min-w-0">
                                                              <div className="flex items-center justify-between">
-                                                                 <span className="text-xs font-bold text-white">공격 범위 확장 (광역화)</span>
-                                                                 <span className="text-[10px] text-rose-400 font-bold">
+                                                                 <span className="text-xs font-bold text-[#2b3648]">공격 범위 확장 (광역화)</span>
+                                                                 <span className="text-[10px] text-rose-700 font-bold">
                                                                      {isSingleConverted ? '이미 광역 적용됨' : '10회 강화 시 해금'}
                                                                  </span>
                                                              </div>
-                                                             <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                             <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                  단일 적 대상 스킬을 적 전체 광역 공격으로 범위를 확장합니다. (해당 스킬을 10번 이상 강화한 경우 선택 가능)
                                                              </p>
                                                          </div>
@@ -1135,8 +1135,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                  onClick={() => setSelectedOption('armor_penetration')}
                                                  className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                                      selectedOption === 'armor_penetration'
-                                                         ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                         : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                         ? 'bg-amber-100 border-amber-500 text-amber-700'
+                                                         : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                                  }`}
                                              >
                                                  <input
@@ -1144,14 +1144,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                      name="enhance_option"
                                                      checked={selectedOption === 'armor_penetration'}
                                                      onChange={() => setSelectedOption('armor_penetration')}
-                                                     className="mt-1 text-amber-500 focus:ring-0"
+                                                     className="mt-1 text-amber-700 focus:ring-0"
                                                  />
                                                  <div className="flex-1 min-w-0">
                                                      <div className="flex items-center justify-between">
-                                                         <span className="text-xs font-bold text-white">특수 관통 효과 부여</span>
-                                                         <span className="text-[10px] text-amber-400 font-bold">방어 관통 +5%</span>
+                                                         <span className="text-xs font-bold text-[#2b3648]">특수 관통 효과 부여</span>
+                                                         <span className="text-[10px] text-amber-700 font-bold">방어 관통 +5%</span>
                                                      </div>
-                                                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                     <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                          적의 방어력을 관통하여 실질적인 타격 피해를 증폭시킵니다. (강화 횟수당 방어 관통 5% 누적 증가)
                                                      </p>
                                                  </div>
@@ -1167,10 +1167,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                          }}
                                                          className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                              alreadyAdded
-                                                                 ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                 ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                  : selectedOption === 'added_effect'
-                                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200 cursor-pointer'
-                                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                 ? 'bg-amber-100 border-amber-500 text-amber-700 cursor-pointer'
+                                                                 : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                          }`}
                                                      >
                                                          <div className="flex items-start gap-3">
@@ -1180,31 +1180,31 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  disabled={alreadyAdded}
                                                                  checked={selectedOption === 'added_effect'}
                                                                  onChange={() => setSelectedOption('added_effect')}
-                                                                 className="mt-1 text-amber-500 focus:ring-0"
+                                                                 className="mt-1 text-amber-700 focus:ring-0"
                                                              />
                                                              <div className="flex-1 min-w-0">
                                                                  <div className="flex items-center justify-between">
-                                                                     <span className="text-xs font-bold text-white">부가 효과 슬롯 추가</span>
-                                                                     <span className="text-[10px] text-amber-400 font-bold">
+                                                                     <span className="text-xs font-bold text-[#2b3648]">부가 효과 슬롯 추가</span>
+                                                                     <span className="text-[10px] text-amber-700 font-bold">
                                                                          {alreadyAdded ? '1회 추가 완료됨' : '1회 한정'}
                                                                      </span>
                                                                  </div>
-                                                                 <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                 <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                      공격 적중 시 발동할 버프 또는 디버프 효과 슬롯 1개를 스킬에 새롭게 추가합니다.
                                                                  </p>
                                                              </div>
                                                          </div>
 
                                                          {selectedOption === 'added_effect' && !alreadyAdded && (
-                                                             <div className="mt-1 p-2.5 bg-[#070b16] rounded-lg border border-white/10 space-y-2">
+                                                             <div className="mt-1 p-2.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] space-y-2">
                                                                  <div className="flex gap-2">
                                                                      <button
                                                                          type="button"
                                                                          onClick={() => setExtraOptionType('buff')}
                                                                          className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                                                                              extraOptionType === 'buff'
-                                                                                 ? 'bg-emerald-900/50 border-emerald-500 text-emerald-200'
-                                                                                 : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                 ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                                                                 : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                          }`}
                                                                      >
                                                                          버프 슬롯 추가
@@ -1214,8 +1214,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                          onClick={() => setExtraOptionType('debuff')}
                                                                          className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                                                                              extraOptionType === 'debuff'
-                                                                                 ? 'bg-purple-900/50 border-purple-500 text-purple-200'
-                                                                                 : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                 ? 'bg-purple-100 border-purple-500 text-purple-700'
+                                                                                 : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                          }`}
                                                                      >
                                                                          디버프 슬롯 추가
@@ -1223,11 +1223,11 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                  </div>
                                                                  {extraOptionType === 'buff' ? (
                                                                      <div className="flex items-center justify-between text-xs pt-1">
-                                                                         <span className="text-slate-400 font-bold">부여할 버프:</span>
+                                                                         <span className="text-[#5b6a82] font-bold">부여할 버프:</span>
                                                                          <select
                                                                              value={extraBuffStat}
                                                                              onChange={(e) => setExtraBuffStat(e.target.value)}
-                                                                             className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                             className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none"
                                                                          >
                                                                              {BUFF_SLOT_OPTIONS.map(opt => (
                                                                                  <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1236,11 +1236,11 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                      </div>
                                                                  ) : (
                                                                      <div className="flex items-center justify-between text-xs pt-1">
-                                                                         <span className="text-slate-400 font-bold">부여할 디버프:</span>
+                                                                         <span className="text-[#5b6a82] font-bold">부여할 디버프:</span>
                                                                          <select
                                                                              value={extraDebuffStat}
                                                                              onChange={(e) => setExtraDebuffStat(e.target.value)}
-                                                                             className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                             className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none"
                                                                          >
                                                                              {DEBUFF_SLOT_OPTIONS.map(opt => (
                                                                                  <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1261,8 +1261,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                          onClick={() => setSelectedOption('mp_cost_reduction')}
                                          className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                              selectedOption === 'mp_cost_reduction'
-                                                 ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                 : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                 ? 'bg-amber-100 border-amber-500 text-amber-700'
+                                                 : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                          }`}
                                      >
                                          <input
@@ -1270,16 +1270,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                              name="enhance_option"
                                              checked={selectedOption === 'mp_cost_reduction'}
                                              onChange={() => setSelectedOption('mp_cost_reduction')}
-                                             className="mt-1 text-amber-500 focus:ring-0"
+                                             className="mt-1 text-amber-700 focus:ring-0"
                                          />
                                          <div className="flex-1 min-w-0">
                                              <div className="flex items-center justify-between">
-                                                 <span className="text-xs font-bold text-cyan-300">MP 소모 감소</span>
-                                                 <span className="text-[10px] text-cyan-400 font-bold">
+                                                 <span className="text-xs font-bold text-cyan-700">MP 소모 감소</span>
+                                                 <span className="text-[10px] text-cyan-700 font-bold">
                                                      스킬 레벨당 MP -{tierConfig.mpReductionAmount} 추가 감소
                                                  </span>
                                              </div>
-                                             <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                             <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                  스킬 레벨에 따른 MP 감소량이 증가합니다. 현재 스킬 레벨(Lv.{selectedSkill.level || 1}) 기준 즉시 {(selectedSkill.level || 1) * tierConfig.mpReductionAmount} MP가 감소하며, 이후 레벨업 시마다 추가로 감소합니다. (현재 MP: {selectedSkill.mpCost})
                                              </p>
                                          </div>
@@ -1303,8 +1303,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         }}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all mb-2 ${
                                             selectedOption === 'zone_range_expand'
-                                                ? 'bg-sky-950/50 border-sky-400 text-sky-100'
-                                                : 'bg-[#070b16]/70 border-sky-800/60 hover:border-sky-600 text-slate-300'
+                                                ? 'bg-sky-100 border-sky-400 text-sky-700'
+                                                : 'bg-[#eef1f6] border-sky-300 hover:border-sky-600 text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1312,57 +1312,57 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'zone_range_expand'}
                                             onChange={() => setSelectedOption('zone_range_expand')}
-                                            className="mt-1 text-sky-400 focus:ring-0"
+                                            className="mt-1 text-sky-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0 space-y-1.5">
                                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                                                <span className="text-xs font-black text-sky-300">🎯 스킬 범위 확장 강화 (BG3 전장)</span>
-                                                <span className="text-[10px] text-emerald-300 font-bold bg-emerald-950/70 px-1.5 py-0.5 rounded border border-emerald-500/40">
+                                                <span className="text-xs font-black text-sky-700">🎯 스킬 범위 확장 강화 (BG3 전장)</span>
+                                                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-400">
                                                     위력 감소 없음 · 상한 돌파
                                                 </span>
                                             </div>
                                             {!effZ.isAoe ? (
-                                                <p className="text-[11px] text-slate-300">
-                                                    단일 스킬 사거리(TargetRadius): <strong className="text-sky-300">{effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)</strong>
+                                                <p className="text-[11px] text-[#3d4b61]">
+                                                    단일 스킬 사거리(TargetRadius): <strong className="text-sky-700">{effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)</strong>
                                                 </p>
                                             ) : (
                                                 <div className="space-y-1.5">
-                                                    <p className="text-[11px] text-slate-400">
-                                                        현재 광역 Zone: <strong className="text-sky-300 uppercase">{effZ.zoneType}</strong> — 강화할 범위 항목을 선택하세요:
+                                                    <p className="text-[11px] text-[#5b6a82]">
+                                                        현재 광역 Zone: <strong className="text-sky-700 uppercase">{effZ.zoneType}</strong> — 강화할 범위 항목을 선택하세요:
                                                     </p>
                                                     <div className="grid grid-cols-2 gap-1.5" onClick={e => e.stopPropagation()}>
                                                         {effZ.zoneType === 'cone' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     Cone 길이 {effZ.coneLength}m → {effZ.coneLength + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneAngle'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneAngle' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('coneAngle'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'coneAngle' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     Cone 각도 {effZ.coneAngle}° → {Math.min(220, effZ.coneAngle + zCaps.enhanceStepAngle)}°
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     사정 거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)
                                                                 </button>
                                                             </>
                                                         )}
                                                         {effZ.zoneType === 'square' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareWidth'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareWidth' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareWidth'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareWidth' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     Square 가로 {effZ.squareWidth}m → {effZ.squareWidth + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('squareLength'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'squareLength' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     Square 세로 {effZ.squareLength}m → {effZ.squareLength + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`col-span-2 py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     사정 거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m (+{zCaps.enhanceStepMeters}m)
                                                                 </button>
                                                             </>
                                                         )}
                                                         {effZ.zoneType === 'target' && (
                                                             <>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('targetRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'targetRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     사거리 {effZ.targetRadius}m → {effZ.targetRadius + zCaps.enhanceStepMeters}m
                                                                 </button>
-                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('areaRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'areaRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                                                                <button type="button" onClick={() => { setSelectedOption('zone_range_expand'); setExtraZoneAxis('areaRadius'); }} className={`py-1.5 px-2 rounded text-[11px] font-bold border ${selectedOption === 'zone_range_expand' && extraZoneAxis === 'areaRadius' ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
                                                                     적용반경 {effZ.areaRadius}m → {effZ.areaRadius + areaStep}m
                                                                 </button>
                                                             </>
@@ -1382,8 +1382,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('summon_stat_boost')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'summon_stat_boost'
-                                                ? 'bg-emerald-950/50 border-emerald-400 text-emerald-100'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-emerald-600 text-slate-300'
+                                                ? 'bg-emerald-100 border-emerald-400 text-emerald-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-emerald-600 text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1391,16 +1391,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'summon_stat_boost'}
                                             onChange={() => setSelectedOption('summon_stat_boost')}
-                                            className="mt-1 text-emerald-400 focus:ring-0"
+                                            className="mt-1 text-emerald-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-black text-emerald-300">🐉 소환수/분신 능력치 강화 (+10%)</span>
-                                                <span className="text-[10px] text-emerald-400 font-bold">
+                                                <span className="text-xs font-black text-emerald-700">🐉 소환수/분신 능력치 강화 (+10%)</span>
+                                                <span className="text-[10px] text-emerald-700 font-bold">
                                                     현재 +{selectedSkill.finalEnhanceData?.summonStatBoostPct || 0}% → +{(selectedSkill.finalEnhanceData?.summonStatBoostPct || 0) + 10}%
                                                 </span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 소환되는 소환수/분신의 HP·공격력·방어력 계수를 10% 추가로 상승시킵니다.
                                             </p>
                                         </div>
@@ -1409,8 +1409,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('mp_cost_reduction')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
-                                                ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-amber-100 border-amber-500 text-amber-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1418,10 +1418,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'mp_cost_reduction'}
                                             onChange={() => setSelectedOption('mp_cost_reduction')}
-                                            className="mt-1 text-amber-500 focus:ring-0"
+                                            className="mt-1 text-amber-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
-                                            <span className="text-xs font-bold text-cyan-300">MP 소모 감소 (-{tierConfig.mpReductionAmount} / Lv)</span>
+                                            <span className="text-xs font-bold text-cyan-700">MP 소모 감소 (-{tierConfig.mpReductionAmount} / Lv)</span>
                                         </div>
                                     </label>
                                 </div>
@@ -1434,8 +1434,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('teleport_range_expand')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'teleport_range_expand'
-                                                ? 'bg-purple-950/50 border-purple-400 text-purple-100'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-purple-600 text-slate-300'
+                                                ? 'bg-purple-100 border-purple-400 text-purple-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-purple-600 text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1443,16 +1443,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'teleport_range_expand'}
                                             onChange={() => setSelectedOption('teleport_range_expand')}
-                                            className="mt-1 text-purple-400 focus:ring-0"
+                                            className="mt-1 text-purple-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-black text-purple-300">⚡ 이동(텔레포트) 거리 1m 확장</span>
-                                                <span className="text-[10px] text-purple-300 font-bold">
+                                                <span className="text-xs font-black text-purple-700">⚡ 이동(텔레포트) 거리 1m 확장</span>
+                                                <span className="text-[10px] text-purple-700 font-bold">
                                                     보너스 +{selectedSkill.finalEnhanceData?.teleportRangeBonus ?? selectedSkill.finalEnhanceData?.targetRadiusBonus ?? 0}m → +{(selectedSkill.finalEnhanceData?.teleportRangeBonus ?? selectedSkill.finalEnhanceData?.targetRadiusBonus ?? 0) + 1}m
                                                 </span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 전장에서 순간이동 가능한 최대 사정 거리를 1m 영구적으로 증가시킵니다.
                                             </p>
                                         </div>
@@ -1461,8 +1461,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('mp_cost_reduction')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
-                                                ? 'bg-amber-950/40 border-amber-500 text-amber-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-amber-100 border-amber-500 text-amber-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1470,10 +1470,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'mp_cost_reduction'}
                                             onChange={() => setSelectedOption('mp_cost_reduction')}
-                                            className="mt-1 text-amber-500 focus:ring-0"
+                                            className="mt-1 text-amber-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
-                                            <span className="text-xs font-bold text-cyan-300">MP 소모 감소 (-{tierConfig.mpReductionAmount} / Lv)</span>
+                                            <span className="text-xs font-bold text-cyan-700">MP 소모 감소 (-{tierConfig.mpReductionAmount} / Lv)</span>
                                         </div>
                                     </label>
                                 </div>
@@ -1487,8 +1487,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('buff_scale_increase')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'buff_scale_increase'
-                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1496,14 +1496,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'buff_scale_increase'}
                                             onChange={() => setSelectedOption('buff_scale_increase')}
-                                            className="mt-1 text-emerald-500 focus:ring-0"
+                                            className="mt-1 text-emerald-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-white">버프 비율 계수 증가</span>
-                                                <span className="text-[10px] text-emerald-400 font-bold">+{tierConfig.buffScaleBonus}% 증가</span>
+                                                <span className="text-xs font-bold text-[#2b3648]">버프 비율 계수 증가</span>
+                                                <span className="text-[10px] text-emerald-700 font-bold">+{tierConfig.buffScaleBonus}% 증가</span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 스킬 레벨별 증가량이 강화 횟수당 +{tierConfig.buffScaleBonus}%씩 증가합니다.
                                             </p>
                                         </div>
@@ -1524,12 +1524,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                 if (isNativeAoE) {
                                                     return (
-                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-emerald-500/30">
+                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#eef1f6] border border-emerald-400">
                                                             <div className="flex items-center justify-between px-1">
-                                                                <span className="text-[11px] font-extrabold text-emerald-300">
+                                                                <span className="text-[11px] font-extrabold text-emerald-700">
                                                                     광역 버프 궁극 특화 (택1)
                                                                 </span>
-                                                                <span className="text-[10px] text-emerald-400 font-bold">
+                                                                <span className="text-[10px] text-emerald-700 font-bold">
                                                                     {alreadyAoESpecial ? '특화 선택 완료됨' : '10회 강화 시 해금'}
                                                                 </span>
                                                             </div>
@@ -1541,10 +1541,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex flex-col gap-2 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_battlefield_zone'
-                                                                        ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-start gap-2.5">
@@ -1554,32 +1554,32 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                         disabled={!isUnlocked || alreadyAoESpecial}
                                                                         checked={selectedOption === 'buff_battlefield_zone'}
                                                                         onChange={() => setSelectedOption('buff_battlefield_zone')}
-                                                                        className="mt-1 text-emerald-500 focus:ring-0"
+                                                                        className="mt-1 text-emerald-700 focus:ring-0"
                                                                     />
                                                                     <div className="flex-1 min-w-0">
                                                                         <div className="flex items-center justify-between">
-                                                                            <span className="text-xs font-bold text-emerald-300">지속 회복 결계</span>
-                                                                            <span className="text-[10px] text-emerald-400 font-bold">
+                                                                            <span className="text-xs font-bold text-emerald-700">지속 회복 결계</span>
+                                                                            <span className="text-[10px] text-emerald-700 font-bold">
                                                                                 {alreadyZone ? '적용됨' : '매 턴 아군 전체 회복'}
                                                                             </span>
                                                                         </div>
-                                                                        <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                        <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                             시전 시 아군 전원에게 2~3턴간 매 턴 체력 또는 마나를 15%씩 지속 회복시키는 결계를 부여합니다.
                                                                         </p>
                                                                     </div>
                                                                 </div>
 
                                                                 {selectedOption === 'buff_battlefield_zone' && !alreadyAoESpecial && (
-                                                                    <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
-                                                                        <span className="text-slate-400 font-bold">지속 회복 종류 선택:</span>
+                                                                    <div className="mt-1 p-2 bg-[#eef1f6] rounded-lg border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                                        <span className="text-[#5b6a82] font-bold">지속 회복 종류 선택:</span>
                                                                         <div className="flex gap-2">
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={(e) => { e.stopPropagation(); setExtraBuffZoneType('HP'); }}
                                                                                 className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                     extraBuffZoneType === 'HP'
-                                                                                        ? 'bg-emerald-900/60 border-emerald-500 text-emerald-200'
-                                                                                        : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                                                                        : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                                 }`}
                                                                             >
                                                                                 매턴 체력 회복
@@ -1589,8 +1589,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                                 onClick={(e) => { e.stopPropagation(); setExtraBuffZoneType('MP'); }}
                                                                                 className={`px-3 py-1 font-bold rounded border transition-all ${
                                                                                     extraBuffZoneType === 'MP'
-                                                                                        ? 'bg-cyan-900/60 border-cyan-500 text-cyan-200'
-                                                                                        : 'bg-[#0c1324] border-white/10 text-slate-500'
+                                                                                        ? 'bg-cyan-100 border-cyan-500 text-cyan-700'
+                                                                                        : 'bg-white border-[#c3cdda] text-[#6b7a90]'
                                                                                 }`}
                                                                             >
                                                                                 매턴 마나 회복
@@ -1607,10 +1607,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_mass_cleanse'
-                                                                        ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -1619,16 +1619,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     disabled={!isUnlocked || alreadyAoESpecial}
                                                                     checked={selectedOption === 'buff_mass_cleanse'}
                                                                     onChange={() => setSelectedOption('buff_mass_cleanse')}
-                                                                    className="mt-1 text-emerald-500 focus:ring-0"
+                                                                    className="mt-1 text-emerald-700 focus:ring-0"
                                                                 />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-xs font-bold text-teal-300">일제 정화</span>
-                                                                        <span className="text-[10px] text-teal-400 font-bold">
+                                                                        <span className="text-xs font-bold text-teal-700">일제 정화</span>
+                                                                        <span className="text-[10px] text-teal-700 font-bold">
                                                                             {alreadyCleanse ? '적용됨' : '아군 전체 상태이상 해제'}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                         버프 시전과 동시에 아군 전체에게 걸린 모든 해로운 상태이상과 능력치 약화 디버프를 즉시 정화합니다.
                                                                     </p>
                                                                 </div>
@@ -1641,10 +1641,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'buff_aura_transcend'
-                                                                        ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -1653,16 +1653,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     disabled={!isUnlocked || alreadyAoESpecial}
                                                                     checked={selectedOption === 'buff_aura_transcend'}
                                                                     onChange={() => setSelectedOption('buff_aura_transcend')}
-                                                                    className="mt-1 text-emerald-500 focus:ring-0"
+                                                                    className="mt-1 text-emerald-700 focus:ring-0"
                                                                 />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-xs font-bold text-amber-300">기운 초월</span>
-                                                                        <span className="text-[10px] text-amber-400 font-bold">
+                                                                        <span className="text-xs font-bold text-amber-700">기운 초월</span>
+                                                                        <span className="text-[10px] text-amber-700 font-bold">
                                                                             {alreadyTranscend ? '적용됨' : '기운 불일치 감소 무시'}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                         양과 음의 기운 한계를 초월하여, 다른 기운을 가진 아군에게도 50% 감소 없이 100% 온전한 효율로 버프를 적용합니다.
                                                                     </p>
                                                                 </div>
@@ -1678,10 +1678,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             !isUnlocked || isSingleConverted
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'buff_aoe_expand'
-                                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1690,16 +1690,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={!isUnlocked || isSingleConverted}
                                                             checked={selectedOption === 'buff_aoe_expand'}
                                                             onChange={() => setSelectedOption('buff_aoe_expand')}
-                                                            className="mt-1 text-emerald-500 focus:ring-0"
+                                                            className="mt-1 text-emerald-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">아군 전체 광역화</span>
-                                                                <span className="text-[10px] text-rose-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">아군 전체 광역화</span>
+                                                                <span className="text-[10px] text-rose-700 font-bold">
                                                                     {isSingleConverted ? '이미 광역 적용됨' : '10회 강화 시 해금'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 단일 대상 버프 및 회복 스킬을 아군 파티원 전체에게 동시에 부여합니다. (해당 스킬을 10번 이상 강화 시 선택 가능)
                                                             </p>
                                                         </div>
@@ -1717,10 +1717,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyOverheal
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'overheal_shield'
-                                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1729,16 +1729,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={alreadyOverheal}
                                                             checked={selectedOption === 'overheal_shield'}
                                                             onChange={() => setSelectedOption('overheal_shield')}
-                                                            className="mt-1 text-emerald-500 focus:ring-0"
+                                                            className="mt-1 text-emerald-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">초과 치유 보호막 전환</span>
-                                                                <span className="text-[10px] text-emerald-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">초과 치유 보호막 전환</span>
+                                                                <span className="text-[10px] text-emerald-700 font-bold">
                                                                     {alreadyOverheal ? '적용 완료됨' : '1회 한정'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 체력이 가득 찬 아군을 치유할 경우, 초과된 회복량만큼 단단한 마나 보호막을 생성합니다.
                                                             </p>
                                                         </div>
@@ -1756,10 +1756,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             alreadyAdded
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'added_buff_slot'
-                                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -1769,28 +1769,28 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 disabled={alreadyAdded}
                                                                 checked={selectedOption === 'added_buff_slot'}
                                                                 onChange={() => setSelectedOption('added_buff_slot')}
-                                                                className="mt-1 text-emerald-500 focus:ring-0"
+                                                                className="mt-1 text-emerald-700 focus:ring-0"
                                                             />
                                                             <div className="flex-1 min-w-0">
                                                                 <div className="flex items-center justify-between">
-                                                                    <span className="text-xs font-bold text-white">원하는 버프효과 슬롯 추가</span>
-                                                                    <span className="text-[10px] text-emerald-400 font-bold">
+                                                                    <span className="text-xs font-bold text-[#2b3648]">원하는 버프효과 슬롯 추가</span>
+                                                                    <span className="text-[10px] text-emerald-700 font-bold">
                                                                         {alreadyAdded ? '추가 완료됨' : '1회 한정'}
                                                                     </span>
                                                                 </div>
-                                                                <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                     기존 효과와 겹치지 않는 새로운 버프 슬롯 1개를 스킬에 결합합니다.
                                                                 </p>
                                                             </div>
                                                         </div>
 
                                                         {selectedOption === 'added_buff_slot' && !alreadyAdded && (
-                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
-                                                                <span className="text-slate-400 font-bold">추가할 버프:</span>
+                                                            <div className="mt-1 p-2 bg-[#eef1f6] rounded-lg border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                                <span className="text-[#5b6a82] font-bold">추가할 버프:</span>
                                                                 <select
                                                                     value={extraBuffStat}
                                                                     onChange={(e) => setExtraBuffStat(e.target.value)}
-                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     {BUFF_SLOT_OPTIONS.map(opt => (
                                                                         <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -1812,10 +1812,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyExtended
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'duration_extend'
-                                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1824,16 +1824,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={alreadyExtended}
                                                             checked={selectedOption === 'duration_extend'}
                                                             onChange={() => setSelectedOption('duration_extend')}
-                                                            className="mt-1 text-emerald-500 focus:ring-0"
+                                                            className="mt-1 text-emerald-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">지속 턴 수 연장</span>
-                                                                <span className="text-[10px] text-emerald-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">지속 턴 수 연장</span>
+                                                                <span className="text-[10px] text-emerald-700 font-bold">
                                                                     {alreadyExtended ? '연장 완료됨' : '+1턴 연장'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 버프의 유지 시간을 기본 3턴에서 4턴으로 연장합니다. (1회만 선택 가능)
                                                             </p>
                                                         </div>
@@ -1848,8 +1848,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('mp_cost_reduction')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
-                                                ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -1857,16 +1857,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'mp_cost_reduction'}
                                             onChange={() => setSelectedOption('mp_cost_reduction')}
-                                            className="mt-1 text-emerald-500 focus:ring-0"
+                                            className="mt-1 text-emerald-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-cyan-300">MP 소모 감소</span>
-                                                <span className="text-[10px] text-cyan-400 font-bold">
+                                                <span className="text-xs font-bold text-cyan-700">MP 소모 감소</span>
+                                                <span className="text-[10px] text-cyan-700 font-bold">
                                                     스킬 레벨당 MP -{tierConfig.mpReductionAmount} 추가 감소
                                                 </span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 스킬 레벨에 따른 MP 감소량이 증가합니다. 현재 스킬 레벨(Lv.{selectedSkill.level || 1}) 기준 즉시 {(selectedSkill.level || 1) * tierConfig.mpReductionAmount} MP가 감소하며, 이후 레벨업 시마다 추가로 감소합니다. (현재 MP: {selectedSkill.mpCost})
                                             </p>
                                         </div>
@@ -1885,8 +1885,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                 onClick={() => setSelectedOption('ctrl_success_bonus')}
                                                 className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                                     selectedOption === 'ctrl_success_bonus'
-                                                        ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                        : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                                                        : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                                 }`}
                                             >
                                                 <input
@@ -1894,14 +1894,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                     name="enhance_option"
                                                     checked={selectedOption === 'ctrl_success_bonus'}
                                                     onChange={() => setSelectedOption('ctrl_success_bonus')}
-                                                    className="mt-1 text-purple-500 focus:ring-0"
+                                                    className="mt-1 text-purple-700 focus:ring-0"
                                                 />
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="text-xs font-bold text-white">상태이상 성공률 증가</span>
-                                                        <span className="text-[10px] text-purple-400 font-bold">제어력 보너스 +10</span>
+                                                        <span className="text-xs font-bold text-[#2b3648]">상태이상 성공률 증가</span>
+                                                        <span className="text-[10px] text-purple-700 font-bold">제어력 보너스 +10</span>
                                                     </div>
-                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                         제어력 판정 보너스를 부여하여 적의 상태이상 저항을 효과적으로 무력화합니다.
                                                     </p>
                                                 </div>
@@ -1917,10 +1917,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyChain
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'chain_weakening'
-                                                                ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1929,16 +1929,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={alreadyChain}
                                                             checked={selectedOption === 'chain_weakening'}
                                                             onChange={() => setSelectedOption('chain_weakening')}
-                                                            className="mt-1 text-purple-500 focus:ring-0"
+                                                            className="mt-1 text-purple-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">연쇄 약화</span>
-                                                                <span className="text-[10px] text-purple-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">연쇄 약화</span>
+                                                                <span className="text-[10px] text-purple-700 font-bold">
                                                                     {alreadyChain ? '적용 완료됨' : '지속 피해 증폭'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 출혈, 중독, 화상 등 지속 피해의 틱당 피해량을 공격력에 비례하여 크게 증폭시킵니다.
                                                             </p>
                                                         </div>
@@ -1956,10 +1956,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             alreadyExt
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'debuff_duration_extend'
-                                                                ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -1968,16 +1968,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={alreadyExt}
                                                             checked={selectedOption === 'debuff_duration_extend'}
                                                             onChange={() => setSelectedOption('debuff_duration_extend')}
-                                                            className="mt-1 text-purple-500 focus:ring-0"
+                                                            className="mt-1 text-purple-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">적 행동 봉쇄 강화</span>
-                                                                <span className="text-[10px] text-purple-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">적 행동 봉쇄 강화</span>
+                                                                <span className="text-[10px] text-purple-700 font-bold">
                                                                     {alreadyExt ? '연장 완료됨' : '+1턴 연장'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 기절, 침묵, 수면, 빙결 등 행동 불가 디버프의 지속 시간을 +1턴 연장합니다. (1회만 가능)
                                                             </p>
                                                         </div>
@@ -1997,12 +1997,12 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
 
                                                 if (isNativeAoE) {
                                                     return (
-                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#070b16]/80 border border-purple-500/30">
+                                                        <div className="space-y-2 p-2.5 rounded-xl bg-[#eef1f6] border border-purple-400">
                                                             <div className="flex items-center justify-between px-1">
-                                                                <span className="text-[11px] font-extrabold text-purple-300">
+                                                                <span className="text-[11px] font-extrabold text-purple-700">
                                                                     광역 디버프 궁극 특화 (택1)
                                                                 </span>
-                                                                <span className="text-[10px] text-purple-400 font-bold">
+                                                                <span className="text-[10px] text-purple-700 font-bold">
                                                                     {alreadyAoESpecial ? '특화 선택 완료됨' : '10회 강화 시 해금'}
                                                                 </span>
                                                             </div>
@@ -2014,10 +2014,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_battlefield_zone'
-                                                                        ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2026,16 +2026,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     disabled={!isUnlocked || alreadyAoESpecial}
                                                                     checked={selectedOption === 'debuff_battlefield_zone'}
                                                                     onChange={() => setSelectedOption('debuff_battlefield_zone')}
-                                                                    className="mt-1 text-purple-500 focus:ring-0"
+                                                                    className="mt-1 text-purple-700 focus:ring-0"
                                                                 />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-xs font-bold text-purple-300">지속 전장 결계</span>
-                                                                        <span className="text-[10px] text-purple-400 font-bold">
+                                                                        <span className="text-xs font-bold text-purple-700">지속 전장 결계</span>
+                                                                        <span className="text-[10px] text-purple-700 font-bold">
                                                                             {alreadyZone ? '적용됨' : '매 턴 적 전체 지속 피해'}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                         시전 시 2~3턴간 유지되는 약화 결계를 펼쳐 매 턴 적 전체에게 지속 피해를 입힙니다.
                                                                     </p>
                                                                 </div>
@@ -2048,10 +2048,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_aura_erosion'
-                                                                        ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2060,16 +2060,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     disabled={!isUnlocked || alreadyAoESpecial}
                                                                     checked={selectedOption === 'debuff_aura_erosion'}
                                                                     onChange={() => setSelectedOption('debuff_aura_erosion')}
-                                                                    className="mt-1 text-purple-500 focus:ring-0"
+                                                                    className="mt-1 text-purple-700 focus:ring-0"
                                                                 />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-xs font-bold text-fuchsia-300">기운 잠식</span>
-                                                                        <span className="text-[10px] text-fuchsia-400 font-bold">
+                                                                        <span className="text-xs font-bold text-fuchsia-700">기운 잠식</span>
+                                                                        <span className="text-[10px] text-fuchsia-700 font-bold">
                                                                             {alreadyErosion ? '적용됨' : '동일 기운 저항 무시'}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                         적의 기운 내성을 강제로 잠식하여, 같은 기운을 가진 적에게도 50% 감소 없이 100% 효율로 디버프를 적용합니다.
                                                                     </p>
                                                                 </div>
@@ -2082,10 +2082,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 }}
                                                                 className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
                                                                     !isUnlocked || alreadyAoESpecial
-                                                                        ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                        ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                         : selectedOption === 'debuff_defense_shatter'
-                                                                        ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                        : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                        ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                                 }`}
                                                             >
                                                                 <input
@@ -2094,16 +2094,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     disabled={!isUnlocked || alreadyAoESpecial}
                                                                     checked={selectedOption === 'debuff_defense_shatter'}
                                                                     onChange={() => setSelectedOption('debuff_defense_shatter')}
-                                                                    className="mt-1 text-purple-500 focus:ring-0"
+                                                                    className="mt-1 text-purple-700 focus:ring-0"
                                                                 />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-xs font-bold text-rose-300">방어 붕괴</span>
-                                                                        <span className="text-[10px] text-rose-400 font-bold">
+                                                                        <span className="text-xs font-bold text-rose-700">방어 붕괴</span>
+                                                                        <span className="text-[10px] text-rose-700 font-bold">
                                                                             {alreadyShatter ? '적용됨' : '적 전체 보호막·버프 해제'}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                    <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                         디버프 시전과 동시에 적 전체의 보호막 또는 이로운 능력치 강화 버프를 1개 즉시 파괴합니다.
                                                                     </p>
                                                                 </div>
@@ -2119,10 +2119,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             !isUnlocked || isSingleConverted
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'debuff_aoe_expand'
-                                                                ? 'bg-purple-950/40 border-purple-500 text-purple-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-purple-100 border-purple-500 text-purple-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -2131,16 +2131,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={!isUnlocked || isSingleConverted}
                                                             checked={selectedOption === 'debuff_aoe_expand'}
                                                             onChange={() => setSelectedOption('debuff_aoe_expand')}
-                                                            className="mt-1 text-purple-500 focus:ring-0"
+                                                            className="mt-1 text-purple-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">단일 → 광역 전환</span>
-                                                                <span className="text-[10px] text-rose-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">단일 → 광역 전환</span>
+                                                                <span className="text-[10px] text-rose-700 font-bold">
                                                                     {isSingleConverted ? '이미 광역 적용됨' : '10회 강화 시 해금'}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 단일 대상 디버프를 적 전체 대상 광역 디버프로 전환합니다. (해당 스킬을 10번 이상 강화한 경우 선택 가능)
                                                             </p>
                                                         </div>
@@ -2155,8 +2155,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('debuff_scale_increase')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'debuff_scale_increase'
-                                                ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-purple-100 border-purple-500 text-purple-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -2164,14 +2164,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'debuff_scale_increase'}
                                             onChange={() => setSelectedOption('debuff_scale_increase')}
-                                            className="mt-1 text-purple-500 focus:ring-0"
+                                            className="mt-1 text-purple-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-white">디버프 비율 스킬 레벨별 증가</span>
-                                                <span className="text-[10px] text-purple-400 font-bold">+{tierConfig.buffScaleBonus}% 증가 (최대 90%)</span>
+                                                <span className="text-xs font-bold text-[#2b3648]">디버프 비율 스킬 레벨별 증가</span>
+                                                <span className="text-[10px] text-purple-700 font-bold">+{tierConfig.buffScaleBonus}% 증가 (최대 90%)</span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 디버프 감소 수치가 스킬 레벨당 +{tierConfig.buffScaleBonus}%씩 증가합니다. (디버프 비율은 밸런스를 위해 최대 90%까지만 제한 설정)
                                             </p>
                                         </div>
@@ -2182,8 +2182,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('mp_cost_reduction')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'mp_cost_reduction'
-                                                ? 'bg-purple-950/40 border-purple-500 text-purple-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-purple-100 border-purple-500 text-purple-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -2191,16 +2191,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'mp_cost_reduction'}
                                             onChange={() => setSelectedOption('mp_cost_reduction')}
-                                            className="mt-1 text-purple-500 focus:ring-0"
+                                            className="mt-1 text-purple-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-cyan-300">MP 소모 감소</span>
-                                                <span className="text-[10px] text-cyan-400 font-bold">
+                                                <span className="text-xs font-bold text-cyan-700">MP 소모 감소</span>
+                                                <span className="text-[10px] text-cyan-700 font-bold">
                                                     스킬 레벨당 MP -{tierConfig.mpReductionAmount} 추가 감소
                                                 </span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 스킬 레벨에 따른 MP 감소량이 증가합니다. 현재 스킬 레벨(Lv.{selectedSkill.level || 1}) 기준 즉시 {(selectedSkill.level || 1) * tierConfig.mpReductionAmount} MP가 감소하며, 이후 레벨업 시마다 추가로 감소합니다. (현재 MP: {selectedSkill.mpCost})
                                             </p>
                                         </div>
@@ -2216,8 +2216,8 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                         onClick={() => setSelectedOption('passive_scale_breakthrough')}
                                         className={`p-3 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
                                             selectedOption === 'passive_scale_breakthrough'
-                                                ? 'bg-blue-950/40 border-blue-500 text-blue-200'
-                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300'
+                                                ? 'bg-blue-100 border-blue-500 text-blue-700'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61]'
                                         }`}
                                     >
                                         <input
@@ -2225,14 +2225,14 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                             name="enhance_option"
                                             checked={selectedOption === 'passive_scale_breakthrough'}
                                             onChange={() => setSelectedOption('passive_scale_breakthrough')}
-                                            className="mt-1 text-blue-500 focus:ring-0"
+                                            className="mt-1 text-blue-700 focus:ring-0"
                                         />
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-white">수치 한계 돌파</span>
-                                                <span className="text-[10px] text-blue-400 font-bold">+{tierConfig.buffScaleBonus}% 증가</span>
+                                                <span className="text-xs font-bold text-[#2b3648]">수치 한계 돌파</span>
+                                                <span className="text-[10px] text-blue-700 font-bold">+{tierConfig.buffScaleBonus}% 증가</span>
                                             </div>
-                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                 패시브 스킬의 스킬 레벨별 증가량이 강화 횟수당 +{tierConfig.buffScaleBonus}%씩 증가합니다.
                                             </p>
                                         </div>
@@ -2252,10 +2252,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_added_combat_slot'
-                                                                ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-blue-100 border-blue-500 text-blue-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2265,28 +2265,28 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 disabled={isDisabled}
                                                                 checked={selectedOption === 'passive_added_combat_slot'}
                                                                 onChange={() => setSelectedOption('passive_added_combat_slot')}
-                                                                className="mt-1 text-blue-500 focus:ring-0"
+                                                                className="mt-1 text-blue-700 focus:ring-0"
                                                             />
                                                             <div className="flex-1 min-w-0">
                                                                 <div className="flex items-center justify-between">
-                                                                    <span className="text-xs font-bold text-white">전투 보조 슬롯 결합</span>
-                                                                    <span className="text-[10px] text-amber-400 font-bold">
+                                                                    <span className="text-xs font-bold text-[#2b3648]">전투 보조 슬롯 결합</span>
+                                                                    <span className="text-[10px] text-amber-700 font-bold">
                                                                         {isShinryokuSpecialPassive ? '신력개방 전용 (수치 한계 돌파만 가능)' : (alreadyAdded ? '결합 완료됨' : '1회 한정')}
                                                                     </span>
                                                                 </div>
-                                                                <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                     치명타율, 치명타 피해량, 명중률, 회피율, 상태이상 저항 중 원하는 전투 슬롯 1개를 결합합니다.
                                                                 </p>
                                                             </div>
                                                         </div>
 
                                                         {selectedOption === 'passive_added_combat_slot' && !isDisabled && (
-                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
-                                                                <span className="text-slate-400 font-bold">결합할 슬롯:</span>
+                                                            <div className="mt-1 p-2 bg-[#eef1f6] rounded-lg border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                                <span className="text-[#5b6a82] font-bold">결합할 슬롯:</span>
                                                                 <select
                                                                     value={extraPassiveCombatStat}
                                                                     onChange={(e) => setExtraPassiveCombatStat(e.target.value)}
-                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     <option value="치명타율 +5%">치명타율 +5%</option>
                                                                     <option value="치명타 피해량 +15%">치명타 피해량 +15%</option>
@@ -2311,10 +2311,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_elemental_resonance'
-                                                                ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-blue-100 border-blue-500 text-blue-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2324,29 +2324,29 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 disabled={isDisabled}
                                                                 checked={selectedOption === 'passive_elemental_resonance'}
                                                                 onChange={() => setSelectedOption('passive_elemental_resonance')}
-                                                                className="mt-1 text-blue-500 focus:ring-0"
+                                                                className="mt-1 text-blue-700 focus:ring-0"
                                                             />
                                                             <div className="flex-1 min-w-0">
                                                                 <div className="flex items-center justify-between">
-                                                                    <span className="text-xs font-bold text-white">신력 및 속성 공명</span>
-                                                                    <span className="text-[10px] text-amber-400 font-bold">
+                                                                    <span className="text-xs font-bold text-[#2b3648]">신력 및 속성 공명</span>
+                                                                    <span className="text-[10px] text-amber-700 font-bold">
                                                                         {isShinryokuSpecialPassive ? '신력개방 전용 (수치 한계 돌파만 가능)' : (alreadyResonance ? '공명 완료됨' : '1회 한정')}
                                                                     </span>
                                                                 </div>
-                                                                <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                     속성 피해 증가 또는 모든 속성 저항 증가 효과 슬롯을 패시브에 부여합니다.
                                                                 </p>
                                                             </div>
                                                         </div>
 
                                                         {selectedOption === 'passive_elemental_resonance' && !isDisabled && (
-                                                            <div className="mt-1 p-2.5 bg-[#070b16] rounded-lg border border-white/10 space-y-2 text-xs">
+                                                            <div className="mt-1 p-2.5 bg-[#eef1f6] rounded-lg border border-[#c3cdda] space-y-2 text-xs">
                                                                 <div className="flex items-center justify-between gap-2">
-                                                                    <span className="text-slate-400 font-bold shrink-0">신력 계통:</span>
+                                                                    <span className="text-[#5b6a82] font-bold shrink-0">신력 계통:</span>
                                                                     <select
                                                                         value={extraElementalElement}
                                                                         onChange={(e) => setExtraElementalElement(e.target.value)}
-                                                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
+                                                                        className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
                                                                     >
                                                                         <option value="화염계">화염계</option>
                                                                         <option value="빙결계">빙결계</option>
@@ -2366,11 +2366,11 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                     </select>
                                                                 </div>
                                                                 <div className="flex items-center justify-between gap-2">
-                                                                    <span className="text-slate-400 font-bold shrink-0">공명 효과:</span>
+                                                                    <span className="text-[#5b6a82] font-bold shrink-0">공명 효과:</span>
                                                                     <select
                                                                         value={extraElementalType}
                                                                         onChange={(e) => setExtraElementalType(e.target.value)}
-                                                                        className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
+                                                                        className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none flex-1 max-w-[180px]"
                                                                     >
                                                                         <option value="속성 피해 +10%">속성 피해 +10%</option>
                                                                         <option value="속성 저항 +10%">속성 저항 +10%</option>
@@ -2394,10 +2394,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex flex-col gap-2 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_conditional_booster'
-                                                                ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-blue-100 border-blue-500 text-blue-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3">
@@ -2407,28 +2407,28 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                                 disabled={isDisabled}
                                                                 checked={selectedOption === 'passive_conditional_booster'}
                                                                 onChange={() => setSelectedOption('passive_conditional_booster')}
-                                                                className="mt-1 text-blue-500 focus:ring-0"
+                                                                className="mt-1 text-blue-700 focus:ring-0"
                                                             />
                                                             <div className="flex-1 min-w-0">
                                                                 <div className="flex items-center justify-between">
-                                                                    <span className="text-xs font-bold text-white">조건부 특화 효과 결합</span>
-                                                                    <span className="text-[10px] text-amber-400 font-bold">
+                                                                    <span className="text-xs font-bold text-[#2b3648]">조건부 특화 효과 결합</span>
+                                                                    <span className="text-[10px] text-amber-700 font-bold">
                                                                         {isShinryokuSpecialPassive ? '신력개방 전용 (수치 한계 돌파만 가능)' : (alreadyCond ? '결합 완료됨' : '1회 한정')}
                                                                     </span>
                                                                 </div>
-                                                                <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                                <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                     특정 전투 상황에서 발동하는 강력한 조건부 특화 보너스를 결합합니다.
                                                                 </p>
                                                             </div>
                                                         </div>
 
                                                         {selectedOption === 'passive_conditional_booster' && !isDisabled && (
-                                                            <div className="mt-1 p-2 bg-[#070b16] rounded-lg border border-white/10 flex items-center justify-between text-xs">
-                                                                <span className="text-slate-400 font-bold">조건부 특화:</span>
+                                                            <div className="mt-1 p-2 bg-[#eef1f6] rounded-lg border border-[#c3cdda] flex items-center justify-between text-xs">
+                                                                <span className="text-[#5b6a82] font-bold">조건부 특화:</span>
                                                                 <select
                                                                     value={extraConditionType}
                                                                     onChange={(e) => setExtraConditionType(e.target.value)}
-                                                                    className="bg-[#0c1324] border border-amber-200/15 text-slate-200 rounded px-2 py-1 text-xs outline-none"
+                                                                    className="bg-white border border-[#c3cdda] text-[#2b3648] rounded px-2 py-1 text-xs outline-none"
                                                                 >
                                                                     <option value="체력 50% 이하 시 받는 피해 20% 감소">체력 50% 이하 시 받는 피해 20% 감소</option>
                                                                     <option value="마나 80% 이상 시 공격 피해량 15% 증가">마나 80% 이상 시 공격 피해량 15% 증가</option>
@@ -2451,10 +2451,10 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                         }}
                                                         className={`p-3 rounded-xl border flex items-start gap-3 transition-all ${
                                                             isDisabled
-                                                                ? 'bg-[#070b16]/40 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
+                                                                ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
                                                                 : selectedOption === 'passive_aura_share'
-                                                                ? 'bg-blue-950/40 border-blue-500 text-blue-200 cursor-pointer'
-                                                                : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15 text-slate-300 cursor-pointer'
+                                                                ? 'bg-blue-100 border-blue-500 text-blue-700 cursor-pointer'
+                                                                : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] text-[#3d4b61] cursor-pointer'
                                                         }`}
                                                     >
                                                         <input
@@ -2463,16 +2463,16 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                                                             disabled={isDisabled}
                                                             checked={selectedOption === 'passive_aura_share'}
                                                             onChange={() => setSelectedOption('passive_aura_share')}
-                                                            className="mt-1 text-blue-500 focus:ring-0"
+                                                            className="mt-1 text-blue-700 focus:ring-0"
                                                         />
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-white">파티 공유 오라 전환</span>
-                                                                <span className="text-[10px] text-amber-400 font-bold">
+                                                                <span className="text-xs font-bold text-[#2b3648]">파티 공유 오라 전환</span>
+                                                                <span className="text-[10px] text-amber-700 font-bold">
                                                                     {isShinryokuSpecialPassive ? '신력개방 전용 (수치 한계 돌파만 가능)' : (alreadyAura ? '오라 적용 완료됨' : '10회 강화 시 해금')}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">
                                                                 본인 전용 패시브 효과의 50% 수치를 파티원 전체에게 공유하는 오라 스킬로 전환시킵니다. (10회 이상 강화 시 선택 가능)
                                                             </p>
                                                         </div>
@@ -2488,11 +2488,11 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 버튼 (모바일 44px 이상 터치 타겟) */}
-                <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16]/80 flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                <div className="p-3 sm:p-4 border-t border-[#c3cdda] bg-[#eef1f6] flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="py-3 px-4 bg-[#16203a] hover:bg-slate-750 active:scale-95 text-slate-300 rounded-xl font-bold text-xs transition-all min-h-[46px]"
+                        className="py-3 px-4 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#3d4b61] rounded-xl font-bold text-xs transition-all min-h-[46px]"
                     >
                         닫기
                     </button>
@@ -2500,9 +2500,9 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                         <button
                             type="button"
                             onClick={handleResetEnhance}
-                            className="flex-1 py-3 px-3 bg-rose-950/90 hover:bg-rose-900 active:scale-95 text-rose-200 border border-rose-700/60 rounded-xl font-extrabold text-xs transition-all min-h-[46px] shadow-lg flex items-center justify-center gap-1.5"
+                            className="flex-1 py-3 px-3 bg-rose-100 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-400 rounded-xl font-extrabold text-xs transition-all min-h-[46px] shadow-lg flex items-center justify-center gap-1.5"
                         >
-                            <RotateCcw size={15} className="text-rose-400" />
+                            <RotateCcw size={15} className="text-rose-700" />
                             <span>강화 취소 (슬롯 반환)</span>
                         </button>
                     )}
@@ -2512,7 +2512,7 @@ export const FinalSkillEnhanceModal: React.FC<Props> = ({
                         onClick={handleApplyEnhance}
                         className={`flex-1 py-3 px-3 rounded-xl font-extrabold text-xs transition-all active:scale-95 min-h-[46px] shadow-lg flex items-center justify-center gap-1.5 ${
                             !selectedSkill || !selectedOption
-                                ? 'bg-[#16203a] text-slate-600 cursor-not-allowed'
+                                ? 'bg-[#e3e8ef] text-[#8d99ab] cursor-not-allowed'
                                 : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
                         }`}
                     >

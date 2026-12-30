@@ -9,13 +9,13 @@ import { getItemImage, ItemTooltip } from '../../CharacterSheet';
 import React from 'react';
 
 const STORAGE_RARITY_COLORS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'text-slate-300 border-amber-200/15 bg-[#070b16]/70',
-  [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500/50 bg-blue-950/30',
-  [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500/50 bg-yellow-950/30',
-  [ItemRarity.EPIC]: 'text-purple-400 border-purple-500/50 bg-purple-950/30',
-  [ItemRarity.UNIQUE]: 'text-pink-400 border-pink-500/50 bg-pink-950/30',
-  [ItemRarity.LEGENDARY]: 'text-amber-400 border-amber-500/70 bg-amber-950/40 shadow-[0_0_12px_rgba(245,158,11,0.15)]',
-  [ItemRarity.MYTHTIC]: 'text-red-400 border-red-600/70 bg-red-950/40 shadow-[0_0_15px_rgba(239,68,68,0.2)]',
+  [ItemRarity.NORMAL]: 'text-[#3d4b61] border-[#c3cdda] bg-[#eef1f6]',
+  [ItemRarity.MAGIC]: 'text-blue-700 border-blue-400 bg-blue-100',
+  [ItemRarity.RARE]: 'text-yellow-700 border-yellow-400 bg-yellow-100',
+  [ItemRarity.EPIC]: 'text-purple-700 border-purple-400 bg-purple-100',
+  [ItemRarity.UNIQUE]: 'text-pink-700 border-pink-400 bg-pink-100',
+  [ItemRarity.LEGENDARY]: 'text-amber-700 border-amber-400 bg-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.15)]',
+  [ItemRarity.MYTHTIC]: 'text-red-700 border-red-400 bg-red-100 shadow-[0_0_15px_rgba(239,68,68,0.2)]',
 };
 
 export interface RenderStoragePanelContext {
@@ -91,36 +91,36 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
             return (
                 <div className="flex flex-col h-full">
                     {renderHeader()}
-                    <div className="flex flex-wrap justify-between items-center text-xs text-slate-400 mb-2 gap-2 bg-[#070b16]/80 px-3 py-2 rounded-xl border border-white/10">
+                    <div className="flex flex-wrap justify-between items-center text-xs text-[#5b6a82] mb-2 gap-2 bg-[#eef1f6] px-3 py-2 rounded-xl border border-[#c3cdda]">
                         <span className="flex items-center gap-1.5">
-                            <Package size={14} className="text-amber-400" />
-                            <span>내 가방: <strong className="text-amber-300">{character.inventory.length}</strong>/{calculateInventorySize(character.stats)}</span>
+                            <Package size={14} className="text-amber-700" />
+                            <span>내 가방: <strong className="text-amber-700">{character.inventory.length}</strong>/{calculateInventorySize(character.stats)}</span>
                         </span>
                         <span className="flex items-center gap-1.5">
-                            <Box size={14} className="text-green-400" />
-                            <span>기지 창고: <strong className="text-green-300">{character.base?.storage.length || 0}</strong>/{maxStorage}</span>
+                            <Box size={14} className="text-green-700" />
+                            <span>기지 창고: <strong className="text-green-700">{character.base?.storage.length || 0}</strong>/{maxStorage}</span>
                         </span>
                     </div>
 
                     {/* 기지 창고 금고 (골드 보관 및 인출) */}
-                    <div className="bg-gradient-to-r from-amber-950/40 via-[#0c1324] to-amber-950/40 border border-amber-500/40 rounded-xl p-3 mb-2 shadow-md shrink-0">
+                    <div className="bg-gradient-to-r from-amber-50 via-white to-amber-50 border border-amber-400 rounded-xl p-3 mb-2 shadow-md shrink-0">
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/30 text-amber-400 shrink-0">
+                                <div className="p-2.5 bg-amber-100 rounded-xl border border-amber-400 text-amber-700 shrink-0">
                                     <Coins size={22} />
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <h4 className="text-xs sm:text-sm font-bold text-amber-200">기지 창고 금고</h4>
-                                        <span className="text-[10px] text-amber-400 bg-amber-950/70 px-1.5 py-0.5 rounded border border-amber-800/60 font-medium">골드 보관소</span>
+                                        <h4 className="text-xs sm:text-sm font-bold text-amber-700">기지 창고 금고</h4>
+                                        <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300 font-medium">골드 보관소</span>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-1">
-                                        <span className="text-slate-300">
-                                            소지 골드: <strong className="text-amber-300 font-mono">{(character.money || 0).toLocaleString()}</strong> 골드
+                                        <span className="text-[#3d4b61]">
+                                            소지 골드: <strong className="text-amber-700 font-mono">{(character.money || 0).toLocaleString()}</strong> 골드
                                         </span>
-                                        <span className="text-slate-600 hidden sm:inline">|</span>
-                                        <span className="text-emerald-300">
-                                            창고 보관: <strong className="text-emerald-400 font-mono">{(character.base?.resources?.gold || 0).toLocaleString()}</strong> 골드
+                                        <span className="text-[#8d99ab] hidden sm:inline">|</span>
+                                        <span className="text-emerald-700">
+                                            창고 보관: <strong className="text-emerald-700 font-mono">{(character.base?.resources?.gold || 0).toLocaleString()}</strong> 골드
                                         </span>
                                     </div>
                                 </div>
@@ -146,10 +146,10 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden min-h-0">
                         {/* 내 가방 (보관함으로 입고) */}
-                        <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
+                        <div className="bg-white border border-[#c3cdda] rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
                             <div className="flex justify-between items-center mb-2.5 shrink-0 gap-2">
-                                <h4 className="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5">
-                                    <Package size={15} className="text-amber-400" /> 내 가방
+                                <h4 className="text-xs sm:text-sm font-bold text-amber-700 flex items-center gap-1.5">
+                                    <Package size={15} className="text-amber-700" /> 내 가방
                                 </h4>
                                 <div className="flex gap-1">
                                     {(['all', 'equip', 'consumable', 'etc'] as const).map(f => (
@@ -158,8 +158,8 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                           onClick={() => setInventoryFilter(f)} 
                                           className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold transition-colors ${
                                               inventoryFilter === f 
-                                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-sm' 
-                                                : 'bg-[#070b16] text-slate-500 border-white/10 hover:text-slate-300'
+                                                ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-sm' 
+                                                : 'bg-[#eef1f6] text-[#6b7a90] border-[#c3cdda] hover:text-[#3d4b61]'
                                           }`}
                                         >
                                             {filterLabels[f]}
@@ -170,11 +170,11 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                  {groupedInventory.map((group, idx) => {
                                      const item = group.item;
-                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#070b16]/70';
+                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-[#3d4b61] border-[#c3cdda] bg-[#eef1f6]';
                                      return (
                                          <div 
                                            key={idx} 
-                                           className="bg-[#070b16]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between gap-2.5 group hover:border-amber-500/50 hover:bg-[#0c1324]/90 transition-all shadow-sm"
+                                           className="bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex items-center justify-between gap-2.5 group hover:border-amber-400 hover:bg-white transition-all shadow-sm"
                                          >
                                              {/* 아이템 이미지 및 툴팁 */}
                                              <div className="relative group/tooltip shrink-0">
@@ -186,7 +186,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                                        referrerPolicy="no-referrer"
                                                      />
                                                      {group.count > 1 && (
-                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#070b16]/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-amber-200/15 leading-none">
+                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#eef1f6] text-[#2b3648] text-[8px] font-mono font-bold px-1 rounded border border-[#c3cdda] leading-none">
                                                              {group.count}
                                                          </span>
                                                      )}
@@ -207,16 +207,16 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                              {/* 아이템 이름 & 정보 */}
                                              <div className="flex-1 min-w-0">
                                                  <div className="flex items-center gap-1">
-                                                     <span className={`text-xs font-bold truncate block ${item.rarity === ItemRarity.MYTHTIC ? 'text-red-400' : item.rarity === ItemRarity.LEGENDARY ? 'text-amber-400' : item.rarity === ItemRarity.UNIQUE ? 'text-pink-400' : item.rarity === ItemRarity.EPIC ? 'text-purple-400' : item.rarity === ItemRarity.RARE ? 'text-yellow-400' : item.rarity === ItemRarity.MAGIC ? 'text-blue-400' : 'text-slate-200'}`}>
+                                                     <span className={`text-xs font-bold truncate block ${item.rarity === ItemRarity.MYTHTIC ? 'text-red-700' : item.rarity === ItemRarity.LEGENDARY ? 'text-amber-700' : item.rarity === ItemRarity.UNIQUE ? 'text-pink-700' : item.rarity === ItemRarity.EPIC ? 'text-purple-700' : item.rarity === ItemRarity.RARE ? 'text-yellow-700' : item.rarity === ItemRarity.MAGIC ? 'text-blue-700' : 'text-[#2b3648]'}`}>
                                                          {item.name}
                                                      </span>
                                                  </div>
-                                                 <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5">
+                                                 <div className="flex items-center gap-2 text-[10px] text-[#6b7a90] mt-0.5">
                                                      <span>{item.rarity}</span>
                                                      <span>•</span>
                                                      <span>{item.type}</span>
                                                      {group.count > 1 && (
-                                                         <span className="text-amber-400 font-bold">보유 {group.count}개</span>
+                                                         <span className="text-amber-700 font-bold">보유 {group.count}개</span>
                                                      )}
                                                  </div>
                                              </div>
@@ -224,7 +224,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                              {/* 창고에 입고 버튼 */}
                                              <button 
                                                onClick={() => onStorageAction('deposit', group.item, group.indices)} 
-                                               className="px-2.5 py-2 bg-[#16203a] hover:bg-amber-600 text-amber-400 hover:text-white rounded-lg text-xs font-bold border border-amber-500/30 hover:border-amber-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
+                                               className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-amber-600 text-amber-700 hover:text-white rounded-lg text-xs font-bold border border-amber-400 hover:border-amber-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
                                                title="창고에 입고"
                                              >
                                                   <span className="hidden sm:inline">입고</span>
@@ -234,8 +234,8 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                      );
                                  })}
                                  {groupedInventory.length === 0 && (
-                                     <div className="text-xs text-slate-600 text-center py-10 flex flex-col items-center justify-center gap-1.5">
-                                         <Package size={24} className="text-slate-700" />
+                                     <div className="text-xs text-[#8d99ab] text-center py-10 flex flex-col items-center justify-center gap-1.5">
+                                         <Package size={24} className="text-[#9aa6b8]" />
                                          <span>보관 가능한 아이템이 없습니다.</span>
                                      </div>
                                  )}
@@ -243,10 +243,10 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                         </div>
 
                         {/* 기지 창고 (가방으로 출고) */}
-                        <div className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
+                        <div className="bg-white border border-[#c3cdda] rounded-xl p-3 flex flex-col min-h-[280px] md:min-h-0 shadow-lg">
                             <div className="flex justify-between items-center mb-2.5 shrink-0 gap-2">
-                                <h4 className="text-xs sm:text-sm font-bold text-green-300 flex items-center gap-1.5">
-                                    <Box size={15} className="text-green-400" /> 기지 창고
+                                <h4 className="text-xs sm:text-sm font-bold text-green-700 flex items-center gap-1.5">
+                                    <Box size={15} className="text-green-700" /> 기지 창고
                                 </h4>
                                 <div className="flex gap-1">
                                     {(['all', 'equip', 'consumable', 'etc'] as const).map(f => (
@@ -255,8 +255,8 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                           onClick={() => setStorageFilter(f)} 
                                           className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold transition-colors ${
                                               storageFilter === f 
-                                                ? 'bg-green-500/20 text-green-300 border-green-500/60 shadow-sm' 
-                                                : 'bg-[#070b16] text-slate-500 border-white/10 hover:text-slate-300'
+                                                ? 'bg-green-100 text-green-700 border-green-400 shadow-sm' 
+                                                : 'bg-[#eef1f6] text-[#6b7a90] border-[#c3cdda] hover:text-[#3d4b61]'
                                           }`}
                                         >
                                             {filterLabels[f]}
@@ -267,16 +267,16 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                             <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                  {groupedStorage.map((group, idx) => {
                                      const item = group.item;
-                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-slate-300 border-amber-200/15 bg-[#070b16]/70';
+                                     const rarityStyle = STORAGE_RARITY_COLORS[item.rarity] || 'text-[#3d4b61] border-[#c3cdda] bg-[#eef1f6]';
                                      return (
                                          <div 
                                            key={idx} 
-                                           className="bg-[#070b16]/80 p-2 rounded-xl border border-white/10 flex items-center justify-between gap-2.5 group hover:border-green-500/50 hover:bg-[#0c1324]/90 transition-all shadow-sm"
+                                           className="bg-[#eef1f6] p-2 rounded-xl border border-[#c3cdda] flex items-center justify-between gap-2.5 group hover:border-green-400 hover:bg-white transition-all shadow-sm"
                                          >
                                              {/* 창고에서 출고 버튼 */}
                                              <button 
                                                onClick={() => onStorageAction('withdraw', group.item, group.indices)} 
-                                               className="px-2.5 py-2 bg-[#16203a] hover:bg-green-600 text-green-400 hover:text-white rounded-lg text-xs font-bold border border-green-500/30 hover:border-green-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
+                                               className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-green-600 text-green-700 hover:text-white rounded-lg text-xs font-bold border border-green-400 hover:border-green-400 flex items-center gap-1 transition-all shrink-0 active:scale-95 shadow-sm"
                                                title="가방으로 출고"
                                              >
                                                   <ArrowLeft size={13} />
@@ -286,13 +286,13 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                              {/* 아이템 이름 & 정보 */}
                                              <div className="flex-1 min-w-0 text-right">
                                                  <div className="flex items-center justify-end gap-1">
-                                                     <span className={`text-xs font-bold truncate block ${item.rarity === ItemRarity.MYTHTIC ? 'text-red-400' : item.rarity === ItemRarity.LEGENDARY ? 'text-amber-400' : item.rarity === ItemRarity.UNIQUE ? 'text-pink-400' : item.rarity === ItemRarity.EPIC ? 'text-purple-400' : item.rarity === ItemRarity.RARE ? 'text-yellow-400' : item.rarity === ItemRarity.MAGIC ? 'text-blue-400' : 'text-slate-200'}`}>
+                                                     <span className={`text-xs font-bold truncate block ${item.rarity === ItemRarity.MYTHTIC ? 'text-red-700' : item.rarity === ItemRarity.LEGENDARY ? 'text-amber-700' : item.rarity === ItemRarity.UNIQUE ? 'text-pink-700' : item.rarity === ItemRarity.EPIC ? 'text-purple-700' : item.rarity === ItemRarity.RARE ? 'text-yellow-700' : item.rarity === ItemRarity.MAGIC ? 'text-blue-700' : 'text-[#2b3648]'}`}>
                                                          {item.name}
                                                      </span>
                                                  </div>
-                                                 <div className="flex items-center justify-end gap-2 text-[10px] text-slate-500 mt-0.5">
+                                                 <div className="flex items-center justify-end gap-2 text-[10px] text-[#6b7a90] mt-0.5">
                                                      {group.count > 1 && (
-                                                         <span className="text-green-400 font-bold">보관 {group.count}개</span>
+                                                         <span className="text-green-700 font-bold">보관 {group.count}개</span>
                                                      )}
                                                      <span>•</span>
                                                      <span>{item.rarity}</span>
@@ -311,7 +311,7 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                                        referrerPolicy="no-referrer"
                                                      />
                                                      {group.count > 1 && (
-                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#070b16]/90 text-slate-100 text-[8px] font-mono font-bold px-1 rounded border border-amber-200/15 leading-none">
+                                                         <span className="absolute bottom-0.5 right-0.5 bg-[#eef1f6] text-[#2b3648] text-[8px] font-mono font-bold px-1 rounded border border-[#c3cdda] leading-none">
                                                              {group.count}
                                                          </span>
                                                      )}
@@ -332,8 +332,8 @@ export function renderStoragePanel(ctx: RenderStoragePanelContext) {
                                      );
                                  })}
                                  {groupedStorage.length === 0 && (
-                                     <div className="text-xs text-slate-600 text-center py-10 flex flex-col items-center justify-center gap-1.5">
-                                         <Box size={24} className="text-slate-700" />
+                                     <div className="text-xs text-[#8d99ab] text-center py-10 flex flex-col items-center justify-center gap-1.5">
+                                         <Box size={24} className="text-[#9aa6b8]" />
                                          <span>창고가 비어있습니다.</span>
                                      </div>
                                  )}

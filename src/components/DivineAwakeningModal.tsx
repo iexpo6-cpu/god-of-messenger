@@ -248,25 +248,25 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                 />
             )}
             
-            <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+            <div className="bg-white border-2 border-amber-500 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
                 {/* 배경 조명 효과 */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500 rounded-full blur-[120px] animate-pulse"></div>
                 </div>
 
                 {/* 모달 상단 헤더 */}
-                <div className="p-4 sm:p-6 border-b border-amber-900/50 bg-amber-950/30 flex justify-between items-center shrink-0 z-10">
+                <div className="p-4 sm:p-6 border-b border-amber-300 bg-amber-100 flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <Crown size={28} className="text-amber-400 shrink-0 animate-spin-slow" />
+                        <Crown size={28} className="text-amber-700 shrink-0 animate-spin-slow" />
                         <div>
-                            <h2 className="text-lg sm:text-2xl font-bold text-white font-cinzel tracking-widest">신의 사자 임명식</h2>
-                            <p className="text-[11px] sm:text-xs text-amber-400 font-bold uppercase">신력 세례 및 최고위 전 직업 부여</p>
+                            <h2 className="text-lg sm:text-2xl font-bold text-[#1d2c44] font-cinzel tracking-widest">신의 사자 임명식</h2>
+                            <p className="text-[11px] sm:text-xs text-amber-700 font-bold uppercase">신력 세례 및 최고위 전 직업 부여</p>
                         </div>
                     </div>
                     <button 
                         type="button" 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                        className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-xl hover:bg-[#e3e8ef] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                     >
                         <X size={22} />
                     </button>
@@ -276,74 +276,74 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                 <div className="flex-1 overflow-hidden flex flex-col md:flex-row z-10">
                     
                     {/* 좌측: 대상 선택 및 동료 정렬 controls */}
-                    <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-white/10 p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#070b16]/40 flex flex-col max-h-[35vh] md:max-h-full">
+                    <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-[#c3cdda] p-3 sm:p-4 overflow-y-auto custom-scrollbar shrink-0 bg-[#eef1f6] flex flex-col max-h-[35vh] md:max-h-full">
                         <div className="flex items-center justify-between mb-2">
-                            <h3 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5">
+                            <h3 className="text-xs font-bold text-amber-700 uppercase flex items-center gap-1.5">
                                 <Users size={14} /> 대상 선택
                             </h3>
-                            <span className="text-[10px] text-slate-500 font-mono">{sortedCompanions.length}명</span>
+                            <span className="text-[10px] text-[#6b7a90] font-mono">{sortedCompanions.length}명</span>
                         </div>
 
                         {/* 동료 정렬 및 필터 버턴 */}
-                        <div className="space-y-2 mb-3 bg-[#0c1324]/90 p-2 rounded-xl border border-white/10">
+                        <div className="space-y-2 mb-3 bg-white p-2 rounded-xl border border-[#c3cdda]">
                             {/* 정렬 옵션 */}
                             <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pb-1">
-                                <span className="text-[10px] text-slate-400 font-bold shrink-0 flex items-center gap-0.5">
+                                <span className="text-[10px] text-[#5b6a82] font-bold shrink-0 flex items-center gap-0.5">
                                     <ArrowUpDown size={10} /> 정렬:
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('level')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'level' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'level' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-white'}`}
                                 >
                                     레벨순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('eligible')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'eligible' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'eligible' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-white'}`}
                                 >
                                     자격순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('shinryoku')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'shinryoku' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'shinryoku' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-white'}`}
                                 >
                                     신력순
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSortOption('name')}
-                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'name' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#16203a] text-slate-400 hover:text-white'}`}
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all shrink-0 ${sortOption === 'name' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#e3e8ef] text-[#5b6a82] hover:text-white'}`}
                                 >
                                     이름순
                                 </button>
                             </div>
 
                             {/* 동행/대기 필터 옵션 */}
-                            <div className="flex items-center gap-1 pt-1 border-t border-white/10">
-                                <span className="text-[10px] text-slate-400 font-bold shrink-0 flex items-center gap-0.5">
+                            <div className="flex items-center gap-1 pt-1 border-t border-[#c3cdda]">
+                                <span className="text-[10px] text-[#5b6a82] font-bold shrink-0 flex items-center gap-0.5">
                                     <Filter size={10} /> 상태:
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setFilterOption('all')}
-                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'all' ? 'bg-slate-700 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'all' ? 'bg-[#e3e8ef] text-amber-700' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                                 >
                                     전체
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setFilterOption('active')}
-                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'active' ? 'bg-slate-700 text-green-400' : 'text-slate-500 hover:text-slate-300'}`}
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'active' ? 'bg-[#e3e8ef] text-green-700' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                                 >
                                     동행
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setFilterOption('inactive')}
-                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'inactive' ? 'bg-slate-700 text-slate-300' : 'text-slate-500 hover:text-slate-300'}`}
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${filterOption === 'inactive' ? 'bg-[#e3e8ef] text-[#3d4b61]' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}
                                 >
                                     대기
                                 </button>
@@ -365,45 +365,45 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                         disabled={isMessenger}
                                         className={`w-full p-2.5 sm:p-3 rounded-xl border text-left transition-all flex flex-col relative ${
                                             isSelected
-                                                ? 'bg-amber-900/40 border-amber-500 shadow-lg ring-1 ring-amber-500'
+                                                ? 'bg-amber-100 border-amber-500 shadow-lg ring-1 ring-amber-500'
                                                 : isMessenger
-                                                ? 'opacity-40 bg-[#070b16] border-[#0c1324] grayscale'
-                                                : 'bg-[#0c1324]/90 border-white/10 hover:border-amber-200/25'
+                                                ? 'opacity-40 bg-[#eef1f6] border-[#c3cdda] grayscale'
+                                                : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                         }`}
                                     >
                                         <div className="flex justify-between items-center w-full">
                                             <div className="flex items-center gap-1.5 truncate pr-2">
-                                                <span className="font-bold text-xs sm:text-sm text-slate-100 truncate">{p.name}</span>
+                                                <span className="font-bold text-xs sm:text-sm text-[#2b3648] truncate">{p.name}</span>
                                                 {p.isPlayer && (
-                                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-100 text-amber-700 border border-amber-400 shrink-0">
                                                         주인공
                                                     </span>
                                                 )}
                                                 {!p.isPlayer && (
-                                                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${p.isActive ? 'bg-green-500/20 text-green-400' : 'bg-[#16203a] text-slate-400'}`}>
+                                                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${p.isActive ? 'bg-green-100 text-green-700' : 'bg-[#e3e8ef] text-[#5b6a82]'}`}>
                                                         {p.isActive ? '동행' : '대기'}
                                                     </span>
                                                 )}
                                             </div>
                                             {isMessenger ? (
-                                                <span className="text-[10px] text-green-400 font-bold flex items-center gap-0.5 shrink-0">
+                                                <span className="text-[10px] text-green-700 font-bold flex items-center gap-0.5 shrink-0">
                                                     <CheckCircle size={12} /> 완료
                                                 </span>
                                             ) : p.allowed ? (
-                                                <span className="text-[10px] text-amber-400 font-extrabold bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/40 animate-pulse shrink-0">
+                                                <span className="text-[10px] text-amber-700 font-extrabold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-400 animate-pulse shrink-0">
                                                     임명 가능
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] text-slate-500 font-bold shrink-0">
+                                                <span className="text-[10px] text-[#6b7a90] font-bold shrink-0">
                                                     조건 미달
                                                 </span>
                                             )}
                                         </div>
 
                                         <div className="flex items-center gap-2 mt-1.5">
-                                            <span className="text-[10px] text-amber-400 font-bold font-mono">Lv.{p.level}</span>
-                                            <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                                                <ElemIcon size={11} className="text-amber-400/80" /> {p.shinryoku}
+                                            <span className="text-[10px] text-amber-700 font-bold font-mono">Lv.{p.level}</span>
+                                            <span className="text-[10px] text-[#5b6a82] flex items-center gap-1">
+                                                <ElemIcon size={11} className="text-amber-700" /> {p.shinryoku}
                                             </span>
                                         </div>
                                     </button>
@@ -417,52 +417,52 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                         {selectedTarget ? (
                             <div className="space-y-6">
                                 {/* 상단 프로필 헤더 */}
-                                <div className="text-center bg-[#070b16]/60 p-4 sm:p-5 rounded-2xl border border-white/10 shadow-inner">
-                                    <TargetIcon size={36} className="mx-auto text-amber-400 mb-2" />
-                                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">{selectedTarget.name}</h3>
-                                    <p className="text-xs sm:text-sm text-slate-400">
+                                <div className="text-center bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] shadow-inner">
+                                    <TargetIcon size={36} className="mx-auto text-amber-700 mb-2" />
+                                    <h3 className="text-xl sm:text-2xl font-bold text-[#2b3648] mb-1">{selectedTarget.name}</h3>
+                                    <p className="text-xs sm:text-sm text-[#5b6a82]">
                                         {config ? `${config.title} 자격을 검증합니다.` : `${selectedTarget.shinryoku} 계통 사자 임명 사양 분석 중...`}
                                     </p>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                     {/* 1. 레벨 & 신력 & 재료 요건 */}
-                                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-inner flex flex-col justify-between">
+                                    <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] space-y-3 shadow-inner flex flex-col justify-between">
                                         <div>
-                                            <h4 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5 mb-3 border-b border-white/10 pb-2">
+                                            <h4 className="text-xs font-bold text-amber-700 uppercase flex items-center gap-1.5 mb-3 border-b border-[#c3cdda] pb-2">
                                                 <Zap size={14} /> 기본 자격 요건
                                             </h4>
                                             <div className="space-y-2.5 text-xs sm:text-sm">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-slate-400">레벨 1000 이상</span>
-                                                    <span className={`font-mono font-bold ${selectedTarget.level >= 1000 ? 'text-green-400' : 'text-red-400'}`}>
+                                                    <span className="text-[#5b6a82]">레벨 1000 이상</span>
+                                                    <span className={`font-mono font-bold ${selectedTarget.level >= 1000 ? 'text-green-700' : 'text-red-700'}`}>
                                                         {selectedTarget.level} / 1000 {selectedTarget.level >= 1000 ? '✓' : '✗'}
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-slate-400">파이널 클래스 해방</span>
+                                                    <span className="text-[#5b6a82]">파이널 클래스 해방</span>
                                                     {(() => {
                                                         const isFinalLiberated =
                                                             selectedTarget.entity.classTier === '파이널 클래스' ||
                                                             (selectedTarget.entity.classTier as any) === 'FINAL' ||
                                                             Boolean((selectedTarget.entity as any).finalClassName);
                                                         return (
-                                                            <span className={`font-bold ${isFinalLiberated ? 'text-green-400' : 'text-red-400'}`}>
+                                                            <span className={`font-bold ${isFinalLiberated ? 'text-green-700' : 'text-red-700'}`}>
                                                                 {isFinalLiberated ? '해방 완료 ✓' : `미해방 (${selectedTarget.entity.classTier || '미해방'}) ✗`}
                                                             </span>
                                                         );
                                                     })()}
                                                 </div>
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-slate-400">신력 계통 적합성</span>
-                                                    <span className={`font-bold ${config ? 'text-green-400' : 'text-red-400'}`}>
+                                                    <span className="text-[#5b6a82]">신력 계통 적합성</span>
+                                                    <span className={`font-bold ${config ? 'text-green-700' : 'text-red-700'}`}>
                                                         {selectedTarget.shinryoku} {config ? '✓' : '✗'}
                                                     </span>
                                                 </div>
                                                 {config && (
-                                                    <div className="flex justify-between items-center border-t border-white/10 pt-2.5 mt-2.5">
-                                                        <span className="text-slate-400">{config.material} 소모</span>
-                                                        <span className={`font-mono font-bold ${character.inventory.filter(i => i.name === config.material).length >= config.materialCount ? 'text-green-400' : 'text-red-400'}`}>
+                                                    <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2.5 mt-2.5">
+                                                        <span className="text-[#5b6a82]">{config.material} 소모</span>
+                                                        <span className={`font-mono font-bold ${character.inventory.filter(i => i.name === config.material).length >= config.materialCount ? 'text-green-700' : 'text-red-700'}`}>
                                                             {character.inventory.filter(i => i.name === config.material).length} / {config.materialCount}개
                                                         </span>
                                                     </div>
@@ -471,20 +471,20 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                         </div>
 
                                         {config && (
-                                            <div className="text-[11px] text-slate-400 bg-[#0c1324]/80 p-2.5 rounded-xl border border-white/10 leading-relaxed italic mt-3">
+                                            <div className="text-[11px] text-[#5b6a82] bg-white p-2.5 rounded-xl border border-[#c3cdda] leading-relaxed italic mt-3">
                                                 "{config.description}"
                                             </div>
                                         )}
                                     </div>
 
                                     {/* 2. 구체적 전신 신화 장비 세트 장착 여부 및 보스 전리품 출처 */}
-                                    <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3 shadow-inner flex flex-col">
-                                        <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                                            <h4 className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5">
+                                    <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] space-y-3 shadow-inner flex flex-col">
+                                        <div className="flex justify-between items-center border-b border-[#c3cdda] pb-2">
+                                            <h4 className="text-xs font-bold text-amber-700 uppercase flex items-center gap-1.5">
                                                 <Shield size={14} /> 필수 신화 장비 세트
                                             </h4>
                                             {config && (
-                                                <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${equipmentAnalysis.equippedCount === equipmentAnalysis.items.length ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-[#16203a] text-amber-400'}`}>
+                                                <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${equipmentAnalysis.equippedCount === equipmentAnalysis.items.length ? 'bg-green-100 text-green-700 border border-green-400' : 'bg-[#e3e8ef] text-amber-700'}`}>
                                                     ({equipmentAnalysis.equippedCount} / {equipmentAnalysis.items.length}개 장착)
                                                 </span>
                                             )}
@@ -497,35 +497,35 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                                         key={item.itemName} 
                                                         className={`p-2.5 rounded-xl border transition-all ${
                                                             item.isEquipped 
-                                                                ? 'bg-green-950/20 border-green-800/60 text-green-200' 
-                                                                : 'bg-[#0c1324]/80 border-white/10 text-slate-300'
+                                                                ? 'bg-green-100 border-green-300 text-green-700' 
+                                                                : 'bg-white border-[#c3cdda] text-[#3d4b61]'
                                                         }`}
                                                     >
                                                         <div className="flex justify-between items-start gap-2">
                                                             <div className="flex items-center gap-2 truncate pr-1">
-                                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-400 shrink-0">
                                                                     {item.slotName}
                                                                 </span>
-                                                                <span className="font-bold text-xs sm:text-sm text-slate-100 truncate">{item.itemName}</span>
+                                                                <span className="font-bold text-xs sm:text-sm text-[#2b3648] truncate">{item.itemName}</span>
                                                             </div>
                                                             {item.isEquipped ? (
-                                                                <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-green-500/20 text-green-400 border border-green-500/40 flex items-center gap-1 shrink-0">
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-green-100 text-green-700 border border-green-400 flex items-center gap-1 shrink-0">
                                                                     <CheckCircle size={10} /> 장착 완료
                                                                 </span>
                                                             ) : (
-                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/30 flex items-center gap-1 shrink-0">
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-400 flex items-center gap-1 shrink-0">
                                                                     <X size={10} /> 미장착
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-amber-400/90 font-medium bg-black/40 px-2 py-1 rounded-lg">
-                                                            <Crown size={11} className="text-amber-400 shrink-0" />
+                                                        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-amber-700 font-medium bg-[#eef1f6] px-2 py-1 rounded-lg">
+                                                            <Crown size={11} className="text-amber-700 shrink-0" />
                                                             <span className="truncate">획득처: 신의 사자 [{item.bossInfo.bossName}] (Lv.{item.bossInfo.level || 10000}) 처치 전리품</span>
                                                         </div>
                                                     </div>
                                                 ))
                                             ) : (
-                                                <div className="text-xs text-slate-500 italic py-10 text-center">
+                                                <div className="text-xs text-[#6b7a90] italic py-10 text-center">
                                                     해당 계통의 전용 장비 정보가 없습니다.
                                                 </div>
                                             )}
@@ -535,23 +535,23 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
 
                                 {/* 하단: 결격 사유 경고 또는 임명 실행 버튼 */}
                                 {!allowed ? (
-                                    <div className="bg-red-950/40 border border-red-500/40 p-4 rounded-2xl space-y-3 animate-in fade-in shadow-lg">
-                                        <div className="flex items-center gap-2 text-red-400 font-bold text-xs sm:text-sm">
+                                    <div className="bg-red-100 border border-red-400 p-4 rounded-2xl space-y-3 animate-in fade-in shadow-lg">
+                                        <div className="flex items-center gap-2 text-red-700 font-bold text-xs sm:text-sm">
                                             <AlertTriangle size={18} className="shrink-0" />
                                             <span>임명 불가능: {reason}</span>
                                         </div>
 
                                         {/* 미착용 장비 목록 상세 안내 */}
                                         {equipmentAnalysis.missingItems.length > 0 && (
-                                            <div className="border-t border-red-900/50 pt-2.5 mt-1">
-                                                <p className="text-[11px] font-bold text-rose-300 mb-2">
+                                            <div className="border-t border-red-300 pt-2.5 mt-1">
+                                                <p className="text-[11px] font-bold text-rose-700 mb-2">
                                                     미착용 필수 신화 장비 목록 ({equipmentAnalysis.missingItems.length}개):
                                                 </p>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
                                                     {equipmentAnalysis.missingItems.map(m => (
-                                                        <div key={m.itemName} className="bg-black/40 px-2.5 py-1.5 rounded-lg border border-red-900/30 flex items-center justify-between text-slate-300">
-                                                            <span className="font-semibold text-rose-200">• {m.itemName}</span>
-                                                            <span className="text-[10px] text-amber-400/90 font-mono">[{m.bossInfo.bossName}]</span>
+                                                        <div key={m.itemName} className="bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-red-300 flex items-center justify-between text-[#3d4b61]">
+                                                            <span className="font-semibold text-rose-700">• {m.itemName}</span>
+                                                            <span className="text-[10px] text-amber-700 font-mono">[{m.bossInfo.bossName}]</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -559,14 +559,14 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                         )}
                                     </div>
                                 ) : config && (
-                                    <div className="bg-amber-900/20 border border-amber-500/50 p-5 sm:p-6 rounded-2xl text-center space-y-4 animate-in slide-in-from-bottom-2 shadow-xl">
+                                    <div className="bg-amber-100 border border-amber-400 p-5 sm:p-6 rounded-2xl text-center space-y-4 animate-in slide-in-from-bottom-2 shadow-xl">
                                         <div className="flex justify-center items-center gap-2">
-                                            <Sparkles className="text-amber-400 animate-pulse" size={20}/>
-                                            <p className="text-amber-200 text-sm font-bold">모든 자격 요건과 신화 장비 세트가 검증되었습니다!</p>
-                                            <Sparkles className="text-amber-400 animate-pulse" size={20}/>
+                                            <Sparkles className="text-amber-700 animate-pulse" size={20}/>
+                                            <p className="text-amber-700 text-sm font-bold">모든 자격 요건과 신화 장비 세트가 검증되었습니다!</p>
+                                            <Sparkles className="text-amber-700 animate-pulse" size={20}/>
                                         </div>
                                         {willCommitLightPath && (
-                                            <p className="text-[11px] text-rose-300 font-bold">
+                                            <p className="text-[11px] text-rose-700 font-bold">
                                                 ⚠ 임명하면 일행의 길이 「신계의 길」로 영구 확정됩니다. 이후 일행 누구도 마계 제너럴·마신이 될 수 없습니다.
                                             </p>
                                         )}
@@ -589,8 +589,8 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
                                 )}
                             </div>
                         ) : (
-                            <div className="flex-1 flex flex-col items-center justify-center text-slate-500 opacity-60">
-                                <Crown size={64} className="mb-4 text-amber-500/50" />
+                            <div className="flex-1 flex flex-col items-center justify-center text-[#6b7a90] opacity-60">
+                                <Crown size={64} className="mb-4 text-amber-700" />
                                 <p className="text-sm font-bold">좌측에서 임명할 대상을 선택하십시오.</p>
                             </div>
                         )}

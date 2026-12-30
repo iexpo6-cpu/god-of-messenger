@@ -605,85 +605,85 @@ const CityInterface: React.FC<Props> = ({
     const getThemeConfig = () => {
         if (isCapital) {
             return {
-                containerBorder: 'border-amber-500/70 shadow-[0_0_60px_rgba(245,158,11,0.25)]',
-                bgGradient: 'bg-gradient-to-b from-[#070b16] via-[#0c1324] to-amber-950/30',
-                headerBg: 'bg-gradient-to-r from-amber-950/70 via-[#070b16] to-[#070b16] border-amber-500/40',
-                accentColor: 'text-amber-400',
-                accentBg: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
-                districtActive: 'bg-gradient-to-r from-amber-500/20 to-transparent text-amber-300 border-amber-400',
+                containerBorder: 'border-amber-400 shadow-[0_0_60px_rgba(245,158,11,0.25)]',
+                bgGradient: 'bg-gradient-to-b from-white via-white to-amber-50',
+                headerBg: 'bg-gradient-to-r from-amber-50 via-white to-[#eef1f6] border-amber-400',
+                accentColor: 'text-amber-700',
+                accentBg: 'bg-amber-100 border-amber-400 text-amber-700',
+                districtActive: 'bg-gradient-to-r from-amber-500/20 to-transparent text-amber-700 border-amber-400',
                 tag: '👑 제국 수도 (Capital)',
-                tagClass: 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse'
+                tagClass: 'bg-amber-100 text-amber-700 border-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse'
             };
         }
         if (isMagye) {
             return {
-                containerBorder: 'border-red-600/60 shadow-[0_0_50px_rgba(220,38,38,0.3)]',
-                bgGradient: 'bg-gradient-to-b from-[#070b16] via-red-950/20 to-black',
-                headerBg: 'bg-gradient-to-r from-red-950/80 via-[#070b16] to-black border-red-800/50',
-                accentColor: 'text-red-400',
-                accentBg: 'bg-red-500/10 border-red-500/30 text-red-300',
-                districtActive: 'bg-gradient-to-r from-red-500/20 to-transparent text-red-300 border-red-500',
+                containerBorder: 'border-red-400 shadow-[0_0_50px_rgba(220,38,38,0.3)]',
+                bgGradient: 'bg-gradient-to-b from-white via-red-50 to-black',
+                headerBg: 'bg-gradient-to-r from-red-50 via-white to-black border-red-300',
+                accentColor: 'text-red-700',
+                accentBg: 'bg-red-100 border-red-400 text-red-700',
+                districtActive: 'bg-gradient-to-r from-red-500/20 to-transparent text-red-700 border-red-500',
                 tag: '💀 마계 제국령',
-                tagClass: 'bg-red-950/60 text-red-400 border-red-800 animate-pulse'
+                tagClass: 'bg-red-100 text-red-700 border-red-300 animate-pulse'
             };
         }
         if (isShingye) {
             return {
-                containerBorder: 'border-amber-400/60 shadow-[0_0_50px_rgba(251,191,36,0.3)]',
-                bgGradient: 'bg-gradient-to-b from-indigo-950 via-[#070b16] to-amber-950/30',
-                headerBg: 'bg-gradient-to-r from-indigo-950/80 via-[#070b16] to-amber-950/40 border-amber-500/40',
-                accentColor: 'text-amber-300',
-                accentBg: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
-                districtActive: 'bg-gradient-to-r from-amber-400/20 to-transparent text-amber-300 border-amber-400',
+                containerBorder: 'border-amber-400 shadow-[0_0_50px_rgba(251,191,36,0.3)]',
+                bgGradient: 'bg-gradient-to-b from-indigo-50 via-white to-amber-50',
+                headerBg: 'bg-gradient-to-r from-indigo-50 via-white to-amber-50 border-amber-400',
+                accentColor: 'text-amber-700',
+                accentBg: 'bg-amber-100 border-amber-400 text-amber-700',
+                districtActive: 'bg-gradient-to-r from-amber-400/20 to-transparent text-amber-700 border-amber-400',
                 tag: '✨ 신계 성역',
-                tagClass: 'bg-amber-950/60 text-amber-300 border-amber-500/50'
+                tagClass: 'bg-amber-100 text-amber-700 border-amber-400'
             };
         }
         if (isElfNation) {
             return {
-                containerBorder: 'border-emerald-500/60 shadow-[0_0_40px_rgba(16,185,129,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-emerald-950/30 via-[#070b16] to-[#070b16]',
-                headerBg: 'bg-gradient-to-r from-emerald-950/70 via-[#070b16] to-[#070b16] border-emerald-700/50',
-                accentColor: 'text-emerald-400',
-                accentBg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
-                districtActive: 'bg-gradient-to-r from-emerald-500/20 to-transparent text-emerald-300 border-emerald-500',
+                containerBorder: 'border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.2)]',
+                bgGradient: 'bg-gradient-to-b from-emerald-50 via-white to-[#eef1f6]',
+                headerBg: 'bg-gradient-to-r from-emerald-50 via-white to-[#eef1f6] border-emerald-400',
+                accentColor: 'text-emerald-700',
+                accentBg: 'bg-emerald-100 border-emerald-400 text-emerald-700',
+                districtActive: 'bg-gradient-to-r from-emerald-500/20 to-transparent text-emerald-700 border-emerald-500',
                 tag: '🌿 엘프 연맹',
-                tagClass: 'bg-emerald-950/60 text-emerald-300 border-emerald-700'
+                tagClass: 'bg-emerald-100 text-emerald-700 border-emerald-700'
             };
         }
         if (isBeastNation) {
             return {
-                containerBorder: 'border-orange-500/60 shadow-[0_0_40px_rgba(249,115,22,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-orange-950/30 via-[#070b16] to-[#070b16]',
-                headerBg: 'bg-gradient-to-r from-orange-950/70 via-[#070b16] to-[#070b16] border-orange-700/50',
-                accentColor: 'text-orange-400',
-                accentBg: 'bg-orange-500/10 border-orange-500/30 text-orange-300',
-                districtActive: 'bg-gradient-to-r from-orange-500/20 to-transparent text-orange-300 border-orange-500',
+                containerBorder: 'border-orange-400 shadow-[0_0_40px_rgba(249,115,22,0.2)]',
+                bgGradient: 'bg-gradient-to-b from-orange-50 via-white to-[#eef1f6]',
+                headerBg: 'bg-gradient-to-r from-orange-50 via-white to-[#eef1f6] border-orange-400',
+                accentColor: 'text-orange-700',
+                accentBg: 'bg-orange-100 border-orange-400 text-orange-700',
+                districtActive: 'bg-gradient-to-r from-orange-500/20 to-transparent text-orange-700 border-orange-500',
                 tag: '🐾 수인 투기국',
-                tagClass: 'bg-orange-950/60 text-orange-300 border-orange-700'
+                tagClass: 'bg-orange-100 text-orange-700 border-orange-700'
             };
         }
         if (isDemonNation) {
             return {
-                containerBorder: 'border-purple-500/60 shadow-[0_0_40px_rgba(168,85,247,0.2)]',
-                bgGradient: 'bg-gradient-to-b from-purple-950/30 via-[#070b16] to-[#070b16]',
-                headerBg: 'bg-gradient-to-r from-purple-950/70 via-[#070b16] to-[#070b16] border-purple-700/50',
-                accentColor: 'text-purple-400',
-                accentBg: 'bg-purple-500/10 border-purple-500/30 text-purple-300',
-                districtActive: 'bg-gradient-to-r from-purple-500/20 to-transparent text-purple-300 border-purple-500',
+                containerBorder: 'border-purple-400 shadow-[0_0_40px_rgba(168,85,247,0.2)]',
+                bgGradient: 'bg-gradient-to-b from-purple-50 via-white to-[#eef1f6]',
+                headerBg: 'bg-gradient-to-r from-purple-50 via-white to-[#eef1f6] border-purple-400',
+                accentColor: 'text-purple-700',
+                accentBg: 'bg-purple-100 border-purple-400 text-purple-700',
+                districtActive: 'bg-gradient-to-r from-purple-500/20 to-transparent text-purple-700 border-purple-500',
                 tag: '🔮 마인 제국',
-                tagClass: 'bg-purple-950/60 text-purple-300 border-purple-700'
+                tagClass: 'bg-purple-100 text-purple-700 border-purple-700'
             };
         }
         return {
-            containerBorder: 'border-amber-200/15 shadow-[0_0_40px_rgba(0,0,0,0.6)]',
-            bgGradient: 'bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16]',
-            headerBg: 'bg-[#070b16] border-white/10',
-            accentColor: 'text-cyan-400',
-            accentBg: 'bg-[#16203a] border-amber-200/15 text-slate-300',
-            districtActive: 'bg-gradient-to-r from-cyan-500/20 to-transparent text-cyan-300 border-cyan-400',
+            containerBorder: 'border-[#c3cdda] shadow-[0_0_40px_rgba(0,0,0,0.6)]',
+            bgGradient: 'bg-gradient-to-b from-white via-white to-[#eef1f6]',
+            headerBg: 'bg-[#eef1f6] border-[#c3cdda]',
+            accentColor: 'text-cyan-700',
+            accentBg: 'bg-[#e3e8ef] border-[#c3cdda] text-[#3d4b61]',
+            districtActive: 'bg-gradient-to-r from-cyan-500/20 to-transparent text-cyan-700 border-cyan-400',
             tag: tier === 'City' ? '🏙️ 대도시' : '🏡 소도시/마을',
-            tagClass: 'bg-[#16203a] text-slate-300 border-amber-200/15'
+            tagClass: 'bg-[#e3e8ef] text-[#3d4b61] border-[#c3cdda]'
         };
     };
 
@@ -1080,7 +1080,7 @@ const CityInterface: React.FC<Props> = ({
                 {/* WANTED Ribbon Overlay */}
                 {isWanted && (
                     <div className="absolute top-16 right-8 z-30 pointer-events-none rotate-12 opacity-85 animate-pulse">
-                        <div className="bg-red-600 border-2 border-red-900 text-white font-black text-xs sm:text-sm px-4 py-1 rounded shadow-[0_0_20px_rgba(220,38,38,0.8)] tracking-widest flex items-center gap-1.5">
+                        <div className="bg-red-600 border-2 border-red-300 text-white font-black text-xs sm:text-sm px-4 py-1 rounded shadow-[0_0_20px_rgba(220,38,38,0.8)] tracking-widest flex items-center gap-1.5">
                             <Skull size={16} />
                             <span>WANTED : {infamyStage.label}</span>
                         </div>
@@ -1089,7 +1089,7 @@ const CityInterface: React.FC<Props> = ({
 
                 {/* Capital City Glow Aura Accent */}
                 {isCapital && (
-                    <div className="absolute -top-24 -left-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute -top-24 -left-24 w-96 h-96 bg-amber-100 rounded-full blur-3xl pointer-events-none" />
                 )}
 
                 {/* HEADER SECTION */}
@@ -1099,12 +1099,12 @@ const CityInterface: React.FC<Props> = ({
                     <div className="flex items-center gap-3">
                         <div className={`p-2.5 rounded-xl border shrink-0 ${
                             isCapital 
-                                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]' 
+                                ? 'bg-amber-100 border-amber-400 text-amber-700 shadow-[0_0_15px_rgba(245,158,11,0.3)]' 
                                 : isMagye 
-                                ? 'bg-red-950 border-red-800 text-red-500' 
+                                ? 'bg-red-100 border-red-300 text-red-700' 
                                 : isShingye 
-                                ? 'bg-indigo-950 border-amber-500/40 text-amber-300' 
-                                : 'bg-[#0c1324] border-white/10 text-cyan-400'
+                                ? 'bg-indigo-100 border-amber-400 text-amber-700' 
+                                : 'bg-white border-[#c3cdda] text-cyan-700'
                         }`}>
                             {isCapital ? <Crown size={22} className="animate-pulse" /> : 
                              isMagye ? <Skull size={22} className="animate-pulse" /> : 
@@ -1117,15 +1117,15 @@ const CityInterface: React.FC<Props> = ({
 
                         <div>
                             {/* Breadcrumb Path */}
-                            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                            <div className="flex items-center gap-1 text-[11px] font-semibold text-[#5b6a82]">
                                 <span>{loc.region}</span>
-                                <ChevronRight size={12} className="text-slate-600" />
+                                <ChevronRight size={12} className="text-[#8d99ab]" />
                                 <span className={theme.accentColor}>{loc.nation}</span>
                             </div>
 
                             {/* City Title with Badges */}
                             <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                                <h2 className="text-lg sm:text-2xl font-black font-cinzel text-slate-100 tracking-wide flex items-center gap-2">
+                                <h2 className="text-lg sm:text-2xl font-black font-cinzel text-[#2b3648] tracking-wide flex items-center gap-2">
                                     {loc.city}
                                 </h2>
                                 
@@ -1136,8 +1136,8 @@ const CityInterface: React.FC<Props> = ({
                                 </span>
 
                                 {isCapital && (
-                                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/60 border border-amber-500/40 text-amber-300">
-                                        <Sparkle size={10} className="text-amber-400" />
+                                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 border border-amber-400 text-amber-700">
+                                        <Sparkle size={10} className="text-amber-700" />
                                         <span>국왕/통치자 직할지</span>
                                     </span>
                                 )}
@@ -1148,12 +1148,12 @@ const CityInterface: React.FC<Props> = ({
                     {/* Right: Info & Action Buttons */}
                     <div className="flex items-center gap-2 sm:gap-4">
                         {/* Gold Display Pill */}
-                        <div className="px-3 py-1.5 rounded-xl bg-[#0c1324]/90 border border-white/10 flex items-center gap-2 shadow-inner">
-                            <Coins size={15} className="text-amber-400 shrink-0" />
+                        <div className="px-3 py-1.5 rounded-xl bg-white border border-[#c3cdda] flex items-center gap-2 shadow-inner">
+                            <Coins size={15} className="text-amber-700 shrink-0" />
                             <div className="flex flex-col text-right leading-none">
-                                <span className="text-[9px] text-slate-400 uppercase tracking-widest font-mono">보유 골드</span>
-                                <span className="text-xs sm:text-sm font-black text-amber-300 font-mono">
-                                    {(character.money || 0).toLocaleString()} <span className="text-[10px] font-normal text-amber-500">G</span>
+                                <span className="text-[9px] text-[#5b6a82] uppercase tracking-widest font-mono">보유 골드</span>
+                                <span className="text-xs sm:text-sm font-black text-amber-700 font-mono">
+                                    {(character.money || 0).toLocaleString()} <span className="text-[10px] font-normal text-amber-700">G</span>
                                 </span>
                             </div>
                         </div>
@@ -1161,7 +1161,7 @@ const CityInterface: React.FC<Props> = ({
                         {/* Close Button */}
                         <button 
                             onClick={onClose} 
-                            className="p-2 rounded-xl bg-[#0c1324]/80 hover:bg-red-950/60 border border-white/10 hover:border-red-700 text-slate-400 hover:text-red-300 transition-all active:scale-95 shadow-md"
+                            className="p-2 rounded-xl bg-white hover:bg-red-100 border border-[#c3cdda] hover:border-red-700 text-[#5b6a82] hover:text-red-700 transition-all active:scale-95 shadow-md"
                             title="도시 나가기"
                         >
                             <X size={20} />
@@ -1173,39 +1173,39 @@ const CityInterface: React.FC<Props> = ({
                 {!entered ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300 relative overflow-y-auto custom-scrollbar z-10">
                         {/* Background Visual Pattern */}
-                        <div className="max-w-xl w-full bg-[#070b16]/80 border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl relative z-10 flex flex-col items-center">
+                        <div className="max-w-xl w-full bg-[#eef1f6] border border-[#c3cdda] rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl relative z-10 flex flex-col items-center">
                             
                             {/* Gate Icon Embellishment */}
                             <div className={`p-5 rounded-3xl border mb-6 relative ${
                                 isCapital 
-                                    ? 'bg-gradient-to-b from-amber-500/20 to-amber-950/40 border-amber-500/50 text-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.25)]' 
+                                    ? 'bg-gradient-to-b from-amber-500/20 to-amber-50 border-amber-400 text-amber-700 shadow-[0_0_30px_rgba(245,158,11,0.25)]' 
                                     : isWarState 
-                                    ? 'bg-red-950/80 border-red-600 text-red-500 animate-pulse shadow-[0_0_30px_rgba(220,38,38,0.3)]' 
+                                    ? 'bg-red-100 border-red-600 text-red-700 animate-pulse shadow-[0_0_30px_rgba(220,38,38,0.3)]' 
                                     : isWanted 
-                                    ? 'bg-red-950/80 border-red-600 text-red-500 animate-bounce' 
-                                    : 'bg-[#0c1324] border-white/10 text-slate-400'
+                                    ? 'bg-red-100 border-red-600 text-red-700 animate-bounce' 
+                                    : 'bg-white border-[#c3cdda] text-[#5b6a82]'
                             }`}>
-                                {isWanted ? <Skull size={56} className="text-red-500" /> : 
-                                 isWarState ? <Flame size={56} className="text-red-500 animate-pulse" /> : 
-                                 isVassalSubject ? <Skull size={56} className="text-red-400" /> : 
-                                 isCapital ? <Crown size={56} className="text-amber-400 animate-pulse" /> : 
-                                 <Building2 size={56} className="text-slate-300" />}
+                                {isWanted ? <Skull size={56} className="text-red-700" /> : 
+                                 isWarState ? <Flame size={56} className="text-red-700 animate-pulse" /> : 
+                                 isVassalSubject ? <Skull size={56} className="text-red-700" /> : 
+                                 isCapital ? <Crown size={56} className="text-amber-700 animate-pulse" /> : 
+                                 <Building2 size={56} className="text-[#3d4b61]" />}
                             </div>
 
                             {/* Gate Sub-Title */}
                             <div className="flex items-center gap-2 mb-2">
                                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                                    isCapital ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-[#16203a] text-slate-400'
+                                    isCapital ? 'bg-amber-100 text-amber-700 border border-amber-400' : 'bg-[#e3e8ef] text-[#5b6a82]'
                                 }`}>
                                     {isCapital ? 'IMPERIAL CAPITAL GATE' : 'CITY CHECKPOINT'}
                                 </span>
                             </div>
 
-                            <h3 className="text-2xl sm:text-3xl font-black text-slate-100 font-cinzel mb-3">
+                            <h3 className="text-2xl sm:text-3xl font-black text-[#2b3648] font-cinzel mb-3">
                                 {loc.city} {isWanted ? '경비 검문소' : isWarState ? '전선 교전 구역' : isVassalSubject ? '조공 창구' : isCapital ? '황금 대성문' : '중앙 성문'}
                             </h3>
 
-                            <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-6 font-medium">
+                            <p className="text-xs sm:text-sm text-[#3d4b61] max-w-md leading-relaxed mb-6 font-medium">
                                 {isWanted 
                                     ? "경비병: \"네놈... 어디서 많이 본 얼굴이군. 수배 전단과 일치한다! 잠시 멈춰라!\"" 
                                     : isWarState 
@@ -1219,30 +1219,30 @@ const CityInterface: React.FC<Props> = ({
 
                             {/* Info Status Box */}
                             {isWanted && (
-                                <div className="w-full bg-red-950/60 border border-red-500/60 p-3.5 rounded-2xl mb-6 flex items-center gap-3 text-left">
-                                    <ShieldAlert size={24} className="text-red-400 shrink-0" />
+                                <div className="w-full bg-red-100 border border-red-400 p-3.5 rounded-2xl mb-6 flex items-center gap-3 text-left">
+                                    <ShieldAlert size={24} className="text-red-700 shrink-0" />
                                     <div>
-                                        <div className="text-xs font-black text-red-200">지명수배 상태 진입 경고</div>
-                                        <div className="text-[11px] text-red-300/80">현재 {infamyStage.label} 등급으로 수배 중입니다. 진입 시 토벌대와의 전투가 벌어질 수 있습니다.</div>
+                                        <div className="text-xs font-black text-red-700">지명수배 상태 진입 경고</div>
+                                        <div className="text-[11px] text-red-700">현재 {infamyStage.label} 등급으로 수배 중입니다. 진입 시 토벌대와의 전투가 벌어질 수 있습니다.</div>
                                     </div>
                                 </div>
                             )}
 
                             {/* Entry Fee Box */}
-                            <div className="w-full bg-[#0c1324]/90 border border-white/10 rounded-2xl p-4 mb-8 flex items-center justify-between">
+                            <div className="w-full bg-white border border-[#c3cdda] rounded-2xl p-4 mb-8 flex items-center justify-between">
                                 <div className="text-left">
-                                    <span className="text-[10px] text-slate-400 uppercase font-mono block">통행 요금 규정</span>
-                                    <span className="text-xs sm:text-sm font-bold text-slate-200">
+                                    <span className="text-[10px] text-[#5b6a82] uppercase font-mono block">통행 요금 규정</span>
+                                    <span className="text-xs sm:text-sm font-bold text-[#2b3648]">
                                         {isTollPaidToday ? '금일 기지불 완료' : isVassalOwner ? '종주국 면제 특권' : entryFee > 0 ? `${entryFee.toLocaleString()} G` : '무료 개방'}
                                     </span>
                                 </div>
                                 <div>
                                     {isTollPaidToday || isVassalOwner || entryFee === 0 ? (
-                                        <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                                        <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-700 border border-emerald-400 flex items-center gap-1">
                                             <CheckCircle size={14} /> 무료 통과 가능
                                         </span>
                                     ) : (
-                                        <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                                        <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-amber-100 text-amber-700 border border-amber-400 flex items-center gap-1">
                                             <Coins size={14} /> {entryFee}G 납부 필요
                                         </span>
                                     )}
@@ -1253,7 +1253,7 @@ const CityInterface: React.FC<Props> = ({
                             <div className="flex flex-col sm:flex-row gap-3 w-full">
                                 <button 
                                     onClick={onClose} 
-                                    className="flex-1 py-3 px-6 rounded-xl bg-[#0c1324] hover:bg-[#16203a] border border-white/10 text-slate-300 font-bold text-xs sm:text-sm transition-all active:scale-95"
+                                    className="flex-1 py-3 px-6 rounded-xl bg-white hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] font-bold text-xs sm:text-sm transition-all active:scale-95"
                                 >
                                     발길 돌리기
                                 </button>
@@ -1291,10 +1291,10 @@ const CityInterface: React.FC<Props> = ({
                     <div className="flex flex-1 overflow-hidden relative z-10">
                         
                         {/* LEFT: DISTRICTS NAVIGATION (SIDEBAR) */}
-                        <div className="w-20 md:w-64 bg-[#070b16]/90 border-r border-white/10 flex flex-col overflow-y-auto custom-scrollbar shrink-0 z-10">
+                        <div className="w-20 md:w-64 bg-[#eef1f6] border-r border-[#c3cdda] flex flex-col overflow-y-auto custom-scrollbar shrink-0 z-10">
                             
                             {/* District Header (Desktop) */}
-                            <div className="hidden md:flex items-center gap-2 px-4 py-3 border-b border-white/10 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <div className="hidden md:flex items-center gap-2 px-4 py-3 border-b border-[#c3cdda] text-[10px] font-black text-[#5b6a82] uppercase tracking-widest">
                                 <Compass size={14} className={theme.accentColor} />
                                 <span>구역 / 지구 선택</span>
                             </div>
@@ -1328,26 +1328,26 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => setCurrentDistrict(dKey as DistrictType)} 
                                             className={`w-full p-3 rounded-xl flex md:flex-row flex-col items-center md:items-start text-center md:text-left transition-all border group ${
                                                 isSelected 
-                                                    ? `${theme.districtActive} bg-[#0c1324] border-l-4 shadow-md` 
-                                                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'
+                                                    ? `${theme.districtActive} bg-white border-l-4 shadow-md` 
+                                                    : 'border-transparent text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'
                                             }`}
                                         >
                                             <div className={`p-2 rounded-lg shrink-0 mb-1 md:mb-0 md:mr-3 transition-colors ${
                                                 isSelected 
-                                                    ? 'bg-[#070b16] text-amber-400 shadow-inner' 
-                                                    : 'bg-[#0c1324]/80 text-slate-400 group-hover:text-slate-200'
+                                                    ? 'bg-[#eef1f6] text-amber-700 shadow-inner' 
+                                                    : 'bg-white text-[#5b6a82] group-hover:text-[#2b3648]'
                                             }`}>
                                                 <Icon size={18} />
                                             </div>
 
                                             <div className="hidden md:block overflow-hidden">
-                                                <div className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
+                                                <div className="font-bold text-xs text-[#2b3648] flex items-center gap-1.5">
                                                     <span>{label}</span>
                                                     {isSelected && (
                                                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
                                                     )}
                                                 </div>
-                                                <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                                                <div className="text-[10px] text-[#5b6a82] truncate mt-0.5">
                                                     {isMagye ? '제국의 위엄이 서린 곳' : 
                                                      isShingye ? '신성한 기운이 깃든 구역' : 
                                                      isElfNation && dKey === 'Commercial' ? '자연의 보물 거래소' : 
@@ -1402,13 +1402,13 @@ const CityInterface: React.FC<Props> = ({
                                     };
 
                                     return (
-                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-red-950/90 via-amber-950/80 to-[#0c1324] border-2 border-red-500/80 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md animate-in fade-in duration-300">
+                                        <div className="p-4 rounded-2xl bg-gradient-to-r from-red-50 via-amber-50 to-[#eef1f6] border-2 border-red-400 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md animate-in fade-in duration-300">
                                             <div className="flex items-center gap-3.5">
-                                                <div className="w-12 h-12 rounded-2xl bg-red-900/60 border-2 border-amber-400 overflow-hidden flex-shrink-0 shadow-lg flex items-center justify-center">
+                                                <div className="w-12 h-12 rounded-2xl bg-red-100 border-2 border-amber-400 overflow-hidden flex-shrink-0 shadow-lg flex items-center justify-center">
                                                     {activeRival.visualUrl ? (
                                                         <img src={activeRival.visualUrl} alt={activeRival.name} className="w-full h-full object-cover" />
                                                     ) : (
-                                                        <Sword className="w-6 h-6 text-amber-300" />
+                                                        <Sword className="w-6 h-6 text-amber-700" />
                                                     )}
                                                 </div>
                                                 <div>
@@ -1416,32 +1416,32 @@ const CityInterface: React.FC<Props> = ({
                                                         <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-600 text-white animate-pulse shadow">
                                                             🔥 영원의 라이벌 조우!
                                                         </span>
-                                                        <span className="text-xs font-bold text-amber-400">
+                                                        <span className="text-xs font-bold text-amber-700">
                                                             Lv.{activeRival.level} {activeRival.job || "투사"}
                                                         </span>
                                                     </div>
-                                                    <h4 className="text-base font-black text-white mt-0.5">
+                                                    <h4 className="text-base font-black text-[#2b3648] mt-0.5">
                                                         {activeRival.name}
                                                     </h4>
-                                                    <p className="text-xs text-slate-300 mt-1 leading-snug">
-                                                        당신의 숙적이 현재 이 도시(<strong className="text-amber-300">{loc.nation} {loc.city}</strong>)에 머무르고 있습니다!
-                                                        {hasFoughtThisMonth && <span className="text-amber-400 font-bold ml-1">(이번 달 결투 완료)</span>}
+                                                    <p className="text-xs text-[#3d4b61] mt-1 leading-snug">
+                                                        당신의 숙적이 현재 이 도시(<strong className="text-amber-700">{loc.nation} {loc.city}</strong>)에 머무르고 있습니다!
+                                                        {hasFoughtThisMonth && <span className="text-amber-700 font-bold ml-1">(이번 달 결투 완료)</span>}
                                                     </p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
                                                 <button
                                                     onClick={() => setIsEternalRivalModalOpen(true)}
-                                                    className="px-3.5 py-2 rounded-xl bg-[#16203a]/90 hover:bg-slate-700 border border-amber-200/25 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                                                    className="px-3.5 py-2 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-xs font-bold text-[#2b3648] flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
                                                 >
                                                     <Eye size={14} /> 정보 보기
                                                 </button>
                                                 {hasFoughtThisMonth ? (
                                                     <button
                                                         disabled
-                                                        className="px-4 py-2 rounded-xl bg-[#16203a] border border-amber-200/15 text-xs font-bold text-slate-400 opacity-80 cursor-not-allowed flex items-center gap-1.5"
+                                                        className="px-4 py-2 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] text-xs font-bold text-[#5b6a82] opacity-80 cursor-not-allowed flex items-center gap-1.5"
                                                     >
-                                                        <Sword size={14} className="text-slate-500" /> 이번 달 결투 완료
+                                                        <Sword size={14} className="text-[#6b7a90]" /> 이번 달 결투 완료
                                                     </button>
                                                 ) : (
                                                     <button
@@ -1458,25 +1458,25 @@ const CityInterface: React.FC<Props> = ({
                                 })()}
                                 
                                 {/* Current District Hero Banner */}
-                                <div className="p-4 sm:p-5 rounded-2xl bg-[#070b16]/80 border border-white/10 shadow-lg flex items-center justify-between backdrop-blur-md">
+                                <div className="p-4 sm:p-5 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] shadow-lg flex items-center justify-between backdrop-blur-md">
                                     <div className="flex items-center gap-3.5">
                                         <div className={`p-3 rounded-2xl border ${
                                             isCapital 
-                                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.2)]' 
-                                                : 'bg-[#0c1324] border-white/10 text-indigo-400'
+                                                ? 'bg-amber-100 border-amber-400 text-amber-700 shadow-[0_0_20px_rgba(245,158,11,0.2)]' 
+                                                : 'bg-white border-[#c3cdda] text-indigo-700'
                                         }`}>
                                             {React.createElement(getIcon(DISTRICT_CONFIG[currentDistrict as DistrictType]?.icon || 'Tent'), { 
                                                 size: 24, 
-                                                className: isCapital ? 'text-amber-400' : (DISTRICT_CONFIG[currentDistrict as DistrictType]?.color || 'text-amber-400')
+                                                className: isCapital ? 'text-amber-700' : (DISTRICT_CONFIG[currentDistrict as DistrictType]?.color || 'text-amber-700')
                                             })}
                                         </div>
                                         <div>
-                                            <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                                            <div className="text-[10px] font-black text-[#5b6a82] uppercase tracking-widest flex items-center gap-1.5">
                                                 <span>DISTRICT FACILITIES</span>
-                                                <span className="text-slate-600">•</span>
+                                                <span className="text-[#8d99ab]">•</span>
                                                 <span className={theme.accentColor}>{loc.city}</span>
                                             </div>
-                                            <h3 className="text-lg sm:text-xl font-black text-slate-100 font-cinzel">
+                                            <h3 className="text-lg sm:text-xl font-black text-[#2b3648] font-cinzel">
                                                 {isMagye && currentDistrict === 'Outskirts' ? '심연의 경계' : 
                                                  isMagye && currentDistrict === 'Imperial' ? '마신황의 궁궐' :
                                                  isShingye && currentDistrict === 'Outskirts' ? '성스러운 필드' :
@@ -1494,8 +1494,8 @@ const CityInterface: React.FC<Props> = ({
                                     </div>
 
                                     {isCapital && (
-                                        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-black">
-                                            <Crown size={14} className="text-amber-400" />
+                                        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 text-xs font-black">
+                                            <Crown size={14} className="text-amber-700" />
                                             <span>수도 최고 구역</span>
                                         </div>
                                     )}
@@ -1510,21 +1510,21 @@ const CityInterface: React.FC<Props> = ({
                                     if (!isCityWarNation && !isCityFamineNation && !isCityBlockaded) return null;
 
                                     return (
-                                        <div className="flex flex-wrap gap-2 items-center p-3 rounded-2xl bg-[#070b16]/80 border border-white/10 shadow-md backdrop-blur-md">
+                                        <div className="flex flex-wrap gap-2 items-center p-3 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] shadow-md backdrop-blur-md">
                                             {isCityWarNation && (
-                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/70 border border-amber-500/50 text-amber-300 text-xs font-bold shadow-inner">
+                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 text-xs font-bold shadow-inner">
                                                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                                                     <span>⚔️ 전쟁 특수: 군 사령부에서 철광석·붕대·물약 2.5배(250%) 최고가 매입 중!</span>
                                                 </div>
                                             )}
                                             {isCityFamineNation && (
-                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs font-bold shadow-inner">
+                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-100 border border-rose-400 text-rose-700 text-xs font-bold shadow-inner">
                                                     <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
                                                     <span>🌾 식량난 경보: 기근으로 식당/시장 식량 가격 2배 폭등 (식량 2배 매입)</span>
                                                 </div>
                                             )}
                                             {isCityBlockaded && (
-                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-950/70 border border-red-500/50 text-red-300 text-xs font-bold shadow-inner">
+                                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-100 border border-red-400 text-red-700 text-xs font-bold shadow-inner">
                                                     <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
                                                     <span>🚧 무역로 봉쇄: 국경 관문 전면 차단 (엄격한 검문 및 비상 거래)</span>
                                                 </div>
@@ -1568,25 +1568,25 @@ const CityInterface: React.FC<Props> = ({
                                             <button 
                                                 key={q.id}
                                                 onClick={() => handleRegionalDefenseBattle(q)}
-                                                className="bg-gradient-to-br from-red-950 via-rose-950 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(239,68,68,0.45)] hover:border-red-400 active:scale-[0.99] animate-pulse"
+                                                className="bg-gradient-to-br from-red-50 via-rose-50 to-[#eef1f6] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(239,68,68,0.45)] hover:border-red-400 active:scale-[0.99] animate-pulse"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3 bg-red-900/80 rounded-xl border border-red-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                        <ShieldAlert size={28} className="text-red-400" />
+                                                    <div className="p-3 bg-red-100 rounded-xl border border-red-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                        <ShieldAlert size={28} className="text-red-700" />
                                                     </div>
                                                     <div className="flex flex-col items-end">
                                                         <span className="text-xs font-black text-white px-3 py-1 rounded-full bg-red-600 border border-red-400 animate-bounce">
                                                             긴급 사태 발생
                                                         </span>
-                                                        <span className="text-[10px] text-red-300/80 mt-1 font-mono font-bold">
+                                                        <span className="text-[10px] text-red-700 mt-1 font-mono font-bold">
                                                             목표: {q.goal || '적 격퇴 및 방위'}
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <h4 className="text-xl font-black text-white mb-1 group-hover:text-red-300 transition-colors flex items-center gap-2">
+                                                <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-red-700 transition-colors flex items-center gap-2">
                                                     <span>🚨 {q.title} - 즉시 출격</span>
                                                 </h4>
-                                                <p className="text-xs sm:text-sm text-red-100/90 leading-relaxed font-medium">
+                                                <p className="text-xs sm:text-sm text-red-700 leading-relaxed font-medium">
                                                     {q.details || q.goal} (클릭하여 전투에 돌입하고 구호 작전을 시작합니다)
                                                 </p>
                                             </button>
@@ -1614,25 +1614,25 @@ const CityInterface: React.FC<Props> = ({
                                                     <button 
                                                         key={q.id}
                                                         onClick={() => handleStartEscortQuest(q)}
-                                                        className="bg-gradient-to-br from-blue-950 via-indigo-950 to-[#070b16] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(59,130,246,0.35)] hover:border-blue-300 active:scale-[0.99]"
+                                                        className="bg-gradient-to-br from-blue-50 via-indigo-50 to-[#eef1f6] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(59,130,246,0.35)] hover:border-blue-300 active:scale-[0.99]"
                                                     >
                                                         <div className="flex justify-between items-start">
-                                                            <div className="p-3 bg-blue-900/80 rounded-xl border border-blue-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                                <Truck size={26} className="text-blue-300 animate-pulse" />
+                                                            <div className="p-3 bg-blue-100 rounded-xl border border-blue-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                                <Truck size={26} className="text-blue-700 animate-pulse" />
                                                             </div>
                                                             <div className="flex flex-col items-end">
-                                                                <span className="text-xs font-black text-blue-200 px-3 py-1 rounded-full bg-blue-950 border border-blue-500 animate-pulse">
+                                                                <span className="text-xs font-black text-blue-700 px-3 py-1 rounded-full bg-blue-100 border border-blue-500 animate-pulse">
                                                                     호송 준비 완료
                                                                 </span>
-                                                                <span className="text-[10px] text-blue-300/80 mt-1 font-mono font-bold">
+                                                                <span className="text-[10px] text-blue-700 mt-1 font-mono font-bold">
                                                                     목적지: {q.destination?.city || '지정 도시'}
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <h4 className="text-xl font-black text-white mb-1 group-hover:text-blue-300 transition-colors flex items-center gap-2">
+                                                        <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-blue-700 transition-colors flex items-center gap-2">
                                                             <span>🛡️ {q.title} - 호송/호위 출발</span>
                                                         </h4>
-                                                        <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-medium">
+                                                        <p className="text-xs sm:text-sm text-blue-700 leading-relaxed font-medium">
                                                             {q.goal} (클릭하여 대열을 정비하고 호송 출발)
                                                         </p>
                                                     </button>
@@ -1641,25 +1641,25 @@ const CityInterface: React.FC<Props> = ({
                                                 return (
                                                     <div 
                                                         key={q.id}
-                                                        className="bg-gradient-to-br from-[#0c1324] via-blue-950/60 to-[#070b16] border border-blue-500/50 p-5 rounded-2xl text-left col-span-1 md:col-span-2 shadow-md flex items-center justify-between"
+                                                        className="bg-gradient-to-br from-white via-blue-50 to-[#eef1f6] border border-blue-400 p-5 rounded-2xl text-left col-span-1 md:col-span-2 shadow-md flex items-center justify-between"
                                                     >
                                                         <div className="flex items-center gap-3.5">
-                                                            <div className="p-3 bg-blue-950 rounded-xl border border-blue-600/50 text-blue-400 shrink-0">
+                                                            <div className="p-3 bg-blue-100 rounded-xl border border-blue-400 text-blue-700 shrink-0">
                                                                 <Truck size={24} />
                                                             </div>
                                                             <div>
                                                                 <div className="flex items-center gap-2 mb-0.5">
-                                                                    <span className="text-[10px] font-black text-cyan-300 px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800">
+                                                                    <span className="text-[10px] font-black text-cyan-700 px-2 py-0.5 rounded bg-cyan-100 border border-cyan-300">
                                                                         호송 진행 중
                                                                     </span>
-                                                                    <span className="text-xs text-slate-400 font-mono">
-                                                                        목적지: <strong className="text-amber-300">{q.destination?.city}</strong>
+                                                                    <span className="text-xs text-[#5b6a82] font-mono">
+                                                                        목적지: <strong className="text-amber-700">{q.destination?.city}</strong>
                                                                     </span>
                                                                 </div>
-                                                                <h4 className="text-base font-black text-white">
+                                                                <h4 className="text-base font-black text-[#2b3648]">
                                                                     🚚 {q.title}
                                                                 </h4>
-                                                                <p className="text-xs text-slate-300 mt-0.5">
+                                                                <p className="text-xs text-[#3d4b61] mt-0.5">
                                                                     세계 지도(M)를 열어 목적지 도시 [{q.destination?.city}]로 이동하십시오!
                                                                 </p>
                                                             </div>
@@ -1688,20 +1688,20 @@ const CityInterface: React.FC<Props> = ({
                                             <button 
                                                 key={instQuest.id}
                                                 onClick={() => setIsSchoolOpen(true)}
-                                                className="bg-gradient-to-br from-cyan-950 via-[#070b16] to-indigo-950 border-2 border-cyan-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(6,182,212,0.3)] hover:border-cyan-300 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-cyan-50 via-white to-indigo-50 border-2 border-cyan-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(6,182,212,0.3)] hover:border-cyan-300 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3 bg-cyan-900/80 rounded-xl border border-cyan-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                        <BookOpen size={26} className="text-cyan-300 animate-pulse" />
+                                                    <div className="p-3 bg-cyan-100 rounded-xl border border-cyan-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                        <BookOpen size={26} className="text-cyan-700 animate-pulse" />
                                                     </div>
-                                                    <span className="text-xs font-bold text-cyan-300 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-700 animate-pulse">
+                                                    <span className="text-xs font-bold text-cyan-700 px-3 py-1 rounded-full bg-cyan-100 border border-cyan-700 animate-pulse">
                                                         학교 파견 교관
                                                     </span>
                                                 </div>
-                                                <h4 className="text-xl font-black text-white mb-1 group-hover:text-cyan-300 transition-colors flex items-center gap-2">
+                                                <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-cyan-700 transition-colors flex items-center gap-2">
                                                     <span>🎓 {instQuest.title || '학교 특별 강의 출강'}</span>
                                                 </h4>
-                                                <p className="text-xs sm:text-sm text-cyan-100/90 leading-relaxed font-medium">
+                                                <p className="text-xs sm:text-sm text-cyan-700 leading-relaxed font-medium">
                                                     {instQuest.details || `${instQuest.schoolName || '지역 학교'}를 방문하여 학생들에게 실전 지식을 전수합니다. (클릭하여 입장)`}
                                                 </p>
                                             </button>
@@ -1712,19 +1712,19 @@ const CityInterface: React.FC<Props> = ({
                                     {isWarState && (
                                         <button 
                                             onClick={() => setIsFrontlineOpen(true)}
-                                            className="bg-gradient-to-br from-red-950 via-red-900 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:border-red-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-red-50 via-red-50 to-[#eef1f6] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(220,38,38,0.35)] hover:border-red-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-red-900/80 rounded-xl border border-red-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Flame size={28} className="text-red-400 animate-pulse" />
+                                                <div className="p-3 bg-red-100 rounded-xl border border-red-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Flame size={28} className="text-red-700 animate-pulse" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-[10px] bg-red-600 text-white px-2.5 py-0.5 rounded-full font-black animate-bounce mb-1">FRONT MISSION</span>
-                                                    <span className="text-xs text-red-300 font-mono font-bold">점유율: {nationRelation?.occupation || 0}%</span>
+                                                    <span className="text-xs text-red-700 font-mono font-bold">점유율: {nationRelation?.occupation || 0}%</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-300 transition-colors">전선 상황실</h4>
-                                            <p className="text-xs sm:text-sm text-red-200/80 leading-relaxed font-medium">전쟁 중인 {loc.nation}의 전선 상황을 확인하고 부대를 파견하거나 직접 타격하여 영토를 확보하십시오.</p>
+                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-700 transition-colors">전선 상황실</h4>
+                                            <p className="text-xs sm:text-sm text-red-700 leading-relaxed font-medium">전쟁 중인 {loc.nation}의 전선 상황을 확인하고 부대를 파견하거나 직접 타격하여 영토를 확보하십시오.</p>
                                         </button>
                                     )}
 
@@ -1732,19 +1732,19 @@ const CityInterface: React.FC<Props> = ({
                                     {isRegionalAuthority && currentDistrict === 'Military' && (
                                         <button 
                                             onClick={() => setIsRegionalManagementOpen(true)}
-                                            className="bg-gradient-to-br from-blue-950 via-indigo-950 to-[#070b16] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:border-blue-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-blue-50 via-indigo-50 to-[#eef1f6] border-2 border-blue-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:border-blue-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-blue-900/80 rounded-xl border border-blue-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <TowerControl size={28} className="text-blue-400 animate-pulse" />
+                                                <div className="p-3 bg-blue-100 rounded-xl border border-blue-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <TowerControl size={28} className="text-blue-700 animate-pulse" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-[10px] bg-blue-600 text-white px-2.5 py-0.5 rounded-full font-black animate-bounce mb-1">GOVERNMENT</span>
-                                                    <span className="text-xs text-blue-300 font-mono font-bold">통치 권한 활성화</span>
+                                                    <span className="text-xs text-blue-700 font-mono font-bold">통치 권한 활성화</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-blue-300 transition-colors">지역 통치 관리</h4>
-                                            <p className="text-xs sm:text-sm text-blue-200/80 leading-relaxed font-medium">이 도시의 지배자로서 치안과 민심을 관리하고 주둔 부대를 지휘·운영하십시오.</p>
+                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-blue-700 transition-colors">지역 통치 관리</h4>
+                                            <p className="text-xs sm:text-sm text-blue-700 leading-relaxed font-medium">이 도시의 지배자로서 치안과 민심을 관리하고 주둔 부대를 지휘·운영하십시오.</p>
                                         </button>
                                     )}
 
@@ -1752,19 +1752,19 @@ const CityInterface: React.FC<Props> = ({
                                     {currentDistrict === 'Mercenary' && isArenaSeason && isMercenary && (
                                         <button 
                                             onClick={() => setIsGrandArenaOpen(true)}
-                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-[#070b16] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:border-indigo-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-indigo-50 via-purple-50 to-[#eef1f6] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(79,70,229,0.3)] hover:border-indigo-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-indigo-900/80 rounded-xl border border-indigo-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Trophy size={28} className="text-amber-400 animate-pulse" />
+                                                <div className="p-3 bg-indigo-100 rounded-xl border border-indigo-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Trophy size={28} className="text-amber-700 animate-pulse" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-[10px] bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full font-black animate-bounce mb-1">ANNUAL EVENT</span>
-                                                    <span className="text-xs text-indigo-300 font-mono font-bold">12월 정기 대회</span>
+                                                    <span className="text-xs text-indigo-700 font-mono font-bold">12월 정기 대회</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-amber-300 transition-colors">그랜드 아레나 챔피언십</h4>
-                                            <p className="text-xs sm:text-sm text-indigo-200/80 leading-relaxed font-medium">전 세계 용병들의 정점. 올해 최고의 용병을 가리는 랭킹 토너먼트가 개최되었습니다! 승리하여 전설이 되십시오.</p>
+                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-amber-700 transition-colors">그랜드 아레나 챔피언십</h4>
+                                            <p className="text-xs sm:text-sm text-indigo-700 leading-relaxed font-medium">전 세계 용병들의 정점. 올해 최고의 용병을 가리는 랭킹 토너먼트가 개최되었습니다! 승리하여 전설이 되십시오.</p>
                                         </button>
                                     )}
 
@@ -1775,22 +1775,22 @@ const CityInterface: React.FC<Props> = ({
                                      currentDistrict === 'Residential' && (
                                         <button 
                                             onClick={() => setIsBlackMarketOpen(true)}
-                                            className="bg-gradient-to-br from-violet-950 via-purple-950 to-[#070b16] border-2 border-purple-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:border-purple-300 active:scale-[0.99] animate-pulse"
+                                            className="bg-gradient-to-br from-violet-50 via-purple-50 to-[#eef1f6] border-2 border-purple-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:border-purple-300 active:scale-[0.99] animate-pulse"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-purple-900/80 rounded-xl border border-purple-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <ShoppingBag size={28} className="text-purple-300 animate-bounce" />
+                                                <div className="p-3 bg-purple-100 rounded-xl border border-purple-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <ShoppingBag size={28} className="text-purple-700 animate-bounce" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-[10px] bg-purple-600 text-white px-2.5 py-0.5 rounded-full font-black animate-pulse mb-1">SECRET MARKET</span>
-                                                    <span className="text-xs text-purple-300 font-mono font-bold">이번 달 한정 개장</span>
+                                                    <span className="text-xs text-purple-700 font-mono font-bold">이번 달 한정 개장</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-purple-300 transition-colors flex items-center gap-2">
+                                            <h4 className="text-xl font-black text-white mb-1.5 font-cinzel group-hover:text-purple-700 transition-colors flex items-center gap-2">
                                                 <span>비밀 특별상점</span>
-                                                <Sparkles size={18} className="text-amber-400" />
+                                                <Sparkles size={18} className="text-amber-700" />
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed font-medium">
+                                            <p className="text-xs sm:text-sm text-purple-700 leading-relaxed font-medium">
                                                 소문으로만 전해지던 특별상점이 현재 이 도시에 열렸습니다. 각지의 희귀한 특산품과 한정 수량의 특수 자원을 거래할 수 있습니다.
                                             </p>
                                         </button>
@@ -1801,31 +1801,31 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsElfCityOpen(true)}
-                                                className="bg-gradient-to-br from-emerald-950 via-teal-950 to-[#070b16] border border-emerald-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:border-emerald-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-emerald-50 via-teal-50 to-[#eef1f6] border border-emerald-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:border-emerald-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3 bg-emerald-900/80 rounded-xl border border-emerald-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                        <Trees size={24} className="text-emerald-400 animate-pulse" />
+                                                    <div className="p-3 bg-emerald-100 rounded-xl border border-emerald-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                        <Trees size={24} className="text-emerald-700 animate-pulse" />
                                                     </div>
-                                                    <span className="text-xs font-bold text-emerald-400 px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-700">엘프 고유 시설</span>
+                                                    <span className="text-xs font-bold text-emerald-700 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-700">엘프 고유 시설</span>
                                                 </div>
-                                                <h4 className="text-lg font-black text-emerald-100 mb-1">엘프 교류소</h4>
-                                                <p className="text-xs sm:text-sm text-emerald-200/80 leading-relaxed font-medium">엘프 일족과 신뢰를 쌓고 숲의 수호자를 동료로 영입하거나 자연의 축복을 받습니다.</p>
+                                                <h4 className="text-lg font-black text-emerald-700 mb-1">엘프 교류소</h4>
+                                                <p className="text-xs sm:text-sm text-emerald-700 leading-relaxed font-medium">엘프 일족과 신뢰를 쌓고 숲의 수호자를 동료로 영입하거나 자연의 축복을 받습니다.</p>
                                             </button>
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-white hover:bg-emerald-100 border border-[#c3cdda] hover:border-emerald-400 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-700 group-hover:scale-105 transition-transform">
                                                         <Trees size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-emerald-300 px-2 py-0.5 rounded-md bg-emerald-950/60 border border-emerald-800">조문 및 추모</span>
+                                                    <span className="text-[10px] font-black text-emerald-700 px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-300">조문 및 추모</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-emerald-300 transition-colors">세계수 영혼의 안식원 (조문림)</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed font-normal">자연의 품으로 돌아간 엘프 일족과 숲의 인연들의 넋을 기리고 헌화와 추모를 올립니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-emerald-700 transition-colors">세계수 영혼의 안식원 (조문림)</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed font-normal">자연의 품으로 돌아간 엘프 일족과 숲의 인연들의 넋을 기리고 헌화와 추모를 올립니다.</p>
                                                 </div>
                                             </button>
                                         </>
@@ -1835,31 +1835,31 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsBeastCityOpen(true)}
-                                                className="bg-gradient-to-br from-orange-950 via-amber-950 to-[#070b16] border border-orange-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(249,115,22,0.25)] hover:border-orange-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-orange-50 via-amber-50 to-[#eef1f6] border border-orange-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(249,115,22,0.25)] hover:border-orange-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3 bg-orange-900/80 rounded-xl border border-orange-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                        <PawPrint size={24} className="text-orange-400 animate-pulse" />
+                                                    <div className="p-3 bg-orange-100 rounded-xl border border-orange-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                        <PawPrint size={24} className="text-orange-700 animate-pulse" />
                                                     </div>
-                                                    <span className="text-xs font-bold text-orange-400 px-2.5 py-1 rounded-full bg-orange-950 border border-orange-700">수인 고유 시설</span>
+                                                    <span className="text-xs font-bold text-orange-700 px-2.5 py-1 rounded-full bg-orange-100 border border-orange-700">수인 고유 시설</span>
                                                 </div>
-                                                <h4 className="text-lg font-black text-orange-100 mb-1">수인 투기광장</h4>
-                                                <p className="text-xs sm:text-sm text-orange-200/80 leading-relaxed font-medium">야성적인 수인들과 실력을 겨루고 그들을 파티로 영입하거나 전설적인 육체 강화 기술을 전수받습니다.</p>
+                                                <h4 className="text-lg font-black text-orange-700 mb-1">수인 투기광장</h4>
+                                                <p className="text-xs sm:text-sm text-orange-700 leading-relaxed font-medium">야성적인 수인들과 실력을 겨루고 그들을 파티로 영입하거나 전설적인 육체 강화 기술을 전수받습니다.</p>
                                             </button>
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-[#0c1324]/90 hover:bg-amber-950/40 border border-white/10 hover:border-amber-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-white hover:bg-amber-100 border border-[#c3cdda] hover:border-amber-400 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 group-hover:scale-105 transition-transform">
                                                         <PawPrint size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-amber-300 px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-800">조문 및 추모</span>
+                                                    <span className="text-[10px] font-black text-amber-700 px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300">조문 및 추모</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-amber-300 transition-colors">전사의 영혼 묘원 (조문소)</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed font-normal">명예로운 결투와 사냥 끝에 쓰러진 수인 투사들의 영혼을 기리고 조문을 올립니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-amber-700 transition-colors">전사의 영혼 묘원 (조문소)</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed font-normal">명예로운 결투와 사냥 끝에 쓰러진 수인 투사들의 영혼을 기리고 조문을 올립니다.</p>
                                                 </div>
                                             </button>
                                         </>
@@ -1869,31 +1869,31 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsDemonCityOpen(true)}
-                                                className="bg-gradient-to-br from-purple-950 via-fuchsia-950 to-[#070b16] border border-purple-600/70 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] hover:border-purple-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-purple-50 via-fuchsia-50 to-[#eef1f6] border border-purple-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] hover:border-purple-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3 bg-purple-900/80 rounded-xl border border-purple-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                        <Gavel size={24} className="text-purple-400 animate-pulse" />
+                                                    <div className="p-3 bg-purple-100 rounded-xl border border-purple-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                        <Gavel size={24} className="text-purple-700 animate-pulse" />
                                                     </div>
-                                                    <span className="text-xs font-bold text-purple-400 px-2.5 py-1 rounded-full bg-purple-950 border border-purple-700">마인 고유 시설</span>
+                                                    <span className="text-xs font-bold text-purple-700 px-2.5 py-1 rounded-full bg-purple-100 border border-purple-700">마인 고유 시설</span>
                                                 </div>
-                                                <h4 className="text-lg font-black text-purple-100 mb-1">마인 계약소</h4>
-                                                <p className="text-xs sm:text-sm text-purple-200/80 leading-relaxed font-medium">철저한 이익과 약속의 땅. 마인들과 계약하여 마정석을 대량으로 수급하거나 어둠의 비기를 거래합니다.</p>
+                                                <h4 className="text-lg font-black text-purple-700 mb-1">마인 계약소</h4>
+                                                <p className="text-xs sm:text-sm text-purple-700 leading-relaxed font-medium">철저한 이익과 약속의 땅. 마인들과 계약하여 마정석을 대량으로 수급하거나 어둠의 비기를 거래합니다.</p>
                                             </button>
 
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)}
-                                                className="bg-[#0c1324]/90 hover:bg-purple-950/40 border border-white/10 hover:border-purple-500/60 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
+                                                className="bg-white hover:bg-purple-100 border border-[#c3cdda] hover:border-purple-400 p-5 rounded-2xl text-left transition-all group shadow-md col-span-1 md:col-span-2 active:scale-[0.98] flex flex-col justify-between"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-purple-100 border border-purple-400 text-purple-700 group-hover:scale-105 transition-transform">
                                                         <Gavel size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-purple-300 px-2 py-0.5 rounded-md bg-purple-950/60 border border-purple-800">조문 및 추모</span>
+                                                    <span className="text-[10px] font-black text-purple-700 px-2 py-0.5 rounded-md bg-purple-100 border border-purple-300">조문 및 추모</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-purple-300 transition-colors">심연의 영혼 안식처 (조문소)</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed font-normal">모든 계약과 마도의 사슬을 벗어나 영면에 든 마인 영혼들의 묘비를 찾고 조문합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-purple-700 transition-colors">심연의 영혼 안식처 (조문소)</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed font-normal">모든 계약과 마도의 사슬을 벗어나 영면에 든 마인 영혼들의 묘비를 찾고 조문합니다.</p>
                                                 </div>
                                             </button>
                                         </>
@@ -1903,23 +1903,23 @@ const CityInterface: React.FC<Props> = ({
                                     {isShingye && currentDistrict === 'Imperial' && (
                                         <button 
                                             onClick={() => setIsHallOfTrialsOpen(true)}
-                                            className="bg-gradient-to-br from-rose-950 via-purple-950 to-[#070b16] border-2 border-rose-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(244,63,94,0.35)] hover:border-rose-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-rose-50 via-purple-50 to-[#eef1f6] border-2 border-rose-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(244,63,94,0.35)] hover:border-rose-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-rose-900/80 rounded-xl border border-rose-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Flame size={24} className="text-rose-400 animate-pulse" />
+                                                <div className="p-3 bg-rose-100 rounded-xl border border-rose-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Flame size={24} className="text-rose-700 animate-pulse" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
-                                                    <span className="text-xs font-bold text-rose-300 px-2.5 py-1 rounded-full bg-rose-950 border border-rose-700">
+                                                    <span className="text-xs font-bold text-rose-700 px-2.5 py-1 rounded-full bg-rose-100 border border-rose-700">
                                                         1:1 진검승부
                                                     </span>
-                                                    <span className="text-[10px] text-amber-300 font-bold mt-1">신의 거처 직속 시련</span>
+                                                    <span className="text-[10px] text-amber-700 font-bold mt-1">신의 거처 직속 시련</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-rose-100 mb-1 font-cinzel group-hover:text-rose-300 transition-colors">
+                                            <h4 className="text-xl font-black text-rose-700 mb-1 font-cinzel group-hover:text-rose-700 transition-colors">
                                                 시련의 전당
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-rose-200/80 leading-relaxed font-medium">
+                                            <p className="text-xs sm:text-sm text-rose-700 leading-relaxed font-medium">
                                                 신성한 신력의 환영과 신의 사자 모형을 상대로 한계를 시험하는 1:1 진검승부의 전당입니다. 각 클래스 시련을 통과하여 돌파 자격을 획득하십시오.
                                             </p>
                                         </button>
@@ -1928,64 +1928,64 @@ const CityInterface: React.FC<Props> = ({
                                     {isShingye && currentDistrict === 'Imperial' && canManageTemple && (
                                         <button 
                                             onClick={() => setIsTempleManagementOpen(true)}
-                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-[#070b16] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:border-indigo-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-indigo-50 via-purple-50 to-[#eef1f6] border-2 border-indigo-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:border-indigo-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-indigo-900/80 rounded-xl border border-indigo-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Landmark size={24} className="text-indigo-400 animate-pulse" />
+                                                <div className="p-3 bg-indigo-100 rounded-xl border border-indigo-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Landmark size={24} className="text-indigo-700 animate-pulse" />
                                                 </div>
-                                                <span className="text-xs font-bold text-indigo-300 px-2.5 py-1 rounded-full bg-indigo-950 border border-indigo-700">성전 최고 통제</span>
+                                                <span className="text-xs font-bold text-indigo-700 px-2.5 py-1 rounded-full bg-indigo-100 border border-indigo-700">성전 최고 통제</span>
                                             </div>
-                                            <h4 className="text-xl font-black text-indigo-100 mb-1 font-cinzel">성전 관리 시스템</h4>
-                                            <p className="text-xs sm:text-sm text-indigo-200/80 leading-relaxed font-medium">신의 사자로서 성전의 안보, 인사, 시설을 직접 통제하고 신탁을 수행합니다.</p>
+                                            <h4 className="text-xl font-black text-indigo-700 mb-1 font-cinzel">성전 관리 시스템</h4>
+                                            <p className="text-xs sm:text-sm text-indigo-700 leading-relaxed font-medium">신의 사자로서 성전의 안보, 인사, 시설을 직접 통제하고 신탁을 수행합니다.</p>
                                         </button>
                                     )}
 
                                     {isShingye && currentDistrict === 'Imperial' && canSeeDivineBtn && (
                                         <button 
                                             onClick={() => setIsDivineAwakeningOpen(true)}
-                                            className="bg-gradient-to-br from-amber-950 via-yellow-950 to-[#070b16] border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-amber-50 via-yellow-50 to-[#eef1f6] border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-amber-900/80 rounded-xl border border-amber-500/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Sun size={24} className="text-amber-400 animate-pulse" />
+                                                <div className="p-3 bg-amber-100 rounded-xl border border-amber-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Sun size={24} className="text-amber-700 animate-pulse" />
                                                 </div>
-                                                <span className="text-xs font-bold text-amber-300 px-2.5 py-1 rounded-full bg-amber-950 border border-amber-700 animate-pulse">DIVINE RITUAL</span>
+                                                <span className="text-xs font-bold text-amber-700 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-700 animate-pulse">DIVINE RITUAL</span>
                                             </div>
-                                            <h4 className="text-xl font-black text-amber-100 mb-1 font-cinzel">신의 사자 임명 의식</h4>
-                                            <p className="text-xs sm:text-sm text-amber-200/80 leading-relaxed font-medium">신의 사자의 권능을 완벽히 다루는 자를 위한 신성한 의식입니다. 자격을 갖춘 자만이 신의 사자로 거듭날 수 있습니다.</p>
+                                            <h4 className="text-xl font-black text-amber-700 mb-1 font-cinzel">신의 사자 임명 의식</h4>
+                                            <p className="text-xs sm:text-sm text-amber-700 leading-relaxed font-medium">신의 사자의 권능을 완벽히 다루는 자를 위한 신성한 의식입니다. 자격을 갖춘 자만이 신의 사자로 거듭날 수 있습니다.</p>
                                         </button>
                                     )}
 
                                     {isShingye && isAtAbode && currentDistrict === 'Imperial' && (
                                         <button
                                             onClick={() => onOpenTranscendentArena ? onOpenTranscendentArena() : setIsTranscendentArenaOpen(true)}
-                                            className="bg-gradient-to-br from-indigo-950 via-purple-950 to-amber-950/60 border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(251,191,36,0.3)] hover:border-amber-300 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-indigo-50 via-purple-50 to-amber-50 border-2 border-amber-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(251,191,36,0.3)] hover:border-amber-300 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-amber-900/70 rounded-xl border border-amber-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Trophy size={24} className="text-amber-300 animate-pulse" />
+                                                <div className="p-3 bg-amber-100 rounded-xl border border-amber-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Trophy size={24} className="text-amber-700 animate-pulse" />
                                                 </div>
-                                                <span className="text-xs font-bold text-amber-200 px-2.5 py-1 rounded-full bg-amber-950 border border-amber-600">월 1회 시즌제 · Lv.2,000+</span>
+                                                <span className="text-xs font-bold text-amber-700 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-600">월 1회 시즌제 · Lv.2,000+</span>
                                             </div>
-                                            <h4 className="text-xl font-black text-amber-100 mb-1 font-cinzel">초월 그랜드 아레나 (만신전)</h4>
-                                            <p className="text-xs sm:text-sm text-indigo-200/80 leading-relaxed font-medium">신의 거처 만신전에서 열리는 Lv.2,000~3,200 초월자 토너먼트입니다. 월 1회 시즌제로 만신전 3인 편성과 격돌하세요.</p>
+                                            <h4 className="text-xl font-black text-amber-700 mb-1 font-cinzel">초월 그랜드 아레나 (만신전)</h4>
+                                            <p className="text-xs sm:text-sm text-indigo-700 leading-relaxed font-medium">신의 거처 만신전에서 열리는 Lv.2,000~3,200 초월자 토너먼트입니다. 월 1회 시즌제로 만신전 3인 편성과 격돌하세요.</p>
                                         </button>
                                     )}
 
                                     {isMagye && currentDistrict === 'Imperial' && (
                                         <button
                                             onClick={() => onOpenAbyssTower ? onOpenAbyssTower() : setIsAbyssTowerOpen(true)}
-                                            className="bg-gradient-to-br from-red-950 via-purple-950 to-[#070b16] border-2 border-purple-500/80 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.35)] hover:border-red-400 active:scale-[0.99]"
+                                            className="bg-gradient-to-br from-red-50 via-purple-50 to-[#eef1f6] border-2 border-purple-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_30px_rgba(168,85,247,0.35)] hover:border-red-400 active:scale-[0.99]"
                                         >
                                             <div className="flex justify-between items-start">
-                                                <div className="p-3 bg-purple-950/80 rounded-xl border border-purple-400/50 mb-3 group-hover:scale-105 transition-transform shadow-lg">
-                                                    <Layers size={24} className="text-purple-300 animate-pulse" />
+                                                <div className="p-3 bg-purple-100 rounded-xl border border-purple-400 mb-3 group-hover:scale-105 transition-transform shadow-lg">
+                                                    <Layers size={24} className="text-purple-700 animate-pulse" />
                                                 </div>
-                                                <span className="text-xs font-bold text-purple-200 px-2.5 py-1 rounded-full bg-purple-950 border border-purple-600">무한 도전 · Lv.2,000+</span>
+                                                <span className="text-xs font-bold text-purple-700 px-2.5 py-1 rounded-full bg-purple-100 border border-purple-600">무한 도전 · Lv.2,000+</span>
                                             </div>
-                                            <h4 className="text-xl font-black text-purple-100 mb-1 font-cinzel">무한 심연 탑 (차원 미궁)</h4>
-                                            <p className="text-xs sm:text-sm text-red-200/80 leading-relaxed font-medium">마계 임페리얼의 균열에 솟은 무한 등반 탑입니다. 1층(Lv.2,000)부터 10층 단위 체크포인트와 차원 수호자를 정복하세요.</p>
+                                            <h4 className="text-xl font-black text-purple-700 mb-1 font-cinzel">무한 심연 탑 (차원 미궁)</h4>
+                                            <p className="text-xs sm:text-sm text-red-700 leading-relaxed font-medium">마계 임페리얼의 균열에 솟은 무한 등반 탑입니다. 1층(Lv.2,000)부터 10층 단위 체크포인트와 차원 수호자를 정복하세요.</p>
                                         </button>
                                     )}
 
@@ -1993,25 +1993,25 @@ const CityInterface: React.FC<Props> = ({
                                     {currentDistrict === 'RoyalCourt' && !isMagye && !isShingye && isCapital && (
                                         <button 
                                             onClick={() => setIsKingMeetingOpen(true)}
-                                            className="bg-gradient-to-br from-amber-950/90 via-[#070b16] to-amber-950/60 border-2 border-amber-400 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99] relative overflow-hidden"
+                                            className="bg-gradient-to-br from-amber-50 via-white to-amber-50 border-2 border-amber-400 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_35px_rgba(245,158,11,0.35)] hover:border-amber-300 active:scale-[0.99] relative overflow-hidden"
                                         >
-                                            <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+                                            <div className="absolute top-0 right-0 w-48 h-48 bg-amber-100 rounded-full blur-2xl pointer-events-none" />
                                             
                                             <div className="flex justify-between items-start relative z-10">
-                                                <div className="p-3.5 bg-amber-500/20 rounded-2xl border border-amber-400/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
-                                                    <Crown size={32} className="text-amber-400 animate-pulse" />
+                                                <div className="p-3.5 bg-amber-100 rounded-2xl border border-amber-400 mb-3 group-hover:scale-110 transition-transform shadow-xl">
+                                                    <Crown size={32} className="text-amber-700 animate-pulse" />
                                                 </div>
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-[10px] bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 px-3 py-1 rounded-full font-black tracking-widest shadow-md">
                                                         ROYAL COURT
                                                     </span>
-                                                    <span className="text-xs text-amber-300/80 font-mono mt-1">수도 국왕 직속</span>
+                                                    <span className="text-xs text-amber-700 font-mono mt-1">수도 국왕 직속</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-amber-300 transition-colors">
+                                            <h4 className="text-2xl font-black text-[#2b3648] mb-1.5 font-cinzel group-hover:text-amber-700 transition-colors">
                                                 국왕 대면 알현실
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-amber-100/80 leading-relaxed font-medium">
+                                            <p className="text-xs sm:text-sm text-amber-700 leading-relaxed font-medium">
                                                 {loc.nation}의 최고 통치자를 직접 알현합니다. 국가적 공적과 명성에 따라 특별한 칭호, 영지 칙령, 왕실 보급품 혜택을 하사받습니다.
                                             </p>
                                         </button>
@@ -2022,31 +2022,31 @@ const CityInterface: React.FC<Props> = ({
                                         <div className="col-span-1 md:col-span-2 flex flex-col gap-4">
                                             <button 
                                                 onClick={() => setIsMagyeAwakeningOpen(true)}
-                                                className="bg-gradient-to-br from-red-950 via-red-900 to-black border-2 border-red-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(220,38,38,0.4)] hover:border-red-400 active:scale-[0.99]"
+                                                className="bg-gradient-to-br from-red-50 via-red-50 to-black border-2 border-red-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(220,38,38,0.4)] hover:border-red-400 active:scale-[0.99]"
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <div className="p-3.5 bg-red-900/80 rounded-2xl border border-red-500/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
-                                                        <Skull size={32} className="text-white animate-pulse" />
+                                                    <div className="p-3.5 bg-red-100 rounded-2xl border border-red-400 mb-3 group-hover:scale-110 transition-transform shadow-xl">
+                                                        <Skull size={32} className="text-[#2b3648] animate-pulse" />
                                                     </div>
                                                     <span className="text-[10px] bg-red-600 text-white px-3 py-1 rounded-full font-black">DEMONIC RITUAL</span>
                                                 </div>
-                                                <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-400 transition-colors">마신 알현</h4>
-                                                <p className="text-xs sm:text-sm text-red-200/80 leading-relaxed font-medium">제국의 정점이자 모든 마물의 주인, 마신 임페리얼을 마주합니다. 자격을 증명하여 마계의 제너럴로 거듭나십시오.</p>
+                                                <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-700 transition-colors">마신 알현</h4>
+                                                <p className="text-xs sm:text-sm text-red-700 leading-relaxed font-medium">제국의 정점이자 모든 마물의 주인, 마신 임페리얼을 마주합니다. 자격을 증명하여 마계의 제너럴로 거듭나십시오.</p>
                                             </button>
 
                                             {isMagyeLeader && (
                                                 <button 
                                                     onClick={() => setIsMagyePromoteOpen(true)}
-                                                    className="bg-gradient-to-br from-amber-950 via-amber-900 to-black border-2 border-amber-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(217,119,6,0.3)] hover:border-amber-400 active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-amber-50 via-amber-50 to-black border-2 border-amber-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(217,119,6,0.3)] hover:border-amber-400 active:scale-[0.99]"
                                                 >
                                                     <div className="flex justify-between items-start">
-                                                        <div className="p-3.5 bg-amber-900/80 rounded-2xl border border-amber-500/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
+                                                        <div className="p-3.5 bg-amber-100 rounded-2xl border border-amber-400 mb-3 group-hover:scale-110 transition-transform shadow-xl">
                                                             <TrendingUp size={32} className="text-white" />
                                                         </div>
                                                         <span className="text-[10px] bg-amber-600 text-white px-3 py-1 rounded-full font-black">PROMOTION</span>
                                                     </div>
-                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-amber-400 transition-colors">제너럴 서열 승급</h4>
-                                                    <p className="text-xs sm:text-sm text-amber-200/80 leading-relaxed font-medium">상위 제너럴을 처단한 기록이 있다면, 그 자리를 찬탈하고 서열을 올릴 수 있습니다.</p>
+                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-amber-700 transition-colors">제너럴 서열 승급</h4>
+                                                    <p className="text-xs sm:text-sm text-amber-700 leading-relaxed font-medium">상위 제너럴을 처단한 기록이 있다면, 그 자리를 찬탈하고 서열을 올릴 수 있습니다.</p>
                                                 </button>
                                             )}
                                         </div>
@@ -2057,38 +2057,38 @@ const CityInterface: React.FC<Props> = ({
                                             {hasMagyeWarAccess && (
                                                 <button 
                                                     onClick={() => setIsMagyeWarOpen(true)}
-                                                    className="bg-gradient-to-br from-red-950 via-red-900 to-black border-2 border-red-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_40px_rgba(220,38,38,0.4)] hover:border-red-400 active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-red-50 via-red-50 to-black border-2 border-red-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_40px_rgba(220,38,38,0.4)] hover:border-red-400 active:scale-[0.99]"
                                                 >
                                                     <div className="flex justify-between items-start">
-                                                        <div className="p-3.5 bg-red-800 rounded-2xl border border-red-400/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
+                                                        <div className="p-3.5 bg-red-100 rounded-2xl border border-red-400 mb-3 group-hover:scale-110 transition-transform shadow-xl">
                                                             <Sword size={32} className="text-white animate-pulse" />
                                                         </div>
                                                         <div className="flex flex-col items-end">
                                                             <span className="text-[10px] bg-red-600 text-white px-2.5 py-0.5 rounded-full font-black animate-bounce">WAR COMMAND</span>
-                                                            <span className="text-[9px] text-red-300 mt-1 font-black uppercase tracking-widest">인간계 정벌 사령부</span>
+                                                            <span className="text-[9px] text-red-700 mt-1 font-black uppercase tracking-widest">인간계 정벌 사령부</span>
                                                         </div>
                                                     </div>
-                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-400 transition-colors">제국 총사령부</h4>
-                                                    <p className="text-xs sm:text-sm text-red-200/80 leading-relaxed font-medium">마계의 군단을 지휘하여 인간계 국가들을 굴복시키십시오. 제국의 깃발을 전 세계에 꽂을 시간입니다.</p>
+                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-red-700 transition-colors">제국 총사령부</h4>
+                                                    <p className="text-xs sm:text-sm text-red-700 leading-relaxed font-medium">마계의 군단을 지휘하여 인간계 국가들을 굴복시키십시오. 제국의 깃발을 전 세계에 꽂을 시간입니다.</p>
                                                 </button>
                                             )}
 
                                             {canManageDominion && (
                                                 <button 
                                                     onClick={() => setIsMagyeDominionOpen(true)}
-                                                    className="bg-gradient-to-br from-purple-950 via-purple-900 to-[#070b16] border-2 border-purple-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(168,85,247,0.3)] hover:border-purple-400 active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-purple-50 via-purple-50 to-[#eef1f6] border-2 border-purple-500 p-6 rounded-2xl text-left transition-all group shadow-[0_0_35px_rgba(168,85,247,0.3)] hover:border-purple-400 active:scale-[0.99]"
                                                 >
                                                     <div className="flex justify-between items-start">
-                                                        <div className="p-3.5 bg-purple-900 rounded-2xl border border-purple-400/50 mb-3 group-hover:scale-110 transition-transform shadow-xl">
+                                                        <div className="p-3.5 bg-purple-100 rounded-2xl border border-purple-400 mb-3 group-hover:scale-110 transition-transform shadow-xl">
                                                             <TowerControl size={32} className="text-white animate-pulse" />
                                                         </div>
                                                         <div className="flex flex-col items-end">
                                                             <span className="text-[10px] bg-purple-600 text-white px-2.5 py-0.5 rounded-full font-black animate-bounce">DOMINION CONTROL</span>
-                                                            <span className="text-[9px] text-purple-300 mt-1 uppercase font-black tracking-widest">{activeDominator?.job}</span>
+                                                            <span className="text-[9px] text-purple-700 mt-1 uppercase font-black tracking-widest">{activeDominator?.job}</span>
                                                         </div>
                                                     </div>
-                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-purple-400 transition-colors">도시 통치 관리</h4>
-                                                    <p className="text-xs sm:text-sm text-purple-200/80 leading-relaxed font-medium">지배자로서 도시의 공포와 타락을 관리하고 심연의 자원을 정제하십시오. 당신의 칙령은 곧 법입니다.</p>
+                                                    <h4 className="text-2xl font-black text-white mb-1.5 font-cinzel group-hover:text-purple-700 transition-colors">도시 통치 관리</h4>
+                                                    <p className="text-xs sm:text-sm text-purple-700 leading-relaxed font-medium">지배자로서 도시의 공포와 타락을 관리하고 심연의 자원을 정제하십시오. 당신의 칙령은 곧 법입니다.</p>
                                                 </button>
                                             )}
                                         </div>
@@ -2100,21 +2100,21 @@ const CityInterface: React.FC<Props> = ({
                                         return (
                                         <>
                                             {!commercialState.isOpen && (
-                                                <div className="col-span-1 md:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-purple-950/70 via-[#0c1324] to-indigo-950/60 border border-purple-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                                                <div className="col-span-1 md:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-white to-indigo-50 border border-purple-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-9 h-9 rounded-xl bg-purple-900/80 border border-purple-500/50 flex items-center justify-center text-purple-300 shrink-0">
+                                                        <div className="w-9 h-9 rounded-xl bg-purple-100 border border-purple-400 flex items-center justify-center text-purple-700 shrink-0">
                                                             <Moon size={18} className="animate-pulse" />
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[10px] font-black text-rose-400 px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-700/60">
+                                                                <span className="text-[10px] font-black text-rose-700 px-2 py-0.5 rounded-full bg-rose-100 border border-rose-400">
                                                                     {commercialState.statusLabel}
                                                                 </span>
-                                                                <span className="text-xs text-slate-300 font-bold">
+                                                                <span className="text-xs text-[#3d4b61] font-bold">
                                                                     심야 상점 폐쇄 (08:00~20:00 정상 영업)
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-purple-200/80 mt-0.5">
+                                                            <p className="text-[11px] text-purple-700 mt-0.5">
                                                                 심야에는 일반 상점이 쉬고, 뒷골목 특별상점에서 잠재력 각성 영약, 만병통치약, 대량의 마정석 및 마석을 판매합니다.
                                                             </p>
                                                         </div>
@@ -2133,26 +2133,26 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('General'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-amber-500/50' 
-                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
+                                                        ? 'bg-white hover:bg-[#e3e8ef] border-[#c3cdda] hover:border-amber-400' 
+                                                        : 'bg-[#eef1f6] border-[#c3cdda] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 group-hover:scale-105 transition-transform">
                                                         <Store size={22} />
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {!commercialState.isOpen && (
-                                                            <span className="text-[9px] font-bold text-rose-400 px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-800">
+                                                            <span className="text-[9px] font-bold text-rose-700 px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300">
                                                                 {commercialState.statusLabel}
                                                             </span>
                                                         )}
-                                                        <span className="text-[10px] font-black text-amber-400 px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-800">소모품·귀환서</span>
+                                                        <span className="text-[10px] font-black text-amber-700 px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300">소모품·귀환서</span>
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-amber-400 transition-colors">잡화점</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">회복 물약, 음식, 도시 귀환 주문서 등 모험 필수품을 구매합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-amber-700 transition-colors">잡화점</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">회복 물약, 음식, 도시 귀환 주문서 등 모험 필수품을 구매합니다.</p>
                                                 </div>
                                             </button>
 
@@ -2160,26 +2160,26 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('Weapon'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-red-500/50' 
-                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
+                                                        ? 'bg-white hover:bg-[#e3e8ef] border-[#c3cdda] hover:border-red-400' 
+                                                        : 'bg-[#eef1f6] border-[#c3cdda] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-red-100 border border-red-400 text-red-700 group-hover:scale-105 transition-transform">
                                                         <Sword size={22} />
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {!commercialState.isOpen && (
-                                                            <span className="text-[9px] font-bold text-rose-400 px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-800">
+                                                            <span className="text-[9px] font-bold text-rose-700 px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300">
                                                                 {commercialState.statusLabel}
                                                             </span>
                                                         )}
-                                                        <span className="text-[10px] font-black text-red-400 px-2 py-0.5 rounded-md bg-red-950/60 border border-red-800">무기·보조장비</span>
+                                                        <span className="text-[10px] font-black text-red-700 px-2 py-0.5 rounded-md bg-red-100 border border-red-300">무기·보조장비</span>
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-red-400 transition-colors">무기점</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">검, 활, 완드 등 전투력을 극대화할 강력한 무기를 구매합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-red-700 transition-colors">무기점</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">검, 활, 완드 등 전투력을 극대화할 강력한 무기를 구매합니다.</p>
                                                 </div>
                                             </button>
 
@@ -2187,26 +2187,26 @@ const CityInterface: React.FC<Props> = ({
                                                 onClick={() => handleOpenFacilityWithCheck('Commercial', () => setActiveShop('Armor'))} 
                                                 className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                     commercialState.isOpen 
-                                                        ? 'bg-[#0c1324]/90 hover:bg-[#16203a]/90 border-white/10 hover:border-blue-500/50' 
-                                                        : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
+                                                        ? 'bg-white hover:bg-[#e3e8ef] border-[#c3cdda] hover:border-blue-400' 
+                                                        : 'bg-[#eef1f6] border-[#c3cdda] opacity-80'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-blue-100 border border-blue-400 text-blue-700 group-hover:scale-105 transition-transform">
                                                         <Shield size={22} />
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {!commercialState.isOpen && (
-                                                            <span className="text-[9px] font-bold text-rose-400 px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-800">
+                                                            <span className="text-[9px] font-bold text-rose-700 px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300">
                                                                 {commercialState.statusLabel}
                                                             </span>
                                                         )}
-                                                        <span className="text-[10px] font-black text-blue-400 px-2 py-0.5 rounded-md bg-blue-950/60 border border-blue-800">방어구·장신구</span>
+                                                        <span className="text-[10px] font-black text-blue-700 px-2 py-0.5 rounded-md bg-blue-100 border border-blue-300">방어구·장신구</span>
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-blue-400 transition-colors">방어구점</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">투구, 갑옷, 장갑, 부츠, 장신구 등 신체를 보호할 방어구를 구매합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-blue-700 transition-colors">방어구점</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">투구, 갑옷, 장갑, 부츠, 장신구 등 신체를 보호할 방어구를 구매합니다.</p>
                                                 </div>
                                             </button>
 
@@ -2215,26 +2215,26 @@ const CityInterface: React.FC<Props> = ({
                                                     onClick={() => handleOpenFacilityWithCheck('Commercial', handleOpenAuction)} 
                                                     className={`border p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98] ${
                                                         commercialState.isOpen 
-                                                            ? 'bg-gradient-to-br from-purple-950/40 via-[#0c1324]/90 to-[#070b16] hover:bg-purple-900/30 border-purple-500/40 hover:border-purple-400' 
-                                                            : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
+                                                            ? 'bg-gradient-to-br from-purple-50 via-white to-[#eef1f6] hover:bg-purple-100 border-purple-400 hover:border-purple-400' 
+                                                            : 'bg-[#eef1f6] border-[#c3cdda] opacity-80'
                                                     }`}
                                                 >
                                                     <div className="flex items-center justify-between mb-3">
-                                                        <div className="p-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 group-hover:scale-105 transition-transform">
+                                                        <div className="p-2.5 rounded-xl bg-purple-100 border border-purple-400 text-purple-700 group-hover:scale-105 transition-transform">
                                                             <Gavel size={22} />
                                                         </div>
                                                         <div className="flex items-center gap-1">
                                                             {!commercialState.isOpen && (
-                                                                <span className="text-[9px] font-bold text-rose-400 px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-800">
+                                                                <span className="text-[9px] font-bold text-rose-700 px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300">
                                                                     {commercialState.statusLabel}
                                                                 </span>
                                                             )}
-                                                            <span className="text-[10px] font-black text-purple-300 px-2 py-0.5 rounded-md bg-purple-950 border border-purple-600 animate-pulse">월간 희귀 경매</span>
+                                                            <span className="text-[10px] font-black text-purple-700 px-2 py-0.5 rounded-md bg-purple-100 border border-purple-600 animate-pulse">월간 희귀 경매</span>
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <h4 className="text-base sm:text-lg font-black text-white mb-1 group-hover:text-purple-300 transition-colors">왕립 경매장</h4>
-                                                        <p className="text-xs text-purple-200/80 leading-relaxed">희귀 유물과 강력한 전설 장비를 입찰 및 경매합니다. (월 1회 이용)</p>
+                                                        <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-purple-700 transition-colors">왕립 경매장</h4>
+                                                        <p className="text-xs text-purple-700 leading-relaxed">희귀 유물과 강력한 전설 장비를 입찰 및 경매합니다. (월 1회 이용)</p>
                                                     </div>
                                                 </button>
                                             )}
@@ -2250,27 +2250,27 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => handleOpenFacilityWithCheck('Mercenary', () => setIsMercenaryGuildOpen(true))}
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99] border ${
                                                 mercState.isOpen 
-                                                    ? 'bg-[#0c1324]/90 hover:bg-red-950/40 border-white/10 hover:border-red-500/60' 
-                                                    : 'bg-[#070b16]/80 border-[#0c1324] opacity-80'
+                                                    ? 'bg-white hover:bg-red-100 border-[#c3cdda] hover:border-red-400' 
+                                                    : 'bg-[#eef1f6] border-[#c3cdda] opacity-80'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
-                                                <div className="p-3 bg-red-950/80 rounded-xl border border-red-500/40 text-red-400 group-hover:scale-105 transition-transform">
+                                                <div className="p-3 bg-red-100 rounded-xl border border-red-400 text-red-700 group-hover:scale-105 transition-transform">
                                                     <ScrollText size={24} />
                                                 </div>
                                                 <div className="flex items-center gap-1.5">
                                                     {!mercState.isOpen && (
-                                                        <span className="text-[10px] font-bold text-rose-400 px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-800">
+                                                        <span className="text-[10px] font-bold text-rose-700 px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300">
                                                             {mercState.statusLabel}
                                                         </span>
                                                     )}
-                                                    <span className="text-xs font-black text-red-400 px-2.5 py-1 rounded-full bg-red-950/80 border border-red-700">의뢰 수주소</span>
+                                                    <span className="text-xs font-black text-red-700 px-2.5 py-1 rounded-full bg-red-100 border border-red-700">의뢰 수주소</span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-slate-100 mb-1 group-hover:text-red-300 transition-colors flex items-center gap-2">
+                                            <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-red-700 transition-colors flex items-center gap-2">
                                                 <span>용병 길드 지부 방문</span>
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">용병으로 등록하거나 등급별 몬스터 토벌, 호위 의뢰, 랭킹 승급전을 수주합니다.</p>
+                                            <p className="text-xs sm:text-sm text-[#3d4b61] leading-relaxed">용병으로 등록하거나 등급별 몬스터 토벌, 호위 의뢰, 랭킹 승급전을 수주합니다.</p>
                                         </button>
                                         );
                                     })()}
@@ -2283,29 +2283,29 @@ const CityInterface: React.FC<Props> = ({
                                             onClick={() => handleOpenFacilityWithCheck('Military', () => setIsMilitaryModalOpen(true))}
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 border shadow-md active:scale-[0.99] ${
                                                 hasMilitaryAccess 
-                                                    ? 'bg-[#0c1324]/90 border-blue-500/60 hover:bg-blue-950/40 hover:border-blue-400' 
-                                                    : 'bg-[#0c1324]/90 border-white/10 hover:bg-blue-950/20'
+                                                    ? 'bg-white border-blue-400 hover:bg-blue-100 hover:border-blue-400' 
+                                                    : 'bg-white border-[#c3cdda] hover:bg-blue-100'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
-                                                <div className="p-3 bg-blue-950/80 rounded-xl border border-blue-500/40 text-blue-400 group-hover:scale-105 transition-transform">
+                                                <div className="p-3 bg-blue-100 rounded-xl border border-blue-400 text-blue-700 group-hover:scale-105 transition-transform">
                                                     <Medal size={24} />
                                                 </div>
                                                 <div className="flex items-center gap-1.5">
                                                     {!milState.isOpen && (
-                                                        <span className="text-[10px] font-bold text-rose-400 px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-800">
+                                                        <span className="text-[10px] font-bold text-rose-700 px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300">
                                                             {milState.statusLabel}
                                                         </span>
                                                     )}
-                                                    <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${hasMilitaryAccess ? 'bg-blue-950 text-blue-300 border-blue-600' : 'bg-[#16203a] text-slate-400 border-amber-200/15'}`}>
+                                                    <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${hasMilitaryAccess ? 'bg-blue-100 text-blue-700 border-blue-600' : 'bg-[#e3e8ef] text-[#5b6a82] border-[#c3cdda]'}`}>
                                                         {hasMilitaryAccess ? '군 지휘관 권한' : '입대 및 안내'}
                                                     </span>
                                                 </div>
                                             </div>
-                                            <h4 className="text-xl font-black text-slate-100 mb-1 group-hover:text-blue-300 transition-colors flex items-center gap-2">
+                                            <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-blue-700 transition-colors flex items-center gap-2">
                                                 <span>{hasMilitaryAccess ? '군 사령부 및 작전실' : '국가 공식군 주둔지'}</span>
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                            <p className="text-xs sm:text-sm text-[#3d4b61] leading-relaxed">
                                                 {hasMilitaryAccess 
                                                     ? '배속된 부대를 지휘하거나 국가 군사 작전 보고를 받고 국경 방위 임무를 수행합니다.' 
                                                     : '국가 공식군에 입대하여 신분 상승을 꾀하거나 군사 훈련 정보를 확인합니다.'}
@@ -2319,19 +2319,19 @@ const CityInterface: React.FC<Props> = ({
                                         <button 
                                             onClick={() => handleDistrictAction(isShingye ? "신의 사자 알현 신청" : "알현 신청")} 
                                             className={`p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 border shadow-md active:scale-[0.99] ${
-                                                isShingye ? 'bg-amber-950/40 border-amber-500/60 hover:bg-amber-900/40' : 'bg-[#0c1324]/90 border-white/10 hover:bg-[#16203a]'
+                                                isShingye ? 'bg-amber-100 border-amber-400 hover:bg-amber-100' : 'bg-white border-[#c3cdda] hover:bg-[#e3e8ef]'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between mb-3">
-                                                <div className="p-3 bg-amber-950/80 rounded-xl border border-amber-500/40 text-amber-400 group-hover:scale-105 transition-transform">
+                                                <div className="p-3 bg-amber-100 rounded-xl border border-amber-400 text-amber-700 group-hover:scale-105 transition-transform">
                                                     <Crown size={24} />
                                                 </div>
-                                                <span className="text-xs font-black text-amber-300 px-2.5 py-1 rounded-full bg-amber-950 border border-amber-700">행정·알현</span>
+                                                <span className="text-xs font-black text-amber-700 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-700">행정·알현</span>
                                             </div>
-                                            <h4 className="text-xl font-black text-white mb-1 group-hover:text-amber-300 transition-colors">
+                                            <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-amber-700 transition-colors">
                                                 {isShingye ? '신의 사자 알현실' : '영주 관저 및 행정청'}
                                             </h4>
-                                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                            <p className="text-xs sm:text-sm text-[#3d4b61] leading-relaxed">
                                                 {isShingye ? '해당 성전을 관장하는 신의 사자를 알현합니다.' : '지역 통치자를 만나거나 국가 행정 민원 업무를 봅니다.'}
                                             </p>
                                         </button>
@@ -2342,19 +2342,19 @@ const CityInterface: React.FC<Props> = ({
                                         <>
                                             <button 
                                                 onClick={() => setIsHuntMapOpen(true)} 
-                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-white hover:bg-emerald-100 border border-[#c3cdda] hover:border-emerald-400 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-700 group-hover:scale-105 transition-transform">
                                                         <Compass size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-950/60 border border-emerald-800">필드 탐색</span>
+                                                    <span className="text-[10px] font-black text-emerald-700 px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-300">필드 탐색</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-emerald-400 transition-colors">
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-emerald-700 transition-colors">
                                                         {isMagye ? '심연 탐색' : isShingye ? '신성 구역 탐색' : isBeastNation ? '야생 평원 탐색' : isDemonNation ? '암흑 필드 탐색' : '야생 필드 탐색'}
                                                     </h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">
                                                         {isMagye ? '마계의 위험한 생물들을 사냥합니다.' : isShingye ? '신성한 필드에서 시련을 겪습니다.' : isBeastNation ? '사바나의 포식자들과 겨룹니다.' : isDemonNation ? '제국 외곽의 위험한 마물들을 처단합니다.' : '도시 인근의 몬스터 서식지를 탐색하여 사냥합니다.'}
                                                     </p>
                                                 </div>
@@ -2373,28 +2373,28 @@ const CityInterface: React.FC<Props> = ({
                                                         }} 
                                                         className={`p-5 rounded-2xl text-left transition-all group shadow-lg border flex flex-col justify-between active:scale-[0.98] ${
                                                             isDungeonClearedToday
-                                                                ? 'bg-[#0c1324]/60 border-emerald-900/50 hover:border-emerald-500/50'
+                                                                ? 'bg-white border-emerald-300 hover:border-emerald-400'
                                                                 : isSeasonalEvent 
-                                                                ? 'bg-gradient-to-br from-amber-950 via-amber-900 to-[#070b16] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)] animate-pulse' 
+                                                                ? 'bg-gradient-to-br from-amber-50 via-amber-50 to-[#eef1f6] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)] animate-pulse' 
                                                                 : isMagye 
-                                                                ? 'bg-red-950/80 border-red-600 hover:bg-red-900/80' 
+                                                                ? 'bg-red-100 border-red-600 hover:bg-red-100' 
                                                                 : isShingye 
-                                                                ? 'bg-indigo-950/80 border-indigo-500 hover:bg-indigo-900/80' 
-                                                                : 'bg-[#0c1324]/90 border-white/10 hover:border-red-500/60 hover:bg-red-950/30'
+                                                                ? 'bg-indigo-100 border-indigo-500 hover:bg-indigo-100' 
+                                                                : 'bg-white border-[#c3cdda] hover:border-red-400 hover:bg-red-100'
                                                         }`}
                                                     >
                                                         <div className="flex items-center justify-between mb-3">
                                                             <div className={`p-2.5 rounded-xl border group-hover:scale-105 transition-transform ${
                                                                 isDungeonClearedToday
-                                                                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                                                    : 'bg-red-500/10 border-red-500/30 text-red-400'
+                                                                    ? 'bg-emerald-100 border-emerald-400 text-emerald-700'
+                                                                    : 'bg-red-100 border-red-400 text-red-700'
                                                             }`}>
                                                                 {isDungeonClearedToday ? <CheckCircle size={22} /> : <Skull size={22} />}
                                                             </div>
                                                             <span className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
                                                                 isDungeonClearedToday
-                                                                    ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
-                                                                    : 'text-red-400 bg-red-950/60 border-red-800'
+                                                                    ? 'bg-emerald-100 text-emerald-700 border-emerald-700'
+                                                                    : 'text-red-700 bg-red-100 border-red-300'
                                                             }`}>
                                                                 {isDungeonClearedToday 
                                                                     ? '오늘 정복 완료' 
@@ -2403,14 +2403,14 @@ const CityInterface: React.FC<Props> = ({
                                                         </div>
                                                         <div>
                                                             <h4 className={`text-base sm:text-lg font-black mb-1 transition-colors flex items-center gap-1.5 ${
-                                                                isDungeonClearedToday ? 'text-slate-300 group-hover:text-emerald-300' : 'text-white group-hover:text-amber-300'
+                                                                isDungeonClearedToday ? 'text-[#3d4b61] group-hover:text-emerald-700' : 'text-[#2b3648] group-hover:text-amber-700'
                                                             }`}>
-                                                                {isSeasonalEvent ? <><Sparkles size={18} className="text-amber-300" /> 차원의 틈새 (시즌)</> : 
+                                                                {isSeasonalEvent ? <><Sparkles size={18} className="text-amber-700" /> 차원의 틈새 (시즌)</> : 
                                                                  isMagye ? '지옥의 나락 (Raid)' : 
                                                                  isShingye ? '신성 던전 (Raid)' : 
                                                                  '심연의 유적 던전'}
                                                             </h4>
-                                                            <p className="text-xs text-slate-400 leading-relaxed font-medium">
+                                                            <p className="text-xs text-[#5b6a82] leading-relaxed font-medium">
                                                                 {isDungeonClearedToday
                                                                     ? '오늘 이 도시의 던전 보스를 격퇴했습니다. 내일 다시 도전할 수 있습니다.'
                                                                     : isSeasonalEvent ? `${currentMonth}월 한정 특별 강림 보스에 도전합니다!` : '강력한 보스와 수호자가 잠든 고대 유적을 공략합니다.'}
@@ -2428,20 +2428,20 @@ const CityInterface: React.FC<Props> = ({
                                                         setSelectedInstantDungeonId(dungeon.id);
                                                         setIsInstantDungeonOpen(true);
                                                     }}
-                                                    className="p-5 rounded-2xl text-left transition-all group shadow-lg border border-purple-500/60 bg-purple-950/40 hover:bg-purple-900/50 col-span-1 md:col-span-2 active:scale-[0.99]"
+                                                    className="p-5 rounded-2xl text-left transition-all group shadow-lg border border-purple-400 bg-purple-100 hover:bg-purple-100 col-span-1 md:col-span-2 active:scale-[0.99]"
                                                 >
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
-                                                            <GhostIcon className="text-purple-400 animate-pulse" size={20}/>
-                                                            <h4 className="text-base font-black text-purple-200 group-hover:text-purple-100">
+                                                            <GhostIcon className="text-purple-700 animate-pulse" size={20}/>
+                                                            <h4 className="text-base font-black text-purple-700 group-hover:text-purple-700">
                                                                 {dungeon.name}
                                                             </h4>
                                                         </div>
-                                                        <span className="text-[10px] font-black text-purple-300 bg-purple-950 px-2 py-0.5 rounded border border-purple-700 font-mono">
+                                                        <span className="text-[10px] font-black text-purple-700 bg-purple-100 px-2 py-0.5 rounded border border-purple-700 font-mono">
                                                             Lv.{dungeon.level}
                                                         </span>
                                                     </div>
-                                                    <p className="text-xs text-purple-200/80 leading-relaxed">{dungeon.description}</p>
+                                                    <p className="text-xs text-purple-700 leading-relaxed">{dungeon.description}</p>
                                                 </button>
                                             ))}
                                         </>
@@ -2543,18 +2543,18 @@ const CityInterface: React.FC<Props> = ({
                                         return (
                                             <button 
                                                 onClick={handleSchoolClick}
-                                                className="bg-[#0c1324]/90 hover:bg-cyan-950/40 border border-white/10 hover:border-cyan-500/60 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99]"
+                                                className="bg-white hover:bg-cyan-100 border border-[#c3cdda] hover:border-cyan-400 p-6 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-md active:scale-[0.99]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-3 bg-cyan-950/80 rounded-xl border border-cyan-500/40 text-cyan-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-3 bg-cyan-100 rounded-xl border border-cyan-400 text-cyan-700 group-hover:scale-105 transition-transform">
                                                         <BookOpen size={24} />
                                                     </div>
-                                                    <span className="text-xs font-black text-cyan-300 px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-700">{badgeText}</span>
+                                                    <span className="text-xs font-black text-cyan-700 px-2.5 py-1 rounded-full bg-cyan-100 border border-cyan-700">{badgeText}</span>
                                                 </div>
-                                                <h4 className="text-xl font-black text-slate-100 mb-1 group-hover:text-cyan-300 transition-colors">
+                                                <h4 className="text-xl font-black text-[#2b3648] mb-1 group-hover:text-cyan-700 transition-colors">
                                                     {displayTitle}
                                                 </h4>
-                                                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                                <p className="text-xs sm:text-sm text-[#3d4b61] leading-relaxed">
                                                     {descriptionText}
                                                 </p>
                                             </button>
@@ -2602,11 +2602,11 @@ const CityInterface: React.FC<Props> = ({
                                             <button
                                                 key={appt.id}
                                                 onClick={handleApptClick}
-                                                className={`bg-gradient-to-r ${isTimeValid ? 'from-indigo-950/90 via-purple-950/90 to-[#070b16] border-indigo-400 hover:border-pink-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]' : 'from-[#0c1324] via-[#070b16] to-[#070b16] border-white/10 opacity-60'} border-2 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 active:scale-[0.99] relative overflow-hidden`}
+                                                className={`bg-gradient-to-r ${isTimeValid ? 'from-indigo-50 via-purple-50 to-[#eef1f6] border-indigo-400 hover:border-pink-400 shadow-[0_0_25px_rgba(99,102,241,0.35)]' : 'from-white via-white to-[#eef1f6] border-[#c3cdda] opacity-60'} border-2 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 active:scale-[0.99] relative overflow-hidden`}
                                             >
                                                 <div className="flex justify-between items-start relative z-10">
                                                     <div className="flex items-center gap-3.5">
-                                                        <div className={`w-12 h-12 rounded-full border-2 ${isTimeValid ? 'border-indigo-400' : 'border-amber-200/15'} overflow-hidden bg-[#16203a] flex items-center justify-center shrink-0`}>
+                                                        <div className={`w-12 h-12 rounded-full border-2 ${isTimeValid ? 'border-indigo-400' : 'border-[#c3cdda]'} overflow-hidden bg-[#e3e8ef] flex items-center justify-center shrink-0`}>
                                                             {appt.targetVisualUrl ? (
                                                                 <img src={appt.targetVisualUrl} alt={appt.targetName} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                                             ) : (
@@ -2615,34 +2615,34 @@ const CityInterface: React.FC<Props> = ({
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${isTimeValid ? 'text-indigo-300 bg-indigo-950 border-indigo-700' : 'text-slate-500 bg-[#070b16] border-white/10'}`}>
+                                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${isTimeValid ? 'text-indigo-700 bg-indigo-100 border-indigo-700' : 'text-[#6b7a90] bg-[#eef1f6] border-[#c3cdda]'}`}>
                                                                     <Calendar size={12} /> {appt.type === 'duel' ? '결투 약속' : '만남 약속'}
                                                                 </span>
-                                                                <span className="text-[11px] text-pink-400 font-bold flex items-center gap-1">
+                                                                <span className="text-[11px] text-pink-700 font-bold flex items-center gap-1">
                                                                     <Heart size={11} className="fill-current" /> {appt.themeName || (appt.note ? '약속 있음' : '거주구역 약속')}
                                                                 </span>
-                                                                <span className="text-[10px] text-amber-400 font-mono bg-[#070b16]/60 px-1.5 py-0.5 rounded border border-amber-900/40">
+                                                                <span className="text-[10px] text-amber-700 font-mono bg-[#eef1f6] px-1.5 py-0.5 rounded border border-amber-300">
                                                                     🕒 약속 시간: {appt.appointmentTime || '12:00'}
                                                                 </span>
                                                             </div>
-                                                            <h4 className="text-lg font-black text-white mt-1 group-hover:text-indigo-200 transition-colors flex items-center gap-2">
+                                                            <h4 className="text-lg font-black text-[#2b3648] mt-1 group-hover:text-indigo-700 transition-colors flex items-center gap-2">
                                                                 <span>{appt.targetName}와의 약속 장소</span>
                                                             </h4>
                                                         </div>
                                                     </div>
                                                     <div className="text-right">
                                                         {isTimeValid ? (
-                                                            <span className="text-xs font-bold text-amber-300 bg-amber-950/80 border border-amber-600/60 px-3 py-1.5 rounded-xl flex items-center gap-1.5 animate-pulse shadow-md">
+                                                            <span className="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-1.5 animate-pulse shadow-md">
                                                                 만남 진행하기 <ChevronRight size={14} />
                                                             </span>
                                                         ) : (
-                                                            <span className="text-xs font-bold text-slate-500 bg-[#070b16] border border-white/10 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md">
+                                                            <span className="text-xs font-bold text-[#6b7a90] bg-[#eef1f6] border border-[#c3cdda] px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md">
                                                                 시간 대기 중 <Clock size={14} />
                                                             </span>
                                                         )}
                                                     </div>
                                                 </div>
-                                                <p className="text-xs text-slate-300 mt-2.5 leading-relaxed font-medium">
+                                                <p className="text-xs text-[#3d4b61] mt-2.5 leading-relaxed font-medium">
                                                     {appt.note || (isTimeValid 
                                                         ? `${appt.targetName}님이 거주구역 약속 장소에서 기다리고 있습니다. 대화를 나누거나 선물을 전하고 결투 또는 동료 영입을 진행하십시오.`
                                                         : `${appt.targetName}님과의 약속 시간(${appt.appointmentTime || '시간 미지정'})에 다시 방문해 주십시오. (현재 시간: ${character.currentTime || '08:00'})`
@@ -2662,34 +2662,34 @@ const CityInterface: React.FC<Props> = ({
                                             <button
                                                 key={`encounter_${npc.id}`}
                                                 onClick={() => setSelectedRandomNpc(npc)}
-                                                className="bg-gradient-to-r from-[#0c1324] via-indigo-950/80 to-purple-950/90 border-2 border-purple-500/80 hover:border-pink-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] active:scale-[0.99] relative overflow-hidden"
+                                                className="bg-gradient-to-r from-white via-indigo-50 to-purple-50 border-2 border-purple-400 hover:border-pink-400 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-[0_0_20px_rgba(168,85,247,0.25)] active:scale-[0.99] relative overflow-hidden"
                                             >
                                                 <div className="flex justify-between items-start relative z-10">
                                                     <div className="flex items-center gap-3.5">
-                                                        <div className="w-12 h-12 rounded-full border-2 border-purple-400 overflow-hidden bg-[#16203a] flex items-center justify-center shrink-0">
+                                                        <div className="w-12 h-12 rounded-full border-2 border-purple-400 overflow-hidden bg-[#e3e8ef] flex items-center justify-center shrink-0">
                                                             <span className="text-xl">👤</span>
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-xs font-bold text-purple-300 px-2 py-0.5 rounded-md bg-purple-950 border border-purple-700 flex items-center gap-1">
+                                                                <span className="text-xs font-bold text-purple-700 px-2 py-0.5 rounded-md bg-purple-100 border border-purple-700 flex items-center gap-1">
                                                                     <Sparkles size={12} /> 우연한 조우
                                                                 </span>
-                                                                <span className="text-[11px] text-pink-400 font-bold flex items-center gap-1">
+                                                                <span className="text-[11px] text-pink-700 font-bold flex items-center gap-1">
                                                                     <Heart size={11} className="fill-current" /> 과거 인연
                                                                 </span>
                                                             </div>
-                                                            <h4 className="text-lg font-black text-white mt-1 group-hover:text-purple-200 transition-colors flex items-center gap-2">
+                                                            <h4 className="text-lg font-black text-[#2b3648] mt-1 group-hover:text-purple-700 transition-colors flex items-center gap-2">
                                                                 <span>길가에서 만난 {npc.name}</span>
                                                             </h4>
                                                         </div>
                                                     </div>
                                                     <div className="text-right">
-                                                        <span className="text-xs font-bold text-purple-300 bg-purple-950/80 border border-purple-600/60 px-3 py-1.5 rounded-xl flex items-center gap-1.5 animate-pulse shadow-md">
+                                                        <span className="text-xs font-bold text-purple-700 bg-purple-100 border border-purple-400 px-3 py-1.5 rounded-xl flex items-center gap-1.5 animate-pulse shadow-md">
                                                             대화 나누기 <ChevronRight size={14} />
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <p className="text-xs text-slate-300 mt-2.5 leading-relaxed font-medium">
+                                                <p className="text-xs text-[#3d4b61] mt-2.5 leading-relaxed font-medium">
                                                     {loc.city} 거주지구를 거닐던 중, 오랫동안 알고 지낸 {npc.name}님을 우연히 발견했습니다. 가까이 다가가 반갑게 인사를 건넬 수 있습니다.
                                                 </p>
                                             </button>
@@ -2703,68 +2703,68 @@ const CityInterface: React.FC<Props> = ({
                                             {/* Inn Modal Button */}
                                             <button 
                                                 onClick={() => setIsInnOpen(true)} 
-                                                className="bg-[#0c1324]/90 hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-white hover:bg-emerald-100 border border-[#c3cdda] hover:border-emerald-400 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-700 group-hover:scale-105 transition-transform">
                                                         <Home size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-amber-300 px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-800">객실·소문·선술집</span>
+                                                    <span className="text-[10px] font-black text-amber-700 px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300">객실·소문·선술집</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-amber-400 transition-colors">여관 방문</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">등급별 객실 투숙, 동료와 휴식, 지역 보스 소문 청취 및 술집 방랑 인물과의 만남을 이용합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-amber-700 transition-colors">여관 방문</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">등급별 객실 투숙, 동료와 휴식, 지역 보스 소문 청취 및 술집 방랑 인물과의 만남을 이용합니다.</p>
                                                 </div>
                                             </button>
 
                                             {/* Back Alley Exploration */}
                                             <button 
                                                 onClick={() => setIsBackAlleyOpen(true)} 
-                                                className="bg-[#0c1324]/90 hover:bg-red-950/40 border border-white/10 hover:border-red-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-white hover:bg-red-100 border border-[#c3cdda] hover:border-red-400 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-red-100 border border-red-400 text-red-700 group-hover:scale-105 transition-transform">
                                                         <Eye size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-red-400 px-2 py-0.5 rounded-md bg-red-950/60 border border-red-800">특별상점·정보</span>
+                                                    <span className="text-[10px] font-black text-red-700 px-2 py-0.5 rounded-md bg-red-100 border border-red-300">특별상점·정보</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-red-400 transition-colors">어두운 뒷골목</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed">은밀한 특별상점 거래상과 불법 결투장, 비밀 정보를 탐색합니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-red-700 transition-colors">어두운 뒷골목</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed">은밀한 특별상점 거래상과 불법 결투장, 비밀 정보를 탐색합니다.</p>
                                                 </div>
                                             </button>
 
                                             {/* Prophet Savas (Potential Appraisal) */}
                                             <button 
                                                 onClick={() => setIsProphetOpen(true)} 
-                                                className="bg-[#0c1324]/90 hover:bg-indigo-950/40 border border-white/10 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-white hover:bg-indigo-100 border border-[#c3cdda] hover:border-indigo-400 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-indigo-100 border border-indigo-400 text-indigo-700 group-hover:scale-105 transition-transform">
                                                         <Sparkles size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-indigo-300 px-2 py-0.5 rounded-md bg-indigo-950/60 border border-indigo-800">1,000G / 마정석 5개</span>
+                                                    <span className="text-[10px] font-black text-indigo-700 px-2 py-0.5 rounded-md bg-indigo-100 border border-indigo-300">1,000G / 마정석 5개</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-indigo-400 transition-colors">예언가 사바스</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed font-normal">골드와 마정석을 바쳐 예언가에게 동료의 숨겨진 한계 포텐셜을 감정(Reveal)받습니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-indigo-700 transition-colors">예언가 사바스</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed font-normal">골드와 마정석을 바쳐 예언가에게 동료의 숨겨진 한계 포텐셜을 감정(Reveal)받습니다.</p>
                                                 </div>
                                             </button>
 
                                             {/* National Memorial Hall (Condolence & Mourning Facility) */}
                                             <button 
                                                 onClick={() => setIsCondolenceModalOpen(true)} 
-                                                className="bg-[#0c1324]/90 hover:bg-indigo-950/40 border border-white/10 hover:border-indigo-500/60 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
+                                                className="bg-white hover:bg-indigo-100 border border-[#c3cdda] hover:border-indigo-400 p-5 rounded-2xl text-left transition-all group shadow-md flex flex-col justify-between active:scale-[0.98]"
                                             >
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 group-hover:scale-105 transition-transform">
+                                                    <div className="p-2.5 rounded-xl bg-indigo-100 border border-indigo-400 text-indigo-700 group-hover:scale-105 transition-transform">
                                                         <Landmark size={22} />
                                                     </div>
-                                                    <span className="text-[10px] font-black text-indigo-300 px-2 py-0.5 rounded-md bg-indigo-950/60 border border-indigo-800">조문 및 추모</span>
+                                                    <span className="text-[10px] font-black text-indigo-700 px-2 py-0.5 rounded-md bg-indigo-100 border border-indigo-300">조문 및 추모</span>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-base sm:text-lg font-black text-slate-100 mb-1 group-hover:text-indigo-300 transition-colors">{loc.nation} 국립 추모원</h4>
-                                                    <p className="text-xs text-slate-300 leading-relaxed font-normal">{loc.nation} 출신으로 세상을 떠난 소중한 인연들과 전사자들의 넋을 기리고 조문(헌화, 묵념, 묘비명)을 올립니다.</p>
+                                                    <h4 className="text-base sm:text-lg font-black text-[#2b3648] mb-1 group-hover:text-indigo-700 transition-colors">{loc.nation} 국립 추모원</h4>
+                                                    <p className="text-xs text-[#3d4b61] leading-relaxed font-normal">{loc.nation} 출신으로 세상을 떠난 소중한 인연들과 전사자들의 넋을 기리고 조문(헌화, 묵념, 묘비명)을 올립니다.</p>
                                                 </div>
                                             </button>
 
@@ -2773,32 +2773,32 @@ const CityInterface: React.FC<Props> = ({
                                                 <button 
                                                     key={q.id}
                                                     onClick={() => handleRegionalDefenseBattle(q)}
-                                                    className="bg-gradient-to-br from-red-950 to-[#070b16] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-lg animate-pulse active:scale-[0.99]"
+                                                    className="bg-gradient-to-br from-red-50 to-[#eef1f6] border-2 border-red-500 p-5 rounded-2xl text-left transition-all group col-span-1 md:col-span-2 shadow-lg animate-pulse active:scale-[0.99]"
                                                 >
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
-                                                            <ShieldAlert size={22} className="text-red-500" />
-                                                            <h4 className="text-base sm:text-lg font-black text-white group-hover:text-red-300">{q.title} 출격</h4>
+                                                            <ShieldAlert size={22} className="text-red-700" />
+                                                            <h4 className="text-base sm:text-lg font-black text-[#2b3648] group-hover:text-red-700">{q.title} 출격</h4>
                                                         </div>
-                                                        <span className="text-xs font-black text-red-300 bg-red-950 px-2.5 py-0.5 rounded border border-red-700">긴급 군사 임무</span>
+                                                        <span className="text-xs font-black text-red-700 bg-red-100 px-2.5 py-0.5 rounded border border-red-700">긴급 군사 임무</span>
                                                     </div>
-                                                    <p className="text-xs text-red-200/80">{q.goal} - 즉시 방위 전투를 시작합니다.</p>
+                                                    <p className="text-xs text-red-700">{q.goal} - 즉시 방위 전투를 시작합니다.</p>
                                                 </button>
                                             ))}
 
                                             {/* Expired Quest Notice */}
                                             {((character.mercenaryData?.expiredQuestNotifications?.length || 0) > 0 || (character.militaryData?.expiredMissionNotifications?.length || 0) > 0) && (
-                                                <div className="bg-red-950/80 border border-red-700/80 p-4 rounded-2xl mb-2 col-span-1 md:col-span-2 shadow-lg">
-                                                    <h4 className="text-red-200 font-bold mb-2 flex items-center text-xs sm:text-sm">
-                                                        <AlertTriangle size={18} className="mr-2 text-red-400" /> 만료된 퀘스트 알림
+                                                <div className="bg-red-100 border border-red-400 p-4 rounded-2xl mb-2 col-span-1 md:col-span-2 shadow-lg">
+                                                    <h4 className="text-red-700 font-bold mb-2 flex items-center text-xs sm:text-sm">
+                                                        <AlertTriangle size={18} className="mr-2 text-red-700" /> 만료된 퀘스트 알림
                                                     </h4>
                                                     {character.mercenaryData?.expiredQuestNotifications?.map((n, i) => (
-                                                        <p key={i} className="text-xs text-red-300 mb-1">- {n}</p>
+                                                        <p key={i} className="text-xs text-red-700 mb-1">- {n}</p>
                                                     ))}
                                                     {character.militaryData?.expiredMissionNotifications?.map((n, i) => (
-                                                        <p key={i} className="text-xs text-red-300 mb-1">- {n}</p>
+                                                        <p key={i} className="text-xs text-red-700 mb-1">- {n}</p>
                                                     ))}
-                                                    <button onClick={clearExpiredNotifications} className="mt-2 text-[11px] text-red-400 font-bold underline hover:text-red-300">알림 모두 지우기</button>
+                                                    <button onClick={clearExpiredNotifications} className="mt-2 text-[11px] text-red-700 font-bold underline hover:text-red-700">알림 모두 지우기</button>
                                                 </div>
                                             )}
                                         </>
@@ -2807,8 +2807,8 @@ const CityInterface: React.FC<Props> = ({
                                     {/* Empty District Notice */}
                                     {(isMagye || isShingye) && currentDistrict !== 'Outskirts' && currentDistrict !== 'Imperial' && currentDistrict !== 'Academic' && (
                                         <div className="col-span-1 md:col-span-2 py-16 text-center opacity-40">
-                                            <GhostIcon size={48} className="mx-auto mb-3 text-slate-500"/>
-                                            <p className="text-sm text-slate-400 font-medium">이 구역에는 이용 가능한 일반 편의 시설이 존재하지 않습니다.</p>
+                                            <GhostIcon size={48} className="mx-auto mb-3 text-[#6b7a90]"/>
+                                            <p className="text-sm text-[#5b6a82] font-medium">이 구역에는 이용 가능한 일반 편의 시설이 존재하지 않습니다.</p>
                                         </div>
                                     )}
 

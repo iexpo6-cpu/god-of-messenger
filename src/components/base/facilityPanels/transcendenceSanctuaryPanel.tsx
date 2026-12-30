@@ -279,14 +279,14 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                     {renderHeader()}
 
                     {/* 대상 분류 탭 (주인공 / 동료 / 몬스터·탈것) */}
-                    <div className="w-full max-w-md grid grid-cols-3 gap-1.5 bg-[#0c1324]/90 p-1 rounded-xl border border-white/10">
+                    <div className="w-full max-w-md grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-[#c3cdda]">
                         <button
                             type="button"
                             onClick={() => {
                                 setSanctuaryCategory('player');
                                 setSanctuaryTargetId('player');
                             }}
-                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'player' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'player' ? 'bg-indigo-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
                         >
                             주인공
                         </button>
@@ -296,7 +296,7 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                                 setSanctuaryCategory('companion');
                                 if (companionEntries[0]) setSanctuaryTargetId(companionEntries[0].key);
                             }}
-                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'companion' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'companion' ? 'bg-indigo-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
                         >
                             동료 ({companionEntries.length})
                         </button>
@@ -306,7 +306,7 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                                 setSanctuaryCategory('monster');
                                 if (monsterEntries[0]) setSanctuaryTargetId(monsterEntries[0].key);
                             }}
-                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'monster' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+                            className={`py-2 px-2 rounded-lg text-xs font-black transition-all cursor-pointer ${sanctuaryCategory === 'monster' ? 'bg-indigo-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
                         >
                             몬스터 ({monsterEntries.length})
                         </button>
@@ -317,16 +317,16 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                         <div className="w-full max-w-md space-y-2">
                             <div className="flex flex-wrap items-center gap-1.5">
                                 <div className="relative flex-1 min-w-[120px]">
-                                    <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5b6a82]" />
                                     <input
                                         type="text"
                                         value={sanctuarySearch}
                                         onChange={(e) => setSanctuarySearch(e.target.value)}
                                         placeholder="이름/클래스 검색..."
-                                        className="w-full bg-[#0c1324]/90 border border-amber-200/15 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                                        className="w-full bg-white border border-[#c3cdda] rounded-lg pl-7 pr-2 py-1 text-[11px] text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-indigo-400"
                                     />
                                 </div>
-                                <div className="flex items-center gap-1 bg-[#0c1324]/90 p-0.5 rounded-lg border border-white/10">
+                                <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-[#c3cdda]">
                                     {([
                                         { id: 'party', label: '파티순' },
                                         { id: 'level', label: '레벨순' },
@@ -340,7 +340,7 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                                             className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
                                                 sanctuarySort === opt.id
                                                     ? 'bg-indigo-600 text-white shadow-sm'
-                                                    : 'text-slate-400 hover:text-slate-200'
+                                                    : 'text-[#5b6a82] hover:text-[#2b3648]'
                                             }`}
                                         >
                                             {opt.label}
@@ -350,7 +350,7 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                             </div>
                             <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
                                 {categoryList.length === 0 ? (
-                                    <div className="p-4 text-center text-xs text-slate-500 bg-[#0c1324]/50 rounded-xl border border-white/10">
+                                    <div className="p-4 text-center text-xs text-[#6b7a90] bg-white rounded-xl border border-[#c3cdda]">
                                         {sanctuarySearch.trim() ? '검색 결과가 없습니다.' : '해방 가능한 대상이 없습니다.'}
                                     </div>
                                 ) : (
@@ -363,25 +363,25 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                                                 onClick={() => setSanctuaryTargetId(u.key)}
                                                 className={`w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                                                     active
-                                                        ? 'bg-indigo-950/70 border-indigo-400 text-white shadow-sm'
-                                                        : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                                        ? 'bg-indigo-100 border-indigo-400 text-[#2b3648] shadow-sm'
+                                                        : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-1.5 min-w-0">
                                                     {u.badge && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-[10px] font-bold text-cyan-300 shrink-0">
+                                                        <span className="px-1.5 py-0.5 rounded bg-[#e3e8ef] text-[10px] font-bold text-cyan-700 shrink-0">
                                                             {u.badge}
                                                         </span>
                                                     )}
                                                     {u.isCustom && (
-                                                        <span className="px-1 py-0.5 rounded bg-pink-950/80 border border-pink-500/40 text-[9px] font-bold text-pink-300 shrink-0">
+                                                        <span className="px-1 py-0.5 rounded bg-pink-100 border border-pink-400 text-[9px] font-bold text-pink-700 shrink-0">
                                                             커스텀
                                                         </span>
                                                     )}
                                                     <span className="text-xs font-black truncate">{u.name}</span>
-                                                    <span className="text-[10px] text-slate-400 shrink-0">{u.subLabel}</span>
+                                                    <span className="text-[10px] text-[#5b6a82] shrink-0">{u.subLabel}</span>
                                                 </div>
-                                                <span className="text-xs font-mono font-bold text-amber-300 shrink-0 ml-2">
+                                                <span className="text-xs font-mono font-bold text-amber-700 shrink-0 ml-2">
                                                     Lv.{u.level}/{u.maxLevel}
                                                 </span>
                                             </button>
@@ -395,58 +395,58 @@ export function renderTranscendenceSanctuaryPanel(ctx: RenderTranscendenceSanctu
                     {/* 선택된 대상 정보 및 해방 비용 (대상이 있을 때만 표시) */}
                     {(sanctuaryCategory === 'player' || categoryList.length > 0) && (
                     <>
-                    <div className="w-full max-w-md bg-[#0c1324]/90 border border-indigo-500/40 rounded-2xl p-3.5 space-y-2 shadow-lg">
+                    <div className="w-full max-w-md bg-white border border-indigo-400 rounded-2xl p-3.5 space-y-2 shadow-lg">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm font-black text-white">
-                                {selectedTarget.name} <span className="text-xs font-normal text-slate-400">({selectedTarget.subLabel})</span>
+                            <span className="text-sm font-black text-[#2b3648]">
+                                {selectedTarget.name} <span className="text-xs font-normal text-[#5b6a82]">({selectedTarget.subLabel})</span>
                             </span>
-                            <span className="text-xs font-mono text-slate-300">현재 Lv.{selectedTarget.level}</span>
+                            <span className="text-xs font-mono text-[#3d4b61]">현재 Lv.{selectedTarget.level}</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-slate-300">
+                        <div className="flex items-center justify-between text-xs text-[#3d4b61]">
                             <span>기본 최대 레벨</span>
-                            <span className="font-bold text-white">Lv.{classBaseCap.toLocaleString()}</span>
+                            <span className="font-bold text-[#2b3648]">Lv.{classBaseCap.toLocaleString()}</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-slate-300">
+                        <div className="flex items-center justify-between text-xs text-[#3d4b61]">
                             <span>개별 해방 보너스 ({unlockCount}회)</span>
-                            <span className="font-bold text-cyan-300">+{selectedTarget.unlockBonus.toLocaleString()} Lv</span>
+                            <span className="font-bold text-cyan-700">+{selectedTarget.unlockBonus.toLocaleString()} Lv</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-slate-400">
+                        <div className="flex items-center justify-between text-xs text-[#5b6a82]">
                             <span>초월의 성소 Lv.{sanctuaryLevel} 해방량</span>
-                            <span className="font-bold text-indigo-300">1회당 +{unlockStep} Lv (시설 Lv × 20)</span>
+                            <span className="font-bold text-indigo-700">1회당 +{unlockStep} Lv (시설 Lv × 20)</span>
                         </div>
-                        <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                            <span className="text-sm font-black text-amber-200">최종 최대 레벨</span>
-                            <span className="text-lg font-black text-amber-400">Lv.{currentMaxLv.toLocaleString()}</span>
+                        <div className="pt-2 border-t border-[#c3cdda] flex items-center justify-between">
+                            <span className="text-sm font-black text-amber-700">최종 최대 레벨</span>
+                            <span className="text-lg font-black text-amber-700">Lv.{currentMaxLv.toLocaleString()}</span>
                         </div>
                     </div>
 
                     {/* 해방 비용 및 실행 */}
-                    <div className="w-full max-w-md bg-[#070b16]/80 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
-                        <div className="text-xs font-black text-indigo-300 flex items-center justify-between">
+                    <div className="w-full max-w-md bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-3.5 space-y-2.5">
+                        <div className="text-xs font-black text-indigo-700 flex items-center justify-between">
                             <span>✨ {cost.step}단계 개별 해방 (+{unlockStep} Lv · {Math.round(cost.costRatio * 100)}% 비용)</span>
-                            <span className="text-emerald-400">➔ Lv.{(currentMaxLv + unlockStep).toLocaleString()}</span>
+                            <span className="text-emerald-700">➔ Lv.{(currentMaxLv + unlockStep).toLocaleString()}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-xs">
-                            <div className={`p-2 rounded-lg border ${hasGold ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasGold ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 골드: {cost.gold.toLocaleString()} <span className="text-[10px] opacity-75">({(character.money || 0).toLocaleString()})</span>
                             </div>
-                            <div className={`p-2 rounded-lg border ${hasMana ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasMana ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 마정석: {cost.manaCrystal.toLocaleString()} <span className="text-[10px] opacity-75">({(res.manaCrystal || 0).toLocaleString()})</span>
                             </div>
-                            <div className={`p-2 rounded-lg border ${hasWood ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasWood ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 목재: {cost.wood.toLocaleString()} <span className="text-[10px] opacity-75">({(res.wood || 0).toLocaleString()})</span>
                             </div>
-                            <div className={`p-2 rounded-lg border ${hasStone ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasStone ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 석재: {cost.stone.toLocaleString()} <span className="text-[10px] opacity-75">({(res.stone || 0).toLocaleString()})</span>
                             </div>
-                            <div className={`p-2 rounded-lg border ${hasIron ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasIron ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 철광석: {cost.iron.toLocaleString()} <span className="text-[10px] opacity-75">({(res.iron || 0).toLocaleString()})</span>
                             </div>
-                            <div className={`p-2 rounded-lg border ${hasCrystal ? 'border-amber-200/15 bg-[#0c1324]/60 text-slate-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                            <div className={`p-2 rounded-lg border ${hasCrystal ? 'border-[#c3cdda] bg-white text-[#2b3648]' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                 {cost.crystalLabel}: {cost.crystalCount.toLocaleString()} <span className="text-[10px] opacity-75">({ownedCrystal.toLocaleString()})</span>
                             </div>
                             {extraChecks.map(ex => (
-                                <div key={String(ex.key)} className={`p-2 rounded-lg border ${ex.hasEnough ? 'border-emerald-700/50 bg-emerald-950/25 text-emerald-200' : 'border-red-500/40 bg-red-950/30 text-red-300'}`}>
+                                <div key={String(ex.key)} className={`p-2 rounded-lg border ${ex.hasEnough ? 'border-emerald-400 bg-emerald-100 text-emerald-700' : 'border-red-400 bg-red-100 text-red-700'}`}>
                                     {ex.icon} {ex.label}: {ex.amount.toLocaleString()} <span className="text-[10px] opacity-75">({ex.owned.toLocaleString()})</span>
                                 </div>
                             ))}

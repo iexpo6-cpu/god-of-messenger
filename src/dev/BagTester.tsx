@@ -35,12 +35,20 @@ const mates = ['아린', '카일'].map((name, i) => ({
     combatStyle: CombatStyle.SWORDSMAN, unlockedCombatStyles: [CombatStyle.SWORDSMAN, CombatStyle.ARCHER]
 }));
 
-const windows = (import.meta as any).glob('../components/*.tsx') as Record<string, () => Promise<any>>;
+const windows = (import.meta as any).glob('../components/**/*.tsx') as Record<string, () => Promise<any>>;
 const winName = new URLSearchParams(window.location.search).get('name') || '';
 const Win = React.lazy(async () => {
     const mod = await windows[`../components/${winName}.tsx`]();
-    return { default: mod[winName] || mod.default };
+    const base = winName.split('/').pop() as string;
+    return { default: mod[base] || mod.default || Object.values(mod).find(v => typeof v === 'function') };
 });
+
+/** 시험용 값이 모자라 터지는 창은 표시만 남긴다 */
+class WinGuard extends React.Component<{ children: React.ReactNode }, { error: string }> {
+    state = { error: '' };
+    static getDerivedStateFromError(e: Error) { return { error: e.message }; }
+    render() { return this.state.error ? <div id="win-error" style={{ color: '#fff' }}>{this.state.error}</div> : <>{(this as any).props.children}</>; }
+}
 
 const BagTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag, statPoints: 7, equipment: { weapon: bag[0], body: bag[1], accessory: bag[2] }, companions: mates }) as Character);
@@ -58,9 +66,9 @@ const BagTester: React.FC = () => {
                 </div>
             )}
             {(view as string) === 'win' && (
-                <React.Suspense fallback={null}>
-                    <Win {...({ character, isOpen: true, onClose: noop, onCancel: noop, onConfirm: noop, onUpdateCharacter: setCharacter, title: '확인', message: '이 창의 모양을 확인합니다.', quests: [], mails: [], messages: [], inventory: character.inventory } as any)} />
-                </React.Suspense>
+                <WinGuard><React.Suspense fallback={null}>
+                    <Win {...({ character, isOpen: true, onClose: noop, onCancel: noop, onConfirm: noop, onUpdateCharacter: setCharacter, title: '확인', items: [], logs: [], message: '이 창의 모양을 확인합니다.', quests: [], mails: [], messages: [], inventory: character.inventory } as any)} />
+                </React.Suspense></WinGuard>
             )}
             {view === 'stats' && <StatsModal character={character} onClose={noop} onIncreaseStat={noop} onChangeModal={setView} />}
             {view === 'equip' && <EquipmentModal character={character} onClose={noop} onUnequipItem={noop} onChangeModal={setView} />}

@@ -635,29 +635,29 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
 
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
-            <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl sm:rounded-3xl max-w-3xl w-full shadow-[0_0_60px_rgba(245,158,11,0.18)] overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl max-w-3xl w-full  overflow-hidden flex flex-col max-h-[92vh]">
                 {/* 상단 헤더 */}
-                <div className="px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-amber-950/60 via-[#0f172a] to-indigo-950/50 border-b border-white/10 flex items-center justify-between gap-2">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-4 sm:px-6 py-3 sm:py-4       flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                        <div className="p-2 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 shrink-0">
                             {partner ? <Users size={20} /> : <Dumbbell size={20} />}
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-400">
                                     {partner ? '합동 훈련' : isRejected ? '개인 훈련 전환' : '개인 훈련'}
                                 </span>
-                                <span className="text-[11px] text-slate-400 truncate">
+                                <span className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] truncate">
                                     {STAT_LABEL_MAP[String(statKey)] || String(statKey).toUpperCase()}
                                 </span>
                             </div>
-                            <h3 className="text-sm sm:text-lg font-bold text-white truncate mt-0.5 flex items-center gap-1.5">
+                            <h3 className="text-sm sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] truncate mt-0.5 flex items-center gap-1.5">
                                 {isBonus ? (
-                                    <Sparkles size={16} className="text-amber-400 shrink-0" />
+                                    <Sparkles size={16} className="text-amber-700 shrink-0" />
                                 ) : isRejected ? (
-                                    <AlertTriangle size={16} className="text-yellow-400 shrink-0" />
+                                    <AlertTriangle size={16} className="text-yellow-700 shrink-0" />
                                 ) : (
-                                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                                    <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
                                 )}
                                 <span className="truncate">{result.title}</span>
                             </h3>
@@ -665,7 +665,7 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -673,24 +673,24 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
                 </div>
 
                 {/* 연무장 시각화 캔버스 */}
-                <div className="p-3 sm:p-5 pb-2 bg-[#070b16]">
-                    <div className="relative rounded-xl overflow-hidden border border-amber-500/25 shadow-inner bg-[#0f172a]">
+                <div className="p-3 sm:p-5 pb-2 bg-[#eef1f6]">
+                    <div className="relative rounded-xl overflow-hidden border border-amber-400 shadow-inner bg-[#e3e8ef]">
                         <canvas
                             ref={canvasRef}
                             width={680}
                             height={280}
                             className="w-full h-auto block"
                         />
-                        <div className="absolute top-2.5 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                        <div className="absolute top-2.5 left-3 px-2.5 py-1 rounded-lg bg-[#eef1f6] backdrop-blur-sm border border-[#c3cdda] text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
                             <span>⚔️ 실전 연무장</span>
                             {partner && (
-                                <span className="text-indigo-300 flex items-center gap-1">
-                                    · <Heart size={11} className="fill-rose-400 text-rose-400" /> {partner.name}
+                                <span className="text-indigo-700 flex items-center gap-1">
+                                    · <Heart size={11} className="fill-rose-400 text-rose-700" /> {partner.name}
                                 </span>
                             )}
                         </div>
                         {isBonus && (
-                            <div className="absolute top-2.5 right-3 px-2.5 py-1 rounded-lg bg-amber-500/25 backdrop-blur-sm border border-amber-400/50 text-[11px] font-bold text-amber-200 flex items-center gap-1">
+                            <div className="absolute top-2.5 right-3 px-2.5 py-1 rounded-lg bg-amber-100 backdrop-blur-sm border border-amber-400 text-[11px] font-bold text-amber-700 flex items-center gap-1">
                                 <Sparkles size={12} /> 깨달음 보너스!
                             </div>
                         )}
@@ -699,7 +699,7 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
 
                 {/* 훈련 결과 요약 & 로그 */}
                 <div className="px-4 sm:px-6 py-3 sm:py-4 space-y-3 overflow-y-auto custom-scrollbar flex-1">
-                    <div className="p-3 sm:p-3.5 rounded-xl bg-[#070b16] border border-white/10 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-[#eef1f6] border border-[#c3cdda] text-xs sm:text-sm text-[#2b3648] whitespace-pre-line leading-relaxed">
                         {result.message}
                     </div>
 
@@ -708,13 +708,13 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
                             {result.items.map((item, idx) => (
                                 <div
                                     key={idx}
-                                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs"
+                                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] text-xs"
                                 >
-                                    <span className="text-slate-400 font-medium flex items-center gap-1.5">
-                                        <TrendingUp size={13} className="text-amber-400 shrink-0" />
+                                    <span className="text-[#5b6a82] font-medium flex items-center gap-1.5">
+                                        <TrendingUp size={13} className="text-amber-700 shrink-0" />
                                         {item.label}
                                     </span>
-                                    <span className="font-bold text-emerald-300">{item.after}</span>
+                                    <span className="font-bold text-emerald-700">{item.after}</span>
                                 </div>
                             ))}
                         </div>
@@ -722,7 +722,7 @@ export const SchoolTrainingVisualModal: React.FC<SchoolTrainingVisualModalProps>
                 </div>
 
                 {/* 확인 버튼 */}
-                <div className="px-4 sm:px-6 py-3 bg-[#090e1b] border-t border-white/10 flex justify-end">
+                <div className="px-4 sm:px-6 py-3 bg-[#e3e8ef] border-t border-[#c3cdda] flex justify-end">
                     <button
                         onClick={onClose}
                         className="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-bold text-sm shadow-lg active:scale-95 transition-all"

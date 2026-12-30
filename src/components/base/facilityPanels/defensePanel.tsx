@@ -48,76 +48,76 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
             return (
                 <div className="flex flex-col h-full overflow-hidden">
                     {renderHeader()}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#070b16] rounded-xl border border-white/10 custom-scrollbar">
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#eef1f6] rounded-xl border border-[#c3cdda] custom-scrollbar">
                         {/* 상단 기지 방어소 개요 및 현황 */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <div className="bg-[#0c1324]/90 p-4 rounded-xl border border-indigo-500/20 flex flex-col justify-center items-center text-center">
-                                <Shield size={40} className="text-indigo-400 mb-2 animate-pulse" />
-                                <h4 className="text-sm font-extrabold text-slate-300">총 방어력</h4>
-                                <span className="text-3xl font-extrabold text-indigo-400 mt-1">{baseDefense.toLocaleString()}</span>
+                            <div className="bg-white p-4 rounded-xl border border-indigo-400 flex flex-col justify-center items-center text-center">
+                                <Shield size={40} className="text-indigo-700 mb-2 animate-pulse" />
+                                <h4 className="text-sm font-extrabold text-[#3d4b61]">총 방어력</h4>
+                                <span className="text-3xl font-extrabold text-indigo-700 mt-1">{baseDefense.toLocaleString()}</span>
                             </div>
 
-                            <div className="bg-[#0c1324]/90 p-4 rounded-xl border border-white/10 flex flex-col justify-center">
-                                <h5 className="text-xs font-bold text-slate-400 mb-2">방어력 세부 내역</h5>
-                                <div className="space-y-1 text-[11px] text-slate-400">
+                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] flex flex-col justify-center">
+                                <h5 className="text-xs font-bold text-[#5b6a82] mb-2">방어력 세부 내역</h5>
+                                <div className="space-y-1 text-[11px] text-[#5b6a82]">
                                     <div className="flex justify-between">
                                         <span>기지 기본 방어력:</span>
-                                        <span className="font-mono text-slate-300">+{(character.base?.level || 1) * 100}</span>
+                                        <span className="font-mono text-[#3d4b61]">+{(character.base?.level || 1) * 100}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span>시설 레벨 보너스:</span>
-                                        <span className="font-mono text-slate-300">+{level * 500}</span>
+                                        <span className="font-mono text-[#3d4b61]">+{level * 500}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span>건축물 보너스:</span>
-                                        <span className="font-mono text-amber-400">+{structBonus}</span>
+                                        <span className="font-mono text-amber-700">+{structBonus}</span>
                                     </div>
-                                    <div className="flex justify-between border-t border-white/10 pt-1 mt-1">
-                                        <span className="text-emerald-400 font-semibold">방어 분대 기여:</span>
-                                        <span className="font-mono text-emerald-400 font-bold">+{squadContrib.toLocaleString()}</span>
+                                    <div className="flex justify-between border-t border-[#c3cdda] pt-1 mt-1">
+                                        <span className="text-emerald-700 font-semibold">방어 분대 기여:</span>
+                                        <span className="font-mono text-emerald-700 font-bold">+{squadContrib.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="bg-[#0c1324]/90 p-4 rounded-xl border border-white/10">
-                                <h5 className="text-xs font-bold text-slate-400 mb-2">건설용 보유 자원</h5>
+                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda]">
+                                <h5 className="text-xs font-bold text-[#5b6a82] mb-2">건설용 보유 자원</h5>
                                 <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
                                     <div className="flex justify-between items-center">
-                                        <span className="text-slate-500">골드:</span>
-                                        <span className="font-bold text-slate-200">{character.money.toLocaleString()}</span>
+                                        <span className="text-[#6b7a90]">골드:</span>
+                                        <span className="font-bold text-[#2b3648]">{character.money.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-slate-500">목재:</span>
-                                        <span className="font-bold text-amber-500">{res.wood}</span>
+                                        <span className="text-[#6b7a90]">목재:</span>
+                                        <span className="font-bold text-amber-700">{res.wood}</span>
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-slate-500">석재:</span>
-                                        <span className="font-bold text-slate-400">{res.stone}</span>
+                                        <span className="text-[#6b7a90]">석재:</span>
+                                        <span className="font-bold text-[#5b6a82]">{res.stone}</span>
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-slate-500">철광석:</span>
-                                        <span className="font-bold text-blue-400">{res.iron}</span>
+                                        <span className="text-[#6b7a90]">철광석:</span>
+                                        <span className="font-bold text-blue-700">{res.iron}</span>
                                     </div>
-                                    <div className="flex justify-between items-center col-span-2 border-t border-white/10 pt-1.5 mt-1">
-                                        <span className="text-slate-500">마정석:</span>
-                                        <span className="font-bold text-purple-400">{res.manaCrystal}</span>
+                                    <div className="flex justify-between items-center col-span-2 border-t border-[#c3cdda] pt-1.5 mt-1">
+                                        <span className="text-[#6b7a90]">마정석:</span>
+                                        <span className="font-bold text-purple-700">{res.manaCrystal}</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* 기지 전용 방어 분대 배치 */}
-                        <div className="bg-gradient-to-r from-indigo-950/80 via-[#0c1324] to-indigo-950/80 border border-indigo-500/40 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 shadow-lg">
+                        <div className="bg-gradient-to-r from-indigo-50 via-white to-indigo-50 border border-indigo-400 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 shadow-lg">
                             <div className="flex items-center gap-3">
-                                <div className="p-3 bg-indigo-900/50 rounded-xl border border-indigo-500/50 text-indigo-300 shrink-0">
+                                <div className="p-3 bg-indigo-100 rounded-xl border border-indigo-400 text-indigo-700 shrink-0">
                                     <Users size={24} />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h5 className="font-extrabold text-sm text-white">기지 방어 분대 배치</h5>
-                                        <span className="text-[10px] bg-indigo-900 text-indigo-300 border border-indigo-700/60 px-2 py-0.5 rounded-full font-bold">기지 수호대</span>
+                                        <h5 className="font-extrabold text-sm text-[#2b3648]">기지 방어 분대 배치</h5>
+                                        <span className="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-400 px-2 py-0.5 rounded-full font-bold">기지 수호대</span>
                                     </div>
-                                    <p className="text-xs text-slate-400 mt-1">
+                                    <p className="text-xs text-[#5b6a82] mt-1">
                                         거주 중인 동료들을 방어 분대에 편성하여 기지의 총 방어력을 크게 향상시킵니다.
                                     </p>
                                 </div>
@@ -134,23 +134,23 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                         {/* 현재 이 방어소 인스턴스에 지어진 시설 상태 */}
                         {currentInstanceStructure ? (
                             currentInstanceStructure.underConstruction ? (
-                                <div className="bg-amber-950/30 border-2 border-amber-500/40 p-4 rounded-xl flex flex-col gap-3 shadow-lg">
+                                <div className="bg-amber-100 border-2 border-amber-400 p-4 rounded-xl flex flex-col gap-3 shadow-lg">
                                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2.5 bg-amber-900/40 rounded-lg text-amber-400 border border-amber-500/30 animate-pulse">
+                                            <div className="p-2.5 bg-amber-100 rounded-lg text-amber-700 border border-amber-400 animate-pulse">
                                                 <Hammer size={24} />
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <h5 className="font-extrabold text-sm text-slate-100">{currentInstanceStructure.name}</h5>
-                                                    <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/60 px-2 py-0.5 rounded-full font-bold animate-pulse">공사 진행 중</span>
+                                                    <h5 className="font-extrabold text-sm text-[#2b3648]">{currentInstanceStructure.name}</h5>
+                                                    <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-400 px-2 py-0.5 rounded-full font-bold animate-pulse">공사 진행 중</span>
                                                 </div>
-                                                <div className="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                                                    <span className="flex items-center gap-1 font-mono text-amber-300 font-bold">
+                                                <div className="text-xs text-[#3d4b61] mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                    <span className="flex items-center gap-1 font-mono text-amber-700 font-bold">
                                                         <Clock size={13} />
                                                         남은 시간: {defenseRem.text}
                                                     </span>
-                                                    <span className="text-[11px] text-slate-400">
+                                                    <span className="text-[11px] text-[#5b6a82]">
                                                         (완공 예정: {currentInstanceStructure.constructionCompletionDate} {currentInstanceStructure.constructionCompletionTime})
                                                     </span>
                                                 </div>
@@ -158,17 +158,17 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                                         </div>
                                         <button
                                             onClick={() => handleDismantleDefenseStructure(currentInstanceStructure.id)}
-                                            className="w-full sm:w-auto px-4 py-2 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/60 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1"
+                                            className="w-full sm:w-auto px-4 py-2 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1"
                                         >
                                             <Trash2 size={13} /> 공사 취소
                                         </button>
                                     </div>
                                     <div>
-                                        <div className="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                                        <div className="flex justify-between items-center text-[10px] text-[#5b6a82] mb-1">
                                             <span>공사 진행도</span>
-                                            <span className="font-mono text-amber-400 font-bold">{defenseProgress}%</span>
+                                            <span className="font-mono text-amber-700 font-bold">{defenseProgress}%</span>
                                         </div>
-                                        <div className="w-full bg-[#070b16] rounded-full h-2 overflow-hidden border border-white/10">
+                                        <div className="w-full bg-[#eef1f6] rounded-full h-2 overflow-hidden border border-[#c3cdda]">
                                             <div 
                                                 className="h-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all duration-500"
                                                 style={{ width: `${defenseProgress}%` }}
@@ -177,39 +177,39 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="bg-indigo-950/40 border-2 border-indigo-500/30 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3">
+                                <div className="bg-indigo-100 border-2 border-indigo-400 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="p-2.5 bg-indigo-900/40 rounded-lg text-indigo-400 border border-indigo-500/20">
+                                        <div className="p-2.5 bg-indigo-100 rounded-lg text-indigo-700 border border-indigo-400">
                                             <Shield size={24} />
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <h5 className="font-extrabold text-sm text-slate-100">{currentInstanceStructure.name}</h5>
-                                                <span className="text-[10px] bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded-full font-bold">건축 활성화됨</span>
+                                                <h5 className="font-extrabold text-sm text-[#2b3648]">{currentInstanceStructure.name}</h5>
+                                                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold">건축 활성화됨</span>
                                             </div>
-                                            <p className="text-xs text-slate-400 mt-1">
-                                                이 방어소 인스턴스에 건축이 승인되어 기지 전체 방어력에 <span className="text-amber-400 font-bold">+{currentInstanceStructure.defense}</span> 보너스가 적용되고 있습니다.
+                                            <p className="text-xs text-[#5b6a82] mt-1">
+                                                이 방어소 인스턴스에 건축이 승인되어 기지 전체 방어력에 <span className="text-amber-700 font-bold">+{currentInstanceStructure.defense}</span> 보너스가 적용되고 있습니다.
                                             </p>
                                         </div>
                                     </div>
                                     <button
                                         onClick={() => handleDismantleDefenseStructure(currentInstanceStructure.id)}
-                                        className="w-full sm:w-auto px-4 py-2 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/60 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+                                        className="w-full sm:w-auto px-4 py-2 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
                                     >
                                         철거하기
                                     </button>
                                 </div>
                             )
                         ) : (
-                            <div className="bg-[#0c1324]/40 border border-slate-850 p-4 rounded-xl text-center text-xs text-slate-400">
+                            <div className="bg-white border border-[#c3cdda] p-4 rounded-xl text-center text-xs text-[#5b6a82]">
                                 현재 이 방어소에 완공된 활성 시설이 없습니다. 아래의 방어 시설 설계 중 <strong>1개를 선택하여 건축</strong>할 수 있습니다.
                             </div>
                         )}
 
                         {/* 중단: 방어 시설 건축 구역 */}
-                        <div className="border-t border-white/10 pt-4">
-                            <h4 className="text-sm font-extrabold text-white mb-3 flex items-center">
-                                <Sparkles size={16} className="mr-1.5 text-amber-500" /> 방어 시설 설계 선택지
+                        <div className="border-t border-[#c3cdda] pt-4">
+                            <h4 className="text-sm font-extrabold text-[#2b3648] mb-3 flex items-center">
+                                <Sparkles size={16} className="mr-1.5 text-amber-700" /> 방어 시설 설계 선택지
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                 {DEFENSE_STRUCTURE_TEMPLATES.map((struct) => {
@@ -227,61 +227,61 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                                     const durationText = durationMinutes >= 60 ? `${Math.floor(durationMinutes / 60)}시간 ${durationMinutes % 60 > 0 ? `${durationMinutes % 60}분` : ''}`.trim() : `${durationMinutes}분`;
 
                                     return (
-                                        <div key={struct.key} className={`bg-[#0c1324] border rounded-xl p-3.5 flex flex-col justify-between transition-all ${hasAlreadyBuiltOnThisInstance ? 'border-slate-850 opacity-50' : 'border-white/10 hover:border-indigo-500/30'}`}>
+                                        <div key={struct.key} className={`bg-white border rounded-xl p-3.5 flex flex-col justify-between transition-all ${hasAlreadyBuiltOnThisInstance ? 'border-[#c3cdda] opacity-50' : 'border-[#c3cdda] hover:border-indigo-400'}`}>
                                             <div>
                                                 <div className="flex justify-between items-start mb-1.5">
-                                                    <h5 className="font-extrabold text-xs text-white">{struct.name}</h5>
+                                                    <h5 className="font-extrabold text-xs text-[#2b3648]">{struct.name}</h5>
                                                     <div className="flex items-center gap-1">
-                                                        <span className="text-[10px] bg-[#070b16] text-amber-300 border border-white/10 px-1.5 py-0.5 rounded font-mono">
+                                                        <span className="text-[10px] bg-[#eef1f6] text-amber-700 border border-[#c3cdda] px-1.5 py-0.5 rounded font-mono">
                                                             소요: {durationText}
                                                         </span>
-                                                        <span className="text-[10px] bg-indigo-950 text-indigo-400 px-2 py-0.5 rounded-full font-bold">
+                                                        <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold">
                                                             방어 +{struct.defense}
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <p className="text-[10px] text-slate-400 mb-3 leading-relaxed min-h-[36px]">{struct.desc}</p>
+                                                <p className="text-[10px] text-[#5b6a82] mb-3 leading-relaxed min-h-[36px]">{struct.desc}</p>
                                                 
                                                 {/* 요구 자원 표기 */}
-                                                <div className="bg-[#070b16] p-2 rounded-lg border border-slate-850 space-y-1 mb-3">
-                                                    <div className="text-[8px] text-slate-500 uppercase font-bold mb-1">건축 자원 요구량</div>
+                                                <div className="bg-[#eef1f6] p-2 rounded-lg border border-[#c3cdda] space-y-1 mb-3">
+                                                    <div className="text-[8px] text-[#6b7a90] uppercase font-bold mb-1">건축 자원 요구량</div>
                                                     <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
                                                         {struct.cost.gold > 0 && (
                                                             <div className="flex justify-between">
-                                                                <span className="text-slate-500">골드:</span>
-                                                                <span className={canAffordGold ? "text-slate-300" : "text-rose-500 font-bold"}>
+                                                                <span className="text-[#6b7a90]">골드:</span>
+                                                                <span className={canAffordGold ? "text-[#3d4b61]" : "text-rose-700 font-bold"}>
                                                                     {struct.cost.gold}
                                                                 </span>
                                                             </div>
                                                         )}
                                                         {struct.cost.wood > 0 && (
                                                             <div className="flex justify-between">
-                                                                <span className="text-slate-500">목재:</span>
-                                                                <span className={canAffordWood ? "text-slate-300" : "text-rose-500 font-bold"}>
+                                                                <span className="text-[#6b7a90]">목재:</span>
+                                                                <span className={canAffordWood ? "text-[#3d4b61]" : "text-rose-700 font-bold"}>
                                                                     {struct.cost.wood}
                                                                 </span>
                                                             </div>
                                                         )}
                                                         {struct.cost.stone > 0 && (
                                                             <div className="flex justify-between">
-                                                                <span className="text-slate-500">석재:</span>
-                                                                <span className={canAffordStone ? "text-slate-300" : "text-rose-500 font-bold"}>
+                                                                <span className="text-[#6b7a90]">석재:</span>
+                                                                <span className={canAffordStone ? "text-[#3d4b61]" : "text-rose-700 font-bold"}>
                                                                     {struct.cost.stone}
                                                                 </span>
                                                             </div>
                                                         )}
                                                         {struct.cost.iron > 0 && (
                                                             <div className="flex justify-between">
-                                                                <span className="text-slate-500">철광석:</span>
-                                                                <span className={canAffordIron ? "text-slate-300" : "text-rose-500 font-bold"}>
+                                                                <span className="text-[#6b7a90]">철광석:</span>
+                                                                <span className={canAffordIron ? "text-[#3d4b61]" : "text-rose-700 font-bold"}>
                                                                     {struct.cost.iron}
                                                                 </span>
                                                             </div>
                                                         )}
                                                         {struct.cost.manaCrystal > 0 && (
                                                             <div className="flex justify-between">
-                                                                <span className="text-slate-500">마정석:</span>
-                                                                <span className={canAffordMana ? "text-slate-300" : "text-rose-500 font-bold"}>
+                                                                <span className="text-[#6b7a90]">마정석:</span>
+                                                                <span className={canAffordMana ? "text-[#3d4b61]" : "text-rose-700 font-bold"}>
                                                                     {struct.cost.manaCrystal}
                                                                 </span>
                                                             </div>
@@ -293,7 +293,7 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                                             <button
                                                 onClick={() => handleBuildDefenseStructure(struct.key, selectedInstanceId || '')}
                                                 disabled={!canBuild}
-                                                className={`w-full py-1.5 rounded-lg text-[11px] font-bold transition-all active:scale-95 ${canBuild ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
+                                                className={`w-full py-1.5 rounded-lg text-[11px] font-bold transition-all active:scale-95 ${canBuild ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed'}`}
                                             >
                                                 {hasAlreadyBuiltOnThisInstance ? (currentInstanceStructure?.underConstruction ? "공사 진행 중" : "건축 슬롯 가득참") : canBuild ? `건축 시작 (${durationText})` : "자원 부족"}
                                             </button>
@@ -304,13 +304,13 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                         </div>
 
                         {/* 하단: 전체 방어 기지 완공된 방어소 현황 */}
-                        <div className="border-t border-white/10 pt-4">
-                            <h4 className="text-sm font-extrabold text-white mb-3 flex items-center justify-between">
-                                <span className="flex items-center"><Hammer size={16} className="mr-1.5 text-slate-400" /> 기지 전체 등록된 방어 시설 ({(character.base?.defenseStructures || []).length}개)</span>
+                        <div className="border-t border-[#c3cdda] pt-4">
+                            <h4 className="text-sm font-extrabold text-[#2b3648] mb-3 flex items-center justify-between">
+                                <span className="flex items-center"><Hammer size={16} className="mr-1.5 text-[#5b6a82]" /> 기지 전체 등록된 방어 시설 ({(character.base?.defenseStructures || []).length}개)</span>
                             </h4>
                             
                             {(character.base?.defenseStructures || []).length === 0 ? (
-                                <div className="bg-[#0c1324]/40 border border-slate-850 p-6 rounded-xl text-center text-xs text-slate-500">
+                                <div className="bg-white border border-[#c3cdda] p-6 rounded-xl text-center text-xs text-[#6b7a90]">
                                     기지 전체에 활성화된 세부 방어 시설이 없습니다.
                                 </div>
                             ) : (
@@ -319,27 +319,27 @@ export function renderDefensePanel(ctx: RenderDefensePanelContext) {
                                         const isUnderConst = !!struct.underConstruction;
                                         const rem = isUnderConst ? getConstructionRemainingTime(character.currentDate, character.currentTime, struct.constructionCompletionDate, struct.constructionCompletionTime) : null;
                                         return (
-                                            <div key={struct.id} className="bg-[#0c1324]/60 border border-slate-850 rounded-xl p-3 flex items-center justify-between gap-3">
+                                            <div key={struct.id} className="bg-white border border-[#c3cdda] rounded-xl p-3 flex items-center justify-between gap-3">
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-2 mb-1">
-                                                        <span className="font-extrabold text-xs text-slate-200 truncate">{struct.name}</span>
+                                                        <span className="font-extrabold text-xs text-[#2b3648] truncate">{struct.name}</span>
                                                         {isUnderConst ? (
-                                                            <span className="text-[9px] bg-amber-950 text-amber-300 border border-amber-800/60 px-1.5 py-0.5 rounded font-bold animate-pulse">
+                                                            <span className="text-[9px] bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded font-bold animate-pulse">
                                                                 공사 중 ({rem?.text})
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[9px] bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold">
+                                                            <span className="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono font-bold">
                                                                 방어력 +{struct.defense}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-[9px] text-slate-500 block">
+                                                    <span className="text-[9px] text-[#6b7a90] block">
                                                         {isUnderConst ? `완공 예정: ${struct.constructionCompletionDate} ${struct.constructionCompletionTime}` : `완공 시각: ${new Date(struct.builtAt).toLocaleString()}`}
                                                     </span>
                                                 </div>
                                                 <button
                                                     onClick={() => handleDismantleDefenseStructure(struct.id)}
-                                                    className="px-2.5 py-1.5 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-900/40 rounded-lg text-[10px] font-bold transition-colors shrink-0"
+                                                    className="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg text-[10px] font-bold transition-colors shrink-0"
                                                 >
                                                     {isUnderConst ? "취소" : "철거"}
                                                 </button>

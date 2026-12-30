@@ -385,26 +385,26 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="bg-[#0c1324] border border-red-500/40 w-full max-w-5xl max-h-[92vh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
-                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/40 via-[#0c1324] to-amber-950/30 flex justify-between items-center shrink-0">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-5xl max-h-[92vh] rounded-2xl sm:rounded-3xl  flex flex-col overflow-hidden relative">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-6  border-rose-950/40     flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 mr-3 sm:mr-4">
-                            <Globe size={24} className="text-rose-400" />
+                        <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-400 mr-3 sm:mr-4">
+                            <Globe size={24} className="text-rose-700" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">용병 세력</h2>
-                            <p className="text-xs text-slate-400 mt-0.5">{joinedGroup ? `소속: ${joinedGroup.name} (${joinedGroup.city})` : `${loc.city} 지역의 주요 용병단 세력`}</p>
+                            <h2 className="text-lg sm:text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">용병 세력</h2>
+                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">{joinedGroup ? `소속: ${joinedGroup.name} (${joinedGroup.city})` : `${loc.city} 지역의 주요 용병단 세력`}</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"><X size={20} /></button>
+                    <button onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-xl hover:bg-[#e3e8ef] transition-colors"><X size={20} /></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col md:flex-row">
                     {!joinedGroupId ? (
                         <div className="flex-1 p-4 sm:p-8">
                             {isGroupLeader && (
-                                <div className="mb-4 sm:mb-6 bg-amber-950/30 border border-amber-500/40 p-3.5 sm:p-4 rounded-xl flex items-center gap-3 text-amber-200">
-                                    <AlertTriangle className="shrink-0 text-amber-400" size={18}/>
+                                <div className="mb-4 sm:mb-6 bg-amber-100 border border-amber-400 p-3.5 sm:p-4 rounded-xl flex items-center gap-3 text-amber-700">
+                                    <AlertTriangle className="shrink-0 text-amber-700" size={18}/>
                                     <p className="text-xs sm:text-sm font-bold">자신만의 용병단을 운영 중인 리더는 타 세력에 가입할 수 없습니다.</p>
                                 </div>
                             )}
@@ -413,37 +413,37 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     const isLocked = character.level < group.minLevel;
                                     const sizeLabel = group.size === 'Large' ? '대형' : group.size === 'Medium' ? '중형' : '소형';
                                     return (
-                                        <div key={group.id} className={`bg-[#070b16]/90 p-4 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${isLocked || isGroupLeader ? 'opacity-60 border-white/10' : 'border-white/10 hover:border-rose-500/50 shadow-lg'}`}>
+                                        <div key={group.id} className={`bg-[#eef1f6] p-4 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${isLocked || isGroupLeader ? 'opacity-60 border-[#c3cdda]' : 'border-[#c3cdda] hover:border-rose-400 shadow-lg'}`}>
                                             <div>
                                                 <div className="flex justify-between items-start mb-3 sm:mb-4">
-                                                    <div className={`p-2.5 rounded-xl bg-[#0c1324] border ${isLocked || isGroupLeader ? 'border-white/10 text-slate-600' : 'border-rose-900/50 text-rose-400'}`}>
+                                                    <div className={`p-2.5 rounded-xl bg-white border ${isLocked || isGroupLeader ? 'border-[#c3cdda] text-[#8d99ab]' : 'border-rose-300 text-rose-700'}`}>
                                                         <Shield size={20}/>
                                                     </div>
-                                                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${group.size === 'Large' ? 'bg-amber-950/40 text-amber-400 border-amber-800/60' : group.size === 'Medium' ? 'bg-sky-950/40 text-sky-400 border-sky-800/60' : 'bg-[#0c1324] text-slate-400 border-white/10'}`}>
+                                                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${group.size === 'Large' ? 'bg-amber-100 text-amber-700 border-amber-300' : group.size === 'Medium' ? 'bg-sky-100 text-sky-700 border-sky-300' : 'bg-white text-[#5b6a82] border-[#c3cdda]'}`}>
                                                         {sizeLabel} 세력
                                                     </span>
                                                 </div>
-                                                <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">{group.name}</h3>
-                                                <p className="text-xs text-slate-400 leading-relaxed mb-4 italic min-h-[3rem]">"{group.description}"</p>
+                                                <h3 className="text-base sm:text-lg font-bold text-[#2b3648] mb-1.5">{group.name}</h3>
+                                                <p className="text-xs text-[#5b6a82] leading-relaxed mb-4 italic min-h-[3rem]">"{group.description}"</p>
                                                 
-                                                <div className="bg-[#0c1324]/90 p-3 rounded-xl border border-white/10 mb-4 space-y-1.5">
+                                                <div className="bg-white p-3 rounded-xl border border-[#c3cdda] mb-4 space-y-1.5">
                                                     <div className="flex justify-between text-xs">
-                                                        <span className="text-slate-400">요구 레벨</span>
-                                                        <span className={isLocked ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}>레벨 {group.minLevel}</span>
+                                                        <span className="text-[#5b6a82]">요구 레벨</span>
+                                                        <span className={isLocked ? 'text-rose-700 font-bold' : 'text-emerald-700 font-bold'}>레벨 {group.minLevel}</span>
                                                     </div>
                                                     <div className="flex justify-between text-xs">
-                                                        <span className="text-slate-400">단장</span>
-                                                        <span className="text-slate-200 font-bold">{group.captain}</span>
+                                                        <span className="text-[#5b6a82]">단장</span>
+                                                        <span className="text-[#2b3648] font-bold">{group.captain}</span>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             {isLocked ? (
-                                                <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-white/10 text-xs font-bold">
+                                                <div className="w-full py-2.5 bg-white text-[#6b7a90] rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-[#c3cdda] text-xs font-bold">
                                                     <Lock size={14}/> 입단 자격 미달
                                                 </div>
                                             ) : isGroupLeader ? (
-                                                <div className="w-full py-2.5 bg-[#0c1324] text-slate-500 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-white/10 text-xs font-bold">
+                                                <div className="w-full py-2.5 bg-white text-[#6b7a90] rounded-xl flex items-center justify-center gap-2 cursor-not-allowed border border-[#c3cdda] text-xs font-bold">
                                                     <Crown size={14}/> 리더 가입 불가
                                                 </div>
                                             ) : (
@@ -461,54 +461,54 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         </div>
                     ) : (
                          <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                            <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-white/10 p-4 sm:p-6 flex flex-col bg-[#070b16]/40 shrink-0">
+                            <div className="w-full md:w-72 border-b md:border-b-0 md:border-r border-[#c3cdda] p-4 sm:p-6 flex flex-col bg-[#eef1f6] shrink-0">
                                 <div className="text-center mb-4 sm:mb-6">
-                                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-950/30 border-2 border-rose-500/50 flex items-center justify-center mx-auto mb-3">
-                                        <Crown size={36} className="text-rose-400"/>
+                                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-100 border-2 border-rose-400 flex items-center justify-center mx-auto mb-3">
+                                        <Crown size={36} className="text-rose-700"/>
                                     </div>
-                                    <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">{joinedGroup?.name}</h3>
+                                    <h3 className="text-base sm:text-lg font-bold text-[#2b3648] mb-1.5">{joinedGroup?.name}</h3>
                                     <div className="flex flex-col items-center gap-1.5">
                                         {isViceCaptain && (
-                                            <span className="text-[10px] bg-indigo-950/60 text-indigo-300 px-3 py-0.5 rounded-full border border-indigo-700/60 font-bold flex items-center gap-1">
+                                            <span className="text-[10px] bg-indigo-100 text-indigo-700 px-3 py-0.5 rounded-full border border-indigo-400 font-bold flex items-center gap-1">
                                                 <Medal size={11}/> 부단장
                                             </span>
                                         )}
-                                        <p className="text-[10px] text-rose-400 font-bold bg-rose-950/40 px-3 py-0.5 rounded-full border border-rose-900/50 inline-block">정식 단원</p>
+                                        <p className="text-[10px] text-rose-700 font-bold bg-rose-100 px-3 py-0.5 rounded-full border border-rose-300 inline-block">정식 단원</p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-2 mb-auto">
                                     <button 
                                         onClick={() => handleLeaveGroup(false)}
-                                        className="w-full py-2.5 bg-[#0c1324] hover:bg-rose-950/40 text-rose-400 border border-rose-900/30 rounded-xl font-bold text-xs transition-all active:scale-95"
+                                        className="w-full py-2.5 bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl font-bold text-xs transition-all active:scale-95"
                                     >
                                         용병단 탈퇴
                                     </button>
                                     <button 
                                         onClick={() => handleLeaveGroup(true)}
-                                        className="w-full py-2.5 bg-rose-800 hover:bg-rose-700 text-white border border-rose-600/50 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
+                                        className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white border border-rose-400 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
                                     >
                                         <Users size={14}/> 동료와 함께 탈퇴
                                     </button>
                                 </div>
 
-                                <div className="mt-4 sm:mt-6 p-3.5 bg-[#0c1324]/80 rounded-xl border border-white/10">
-                                    <h4 className="text-[10px] text-slate-400 font-bold uppercase mb-2 flex items-center"><Info size={12} className="mr-1.5 text-rose-400"/> 세력 규정</h4>
-                                    <ul className="space-y-1.5 text-xs text-slate-300">
-                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-400 mt-0.5 shrink-0"/> <span>일반 단원 임시 협력 영입 가능</span></li>
-                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-400 mt-0.5 shrink-0"/> <span>핵심 인물은 A등급 이상부터</span></li>
-                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-400 mt-0.5 shrink-0"/> <span>탈퇴 시 신뢰도에 따른 영입</span></li>
+                                <div className="mt-4 sm:mt-6 p-3.5 bg-white rounded-xl border border-[#c3cdda]">
+                                    <h4 className="text-[10px] text-[#5b6a82] font-bold uppercase mb-2 flex items-center"><Info size={12} className="mr-1.5 text-rose-700"/> 세력 규정</h4>
+                                    <ul className="space-y-1.5 text-xs text-[#3d4b61]">
+                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-700 mt-0.5 shrink-0"/> <span>일반 단원 임시 협력 영입 가능</span></li>
+                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-700 mt-0.5 shrink-0"/> <span>핵심 인물은 A등급 이상부터</span></li>
+                                        <li className="flex items-start"><CheckCircle size={12} className="mr-2 text-emerald-700 mt-0.5 shrink-0"/> <span>탈퇴 시 신뢰도에 따른 영입</span></li>
                                     </ul>
                                 </div>
                             </div>
 
-                            <div className="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar bg-[#0c1324]/30">
-                                <h3 className="text-base sm:text-lg font-bold text-white mb-4 flex items-center"><Users size={20} className="mr-2 text-rose-400"/> 세력 구성원</h3>
+                            <div className="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar bg-white">
+                                <h3 className="text-base sm:text-lg font-bold text-[#2b3648] mb-4 flex items-center"><Users size={20} className="mr-2 text-rose-700"/> 세력 구성원</h3>
                                 
                                 {isLoadingNpcs ? (
-                                    <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-                                        <Loader2 size={32} className="animate-spin text-rose-400 mb-3"/>
-                                        <p className="text-xs text-slate-400">용병 명단을 검토 중입니다...</p>
+                                    <div className="flex flex-col items-center justify-center py-16 text-[#6b7a90]">
+                                        <Loader2 size={32} className="animate-spin text-rose-700 mb-3"/>
+                                        <p className="text-xs text-[#5b6a82]">용병 명단을 검토 중입니다...</p>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 gap-3 sm:gap-4">
@@ -516,11 +516,11 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             const alreadyRecruited = character.companions.some(c => c.id === npc.id) || character.inactiveCompanions?.some(c => c.id === npc.id);
                                             const chance = (npc.affection + npc.loyalty) * 0.5;
                                             return (
-                                                <div key={npc.id} className="bg-[#070b16]/80 p-3.5 sm:p-4 rounded-xl border border-white/10 flex flex-col gap-3 hover:border-rose-500/40 transition-all relative">
-                                                    {alreadyRecruited && <div className="absolute top-3 right-3 bg-emerald-950/80 text-emerald-300 text-[10px] px-2 py-0.5 rounded border border-emerald-500/40 font-bold">합류 완료</div>}
+                                                <div key={npc.id} className="bg-[#eef1f6] p-3.5 sm:p-4 rounded-xl border border-[#c3cdda] flex flex-col gap-3 hover:border-rose-400 transition-all relative">
+                                                    {alreadyRecruited && <div className="absolute top-3 right-3 bg-emerald-100 text-emerald-700 text-[10px] px-2 py-0.5 rounded border border-emerald-400 font-bold">합류 완료</div>}
                                                     
                                                     <div className="flex items-start gap-3 sm:gap-4">
-                                                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0c1324] border border-white/10 shrink-0 overflow-hidden">
+                                                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white border border-[#c3cdda] shrink-0 overflow-hidden">
                                                             <img 
                                                                 src={npc.visualUrl || generateDefaultVisualUrl(npc.name, npc.nation || '아시아', npc.race, npc.gender)} 
                                                                 alt={npc.name}
@@ -530,36 +530,36 @@ const MercenaryFactionModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center gap-2 mb-0.5">
-                                                                <h4 className="font-bold text-sm sm:text-base text-slate-100 truncate">{npc.name}</h4>
-                                                                <span className="text-[10px] bg-rose-950/60 text-rose-400 px-2 py-0.5 rounded border border-rose-900/50 font-bold">{npc.mercenaryRank}등급</span>
+                                                                <h4 className="font-bold text-sm sm:text-base text-[#2b3648] truncate">{npc.name}</h4>
+                                                                <span className="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded border border-rose-300 font-bold">{npc.mercenaryRank}등급</span>
                                                             </div>
-                                                            <div className="flex flex-wrap gap-1.5 text-xs mb-1.5 text-slate-300">
-                                                                <span className="text-amber-400 font-bold">레벨 {npc.level}</span>
-                                                                <span className="text-slate-600">•</span>
-                                                                <span className="text-indigo-300 font-medium">{npc.classType}</span>
-                                                                <span className="text-slate-600">•</span>
-                                                                <span className="text-cyan-300">{npc.shinryokuType}</span>
+                                                            <div className="flex flex-wrap gap-1.5 text-xs mb-1.5 text-[#3d4b61]">
+                                                                <span className="text-amber-700 font-bold">레벨 {npc.level}</span>
+                                                                <span className="text-[#8d99ab]">•</span>
+                                                                <span className="text-indigo-700 font-medium">{npc.classType}</span>
+                                                                <span className="text-[#8d99ab]">•</span>
+                                                                <span className="text-cyan-700">{npc.shinryokuType}</span>
                                                             </div>
                                                             <div className="flex items-center gap-3">
-                                                                <div className="flex items-center text-xs text-pink-400"><Heart size={12} className="mr-1 fill-pink-500/20"/> 호감도 {npc.affection}</div>
-                                                                <div className="flex items-center text-xs text-sky-400"><Shield size={12} className="mr-1 fill-sky-500/20"/> 충성도 {npc.loyalty}</div>
-                                                                <div className="text-xs text-amber-400 font-bold">합류 성공률: {chance}%</div>
+                                                                <div className="flex items-center text-xs text-pink-700"><Heart size={12} className="mr-1 fill-pink-500/20"/> 호감도 {npc.affection}</div>
+                                                                <div className="flex items-center text-xs text-sky-700"><Shield size={12} className="mr-1 fill-sky-500/20"/> 충성도 {npc.loyalty}</div>
+                                                                <div className="text-xs text-amber-700 font-bold">합류 성공률: {chance}%</div>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <div className="grid grid-cols-4 gap-1.5 bg-black/40 p-2 sm:p-2.5 rounded-lg border border-white/10">
-                                                        <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">근력</p><p className="text-xs font-bold text-rose-400 font-mono">{npc.stats.str}</p></div>
-                                                        <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">지력</p><p className="text-xs font-bold text-purple-400 font-mono">{npc.stats.int}</p></div>
-                                                        <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">방어</p><p className="text-xs font-bold text-emerald-400 font-mono">{npc.stats.def}</p></div>
-                                                        <div className="text-center"><p className="text-[9px] text-slate-400 font-bold">민첩</p><p className="text-xs font-bold text-amber-400 font-mono">{npc.stats.agi}</p></div>
+                                                    <div className="grid grid-cols-4 gap-1.5 bg-[#eef1f6] p-2 sm:p-2.5 rounded-lg border border-[#c3cdda]">
+                                                        <div className="text-center"><p className="text-[9px] text-[#5b6a82] font-bold">근력</p><p className="text-xs font-bold text-rose-700 font-mono">{npc.stats.str}</p></div>
+                                                        <div className="text-center"><p className="text-[9px] text-[#5b6a82] font-bold">지력</p><p className="text-xs font-bold text-purple-700 font-mono">{npc.stats.int}</p></div>
+                                                        <div className="text-center"><p className="text-[9px] text-[#5b6a82] font-bold">방어</p><p className="text-xs font-bold text-emerald-700 font-mono">{npc.stats.def}</p></div>
+                                                        <div className="text-center"><p className="text-[9px] text-[#5b6a82] font-bold">민첩</p><p className="text-xs font-bold text-amber-700 font-mono">{npc.stats.agi}</p></div>
                                                     </div>
 
                                                     <div className="flex justify-end items-center mt-1">
                                                         <button 
                                                             onClick={() => handleRecruitTemp(npc)}
                                                             disabled={alreadyRecruited}
-                                                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 ${alreadyRecruited ? 'bg-[#0c1324] text-slate-600 border border-white/10 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white active:scale-95'}`}
+                                                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 ${alreadyRecruited ? 'bg-white !text-[#6b7a90] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white active:scale-95'}`}
                                                         >
                                                             {alreadyRecruited ? '합류 완료' : <><Sword size={13}/> 협력 영입</>}
                                                         </button>

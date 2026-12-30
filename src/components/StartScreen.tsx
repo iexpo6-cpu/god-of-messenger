@@ -242,7 +242,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
 
   if (isInitializing) {
     return (
-        <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-amber-300">
+        <div className="min-h-screen bg-[#e3e8ef] flex flex-col items-center justify-center text-amber-700">
             <Loader2 className="animate-spin mb-4" size={40} />
             <p className="font-cinzel tracking-[0.3em] text-sm animate-pulse">MESSENGER OF GOD</p>
         </div>
@@ -250,7 +250,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
   }
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-slate-950 text-slate-100 font-sans select-none">
+    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#e3e8ef] text-[#2b3648] font-sans select-none">
         <style>{`
             @keyframes title-kenburns { 0% { transform: scale(1.04) translate(0,0); } 50% { transform: scale(1.12) translate(-1.5%, -1%); } 100% { transform: scale(1.04) translate(0,0); } }
             @keyframes title-rays { 0% { transform: rotate(-4deg); opacity: .55; } 50% { transform: rotate(4deg); opacity: .85; } 100% { transform: rotate(-4deg); opacity: .55; } }
@@ -301,19 +301,19 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
         </div>
 
         {/* 읽기 좋게: 오른쪽으로 갈수록 어둡게, 아래쪽도 살짝 */}
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-slate-950/10 to-slate-950/85" />
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-slate-50 to-slate-50" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-50 via-transparent to-transparent" />
 
         {/* 오른쪽 패널: 로고 + 메뉴 */}
         <div className="relative z-10 min-h-[100dvh] flex justify-end" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-            <div className="w-full sm:w-[440px] lg:w-[480px] min-h-[100dvh] flex flex-col justify-end sm:justify-center px-5 sm:px-10 pt-10 sm:pb-0 bg-gradient-to-t sm:bg-gradient-to-l from-slate-950/90 via-slate-950/60 to-transparent">
+            <div className="w-full sm:w-[440px] lg:w-[480px] min-h-[100dvh] flex flex-col justify-end sm:justify-center px-5 sm:px-10 pt-10 sm:pb-0 bg-gradient-to-t sm:bg-gradient-to-l from-slate-50 via-slate-50 to-transparent">
                 {/* 로고 */}
                 <div className="mb-6 sm:mb-12 text-center sm:text-left" style={{ animation: 'title-logo-in 1.4s ease-out both' }}>
                     {hasLogoImage ? (
                         <img src={TITLE_LOGO} alt="신의 사자" onError={() => setHasLogoImage(false)} className="max-w-[340px] w-full mx-auto sm:mx-0 drop-shadow-[0_6px_24px_rgba(0,0,0,.6)]" draggable={false} />
                     ) : (
                         <div>
-                            <div className="text-[11px] tracking-[0.5em] text-amber-200/80 font-cinzel mb-2">MESSENGER OF GOD</div>
+                            <div className="text-[11px] tracking-[0.5em] text-amber-700 font-cinzel mb-2">MESSENGER OF GOD</div>
                             <h1
                                 className="text-5xl sm:text-7xl font-black leading-none text-transparent bg-clip-text drop-shadow-[0_4px_18px_rgba(0,0,0,.65)]"
                                 style={{
@@ -327,7 +327,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                             </h1>
                             <div className="mt-3 flex items-center gap-3 justify-center sm:justify-start">
                                 <span className="h-px w-10 bg-gradient-to-r from-transparent to-amber-300/70" />
-                                <span className="text-xs text-amber-100/80 tracking-[0.35em]">신탁을 받은 자의 여정</span>
+                                <span className="text-xs text-amber-700 tracking-[0.35em]">신탁을 받은 자의 여정</span>
                                 <span className="h-px w-10 bg-gradient-to-l from-transparent to-amber-300/70" />
                             </div>
                         </div>
@@ -335,7 +335,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                 </div>
 
                 {/* 메뉴 */}
-                <nav className="border-t border-white/10" style={{ animation: 'title-menu-in .9s ease-out .35s both' }}>
+                <nav className="border-t border-[#c3cdda]" style={{ animation: 'title-menu-in .9s ease-out .35s both' }}>
                     {menu.map(item => {
                         const isFocused = focused === item.id;
                         return (
@@ -344,45 +344,45 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                 onMouseEnter={() => setFocused(item.id)}
                                 onFocus={() => setFocused(item.id)}
                                 onClick={() => activate(item.id)}
-                                className={`group relative w-full text-left px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between transition-colors duration-200 cursor-pointer outline-none ${
-                                    isFocused ? 'bg-gradient-to-r from-amber-500/30 via-amber-500/10 to-transparent' : 'hover:bg-white/5'
+                                className={`group relative w-full text-left px-4 sm:px-6 py-3 sm:py-4 border-b border-[#c3cdda] flex items-center justify-between transition-colors duration-200 cursor-pointer outline-none ${
+                                    isFocused ? 'bg-gradient-to-r from-amber-500/30 via-amber-500/10 to-transparent' : 'hover:bg-[#e3e8ef]'
                                 }`}
                             >
                                 <span className={`absolute left-0 top-0 bottom-0 w-1 transition-all duration-200 ${isFocused ? 'bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,.8)]' : 'bg-transparent'}`} />
                                 <span className="min-w-0">
-                                    <span className={`block text-xl sm:text-[28px] font-extrabold tracking-tight transition-colors ${isFocused ? 'text-white' : 'text-slate-200/90'}`} style={{ textShadow: '0 2px 10px rgba(0,0,0,.6)' }}>
+                                    <span className={`block text-xl sm:text-[28px] font-extrabold tracking-tight transition-colors ${isFocused ? 'text-[#2b3648]' : 'text-[#2b3648]'}`} style={{ textShadow: '0 2px 10px rgba(0,0,0,.6)' }}>
                                         {item.label}
                                     </span>
                                     {item.sub && (
-                                        <span className={`block mt-1 text-sm truncate ${isFocused ? 'text-amber-100/90' : 'text-slate-400'}`}>{item.sub}</span>
+                                        <span className={`block mt-1 text-sm truncate ${isFocused ? 'text-amber-700' : 'text-[#5b6a82]'}`}>{item.sub}</span>
                                     )}
                                 </span>
-                                <ChevronRight size={22} className={`shrink-0 transition-all duration-200 ${isFocused ? 'text-amber-200 translate-x-0 opacity-100' : 'text-slate-500 -translate-x-1 opacity-0'}`} />
+                                <ChevronRight size={22} className={`shrink-0 transition-all duration-200 ${isFocused ? 'text-amber-700 translate-x-0 opacity-100' : 'text-[#6b7a90] -translate-x-1 opacity-0'}`} />
                             </button>
                         );
                     })}
                 </nav>
 
                 {/* 아래 상태 줄 */}
-                <div className="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-[11px] text-slate-400">
-                    <button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 hover:text-slate-200 cursor-pointer">
-                        {isKeySelected ? <CheckCircle size={11} className="text-emerald-400" /> : <AlertCircle size={11} className="text-amber-400" />}
+                <div className="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-[11px] text-[#5b6a82]">
+                    <button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 hover:text-[#2b3648] cursor-pointer">
+                        {isKeySelected ? <CheckCircle size={11} className="text-emerald-700" /> : <AlertCircle size={11} className="text-amber-700" />}
                         AI {isKeySelected ? '연결됨' : '미설정'}
                     </button>
-                    <span className="text-slate-600">·</span>
-                    <button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 hover:text-slate-200 cursor-pointer max-w-[200px]">
-                        <Cloud size={11} className={currentUser ? 'text-sky-300' : ''} />
+                    <span className="text-[#8d99ab]">·</span>
+                    <button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 hover:text-[#2b3648] cursor-pointer max-w-[200px]">
+                        <Cloud size={11} className={currentUser ? 'text-sky-700' : ''} />
                         <span className="truncate">{currentUser ? currentUser.email : '비로그인'}</span>
                     </button>
-                    <span className="text-slate-600">·</span>
-                    <span className="font-cinzel text-slate-500">v1.3</span>
+                    <span className="text-[#8d99ab]">·</span>
+                    <span className="font-cinzel text-[#6b7a90]">v1.3</span>
                 </div>
-                <div className="mt-2 flex items-center justify-center sm:justify-start gap-2 text-[11px] text-slate-500">
-                    <button onClick={() => setLegalDoc('privacy')} className="hover:text-slate-200 cursor-pointer py-1">개인정보처리방침</button>
-                    <span className="text-slate-700">·</span>
-                    <button onClick={() => setLegalDoc('terms')} className="hover:text-slate-200 cursor-pointer py-1">이용약관</button>
-                    <span className="text-slate-700">·</span>
-                    <button onClick={() => setLegalDoc('contact')} className="hover:text-slate-200 cursor-pointer py-1">문의</button>
+                <div className="mt-2 flex items-center justify-center sm:justify-start gap-2 text-[11px] text-[#6b7a90]">
+                    <button onClick={() => setLegalDoc('privacy')} className="hover:text-[#2b3648] cursor-pointer py-1">개인정보처리방침</button>
+                    <span className="text-[#9aa6b8]">·</span>
+                    <button onClick={() => setLegalDoc('terms')} className="hover:text-[#2b3648] cursor-pointer py-1">이용약관</button>
+                    <span className="text-[#9aa6b8]">·</span>
+                    <button onClick={() => setLegalDoc('contact')} className="hover:text-[#2b3648] cursor-pointer py-1">문의</button>
                 </div>
             </div>
         </div>
@@ -393,34 +393,34 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
         {isSettingsOpen && (
             <div className="fixed inset-0 z-40 flex items-center justify-center sm:justify-end bg-black/50 backdrop-blur-[2px]" onClick={() => setIsSettingsOpen(false)}>
                 <div
-                    className="relative w-[92vw] max-w-[420px] sm:mr-[40px] bg-slate-900/95 border border-amber-200/15 rounded-2xl shadow-2xl p-5 space-y-5 animate-in fade-in slide-in-from-right-4 duration-200"
+                    className="relative w-[92vw] max-w-[420px] sm:mr-[40px] bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl shadow-2xl p-5 space-y-5 animate-in fade-in slide-in-from-right-4 duration-200"
                     onClick={e => e.stopPropagation()}
                 >
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-extrabold flex items-center gap-2"><Settings size={18} className="text-amber-300" /> 설정</h2>
-                        <button onClick={() => setIsSettingsOpen(false)} className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" title="닫기 (Esc)">
+                        <h2 className="text-lg font-extrabold flex items-center gap-2"><Settings size={18} className="text-amber-700" /> 설정</h2>
+                        <button onClick={() => setIsSettingsOpen(false)} className="p-1.5 rounded-full text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef] cursor-pointer" title="닫기 (Esc)">
                             <X size={18} />
                         </button>
                     </div>
 
                     {/* 배경음악 */}
                     <section>
-                        <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5"><Music size={12} /> 배경음악</div>
+                        <div className="text-[11px] font-bold text-[#5b6a82] uppercase tracking-widest mb-2 flex items-center gap-1.5"><Music size={12} /> 배경음악</div>
                         <BgmVolumeControl />
                     </section>
 
                     {/* AI(API 키) */}
                     <section>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <span className="text-[11px] font-bold text-[#5b6a82] uppercase tracking-widest flex items-center gap-1.5">
                                 <Key size={12} /> AI 연결 (API 키)
                             </span>
                             {isKeySelected ? (
-                                <span className="text-[10px] text-green-400 font-bold bg-green-950/30 px-2 py-0.5 rounded border border-green-900/50 flex items-center">
+                                <span className="text-[10px] text-green-700 font-bold bg-green-100 px-2 py-0.5 rounded border border-green-300 flex items-center">
                                     <CheckCircle size={10} className="mr-1"/> 연결됨
                                 </span>
                             ) : (
-                                <span className="text-[10px] text-amber-400/80 font-bold bg-amber-950/30 px-2 py-0.5 rounded border border-amber-900/50 flex items-center">
+                                <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-2 py-0.5 rounded border border-amber-300 flex items-center">
                                     <AlertCircle size={10} className="mr-1"/> 미설정 (선택)
                                 </span>
                             )}
@@ -430,7 +430,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleOpenKeySelector}
-                                    className={`flex-1 p-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${isKeySelected ? 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700' : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/20'}`}
+                                    className={`flex-1 p-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${isKeySelected ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#3d4b61] border border-[#c3cdda] hover:bg-[#e3e8ef]' : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/20'}`}
                                 >
                                     <Key size={16} />
                                     <span>{window.aistudio ? "플랫폼 키 설정" : "API 키 설정"}</span>
@@ -438,7 +438,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                 {isKeySelected && (
                                     <button
                                         onClick={() => setShowManualInput(true)}
-                                        className="px-3 bg-slate-800 border border-slate-700 text-slate-400 hover:text-white rounded-xl text-xs font-bold cursor-pointer"
+                                        className="px-3 bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] rounded-xl text-xs font-bold cursor-pointer"
                                         title="수동 설정"
                                     >
                                         직접 입력
@@ -453,11 +453,11 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                         value={manualKey}
                                         onChange={(e) => setManualKey(e.target.value)}
                                         placeholder="Gemini API 키를 입력하세요"
-                                        className="w-full bg-slate-950 border border-slate-700 rounded-xl py-2.5 pl-4 pr-12 text-sm text-indigo-300 focus:border-indigo-500 outline-none transition-all font-mono"
+                                        className="w-full bg-[#e3e8ef] border border-[#c3cdda] rounded-xl py-2.5 pl-4 pr-12 text-sm text-indigo-700 focus:border-indigo-500 outline-none transition-all font-mono"
                                     />
                                     <button
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7a90] hover:text-[#3d4b61]"
                                     >
                                         {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
                                     </button>
@@ -465,14 +465,14 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setShowManualInput(false)}
-                                        className="flex-1 py-2 text-xs text-slate-500 hover:text-slate-300 font-bold"
+                                        className="flex-1 py-2 text-xs text-[#6b7a90] hover:text-[#3d4b61] font-bold"
                                     >
                                         취소
                                     </button>
                                     {localStorage.getItem('shinryoku_manual_api_key') && (
                                         <button
                                             onClick={handleClearKey}
-                                            className="p-2 bg-red-900/20 text-red-500 border border-red-900/30 rounded-lg hover:bg-red-900/40 transition-all"
+                                            className="p-2 bg-red-100 text-red-700 border border-red-300 rounded-lg hover:bg-red-100 transition-all"
                                         >
                                             <Trash2 size={16}/>
                                         </button>
@@ -484,7 +484,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                         <SaveIcon size={14}/> 키 저장하기
                                     </button>
                                 </div>
-                                <p className="text-[10px] text-slate-500 text-center">키는 브라우저의 로컬 저장소에만 보관됩니다.</p>
+                                <p className="text-[10px] text-[#6b7a90] text-center">키는 브라우저의 로컬 저장소에만 보관됩니다.</p>
                             </div>
                         )}
 
@@ -493,7 +493,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                               href="https://aistudio.google.com/app/apikey"
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[10px] text-slate-500 mt-2 flex items-center justify-center hover:text-indigo-400 transition-colors"
+                              className="text-[10px] text-[#6b7a90] mt-2 flex items-center justify-center hover:text-indigo-700 transition-colors"
                             >
                               <ExternalLink size={10} className="mr-1"/> API 키 발급받기 (Google AI Studio)
                             </a>
@@ -502,19 +502,19 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
 
                     {/* 클라우드 계정 */}
                     <section>
-                        <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5"><Cloud size={12} /> 클라우드 계정</div>
-                        <div className="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
-                            <div className={`p-2 rounded-lg shrink-0 ${currentUser ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-800 text-slate-500'}`}>
+                        <div className="text-[11px] font-bold text-[#5b6a82] uppercase tracking-widest mb-2 flex items-center gap-1.5"><Cloud size={12} /> 클라우드 계정</div>
+                        <div className="flex items-center gap-3 bg-[#e3e8ef] border border-[#c3cdda] rounded-xl p-3">
+                            <div className={`p-2 rounded-lg shrink-0 ${currentUser ? 'bg-amber-100 text-amber-700' : 'bg-[#e3e8ef] text-[#6b7a90]'}`}>
                                 <UserIcon size={16} />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="text-xs font-bold text-slate-200 truncate">{currentUser ? currentUser.email : '비로그인 상태'}</div>
-                                {!currentUser && <div className="text-[10px] text-slate-500">구글 드라이브 백업 연동용</div>}
+                                <div className="text-xs font-bold text-[#2b3648] truncate">{currentUser ? currentUser.email : '비로그인 상태'}</div>
+                                {!currentUser && <div className="text-[10px] text-[#6b7a90]">구글 드라이브 백업 연동용</div>}
                             </div>
                             {currentUser ? (
                                 <button
                                     onClick={onLogout}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-red-950/30 text-slate-300 hover:text-red-400 border border-slate-700 hover:border-red-900/50 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#e3e8ef] hover:bg-red-100 text-[#3d4b61] hover:text-red-700 border border-[#c3cdda] hover:border-red-300 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
                                 >
                                     <LogOut size={12} /> 로그아웃
                                 </button>

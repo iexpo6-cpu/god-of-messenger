@@ -39,14 +39,14 @@ const ObjectiveRows: React.FC<{ objectives: GuideObjective[]; done: Set<string>;
     {objectives.map(o => {
       const isDone = done.has(o.id);
       return (
-        <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-[#070b16]/60 border-white/10'}`}>
-          {isDone ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <Circle size={14} className="text-slate-500 shrink-0 mt-0.5" />}
+        <div key={o.id} className={`flex items-start gap-2 p-2 rounded-xl border ${isDone ? 'bg-emerald-100 border-emerald-300' : 'bg-[#eef1f6] border-[#c3cdda]'}`}>
+          {isDone ? <CheckCircle2 size={14} className="text-emerald-700 shrink-0 mt-0.5" /> : <Circle size={14} className="text-[#6b7a90] shrink-0 mt-0.5" />}
           <div className="min-w-0">
-            <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-300 line-through decoration-emerald-700' : 'text-slate-100'}`}>
-              {o.id === coreId && <span className="text-amber-400 mr-1" title="다음 막으로 넘어가는 핵심 목표">★</span>}
+            <div className={`text-[12px] font-bold ${isDone ? 'text-emerald-700 line-through decoration-emerald-700' : 'text-[#2b3648]'}`}>
+              {o.id === coreId && <span className="text-amber-700 mr-1" title="다음 막으로 넘어가는 핵심 목표">★</span>}
               {o.title}
             </div>
-            {!isDone && <div className="text-[11px] text-slate-400 mt-0.5">{o.hint}</div>}
+            {!isDone && <div className="text-[11px] text-[#5b6a82] mt-0.5">{o.hint}</div>}
           </div>
         </div>
       );
@@ -61,7 +61,7 @@ const ActObjectiveList: React.FC<{ character: Character; act: GuideAct }> = ({ c
   return (
     <div className="space-y-1.5">
       <ObjectiveRows objectives={GUIDE_OBJECTIVES.filter(o => o.act === act && !o.skip?.(character))} done={done} coreId={info.coreObjectiveId} />
-      <div className="text-[10px] text-slate-500 pt-1">
+      <div className="text-[10px] text-[#6b7a90] pt-1">
         {next
           ? `★ 목표를 이루고 Lv${next.minLevel}에 닿으면 ${next.act}막 「${next.title}」이 열립니다.`
           : `Lv${GUIDE_FORK_LEVEL}에 닿으면 신계와 마계의 갈림길이 열립니다.`}
@@ -180,26 +180,26 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
     <TheaterFirst request={oracleScene} onDone={() => setLineIdx(lines.length - 1)}>
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className={`w-full max-w-lg bg-[#0c1324] border rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? 'border-red-500/40 shadow-[0_0_60px_rgba(220,38,38,0.2)]' : 'border-amber-400/40 shadow-[0_0_60px_rgba(251,191,36,0.15)]'}`}
+        className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-lg bg-[#cfd9e6]  rounded-3xl flex flex-col max-h-[88vh] overflow-hidden text-slate-100 ${isDark ? ' ' : ' '}`}
         onClick={e => e.stopPropagation()}
       >
         {/* 헤더 */}
-        <div className="px-5 py-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4       flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? 'bg-gradient-to-br from-red-500 via-red-700 to-[#070b16] text-red-100 shadow-[0_0_20px_rgba(220,38,38,0.5)]' : 'bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)]'}`}>
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isDark ? 'bg-gradient-to-br from-red-500 via-red-700 to-[#eef1f6] text-red-700 shadow-[0_0_20px_rgba(220,38,38,0.5)]' : 'bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.5)]'}`}>
               {isDark ? <Skull size={22} /> : <Sun size={22} />}
             </div>
             <div>
-              <h3 className={`text-base font-black tracking-wide ${isDark ? 'text-red-300' : 'text-amber-300'}`}>
+              <h3 className={`text-base font-black tracking-wide ${isDark ? 'text-white [text-shadow:0_1px_0_#173a66]' : 'text-white [text-shadow:0_1px_0_#173a66]'}`}>
                 {dialogue.speaker === ELLA_SPEAKER ? '엘라의 신탁' : `${dialogue.speaker}의 인도`}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">
                 {dialogue.title}
-                {guide?.path && !dialogue.title.includes(GUIDE_PATH_LABEL[guide.path]) && <span className={`ml-1.5 font-bold ${guide.path === 'dark' ? 'text-red-400' : 'text-amber-300'}`}>· {GUIDE_PATH_LABEL[guide.path]}</span>}
+                {guide?.path && !dialogue.title.includes(GUIDE_PATH_LABEL[guide.path]) && <span className={`ml-1.5 font-bold ${guide.path === 'dark' ? 'text-white [text-shadow:0_1px_0_#173a66]' : 'text-white [text-shadow:0_1px_0_#173a66]'}`}>· {GUIDE_PATH_LABEL[guide.path]}</span>}
               </p>
             </div>
           </div>
-          <button onClick={close} className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors" title="닫기">
+          <button onClick={close} className="p-1.5 text-[#5b6a82] hover:text-[#2b3648] rounded-xl hover:bg-[#e3e8ef] transition-colors" title="닫기">
             <X size={18} />
           </button>
         </div>
@@ -211,7 +211,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
               <button
                 key={d.id}
                 onClick={() => { setSelectedId(d.id); setLineIdx(0); setPendingChoice(null); setPendingDarkChoice(null); }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-[#070b16] text-slate-400 border-white/10 hover:text-slate-200'}`}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${d.id === dialogue.id ? 'bg-amber-100 text-amber-700 border-amber-400' : 'bg-[#eef1f6] text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648]'}`}
               >
                 {d.title}
               </button>
@@ -222,24 +222,24 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
         <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs">
           {/* 대사 */}
           <div
-            className={`rounded-2xl border border-amber-500/20 bg-gradient-to-b from-amber-950/20 to-[#070b16]/60 p-4 space-y-2.5 ${!finished ? 'cursor-pointer' : ''}`}
+            className={`rounded-2xl border border-amber-400 bg-gradient-to-b from-amber-50 to-[#eef1f6] p-4 space-y-2.5 ${!finished ? 'cursor-pointer' : ''}`}
             onClick={advance}
           >
-            <div className="text-[11px] font-black text-amber-400">{dialogue.speaker}</div>
+            <div className="text-[11px] font-black text-amber-700">{dialogue.speaker}</div>
             {lines.slice(0, showAll ? lines.length : lineIdx + 1).map((line, i) => (
-              <p key={i} className="text-[13px] leading-relaxed text-slate-100 animate-in fade-in duration-300">{line}</p>
+              <p key={i} className="text-[13px] leading-relaxed text-[#2b3648] animate-in fade-in duration-300">{line}</p>
             ))}
             {finished && flavor && (
-              <p className="text-[13px] leading-relaxed text-amber-100/90 italic animate-in fade-in duration-500 flex gap-1.5" title="AI가 지금의 당신에 맞춰 덧붙인 말">
-                <Sparkles size={12} className="shrink-0 mt-1 text-amber-400/70" />
+              <p className="text-[13px] leading-relaxed text-amber-700 italic animate-in fade-in duration-500 flex gap-1.5" title="AI가 지금의 당신에 맞춰 덧붙인 말">
+                <Sparkles size={12} className="shrink-0 mt-1 text-amber-700" />
                 <span>{flavor}</span>
               </p>
             )}
             {finished && !flavor && flavorLoadingId === dialogue.id && (
-              <p className="text-[12px] text-slate-500 animate-pulse">…</p>
+              <p className="text-[12px] text-[#6b7a90] animate-pulse">…</p>
             )}
             {!finished && (
-              <div className="flex justify-end text-[10px] text-amber-400/80 animate-pulse">눌러서 계속 ▼</div>
+              <div className="flex justify-end text-[10px] text-amber-700 animate-pulse">눌러서 계속 ▼</div>
             )}
           </div>
 
@@ -252,20 +252,20 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     key={card.path}
                     onClick={() => setPendingChoice(card.path)}
                     disabled={!onChoosePath}
-                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.path === 'light' ? 'bg-amber-950/30 border-amber-500/40 hover:bg-amber-900/40' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
+                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.path === 'light' ? 'bg-amber-100 border-amber-400 hover:bg-amber-100' : 'bg-red-100 border-red-400 hover:bg-red-100'}`}
                   >
-                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.path === 'light' ? 'text-amber-300' : 'text-red-300'}`}>
+                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.path === 'light' ? 'text-amber-700' : 'text-red-700'}`}>
                       {card.path === 'light' ? <Sun size={15} /> : <Skull size={15} />}
                       {GUIDE_PATH_LABEL[card.path]}
                     </div>
-                    <div className="text-[11px] text-slate-300 mt-1">{card.desc}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">안내자: {card.guideName}</div>
+                    <div className="text-[11px] text-[#3d4b61] mt-1">{card.desc}</div>
+                    <div className="text-[10px] text-[#6b7a90] mt-0.5">안내자: {card.guideName}</div>
                   </button>
                 ))
               ) : (
-                <div className="p-3 rounded-2xl border border-rose-500/40 bg-rose-950/30 space-y-2.5">
-                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-200">
-                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-400" />
+                <div className="p-3 rounded-2xl border border-rose-400 bg-rose-100 space-y-2.5">
+                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-700">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-700" />
                     <span>
                       「{GUIDE_PATH_LABEL[pendingChoice]}」을 선택하면 되돌릴 수 없습니다.
                       {pendingChoice === 'light'
@@ -274,7 +274,7 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     </span>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setPendingChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button onClick={() => setPendingChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[11px] font-bold">다시 생각하기</button>
                     <button
                       onClick={confirmChoice}
                       className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingChoice === 'light' ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
@@ -296,23 +296,23 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
                     key={card.choice}
                     onClick={() => setPendingDarkChoice(card.choice)}
                     disabled={!onChooseDarkEnding}
-                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.choice === 'loyal' ? 'bg-[#070b16]/60 border-amber-200/25 hover:bg-[#16203a]/60' : 'bg-red-950/30 border-red-500/40 hover:bg-red-900/40'}`}
+                    className={`w-full text-left p-3 rounded-2xl border transition-colors ${card.choice === 'loyal' ? 'bg-[#eef1f6] border-[#c3cdda] hover:bg-[#e3e8ef]' : 'bg-red-100 border-red-400 hover:bg-red-100'}`}
                   >
-                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.choice === 'loyal' ? 'text-slate-200' : 'text-red-300'}`}>
+                    <div className={`flex items-center gap-1.5 text-[13px] font-black ${card.choice === 'loyal' ? 'text-[#2b3648]' : 'text-red-700'}`}>
                       {card.choice === 'loyal' ? <Crown size={15} /> : <Swords size={15} />}
                       {card.label}
                     </div>
-                    <div className="text-[11px] text-slate-300 mt-1">{card.desc}</div>
+                    <div className="text-[11px] text-[#3d4b61] mt-1">{card.desc}</div>
                   </button>
                 ))
               ) : (
-                <div className="p-3 rounded-2xl border border-rose-500/40 bg-rose-950/30 space-y-2.5">
-                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-200">
-                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-400" />
+                <div className="p-3 rounded-2xl border border-rose-400 bg-rose-100 space-y-2.5">
+                  <div className="flex items-start gap-2 text-[12px] font-bold text-rose-700">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-700" />
                     <span>{DARK_ENDING_CARDS.find(c => c.choice === pendingDarkChoice)!.confirm}</span>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setPendingDarkChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold">다시 생각하기</button>
+                    <button onClick={() => setPendingDarkChoice(null)} className="px-3 py-1.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[11px] font-bold">다시 생각하기</button>
                     <button
                       onClick={confirmDarkChoice}
                       className={`px-3 py-1.5 rounded-xl text-[11px] font-black ${pendingDarkChoice === 'loyal' ? 'bg-slate-200 hover:bg-white text-slate-950' : 'bg-red-600 hover:bg-red-500 text-white'}`}
@@ -328,8 +328,8 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
           {/* 목표 */}
           {finished && guide?.path && (isPathDialogue || !dialogue.act) && (
             <div className="space-y-2 animate-in fade-in duration-300">
-              <div className="flex items-center gap-1.5 text-[12px] font-black text-slate-200">
-                <ScrollText size={14} className="text-amber-400" />
+              <div className="flex items-center gap-1.5 text-[12px] font-black text-[#2b3648]">
+                <ScrollText size={14} className="text-amber-700" />
                 {GUIDE_PATH_LABEL[guide.path]} 목표
               </div>
               <div className="space-y-1.5">
@@ -339,8 +339,8 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
           )}
           {finished && !isForkChoice && dialogue.act && (
             <div className="space-y-2 animate-in fade-in duration-300">
-              <div className="flex items-center gap-1.5 text-[12px] font-black text-slate-200">
-                <ScrollText size={14} className="text-amber-400" />
+              <div className="flex items-center gap-1.5 text-[12px] font-black text-[#2b3648]">
+                <ScrollText size={14} className="text-amber-700" />
                 {objectiveAct}막 「{GUIDE_ACTS[objectiveAct - 1].title}」 목표
               </div>
               <ActObjectiveList character={character} act={objectiveAct} />
@@ -348,13 +348,13 @@ export const GuideOracleModal: React.FC<Props> = ({ character, dialogueId, onClo
           )}
         </div>
 
-        <div className="px-4 py-3 border-t border-white/10 flex justify-end shrink-0">
+        <div className="px-4 py-3 border-t border-[#c3cdda] flex justify-end shrink-0">
           {!finished ? (
-            <button onClick={advance} className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-100 font-bold text-xs flex items-center gap-1 transition-colors">
+            <button onClick={advance} className="px-4 py-2 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold text-xs flex items-center gap-1 transition-colors">
               다음 <ChevronRight size={14} />
             </button>
           ) : isChoice ? (
-            <button onClick={close} className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs transition-colors">
+            <button onClick={close} className="px-4 py-2 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] font-bold text-xs transition-colors">
               {isDarkChoice ? '나중에 답하기' : '나중에 정하기'}
             </button>
           ) : (

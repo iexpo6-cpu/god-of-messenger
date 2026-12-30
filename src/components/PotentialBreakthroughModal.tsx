@@ -1334,25 +1334,25 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
             {stageNode}
-            <div className="bg-[#070b16] border border-white/10 rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col  overflow-hidden text-slate-100">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/10 bg-[#0c1324]/60 shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4    shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="p-2 sm:p-2.5 bg-gradient-to-br from-amber-500/20 to-indigo-500/20 border border-amber-500/40 rounded-xl sm:rounded-2xl text-amber-400 shrink-0">
+                        <div className="p-2 sm:p-2.5 bg-gradient-to-br from-amber-500/20 to-indigo-500/20 border border-amber-400 rounded-xl sm:rounded-2xl text-amber-700 shrink-0">
                             <Sparkles size={18} className="sm:w-[22px] sm:h-[22px]" />
                         </div>
                         <div>
                             <div className="flex items-center gap-1.5 sm:gap-2">
-                                <h2 className="text-sm sm:text-lg font-black tracking-tight text-white leading-tight">
+                                <h2 className="text-sm sm:text-lg font-black tracking-tight text-white [text-shadow:0_1px_0_#173a66] leading-tight">
                                     {isHallOfTrials ? '신계 시련의 전당' : '기지 잠재력 돌파소'}
                                 </h2>
                                 {!isHallOfTrials && (
-                                    <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold shrink-0">
+                                    <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-700 font-bold shrink-0">
                                         시설 Lv.{facilityLevel}
                                     </span>
                                 )}
                             </div>
-                            <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+                            <p className="text-[10px] sm:text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5 line-clamp-1 sm:line-clamp-none">
                                 {isHallOfTrials
                                     ? '신성한 신력의 환영과 신의 사자 모형을 상대로 한계를 시험하는 1:1 진검승부의 장입니다.'
                                     : '대원과 플레이어의 영혼에 잠든 한계를 깨워 상위 클래스로의 해방 자격을 획득합니다.'}
@@ -1362,7 +1362,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
                     <button
                         onClick={onClose}
-                        className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#16203a] transition-colors"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                         title="닫기"
                     >
                         <X size={18} className="sm:w-[20px] sm:h-[20px]" />
@@ -1370,29 +1370,29 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 </div>
 
                 {/* Resource Quick Bar (Mobile horizontally scrollable) */}
-                <div className="bg-[#0c1324]/40 border-b border-white/10 px-4 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-3 text-xs shrink-0 overflow-hidden">
+                <div className="bg-white border-b border-[#c3cdda] px-4 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-3 text-xs shrink-0 overflow-hidden">
                     <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar whitespace-nowrap py-1 select-none w-full sm:w-auto custom-scrollbar">
-                        <span className="flex items-center gap-1.5 font-medium shrink-0">
-                            <Coins size={14} className="text-amber-400" />
+                        <span className="flex items-center gap-1.5 font-medium shrink-0 text-[#3d4b61]">
+                            <Coins size={14} className="text-amber-700" />
                             <span>골드:</span>
-                            <strong className="text-amber-300">{gold.toLocaleString()}G</strong>
+                            <strong className="text-amber-700">{gold.toLocaleString()}G</strong>
                         </span>
-                        <span className="flex items-center gap-1.5 font-medium shrink-0">
-                            <Gem size={14} className="text-purple-400" />
+                        <span className="flex items-center gap-1.5 font-medium shrink-0 text-[#3d4b61]">
+                            <Gem size={14} className="text-purple-700" />
                             <span>마정석:</span>
-                            <strong className="text-purple-300">{manaCrystal.toLocaleString()}개</strong>
+                            <strong className="text-purple-700">{manaCrystal.toLocaleString()}개</strong>
                         </span>
-                        <span className="flex items-center gap-1.5 font-medium shrink-0">
-                            <Leaf size={14} className="text-pink-400" />
+                        <span className="flex items-center gap-1.5 font-medium shrink-0 text-[#3d4b61]">
+                            <Leaf size={14} className="text-pink-700" />
                             <span>신력 꽃:</span>
-                            <strong className="text-pink-300">{shinryokuFlower.toLocaleString()}개</strong>
+                            <strong className="text-pink-700">{shinryokuFlower.toLocaleString()}개</strong>
                         </span>
-                        <span className="flex items-center gap-1.5 font-medium shrink-0">
-                            <Mountain size={14} className="text-slate-400" />
+                        <span className="flex items-center gap-1.5 font-medium shrink-0 text-[#3d4b61]">
+                            <Mountain size={14} className="text-[#5b6a82]" />
                             <span>철광석:</span>
-                            <strong className="text-slate-200">{iron.toLocaleString()}개</strong>
+                            <strong className="text-[#2b3648]">{iron.toLocaleString()}개</strong>
                         </span>
-                        <span className="flex items-center gap-1.5 font-medium shrink-0">
+                        <span className="flex items-center gap-1.5 font-medium shrink-0 text-[#3d4b61]">
                             <Pickaxe size={14} className="text-stone-400" />
                             <span>석재:</span>
                             <strong className="text-stone-300">{stone.toLocaleString()}개</strong>
@@ -1400,49 +1400,49 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                     </div>
 
                     {actionFeedback && (
-                        <div className="hidden sm:block text-[11px] text-amber-300 font-semibold bg-amber-950/40 border border-amber-700/50 px-3 py-1 rounded-lg animate-pulse shrink-0">
+                        <div className="hidden sm:block text-[11px] text-amber-700 font-semibold bg-amber-100 border border-amber-400 px-3 py-1 rounded-lg animate-pulse shrink-0">
                             {actionFeedback}
                         </div>
                     )}
                 </div>
 
                 {actionFeedback && (
-                    <div className="sm:hidden bg-amber-950/50 border-b border-amber-800/40 px-4 py-1.5 text-[10px] text-amber-300 font-semibold text-center animate-pulse">
+                    <div className="sm:hidden bg-amber-100 border-b border-amber-300 px-4 py-1.5 text-[10px] text-amber-700 font-semibold text-center animate-pulse">
                         {actionFeedback}
                     </div>
                 )}
 
                 {/* Step Guide Banner (Toggleable for mobile efficiency) */}
-                <div className="bg-[#0c1324]/95 border border-amber-500/30 rounded-2xl p-2.5 sm:p-3.5 mx-4 sm:mx-6 mt-3 text-xs space-y-2 shrink-0">
+                <div className="bg-white border border-amber-400 rounded-2xl p-2.5 sm:p-3.5 mx-4 sm:mx-6 mt-3 text-xs space-y-2 shrink-0">
                     <button
                         type="button"
                         onClick={() => setShowGuide(!showGuide)}
-                        className="w-full font-bold text-amber-300 flex items-center justify-between gap-1.5 focus:outline-none"
+                        className="w-full font-bold text-amber-700 flex items-center justify-between gap-1.5 focus:outline-none"
                     >
                         <div className="flex items-center gap-1.5">
                             <Info size={14} />
                             <span>[잠재력 돌파 & 클래스 해방 3단계 순서 가이드]</span>
                         </div>
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-amber-200 select-none">
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#e3e8ef] hover:bg-[#e3e8ef] text-amber-700 select-none">
                             {showGuide ? '접기 ▲' : '열기 ▼'}
                         </span>
                     </button>
                     {showGuide && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-slate-300 animate-in slide-in-from-top-2 duration-200">
-                            <div className="bg-[#070b16]/70 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
-                                <span className="font-bold text-amber-300 block">👤 플레이어 및 커스텀 동료 진행 순서</span>
-                                <ol className="list-decimal list-inside space-y-0.5 text-slate-300 text-[10px] sm:text-[11px]">
-                                    <li><strong className="text-slate-200">1단계:</strong> 예언가 사바스에게 <span className="text-slate-200 font-bold">[잠재력 감정]</span> 받기</li>
-                                    <li><strong className="text-amber-300">2단계:</strong> 기지 돌파소에서 <span className="text-amber-300 font-bold">[잠재력 돌파]</span> 진행</li>
-                                    <li><strong className="text-rose-300">3단계:</strong> 시련 탭에서 <span className="text-rose-300 font-bold">[1:1 시련 전투]</span> 통과 ➔ 클래스 해방!</li>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-[#3d4b61] animate-in slide-in-from-top-2 duration-200">
+                            <div className="bg-[#eef1f6] p-2 sm:p-2.5 rounded-xl border border-[#c3cdda] space-y-1">
+                                <span className="font-bold text-amber-700 block">👤 플레이어 및 커스텀 동료 진행 순서</span>
+                                <ol className="list-decimal list-inside space-y-0.5 text-[#3d4b61] text-[10px] sm:text-[11px]">
+                                    <li><strong className="text-[#2b3648]">1단계:</strong> 예언가 사바스에게 <span className="text-[#2b3648] font-bold">[잠재력 감정]</span> 받기</li>
+                                    <li><strong className="text-amber-700">2단계:</strong> 기지 돌파소에서 <span className="text-amber-700 font-bold">[잠재력 돌파]</span> 진행</li>
+                                    <li><strong className="text-rose-700">3단계:</strong> 시련 탭에서 <span className="text-rose-700 font-bold">[1:1 시련 전투]</span> 통과 ➔ 클래스 해방!</li>
                                 </ol>
                             </div>
-                            <div className="bg-[#070b16]/70 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
-                                <span className="font-bold text-purple-300 block">👥 일반 동료 진행 순서</span>
-                                <ol className="list-decimal list-inside space-y-0.5 text-slate-300 text-[10px] sm:text-[11px]">
-                                    <li><strong className="text-slate-200">1단계:</strong> 예언가 사바스에게 <span className="text-slate-200 font-bold">[잠재력 감정]</span> 받기</li>
-                                    <li><strong className="text-amber-300">2단계:</strong> 기지 돌파소에서 <span className="text-amber-300 font-bold">[잠재력 돌파]</span> 진행</li>
-                                    <li><strong className="text-emerald-300">3단계:</strong> 일일 자격 판정에 따라 <span className="text-emerald-300 font-bold">[자동 클래스 해방]</span> 대기</li>
+                            <div className="bg-[#eef1f6] p-2 sm:p-2.5 rounded-xl border border-[#c3cdda] space-y-1">
+                                <span className="font-bold text-purple-700 block">👥 일반 동료 진행 순서</span>
+                                <ol className="list-decimal list-inside space-y-0.5 text-[#3d4b61] text-[10px] sm:text-[11px]">
+                                    <li><strong className="text-[#2b3648]">1단계:</strong> 예언가 사바스에게 <span className="text-[#2b3648] font-bold">[잠재력 감정]</span> 받기</li>
+                                    <li><strong className="text-amber-700">2단계:</strong> 기지 돌파소에서 <span className="text-amber-700 font-bold">[잠재력 돌파]</span> 진행</li>
+                                    <li><strong className="text-emerald-700">3단계:</strong> 일일 자격 판정에 따라 <span className="text-emerald-700 font-bold">[자동 클래스 해방]</span> 대기</li>
                                 </ol>
                             </div>
                         </div>
@@ -1450,18 +1450,18 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                 </div>
 
                 {/* Tab Navigation (Horizontal scrolling for smaller width screens) */}
-                <div className="flex border-b border-white/10 bg-[#070b16] px-4 sm:px-6 pt-2 sm:pt-3 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 custom-scrollbar">
+                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] px-4 sm:px-6 pt-2 sm:pt-3 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0 custom-scrollbar">
                     <button
                         onClick={() => setActiveTab('companion')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'companion'
-                                ? 'bg-[#0c1324] border-amber-200/15 text-amber-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
+                                ? 'bg-white border-[#c3cdda] text-amber-700 border-b-transparent shadow-sm'
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'
                         }`}
                     >
                         <Users size={14} className="sm:w-[16px] sm:h-[16px]" />
                         <span>동료 잠재력 돌파</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-[#16203a] text-[9px] sm:text-[10px] text-slate-300 shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-full bg-[#e3e8ef] text-[9px] sm:text-[10px] text-[#3d4b61] shrink-0">
                             {allComps.length}명
                         </span>
                     </button>
@@ -1470,13 +1470,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('companion_limit')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'companion_limit'
-                                ? 'bg-[#0c1324] border-amber-200/15 text-purple-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
+                                ? 'bg-white border-[#c3cdda] text-purple-700 border-b-transparent shadow-sm'
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'
                         }`}
                     >
-                        <Lock size={14} className="text-purple-400 sm:w-[16px] sm:h-[16px]" />
+                        <Lock size={14} className="text-purple-700 sm:w-[16px] sm:h-[16px]" />
                         <span>잠재력 제한</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-purple-950/80 border border-purple-800 text-[9px] sm:text-[10px] text-purple-300 font-bold shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-full bg-purple-100 border border-purple-300 text-[9px] sm:text-[10px] text-purple-700 font-bold shrink-0">
                             슬롯 확장
                         </span>
                     </button>
@@ -1485,13 +1485,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('player')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'player'
-                                ? 'bg-[#0c1324] border-amber-200/15 text-cyan-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
+                                ? 'bg-white border-[#c3cdda] text-cyan-700 border-b-transparent shadow-sm'
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'
                         }`}
                     >
                         <User size={14} className="sm:w-[16px] sm:h-[16px]" />
                         <span>플레이어 잠재력 돌파</span>
-                        <span className="px-2 py-0.2 rounded-full bg-cyan-950/60 border border-cyan-800 text-[9px] sm:text-[10px] text-cyan-300 shrink-0">
+                        <span className="px-2 py-0.2 rounded-full bg-cyan-100 border border-cyan-300 text-[9px] sm:text-[10px] text-cyan-700 shrink-0">
                             {playerPotential === ClassTier.FIRST ? '퍼스트' :
                              playerPotential === ClassTier.SECOND ? '세컨드' :
                              playerPotential === ClassTier.LAST ? '라스트' :
@@ -1503,61 +1503,61 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         onClick={() => setActiveTab('final_trial')}
                         className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-xl text-[11px] sm:text-xs font-bold transition-all border-t border-x shrink-0 ${
                             activeTab === 'final_trial'
-                                ? 'bg-[#0c1324] border-amber-200/15 text-rose-400 border-b-transparent shadow-sm'
-                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/50'
+                                ? 'bg-white border-[#c3cdda] text-rose-700 border-b-transparent shadow-sm'
+                                : 'border-transparent text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'
                         }`}
                     >
-                        <Flame size={14} className="text-rose-400 sm:w-[16px] sm:h-[16px]" />
+                        <Flame size={14} className="text-rose-700 sm:w-[16px] sm:h-[16px]" />
                         <span>클래스 시련 (1:1 결투)</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-rose-950 border border-rose-800 text-[9px] sm:text-[10px] text-rose-300 font-bold shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-full bg-rose-100 border border-rose-300 text-[9px] sm:text-[10px] text-rose-700 font-bold shrink-0">
                             시련 전당
                         </span>
                     </button>
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#0c1324]/20">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-white">
                     {/* TAB 1: 동료 잠재력 돌파 */}
                     {activeTab === 'companion' && (
                         <div className="space-y-4 animate-in fade-in duration-150">
-                            <div className="bg-[#0c1324]/80 border border-indigo-900/50 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs">
-                                <h4 className="font-bold text-amber-300 flex items-center gap-2 text-sm">
-                                    <Award size={16} className="text-amber-400" />
+                            <div className="bg-white border border-indigo-300 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs">
+                                <h4 className="font-bold text-amber-700 flex items-center gap-2 text-sm">
+                                    <Award size={16} className="text-amber-700" />
                                     동료 클래스 해방 3단계 절차 안내
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-white/10 space-y-1">
-                                        <span className="text-indigo-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
+                                    <div className="bg-[#eef1f6] p-2 sm:p-2.5 rounded-xl border border-[#c3cdda] space-y-1">
+                                        <span className="text-indigo-700 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <Sparkles size={12} /> 1단계: 예언가 감정
                                         </span>
-                                        <p className="text-slate-400 text-[10px] leading-relaxed">마을 거주구역의 예언가 사바스에게 동료의 영혼을 감정받아 한계 자질을 확인합니다.</p>
+                                        <p className="text-[#5b6a82] text-[10px] leading-relaxed">마을 거주구역의 예언가 사바스에게 동료의 영혼을 감정받아 한계 자질을 확인합니다.</p>
                                     </div>
-                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-amber-900/40 space-y-1">
-                                        <span className="text-amber-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
+                                    <div className="bg-[#eef1f6] p-2 sm:p-2.5 rounded-xl border border-amber-300 space-y-1">
+                                        <span className="text-amber-700 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <ArrowUpCircle size={12} /> 2단계: 잠재력 돌파
                                         </span>
-                                        <p className="text-slate-400 text-[10px] leading-relaxed">본 돌파소에서 요구 자원과 전투력을 갖춰 다음 단계 클래스 잠재력을 개방합니다.</p>
+                                        <p className="text-[#5b6a82] text-[10px] leading-relaxed">본 돌파소에서 요구 자원과 전투력을 갖춰 다음 단계 클래스 잠재력을 개방합니다.</p>
                                     </div>
-                                    <div className="bg-[#070b16]/80 p-2 sm:p-2.5 rounded-xl border border-rose-900/40 space-y-1">
-                                        <span className="text-rose-400 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
+                                    <div className="bg-[#eef1f6] p-2 sm:p-2.5 rounded-xl border border-rose-300 space-y-1">
+                                        <span className="text-rose-700 font-bold block flex items-center gap-1 text-[10px] sm:text-[11px]">
                                             <Flame size={12} /> 3단계: 클래스 최종 해방
                                         </span>
-                                        <p className="text-slate-400 text-[10px] leading-relaxed">커스텀 동료는 1:1 시련 통과 시, 일반 동료는 일일 자동해방 확률로 클래스가 해방됩니다.</p>
+                                        <p className="text-[#5b6a82] text-[10px] leading-relaxed">커스텀 동료는 1:1 시련 통과 시, 일반 동료는 일일 자동해방 확률로 클래스가 해방됩니다.</p>
                                     </div>
                                 </div>
-                                <p className="text-[10px] text-slate-500 pt-0.5 leading-relaxed">
-                                    • 최소 전투력 요구치: <strong className="text-blue-300">퍼스트 {BREAKTHROUGH_COSTS[ClassTier.FIRST]?.minCP?.toLocaleString() || '5,000'}</strong> / <strong className="text-purple-300">세컨드 {BREAKTHROUGH_COSTS[ClassTier.SECOND]?.minCP?.toLocaleString() || '25,000'}</strong> / <strong className="text-red-300">라스트 {BREAKTHROUGH_COSTS[ClassTier.LAST]?.minCP?.toLocaleString() || '100,000'}</strong> / <strong className="text-amber-300">파이널 {BREAKTHROUGH_COSTS[ClassTier.FINAL]?.minCP?.toLocaleString() || '500,000'}</strong>
+                                <p className="text-[10px] text-[#6b7a90] pt-0.5 leading-relaxed">
+                                    • 최소 전투력 요구치: <strong className="text-blue-700">퍼스트 {BREAKTHROUGH_COSTS[ClassTier.FIRST]?.minCP?.toLocaleString() || '5,000'}</strong> / <strong className="text-purple-700">세컨드 {BREAKTHROUGH_COSTS[ClassTier.SECOND]?.minCP?.toLocaleString() || '25,000'}</strong> / <strong className="text-red-700">라스트 {BREAKTHROUGH_COSTS[ClassTier.LAST]?.minCP?.toLocaleString() || '100,000'}</strong> / <strong className="text-amber-700">파이널 {BREAKTHROUGH_COSTS[ClassTier.FINAL]?.minCP?.toLocaleString() || '500,000'}</strong>
                                 </p>
                             </div>
 
                             {allComps.length === 0 ? (
-                                <div className="py-16 text-center text-slate-500">
+                                <div className="py-16 text-center text-[#6b7a90]">
                                     보유 중인 동료 대원이 없습니다.
                                 </div>
                             ) : (
                                 <div className="space-y-4">
                                     {/* 깔끔한 정렬 및 필터 바 (Clean Sorting & Filter Bar) */}
-                                    <div className="bg-[#070b16]/80 border border-white/10 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-md">
+                                    <div className="bg-[#eef1f6] border border-[#c3cdda] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-md">
                                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[280px]">
                                             {/* 검색 */}
                                             <div className="relative flex-1 min-w-[160px] max-w-xs">
@@ -1566,12 +1566,12 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     value={compSearchQuery}
                                                     onChange={e => setCompSearchQuery(e.target.value)}
                                                     placeholder="이름, 직업, 계통 검색..."
-                                                    className="w-full bg-[#0c1324]/90 border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20"
+                                                    className="w-full bg-white border border-[#c3cdda] rounded-xl pl-3 pr-8 py-2 text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20"
                                                 />
                                                 {compSearchQuery && (
                                                     <button 
                                                         onClick={() => setCompSearchQuery('')}
-                                                        className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-300 text-[11px] font-bold p-0.5"
+                                                        className="absolute right-2.5 top-2 text-[#6b7a90] hover:text-[#3d4b61] text-[11px] font-bold p-0.5"
                                                     >
                                                         ✕
                                                     </button>
@@ -1582,7 +1582,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compFilterBy}
                                                 onChange={e => setCompFilterBy(e.target.value as any)}
-                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
+                                                className="bg-white border border-[#c3cdda] text-xs text-[#3d4b61] rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
                                             >
                                                 <option value="all">전체 동료 ({allComps.length})</option>
                                                 <option value="appraised">감정 완료</option>
@@ -1596,7 +1596,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compSortBy}
                                                 onChange={e => setCompSortBy(e.target.value as any)}
-                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
+                                                className="bg-white border border-[#c3cdda] text-xs text-[#3d4b61] rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 font-medium"
                                             >
                                                 <option value="cp_desc">전투력 높은 순</option>
                                                 <option value="cp_asc">전투력 낮은 순</option>
@@ -1606,13 +1606,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 <option value="name_asc">이름 가나다 순</option>
                                             </select>
                                         </div>
-                                        <div className="text-[10px] text-slate-500 font-medium">
-                                            검색 결과: <strong className="text-amber-400">{processedComps.length}</strong>명 / 총 {allComps.length}명
+                                        <div className="text-[10px] text-[#6b7a90] font-medium">
+                                            검색 결과: <strong className="text-amber-700">{processedComps.length}</strong>명 / 총 {allComps.length}명
                                         </div>
                                     </div>
 
                                     {processedComps.length === 0 ? (
-                                        <div className="py-12 text-center text-slate-500 bg-[#070b16]/20 border border-white/10 rounded-2xl">
+                                        <div className="py-12 text-center text-[#6b7a90] bg-[#eef1f6] border border-[#c3cdda] rounded-2xl">
                                             조건에 만족하는 동료 대원이 없습니다.
                                         </div>
                                     ) : (
@@ -1648,8 +1648,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 key={comp.id}
                                                 className={`p-4 rounded-2xl border transition-all ${
                                                     selectedCompanionId === comp.id
-                                                        ? 'bg-[#0c1324] border-amber-500/50 shadow-lg shadow-amber-950/20'
-                                                        : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
+                                                        ? 'bg-white border-amber-400 shadow-lg shadow-amber-950/20'
+                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                                 }`}
                                             >
                                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1659,49 +1659,49 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             <img
                                                                 src={comp.visualUrl}
                                                                 alt={comp.name}
-                                                                className="w-12 h-12 rounded-xl object-cover border border-amber-200/15 bg-[#16203a] flex-shrink-0"
+                                                                className="w-12 h-12 rounded-xl object-cover border border-[#c3cdda] bg-[#e3e8ef] flex-shrink-0"
                                                                 referrerPolicy="no-referrer"
                                                             />
                                                         ) : (
-                                                            <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
+                                                            <div className="w-12 h-12 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-[#5b6a82] font-bold flex-shrink-0">
                                                                 {comp.name.charAt(0)}
                                                             </div>
                                                         )}
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="font-bold text-sm text-slate-100">{comp.name}</span>
-                                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-400 font-medium">
+                                                                <span className="font-bold text-sm text-[#2b3648]">{comp.name}</span>
+                                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#e3e8ef] text-[#5b6a82] font-medium">
                                                                     Lv.{comp.level}
                                                                 </span>
-                                                                <span className="text-[11px] text-slate-400">
+                                                                <span className="text-[11px] text-[#5b6a82]">
                                                                     {comp.job}
                                                                 </span>
                                                                 {comp.isCustom && (
-                                                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950 border border-purple-700/60 text-purple-300 font-bold">
+                                                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-100 border border-purple-400 text-purple-700 font-bold">
                                                                         커스텀
                                                                     </span>
                                                                 )}
                                                             </div>
                                                             <div className="flex items-center gap-2 mt-1">
-                                                                <span className="text-xs text-slate-400">
-                                                                    순수 전투력: <strong className="text-amber-300">{cp.toLocaleString()}</strong>
+                                                                <span className="text-xs text-[#5b6a82]">
+                                                                    순수 전투력: <strong className="text-amber-700">{cp.toLocaleString()}</strong>
                                                                 </span>
-                                                                <span className="text-slate-600">•</span>
+                                                                <span className="text-[#8d99ab]">•</span>
                                                                 {/* Potential Badge */}
                                                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                                                     !hasAppraised
-                                                                        ? 'text-slate-400 bg-[#0c1324]/80 border-amber-200/15'
+                                                                        ? 'text-[#5b6a82] bg-white border-[#c3cdda]'
                                                                         : isLiberationNone
-                                                                        ? 'text-rose-400 bg-rose-950/40 border-rose-900/50'
+                                                                        ? 'text-rose-700 bg-rose-100 border-rose-300'
                                                                         : currentPot === ClassTier.NONE || !currentPot
-                                                                        ? 'text-amber-300 bg-amber-950/40 border-amber-800/50'
+                                                                        ? 'text-amber-700 bg-amber-100 border-amber-300'
                                                                         : currentPot === ClassTier.FIRST
-                                                                        ? 'text-blue-400 bg-blue-950/40 border-blue-900/50'
+                                                                        ? 'text-blue-700 bg-blue-100 border-blue-300'
                                                                         : currentPot === ClassTier.SECOND
-                                                                        ? 'text-purple-400 bg-purple-950/40 border-purple-900/50'
+                                                                        ? 'text-purple-700 bg-purple-100 border-purple-300'
                                                                         : currentPot === ClassTier.LAST
-                                                                        ? 'text-red-400 bg-red-950/40 border-red-900/50'
-                                                                        : 'text-amber-400 bg-amber-950/40 border-amber-500/30'
+                                                                        ? 'text-red-700 bg-red-100 border-red-300'
+                                                                        : 'text-amber-700 bg-amber-100 border-amber-400'
                                                                 }`}>
                                                                     {!hasAppraised
                                                                         ? '미지 (감정 필요)'
@@ -1720,7 +1720,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                         : currentPot}
                                                                 </span>
                                                                 {comp.isPotentialLocked && (
-                                                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-950/80 border border-purple-600/60 text-purple-300 flex items-center gap-1">
+                                                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 border border-purple-400 text-purple-700 flex items-center gap-1">
                                                                         <Lock size={10} /> 잠재력 제한됨
                                                                     </span>
                                                                 )}
@@ -1731,32 +1731,32 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     {/* Breakthrough Requirements & Action */}
                                                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between md:justify-end flex-1">
                                                         {comp.isPotentialLocked ? (
-                                                            <div className="text-xs text-purple-300 bg-purple-950/30 border border-purple-800/50 px-3 py-2 rounded-xl flex items-center gap-2 font-bold">
-                                                                <Lock size={15} className="text-purple-400 flex-shrink-0" />
+                                                            <div className="text-xs text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-xl flex items-center gap-2 font-bold">
+                                                                <Lock size={15} className="text-purple-700 flex-shrink-0" />
                                                                 <span>잠재력 제한 설정됨 (추가 돌파 불가 · 레벨 100마다 스킬 슬롯 +1)</span>
                                                             </div>
                                                         ) : !hasAppraised ? (
-                                                            <div className="text-xs text-amber-400/80 bg-amber-950/20 border border-amber-900/40 px-3 py-2 rounded-xl flex items-center gap-2">
-                                                                <AlertCircle size={15} className="text-amber-400 flex-shrink-0" />
+                                                            <div className="text-xs text-amber-700 bg-amber-100 border border-amber-300 px-3 py-2 rounded-xl flex items-center gap-2">
+                                                                <AlertCircle size={15} className="text-amber-700 flex-shrink-0" />
                                                                 <span>[1단계] 예언가 사바스에게 잠재력 감정을 받아야 돌파할 수 있습니다.</span>
                                                             </div>
                                                         ) : isLiberationNone ? (
-                                                            <div className="text-xs text-rose-400 bg-rose-950/30 border border-rose-900/40 px-3 py-2 rounded-xl flex items-center gap-2 font-medium">
-                                                                <AlertCircle size={15} className="text-rose-400 flex-shrink-0" />
+                                                            <div className="text-xs text-rose-700 bg-rose-100 border border-rose-300 px-3 py-2 rounded-xl flex items-center gap-2 font-medium">
+                                                                <AlertCircle size={15} className="text-rose-700 flex-shrink-0" />
                                                                 <span>예언가 진단 결과: 해방 한계에 도달하여 추가 돌파가 불가합니다.</span>
                                                             </div>
                                                         ) : nextPot && costConfig ? (
                                                             <div className="flex flex-col sm:items-end gap-2 w-full sm:w-auto">
                                                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:justify-end">
-                                                                    <span className={cpMeet ? 'text-slate-300' : 'text-rose-400 font-bold'}>
+                                                                    <span className={cpMeet ? 'text-[#3d4b61]' : 'text-rose-700 font-bold'}>
                                                                         필요 순수 전투력: {costConfig.minCP.toLocaleString()} ({cp.toLocaleString()})
                                                                     </span>
-                                                                    <span className={levelMeet ? 'text-slate-400' : 'text-rose-400 font-bold'}>
+                                                                    <span className={levelMeet ? 'text-[#5b6a82]' : 'text-rose-700 font-bold'}>
                                                                         필요 시설: Lv.{costConfig.minLabLevel} (현재 Lv.{facilityLevel})
                                                                     </span>
                                                                     {comp.isCustom && (
                                                                         <div className="flex items-center gap-1.5">
-                                                                            <span className={trialMeet ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
+                                                                            <span className={trialMeet ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
                                                                                 3단계 1:1 시련: {trialMeet ? '통과 완료' : '잠재력 돌파 후 도전'}
                                                                             </span>
                                                                             <button
@@ -1766,7 +1766,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                                     setSelectedTrialTier(nextPot);
                                                                                     setActiveTab('final_trial');
                                                                                 }}
-                                                                                className="px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-700/60 text-[10px] text-rose-300 font-bold hover:bg-rose-900 transition flex items-center gap-0.5"
+                                                                                className="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-400 text-[10px] text-rose-700 font-bold hover:bg-rose-100 transition flex items-center gap-0.5"
                                                                             >
                                                                                 <Flame size={10} /> 시련 탭 이동
                                                                             </button>
@@ -1775,24 +1775,24 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 </div>
 
                                                                 {/* Resources List */}
-                                                                <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 sm:justify-end">
-                                                                    <span className={gold >= costConfig.gold ? 'text-amber-300' : 'text-rose-400 font-semibold'}>
+                                                                <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#5b6a82] sm:justify-end">
+                                                                    <span className={gold >= costConfig.gold ? 'text-amber-700' : 'text-rose-700 font-semibold'}>
                                                                         {costConfig.gold.toLocaleString()}G
                                                                     </span>
                                                                     <span>•</span>
-                                                                    <span className={manaCrystal >= costConfig.manaCrystal ? 'text-purple-300' : 'text-rose-400 font-semibold'}>
+                                                                    <span className={manaCrystal >= costConfig.manaCrystal ? 'text-purple-700' : 'text-rose-700 font-semibold'}>
                                                                         마정석 {costConfig.manaCrystal}개
                                                                     </span>
                                                                     <span>•</span>
-                                                                    <span className={shinryokuFlower >= costConfig.shinryoku_flower ? 'text-pink-300' : 'text-rose-400 font-semibold'}>
+                                                                    <span className={shinryokuFlower >= costConfig.shinryoku_flower ? 'text-pink-700' : 'text-rose-700 font-semibold'}>
                                                                         꽃 {costConfig.shinryoku_flower}개
                                                                     </span>
                                                                     <span>•</span>
-                                                                    <span className={iron >= costConfig.iron ? 'text-slate-300' : 'text-rose-400 font-semibold'}>
+                                                                    <span className={iron >= costConfig.iron ? 'text-[#3d4b61]' : 'text-rose-700 font-semibold'}>
                                                                         철 {costConfig.iron}개
                                                                     </span>
                                                                     <span>•</span>
-                                                                    <span className={stone >= costConfig.stone ? 'text-stone-300' : 'text-rose-400 font-semibold'}>
+                                                                    <span className={stone >= costConfig.stone ? 'text-stone-300' : 'text-rose-700 font-semibold'}>
                                                                         석재 {costConfig.stone}개
                                                                     </span>
                                                                 </div>
@@ -1803,7 +1803,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md ${
                                                                         canBreakthrough
                                                                             ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-amber-950/50 active:scale-95'
-                                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
+                                                                            : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
                                                                     }`}
                                                                 >
                                                                     <ArrowUpCircle size={14} />
@@ -1811,7 +1811,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 </button>
                                                             </div>
                                                         ) : (
-                                                            <div className="text-xs font-bold text-emerald-400 bg-emerald-950/30 px-3 py-2 rounded-xl border border-emerald-900/40 flex items-center gap-2">
+                                                            <div className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-2 rounded-xl border border-emerald-300 flex items-center gap-2">
                                                                 <CheckCircle size={15} />
                                                                 <span>{comp.isCustom ? (currentPot === ClassTier.FINAL ? '최고 잠재력 [파이널 클래스] 돌파 완료' : '잠재력 돌파 완료') : '라스트 클래스 도달 완료 (일반 동료 파이널 클래스 돌파는 불가능합니다.)'}</span>
                                                             </div>
@@ -1834,76 +1834,76 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         const customProcessedComps = processedComps.filter(c => c.isCustom);
                         return (
                         <div className="space-y-4 animate-in fade-in duration-150">
-                            <div className="bg-[#0c1324]/90 border border-purple-800/60 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs shadow-lg">
+                            <div className="bg-white border border-purple-300 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs shadow-lg">
                                 <div className="flex items-center justify-between flex-wrap gap-2">
-                                    <h4 className="font-bold text-purple-300 flex items-center gap-2 text-sm">
-                                        <Lock size={16} className="text-purple-400" />
+                                    <h4 className="font-bold text-purple-700 flex items-center gap-2 text-sm">
+                                        <Lock size={16} className="text-purple-700" />
                                         커스텀 동료 잠재력 제한 서약 안내
                                     </h4>
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                        <span className="px-2 py-0.5 rounded-full bg-purple-950/80 border border-purple-700/60 text-[10px] text-purple-300 font-bold">
+                                        <span className="px-2 py-0.5 rounded-full bg-purple-100 border border-purple-400 text-[10px] text-purple-700 font-bold">
                                             커스텀 동료 전용
                                         </span>
-                                        <span className="px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-700/60 text-[10px] text-rose-300 font-bold">
+                                        <span className="px-2 py-0.5 rounded-full bg-rose-100 border border-rose-400 text-[10px] text-rose-700 font-bold">
                                             설정 후 영구 취소 불가
                                         </span>
                                     </div>
                                 </div>
-                                <p className="text-slate-300 text-[11px] sm:text-xs leading-relaxed">
-                                    <strong className="text-purple-300">커스텀 동료</strong>의 현재 한계 잠재력을 <strong className="text-purple-300">영구적으로 제한(고정)</strong>하여 더 이상 상위 잠재력으로 돌파할 수 없게 만드는 대신,
-                                    스킬북에서 <strong className="text-amber-300">해당 잠재력까지의 클래스 스킬 슬롯이 원래 닫히는 시점부터 레벨 100마다 1개씩 끝없이 추가</strong>되도록 개방합니다. (일반 동료는 설정 불가)
+                                <p className="text-[#3d4b61] text-[11px] sm:text-xs leading-relaxed">
+                                    <strong className="text-purple-700">커스텀 동료</strong>의 현재 한계 잠재력을 <strong className="text-purple-700">영구적으로 제한(고정)</strong>하여 더 이상 상위 잠재력으로 돌파할 수 없게 만드는 대신,
+                                    스킬북에서 <strong className="text-amber-700">해당 잠재력까지의 클래스 스킬 슬롯이 원래 닫히는 시점부터 레벨 100마다 1개씩 끝없이 추가</strong>되도록 개방합니다. (일반 동료는 설정 불가)
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[10px] sm:text-[11px] pt-1">
-                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10 space-y-1">
-                                        <span className="text-slate-300 font-bold block">• 미해방 슬롯 확장</span>
-                                        <p className="text-slate-400 text-[10px]">기본 2슬롯 마감(Lv.20) 이후 Lv.120, Lv.220... 레벨 100마다 슬롯 +1개</p>
+                                    <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] space-y-1">
+                                        <span className="text-[#3d4b61] font-bold block">• 미해방 슬롯 확장</span>
+                                        <p className="text-[#5b6a82] text-[10px]">기본 2슬롯 마감(Lv.20) 이후 Lv.120, Lv.220... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-blue-900/40 space-y-1">
-                                        <span className="text-blue-300 font-bold block">• 퍼스트 클래스 슬롯 확장</span>
-                                        <p className="text-slate-400 text-[10px]">기본 4슬롯 마감(Lv.90) 이후 Lv.190, Lv.290... 레벨 100마다 슬롯 +1개</p>
+                                    <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-blue-300 space-y-1">
+                                        <span className="text-blue-700 font-bold block">• 퍼스트 클래스 슬롯 확장</span>
+                                        <p className="text-[#5b6a82] text-[10px]">기본 4슬롯 마감(Lv.90) 이후 Lv.190, Lv.290... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-purple-900/40 space-y-1">
-                                        <span className="text-purple-300 font-bold block">• 세컨드 클래스 슬롯 확장</span>
-                                        <p className="text-slate-400 text-[10px]">기본 5슬롯 마감(Lv.260) 이후 Lv.360, Lv.460... 레벨 100마다 슬롯 +1개</p>
+                                    <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-purple-300 space-y-1">
+                                        <span className="text-purple-700 font-bold block">• 세컨드 클래스 슬롯 확장</span>
+                                        <p className="text-[#5b6a82] text-[10px]">기본 5슬롯 마감(Lv.260) 이후 Lv.360, Lv.460... 레벨 100마다 슬롯 +1개</p>
                                     </div>
-                                    <div className="bg-[#070b16]/80 p-2.5 rounded-xl border border-red-900/40 space-y-1">
-                                        <span className="text-red-300 font-bold block">• 라스트 클래스 슬롯 확장</span>
-                                        <p className="text-slate-400 text-[10px]">기본 7슬롯 마감(Lv.900) 이후 Lv.1000, Lv.1100... 레벨 100마다 슬롯 +1개</p>
+                                    <div className="bg-[#eef1f6] p-2.5 rounded-xl border border-red-300 space-y-1">
+                                        <span className="text-red-700 font-bold block">• 라스트 클래스 슬롯 확장</span>
+                                        <p className="text-[#5b6a82] text-[10px]">기본 7슬롯 마감(Lv.900) 이후 Lv.1000, Lv.1100... 레벨 100마다 슬롯 +1개</p>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] sm:text-[11px] pt-1">
-                                    <div className="bg-purple-950/30 p-2.5 rounded-xl border border-purple-700/40 flex items-center gap-2">
-                                        <Sparkles size={14} className="text-purple-400 flex-shrink-0" />
+                                    <div className="bg-purple-100 p-2.5 rounded-xl border border-purple-400 flex items-center gap-2">
+                                        <Sparkles size={14} className="text-purple-700 flex-shrink-0" />
                                         <div>
-                                            <span className="text-purple-200 font-bold block">스킬 숙련도 2배 특화</span>
-                                            <span className="text-slate-400 text-[10px]">전투 및 훈련 시 스킬 숙련도 획득량 2배 적용</span>
+                                            <span className="text-purple-700 font-bold block">스킬 숙련도 2배 특화</span>
+                                            <span className="text-[#5b6a82] text-[10px]">전투 및 훈련 시 스킬 숙련도 획득량 2배 적용</span>
                                         </div>
                                     </div>
-                                    <div className="bg-indigo-950/30 p-2.5 rounded-xl border border-indigo-700/40 flex items-center gap-2">
-                                        <Zap size={14} className="text-indigo-400 flex-shrink-0" />
+                                    <div className="bg-indigo-100 p-2.5 rounded-xl border border-indigo-400 flex items-center gap-2">
+                                        <Zap size={14} className="text-indigo-700 flex-shrink-0" />
                                         <div>
-                                            <span className="text-indigo-200 font-bold block">스킬 연구량 2배 특화</span>
-                                            <span className="text-slate-400 text-[10px]">연구소 스킬 연마 시 숙련도 증가량 2배 적용</span>
+                                            <span className="text-indigo-700 font-bold block">스킬 연구량 2배 특화</span>
+                                            <span className="text-[#5b6a82] text-[10px]">연구소 스킬 연마 시 숙련도 증가량 2배 적용</span>
                                         </div>
                                     </div>
-                                    <div className="bg-amber-950/30 p-2.5 rounded-xl border border-amber-700/40 flex items-center gap-2">
-                                        <Award size={14} className="text-amber-400 flex-shrink-0" />
+                                    <div className="bg-amber-100 p-2.5 rounded-xl border border-amber-400 flex items-center gap-2">
+                                        <Award size={14} className="text-amber-700 flex-shrink-0" />
                                         <div>
-                                            <span className="text-amber-200 font-bold block">신화 장비 착용 허용</span>
-                                            <span className="text-slate-400 text-[10px]">레벨 1000 달성 시 파이널 클래스가 아니어도 착용 가능</span>
+                                            <span className="text-amber-700 font-bold block">신화 장비 착용 허용</span>
+                                            <span className="text-[#5b6a82] text-[10px]">레벨 1000 달성 시 파이널 클래스가 아니어도 착용 가능</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             {customAllComps.length === 0 ? (
-                                <div className="py-16 text-center text-slate-500">
+                                <div className="py-16 text-center text-[#6b7a90]">
                                     보유 중인 커스텀 동료 대원이 없습니다. (잠재력 제한은 커스텀 동료만 가능합니다)
                                 </div>
                             ) : (
                                 <div className="space-y-3">
                                     {/* 검색 및 정렬 바 */}
-                                    <div className="bg-[#070b16]/80 border border-white/10 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md">
+                                    <div className="bg-[#eef1f6] border border-[#c3cdda] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md">
                                         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                                             <div className="relative flex-1 min-w-[140px] max-w-xs">
                                                 <input
@@ -1911,12 +1911,12 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     value={compSearchQuery}
                                                     onChange={e => setCompSearchQuery(e.target.value)}
                                                     placeholder="이름, 직업, 계통 검색..."
-                                                    className="w-full bg-[#0c1324]/90 border border-white/10 rounded-xl pl-3 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                                                    className="w-full bg-white border border-[#c3cdda] rounded-xl pl-3 pr-8 py-2 text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                                                 />
                                                 {compSearchQuery && (
                                                     <button
                                                         onClick={() => setCompSearchQuery('')}
-                                                        className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-300 text-[11px] font-bold p-0.5"
+                                                        className="absolute right-2.5 top-2 text-[#6b7a90] hover:text-[#3d4b61] text-[11px] font-bold p-0.5"
                                                     >
                                                         ✕
                                                     </button>
@@ -1925,7 +1925,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             <select
                                                 value={compSortBy}
                                                 onChange={e => setCompSortBy(e.target.value as any)}
-                                                className="bg-[#0c1324]/90 border border-white/10 text-xs text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500 font-medium"
+                                                className="bg-white border border-[#c3cdda] text-xs text-[#3d4b61] rounded-xl px-3 py-2 focus:outline-none focus:border-purple-500 font-medium"
                                             >
                                                 <option value="cp_desc">전투력 높은 순</option>
                                                 <option value="level_desc">레벨 높은 순</option>
@@ -1933,13 +1933,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 <option value="name_asc">이름 가나다 순</option>
                                             </select>
                                         </div>
-                                        <div className="text-[10px] text-slate-400 font-medium">
-                                            제한 설정됨: <strong className="text-purple-300">{customAllComps.filter(c => c.isPotentialLocked).length}</strong>명 / 커스텀 동료 총 {customAllComps.length}명
+                                        <div className="text-[10px] text-[#5b6a82] font-medium">
+                                            제한 설정됨: <strong className="text-purple-700">{customAllComps.filter(c => c.isPotentialLocked).length}</strong>명 / 커스텀 동료 총 {customAllComps.length}명
                                         </div>
                                     </div>
 
                                     {customProcessedComps.length === 0 ? (
-                                        <div className="py-12 text-center text-slate-500 bg-[#070b16]/20 border border-white/10 rounded-2xl">
+                                        <div className="py-12 text-center text-[#6b7a90] bg-[#eef1f6] border border-[#c3cdda] rounded-2xl">
                                             검색 조건에 일치하는 커스텀 동료가 없습니다.
                                         </div>
                                     ) : (
@@ -1972,8 +1972,8 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     key={comp.id}
                                                     className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
                                                         isLocked
-                                                            ? 'bg-purple-950/20 border-purple-700/50 shadow-md shadow-purple-950/20'
-                                                            : 'bg-[#0c1324]/60 border-white/10 hover:border-amber-200/15'
+                                                            ? 'bg-purple-100 border-purple-400 shadow-md shadow-purple-950/20'
+                                                            : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                                     }`}
                                                 >
                                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
@@ -1983,44 +1983,44 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 <img
                                                                     src={comp.visualUrl}
                                                                     alt={comp.name}
-                                                                    className="w-12 h-12 rounded-xl object-cover border border-amber-200/15 bg-[#16203a] flex-shrink-0"
+                                                                    className="w-12 h-12 rounded-xl object-cover border border-[#c3cdda] bg-[#e3e8ef] flex-shrink-0"
                                                                     referrerPolicy="no-referrer"
                                                                 />
                                                             ) : (
-                                                                <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 font-bold flex-shrink-0">
+                                                                <div className="w-12 h-12 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-[#5b6a82] font-bold flex-shrink-0">
                                                                     {comp.name.charAt(0)}
                                                                 </div>
                                                             )}
                                                             <div>
                                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                                    <span className="font-bold text-sm text-slate-100">{comp.name}</span>
-                                                                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 font-medium">
+                                                                    <span className="font-bold text-sm text-[#2b3648]">{comp.name}</span>
+                                                                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#e3e8ef] text-[#3d4b61] font-medium">
                                                                         Lv.{comp.level}
                                                                     </span>
-                                                                    <span className="text-[11px] text-slate-400">{comp.job}</span>
+                                                                    <span className="text-[11px] text-[#5b6a82]">{comp.job}</span>
                                                                     {comp.isCustom && (
-                                                                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950 border border-purple-700/60 text-purple-300 font-bold">
+                                                                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-100 border border-purple-400 text-purple-700 font-bold">
                                                                             커스텀
                                                                         </span>
                                                                     )}
                                                                 </div>
                                                                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                                                    <span className="text-xs text-slate-400">
-                                                                        순수 전투력: <strong className="text-amber-300">{cp.toLocaleString()}</strong>
+                                                                    <span className="text-xs text-[#5b6a82]">
+                                                                        순수 전투력: <strong className="text-amber-700">{cp.toLocaleString()}</strong>
                                                                     </span>
-                                                                    <span className="text-slate-600">•</span>
+                                                                    <span className="text-[#8d99ab]">•</span>
                                                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                                                         !hasAppraised
-                                                                            ? 'text-slate-400 bg-[#0c1324]/80 border-amber-200/15'
+                                                                            ? 'text-[#5b6a82] bg-white border-[#c3cdda]'
                                                                             : normalizedPot === ClassTier.NONE
-                                                                            ? 'text-slate-300 bg-[#0c1324] border-amber-200/15'
+                                                                            ? 'text-[#3d4b61] bg-white border-[#c3cdda]'
                                                                             : normalizedPot === ClassTier.FIRST
-                                                                            ? 'text-blue-400 bg-blue-950/40 border-blue-900/50'
+                                                                            ? 'text-blue-700 bg-blue-100 border-blue-300'
                                                                             : normalizedPot === ClassTier.SECOND
-                                                                            ? 'text-purple-400 bg-purple-950/40 border-purple-900/50'
+                                                                            ? 'text-purple-700 bg-purple-100 border-purple-300'
                                                                             : normalizedPot === ClassTier.LAST
-                                                                            ? 'text-red-400 bg-red-950/40 border-red-900/50'
-                                                                            : 'text-amber-400 bg-amber-950/40 border-amber-500/30'
+                                                                            ? 'text-red-700 bg-red-100 border-red-300'
+                                                                            : 'text-amber-700 bg-amber-100 border-amber-400'
                                                                     }`}>
                                                                         {!hasAppraised
                                                                             ? '미지 (감정 필요)'
@@ -2035,21 +2035,21 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                             : '파이널 클래스 잠재력'}
                                                                     </span>
                                                                     {isLocked && (
-                                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-950 border border-purple-500/60 text-purple-200 flex items-center gap-1">
+                                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 border border-purple-400 text-purple-700 flex items-center gap-1">
                                                                             <Lock size={10} /> 잠재력 제한 적용 중
                                                                         </span>
                                                                     )}
                                                                 </div>
                                                                 {hasAppraised && !isFinalPot && (
                                                                     <div className="space-y-0.5 mt-1">
-                                                                        <p className="text-[10px] text-purple-300/90">
+                                                                        <p className="text-[10px] text-purple-700">
                                                                             효과: {limitCost.baseCloseDesc}
                                                                             {normalizedPot === ClassTier.FIRST && ` (현재 Lv.${comp.level} 기준 퍼스트 슬롯 +${bonusFirstSlots}개 추가)`}
                                                                             {normalizedPot === ClassTier.SECOND && ` (현재 Lv.${comp.level} 기준 퍼스트 +${bonusFirstSlots}개 / 세컨드 +${bonusSecondSlots}개 추가)`}
                                                                             {normalizedPot === ClassTier.LAST && ` (현재 Lv.${comp.level} 기준 퍼스트 +${bonusFirstSlots}개 / 세컨드 +${bonusSecondSlots}개 / 라스트 +${bonusLastSlots}개 추가)`}
                                                                             {normalizedPot === ClassTier.NONE && ` (현재 Lv.${comp.level} 기준 미해방 슬롯 +${bonusNoneSlots}개 추가)`}
                                                                         </p>
-                                                                        <p className="text-[10px] text-indigo-300 font-semibold">
+                                                                        <p className="text-[10px] text-indigo-700 font-semibold">
                                                                             특화: 스킬 숙련도 획득량 2배 · 스킬 연구량 2배 · Lv.1000 달성 시 신화 장비 착용 가능
                                                                         </p>
                                                                     </div>
@@ -2060,24 +2060,24 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                         {/* 잠재력 제한 비용 및 버튼 영역 */}
                                                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between md:justify-end flex-1">
                                                             {!hasAppraised ? (
-                                                                <div className="text-xs text-amber-400/80 bg-amber-950/20 border border-amber-900/40 px-3 py-2 rounded-xl flex items-center gap-2">
-                                                                    <AlertCircle size={15} className="text-amber-400 flex-shrink-0" />
+                                                                <div className="text-xs text-amber-700 bg-amber-100 border border-amber-300 px-3 py-2 rounded-xl flex items-center gap-2">
+                                                                    <AlertCircle size={15} className="text-amber-700 flex-shrink-0" />
                                                                     <span>예언가 사바스에게 잠재력을 감정받은 후 설정할 수 있습니다.</span>
                                                                 </div>
                                                             ) : isLocked ? (
-                                                                <div className="text-xs font-bold text-purple-300 bg-purple-950/40 px-3.5 py-2 rounded-xl border border-purple-700/50 flex items-center gap-2">
-                                                                    <CheckCircle size={15} className="text-purple-400 flex-shrink-0" />
+                                                                <div className="text-xs font-bold text-purple-700 bg-purple-100 px-3.5 py-2 rounded-xl border border-purple-400 flex items-center gap-2">
+                                                                    <CheckCircle size={15} className="text-purple-700 flex-shrink-0" />
                                                                     <span>잠재력 제한 적용 중 (슬롯 무한 확장 · 숙련도 및 연구 2배 특화)</span>
                                                                 </div>
                                                             ) : isFinalPot ? (
-                                                                <div className="text-xs text-slate-400 bg-[#0c1324]/80 border border-white/10 px-3 py-2 rounded-xl flex items-center gap-2">
-                                                                    <Info size={15} className="text-slate-400 flex-shrink-0" />
+                                                                <div className="text-xs text-[#5b6a82] bg-white border border-[#c3cdda] px-3 py-2 rounded-xl flex items-center gap-2">
+                                                                    <Info size={15} className="text-[#5b6a82] flex-shrink-0" />
                                                                     <span>파이널 클래스 잠재력은 이미 최고 단계입니다.</span>
                                                                 </div>
                                                             ) : confirmLockCompId === comp.id ? (
-                                                                <div className="bg-rose-950/40 border border-rose-700/70 rounded-xl p-2.5 sm:p-3 flex flex-col gap-2 w-full sm:w-auto max-w-md animate-in fade-in duration-150">
-                                                                    <div className="text-[11px] text-rose-200 font-bold flex items-start gap-1.5 leading-snug">
-                                                                        <AlertCircle size={14} className="text-rose-400 shrink-0 mt-0.5" />
+                                                                <div className="bg-rose-100 border border-rose-400 rounded-xl p-2.5 sm:p-3 flex flex-col gap-2 w-full sm:w-auto max-w-md animate-in fade-in duration-150">
+                                                                    <div className="text-[11px] text-rose-700 font-bold flex items-start gap-1.5 leading-snug">
+                                                                        <AlertCircle size={14} className="text-rose-700 shrink-0 mt-0.5" />
                                                                         <span>
                                                                             정말로 [{comp.name}]의 잠재력을 현재 단계({normalizedPot})로 제한하시겠습니까? 설정 후에는 절대 취소할 수 없으며 잠재력을 더 높일 수 없습니다.
                                                                         </span>
@@ -2086,7 +2086,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setConfirmLockCompId(null)}
-                                                                            className="px-3 py-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                                                                            className="px-3 py-1.5 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-xs font-bold transition"
                                                                         >
                                                                             취소
                                                                         </button>
@@ -2102,16 +2102,16 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                 </div>
                                                             ) : (
                                                                 <div className="flex flex-col sm:items-end gap-2 w-full sm:w-auto">
-                                                                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 sm:justify-end">
-                                                                        <span className={gold >= limitCost.gold ? 'text-amber-300' : 'text-rose-400 font-semibold'}>
+                                                                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#5b6a82] sm:justify-end">
+                                                                        <span className={gold >= limitCost.gold ? 'text-amber-700' : 'text-rose-700 font-semibold'}>
                                                                             {limitCost.gold.toLocaleString()}G
                                                                         </span>
                                                                         <span>•</span>
-                                                                        <span className={manaCrystal >= limitCost.manaCrystal ? 'text-purple-300' : 'text-rose-400 font-semibold'}>
+                                                                        <span className={manaCrystal >= limitCost.manaCrystal ? 'text-purple-700' : 'text-rose-700 font-semibold'}>
                                                                             마정석 {limitCost.manaCrystal}개
                                                                         </span>
                                                                         <span>•</span>
-                                                                        <span className={shinryokuFlower >= limitCost.shinryoku_flower ? 'text-pink-300' : 'text-rose-400 font-semibold'}>
+                                                                        <span className={shinryokuFlower >= limitCost.shinryoku_flower ? 'text-pink-700' : 'text-rose-700 font-semibold'}>
                                                                             신력 꽃 {limitCost.shinryoku_flower}개
                                                                         </span>
                                                                     </div>
@@ -2122,7 +2122,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                                         className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md w-full sm:w-auto ${
                                                                             canLock
                                                                                 ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-950/50 active:scale-95'
-                                                                                : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
+                                                                                : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
                                                                         }`}
                                                                     >
                                                                         <Lock size={13} />
@@ -2147,10 +2147,10 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                     {activeTab === 'player' && (
                         <div className="space-y-6">
                             {/* Player Overview Card */}
-                            <div className="bg-gradient-to-r from-[#0c1324] via-indigo-950/40 to-[#0c1324] border border-white/10 rounded-3xl p-6 shadow-xl relative overflow-hidden">
+                            <div className="bg-gradient-to-r from-white via-indigo-50 to-[#eef1f6] border border-[#c3cdda] rounded-3xl p-6 shadow-xl relative overflow-hidden">
                                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-16 h-16 rounded-2xl bg-[#16203a] border-2 border-indigo-500/40 flex items-center justify-center text-xl font-black text-indigo-300 shadow-inner overflow-hidden flex-shrink-0">
+                                        <div className="w-16 h-16 rounded-2xl bg-[#e3e8ef] border-2 border-indigo-400 flex items-center justify-center text-xl font-black text-indigo-700 shadow-inner overflow-hidden flex-shrink-0">
                                             {character.visualUrl ? (
                                                 <img
                                                     src={character.visualUrl}
@@ -2164,26 +2164,26 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h3 className="text-lg font-black text-white">{character.name}</h3>
-                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#16203a] border border-amber-200/15 text-slate-300 font-bold">
+                                                <h3 className="text-lg font-black text-[#2b3648]">{character.name}</h3>
+                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] font-bold">
                                                     Lv.{character.level}
                                                 </span>
-                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-950/60 border border-indigo-800 text-indigo-300 font-medium">
+                                                <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-700 font-medium">
                                                     {character.job}
                                                 </span>
                                                 {character.shinryokuType && character.shinryokuType !== '미개방' && (
-                                                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-950/50 border border-amber-700 text-amber-300 font-medium">
+                                                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-700 text-amber-700 font-medium">
                                                         {character.shinryokuType}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="flex items-center gap-4 mt-2 text-xs text-slate-300">
+                                            <div className="flex items-center gap-4 mt-2 text-xs text-[#3d4b61]">
                                                 <span>
-                                                    순수 전투력: <strong className="text-amber-400 font-bold text-sm">{playerCP.toLocaleString()}</strong>
+                                                    순수 전투력: <strong className="text-amber-700 font-bold text-sm">{playerCP.toLocaleString()}</strong>
                                                 </span>
                                                 <span>•</span>
                                                 <span>
-                                                    현재 잠재력: <strong className="text-cyan-400 font-bold">{
+                                                    현재 잠재력: <strong className="text-cyan-700 font-bold">{
                                                         playerPotential === ClassTier.FIRST ? '퍼스트 클래스' :
                                                         playerPotential === ClassTier.SECOND ? '세컨드 클래스' :
                                                         playerPotential === ClassTier.LAST ? '라스트 클래스' :
@@ -2195,27 +2195,27 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     </div>
 
                                     {/* Progression Roadmap Visual */}
-                                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#070b16]/70 p-2 sm:p-3 rounded-2xl border border-white/10 text-[11px] sm:text-xs">
+                                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#eef1f6] p-2 sm:p-3 rounded-2xl border border-[#c3cdda] text-[11px] sm:text-xs">
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.FIRST ? 'bg-blue-900/50 border border-blue-600 text-blue-300' : 'bg-[#0c1324] text-slate-400'
+                                            playerPotential === ClassTier.FIRST ? 'bg-blue-100 border border-blue-600 text-blue-700' : 'bg-white text-[#5b6a82]'
                                         }`}>
                                             퍼스트
                                         </div>
-                                        <ChevronRight size={12} className="text-slate-600 shrink-0" />
+                                        <ChevronRight size={12} className="text-[#8d99ab] shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.SECOND ? 'bg-purple-900/50 border border-purple-600 text-purple-300' : 'bg-[#0c1324] text-slate-400'
+                                            playerPotential === ClassTier.SECOND ? 'bg-purple-100 border border-purple-600 text-purple-700' : 'bg-white text-[#5b6a82]'
                                         }`}>
                                             세컨드
                                         </div>
-                                        <ChevronRight size={12} className="text-slate-600 shrink-0" />
+                                        <ChevronRight size={12} className="text-[#8d99ab] shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.LAST ? 'bg-red-900/50 border border-red-600 text-red-300' : 'bg-[#0c1324] text-slate-400'
+                                            playerPotential === ClassTier.LAST ? 'bg-red-100 border border-red-600 text-red-700' : 'bg-white text-[#5b6a82]'
                                         }`}>
                                             라스트
                                         </div>
-                                        <ChevronRight size={12} className="text-slate-600 shrink-0" />
+                                        <ChevronRight size={12} className="text-[#8d99ab] shrink-0" />
                                         <div className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-bold flex items-center gap-1 ${
-                                            playerPotential === ClassTier.FINAL ? 'bg-amber-500/20 border border-amber-500 text-amber-300' : 'bg-[#0c1324] text-slate-400'
+                                            playerPotential === ClassTier.FINAL ? 'bg-amber-100 border border-amber-500 text-amber-700' : 'bg-white text-[#5b6a82]'
                                         }`}>
                                             파이널
                                         </div>
@@ -2243,21 +2243,21 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     const canBreakthrough = canAfford && levelMeet && cpMeet;
 
                                     return (
-                                        <div className="bg-[#0c1324]/80 border border-white/10 rounded-3xl p-6 space-y-6">
+                                        <div className="bg-white border border-[#c3cdda] rounded-3xl p-6 space-y-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
-                                                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">다음 잠재력 단계</span>
-                                                    <h4 className="text-xl font-black text-white mt-0.5">
+                                                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">다음 잠재력 단계</span>
+                                                    <h4 className="text-xl font-black text-[#2b3648] mt-0.5">
                                                         [{costConfig.label}] 잠재력 돌파
                                                     </h4>
-                                                    <p className="text-xs text-slate-400 mt-1">
+                                                    <p className="text-xs text-[#5b6a82] mt-1">
                                                         {costConfig.description}
                                                     </p>
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <span className="text-xs text-slate-400">해방 가능 개방 레벨</span>
-                                                    <div className="text-base font-black text-amber-400">
+                                                    <span className="text-xs text-[#5b6a82]">해방 가능 개방 레벨</span>
+                                                    <div className="text-base font-black text-amber-700">
                                                         {playerNextTier === ClassTier.SECOND ? 'Lv.100' :
                                                          playerNextTier === ClassTier.LAST ? 'Lv.300' :
                                                          playerNextTier === ClassTier.FINAL ? 'Lv.1000' : 'Lv.30'}
@@ -2268,29 +2268,29 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             {/* Requirements Grid */}
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                 {/* Left: Progression Conditions */}
-                                                <div className="bg-[#070b16]/60 rounded-2xl p-4 border border-white/10 space-y-3">
-                                                    <span className="text-xs font-bold text-slate-300 block mb-2">필수 조건 점검</span>
+                                                <div className="bg-[#eef1f6] rounded-2xl p-4 border border-[#c3cdda] space-y-3">
+                                                    <span className="text-xs font-bold text-[#3d4b61] block mb-2">필수 조건 점검</span>
                                                     
-                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
-                                                        <span className="text-slate-400">돌파소 시설 레벨</span>
-                                                        <span className={`font-bold flex items-center gap-1.5 ${levelMeet ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#c3cdda]">
+                                                        <span className="text-[#5b6a82]">돌파소 시설 레벨</span>
+                                                        <span className={`font-bold flex items-center gap-1.5 ${levelMeet ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                             {levelMeet ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
                                                             필요: Lv.{costConfig.minLabLevel} (현재 Lv.{facilityLevel})
                                                         </span>
                                                     </div>
 
-                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
-                                                        <span className="text-slate-400">요구 전투력(CP)</span>
-                                                        <span className={`font-bold flex items-center gap-1.5 ${cpMeet ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                    <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#c3cdda]">
+                                                        <span className="text-[#5b6a82]">요구 전투력(CP)</span>
+                                                        <span className={`font-bold flex items-center gap-1.5 ${cpMeet ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                             {cpMeet ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
                                                             필요: {costConfig.minCP.toLocaleString()} (현재 {playerCP.toLocaleString()})
                                                         </span>
                                                     </div>
 
                                                     {trialRequired && (
-                                                        <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#0c1324]">
-                                                            <span className="text-slate-400">3단계 1:1 시련 ({costConfig.label})</span>
-                                                            <span className={`font-bold flex items-center gap-1.5 ${playerTrialCleared ? 'text-emerald-400' : 'text-amber-300'}`}>
+                                                        <div className="flex items-center justify-between text-xs py-1.5 border-b border-[#c3cdda]">
+                                                            <span className="text-[#5b6a82]">3단계 1:1 시련 ({costConfig.label})</span>
+                                                            <span className={`font-bold flex items-center gap-1.5 ${playerTrialCleared ? 'text-emerald-700' : 'text-amber-700'}`}>
                                                                 {playerTrialCleared ? <CheckCircle size={14} /> : <Info size={14} />}
                                                                 {playerTrialCleared ? '시련 통과 완료' : '잠재력 돌파 후 시련 탭에서 도전'}
                                                             </span>
@@ -2299,51 +2299,51 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 </div>
 
                                                 {/* Right: Resources Required */}
-                                                <div className="bg-[#070b16]/60 rounded-2xl p-4 border border-white/10 space-y-3">
-                                                    <span className="text-xs font-bold text-slate-300 block mb-2">소모 재화 및 자원</span>
+                                                <div className="bg-[#eef1f6] rounded-2xl p-4 border border-[#c3cdda] space-y-3">
+                                                    <span className="text-xs font-bold text-[#3d4b61] block mb-2">소모 재화 및 자원</span>
                                                     
                                                     <div className="grid grid-cols-2 gap-2 text-xs">
-                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400 flex items-center gap-1">
-                                                                <Coins size={13} className="text-amber-400" /> 골드
+                                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82] flex items-center gap-1">
+                                                                <Coins size={13} className="text-amber-700" /> 골드
                                                             </span>
-                                                            <span className={gold >= costConfig.gold ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
+                                                            <span className={gold >= costConfig.gold ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold'}>
                                                                 {costConfig.gold.toLocaleString()}G
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400 flex items-center gap-1">
-                                                                <Gem size={13} className="text-purple-400" /> 마정석
+                                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82] flex items-center gap-1">
+                                                                <Gem size={13} className="text-purple-700" /> 마정석
                                                             </span>
-                                                            <span className={manaCrystal >= costConfig.manaCrystal ? 'text-purple-300 font-bold' : 'text-rose-400 font-bold'}>
+                                                            <span className={manaCrystal >= costConfig.manaCrystal ? 'text-purple-700 font-bold' : 'text-rose-700 font-bold'}>
                                                                 {costConfig.manaCrystal}개
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400 flex items-center gap-1">
-                                                                <Leaf size={13} className="text-pink-400" /> 신력 꽃
+                                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82] flex items-center gap-1">
+                                                                <Leaf size={13} className="text-pink-700" /> 신력 꽃
                                                             </span>
-                                                            <span className={shinryokuFlower >= costConfig.shinryoku_flower ? 'text-pink-300 font-bold' : 'text-rose-400 font-bold'}>
+                                                            <span className={shinryokuFlower >= costConfig.shinryoku_flower ? 'text-pink-700 font-bold' : 'text-rose-700 font-bold'}>
                                                                 {costConfig.shinryoku_flower}개
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between">
-                                                            <span className="text-slate-400 flex items-center gap-1">
-                                                                <Mountain size={13} className="text-slate-400" /> 철광석
+                                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                                            <span className="text-[#5b6a82] flex items-center gap-1">
+                                                                <Mountain size={13} className="text-[#5b6a82]" /> 철광석
                                                             </span>
-                                                            <span className={iron >= costConfig.iron ? 'text-slate-200 font-bold' : 'text-rose-400 font-bold'}>
+                                                            <span className={iron >= costConfig.iron ? 'text-[#2b3648] font-bold' : 'text-rose-700 font-bold'}>
                                                                 {costConfig.iron}개
                                                             </span>
                                                         </div>
 
-                                                        <div className="bg-[#0c1324] p-2.5 rounded-xl border border-white/10 flex items-center justify-between col-span-2">
-                                                            <span className="text-slate-400 flex items-center gap-1">
+                                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda] flex items-center justify-between col-span-2">
+                                                            <span className="text-[#5b6a82] flex items-center gap-1">
                                                                 <Pickaxe size={13} className="text-stone-400" /> 석재
                                                             </span>
-                                                            <span className={stone >= costConfig.stone ? 'text-stone-200 font-bold' : 'text-rose-400 font-bold'}>
+                                                            <span className={stone >= costConfig.stone ? 'text-stone-200 font-bold' : 'text-rose-700 font-bold'}>
                                                                 {costConfig.stone}개
                                                             </span>
                                                         </div>
@@ -2360,7 +2360,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                             if (playerNextTier) setSelectedTrialTier(playerNextTier);
                                                             setActiveTab('final_trial');
                                                         }}
-                                                        className="px-4 py-3 rounded-2xl bg-rose-950/60 border border-rose-700/60 hover:bg-rose-900/60 text-rose-300 text-xs font-bold transition flex items-center gap-2"
+                                                        className="px-4 py-3 rounded-2xl bg-rose-100 border border-rose-400 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex items-center gap-2"
                                                     >
                                                         <Flame size={16} />
                                                         <span>1:1 시련 도전하러 가기</span>
@@ -2373,7 +2373,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     className={`px-6 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 shadow-xl ${
                                                         canBreakthrough
                                                             ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-950/50 active:scale-95'
-                                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                                                            : 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                                                     }`}
                                                 >
                                                     <Sparkles size={18} />
@@ -2384,12 +2384,12 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                     );
                                 })()
                             ) : (
-                                <div className="bg-[#0c1324]/80 border border-amber-500/40 rounded-3xl p-10 text-center space-y-3">
-                                    <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/50 mx-auto flex items-center justify-center text-amber-400">
+                                <div className="bg-white border border-amber-400 rounded-3xl p-10 text-center space-y-3">
+                                    <div className="w-16 h-16 rounded-full bg-amber-100 border border-amber-400 mx-auto flex items-center justify-center text-amber-700">
                                         <Sparkles size={32} />
                                     </div>
-                                    <h4 className="text-xl font-black text-amber-300">최고 잠재력 [파이널 클래스] 달성 완료</h4>
-                                    <p className="text-xs text-slate-400 max-w-md mx-auto">
+                                    <h4 className="text-xl font-black text-amber-700">최고 잠재력 [파이널 클래스] 달성 완료</h4>
+                                    <p className="text-xs text-[#5b6a82] max-w-md mx-auto">
                                         이미 신의 영역인 파이널 클래스 잠재력 돌파를 마쳤습니다. 레벨 1000에 도달하여 궁극의 파이널 클래스를 해방하세요!
                                     </p>
                                 </div>
@@ -2428,11 +2428,11 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                         return (
                             <div className="space-y-4">
                                 {/* Challenger Selection Bar */}
-                                <div className="bg-[#0c1324]/80 border border-white/10 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="bg-white border border-[#c3cdda] rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div className="text-xs">
-                                        <span className="text-slate-400 block font-medium">1:1 결투 도전자 선택</span>
-                                        <span className="text-white font-bold">
-                                            현재 도전자: <strong className="text-amber-400">{challengerName}</strong> (신력: {challengerShinryoku}, 잠재력: {challengerPot}, 전투력: {challengerCP.toLocaleString()})
+                                        <span className="text-[#5b6a82] block font-medium">1:1 결투 도전자 선택</span>
+                                        <span className="text-[#2b3648] font-bold">
+                                            현재 도전자: <strong className="text-amber-700">{challengerName}</strong> (신력: {challengerShinryoku}, 잠재력: {challengerPot}, 전투력: {challengerCP.toLocaleString()})
                                         </span>
                                     </div>
 
@@ -2443,7 +2443,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                                                 isPlayer
                                                     ? 'bg-amber-600 text-white shadow-md shadow-amber-950/40 border border-amber-500'
-                                                    : 'bg-[#16203a] text-slate-300 hover:bg-slate-700 border border-amber-200/15'
+                                                    : 'bg-[#e3e8ef] text-[#3d4b61] hover:bg-[#e3e8ef] border border-[#c3cdda]'
                                             }`}
                                         >
                                             <User size={13} />
@@ -2460,10 +2460,10 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                                                         isSel
                                                             ? 'bg-amber-600 text-white shadow-md shadow-amber-950/40 border border-amber-500'
-                                                            : 'bg-[#16203a] text-slate-300 hover:bg-slate-700 border border-amber-200/15'
+                                                            : 'bg-[#e3e8ef] text-[#3d4b61] hover:bg-[#e3e8ef] border border-[#c3cdda]'
                                                     }`}
                                                 >
-                                                    <Sparkles size={13} className="text-purple-300" />
+                                                    <Sparkles size={13} className="text-purple-700" />
                                                     <span>커스텀: {c.name}</span>
                                                 </button>
                                             );
@@ -2487,35 +2487,35 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                 onClick={() => setSelectedTrialTier(stage.tier)}
                                                 className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden ${
                                                     isSel
-                                                        ? 'bg-[#0c1324] border-rose-500/80 shadow-lg shadow-rose-950/40'
-                                                        : 'bg-[#0c1324]/50 border-white/10 hover:border-amber-200/15'
+                                                        ? 'bg-white border-rose-400 shadow-lg shadow-rose-950/40'
+                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between gap-1 mb-1">
-                                                    <span className={`text-xs font-black ${isSel ? 'text-rose-400' : 'text-slate-300'}`}>
+                                                    <span className={`text-xs font-black ${isSel ? 'text-rose-700' : 'text-[#3d4b61]'}`}>
                                                         {stage.label}
                                                     </span>
                                                     {!potUnlocked ? (
-                                                        <span className="flex items-center gap-0.5 text-[10px] text-amber-400 bg-amber-950/60 px-1.5 py-0.2 rounded border border-amber-800/50 font-bold">
+                                                        <span className="flex items-center gap-0.5 text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-300 font-bold">
                                                             <Lock size={10} /> 잠재력 필요
                                                         </span>
                                                     ) : !facUnlocked ? (
-                                                        <span className="flex items-center gap-0.5 text-[10px] text-slate-500 bg-[#16203a] px-1.5 py-0.2 rounded">
+                                                        <span className="flex items-center gap-0.5 text-[10px] text-[#6b7a90] bg-[#e3e8ef] px-1.5 py-0.2 rounded">
                                                             <Lock size={10} /> Lv.{stage.minLabLevel}
                                                         </span>
                                                     ) : cleared ? (
-                                                        <span className="text-[10px] text-emerald-400 bg-emerald-950/80 px-1.5 py-0.2 rounded border border-emerald-700/60 font-bold">
+                                                        <span className="text-[10px] text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-400 font-bold">
                                                             통과 완료
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] text-rose-300 bg-rose-950/80 px-1.5 py-0.2 rounded border border-rose-700/60 font-bold">
+                                                        <span className="text-[10px] text-rose-700 bg-rose-100 px-1.5 py-0.2 rounded border border-rose-400 font-bold">
                                                             도전 가능
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="text-[11px] text-slate-400 flex items-center justify-between">
+                                                <div className="text-[11px] text-[#5b6a82] flex items-center justify-between">
                                                     <span>{stage.subLabel}</span>
-                                                    <span className="text-amber-400/80 text-[10px]">권장 {stage.recCP}</span>
+                                                    <span className="text-amber-700 text-[10px]">권장 {stage.recCP}</span>
                                                 </div>
                                             </button>
                                         );
@@ -2524,18 +2524,18 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
 
                                 {/* Selected Trial Stage Arena Card */}
                                 {!isPotentialUnlocked ? (
-                                    <div className="bg-[#0c1324]/90 border border-amber-500/30 rounded-3xl p-8 sm:p-10 text-center space-y-4">
-                                        <div className="w-14 h-14 rounded-2xl bg-amber-950/50 border border-amber-700/60 flex items-center justify-center text-amber-400 mx-auto">
+                                    <div className="bg-white border border-amber-400 rounded-3xl p-8 sm:p-10 text-center space-y-4">
+                                        <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700 mx-auto">
                                             <Lock size={28} />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <h4 className="text-base font-black text-amber-300">
+                                            <h4 className="text-base font-black text-amber-700">
                                                 [{stageConfig.label}] 시련 도전 자격 미달 (잠재력 미해방)
                                             </h4>
-                                            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                                                이 시련에 도전하려면 먼저 도전자 <strong className="text-white">[{challengerName}]</strong>의 잠재력을 <strong className="text-amber-400">[{stageConfig.label} 잠재력]</strong> 이상으로 돌파해야 합니다.
+                                            <p className="text-xs text-[#5b6a82] max-w-md mx-auto leading-relaxed">
+                                                이 시련에 도전하려면 먼저 도전자 <strong className="text-[#2b3648]">[{challengerName}]</strong>의 잠재력을 <strong className="text-amber-700">[{stageConfig.label} 잠재력]</strong> 이상으로 돌파해야 합니다.
                                                 <br />
-                                                (현재 [{challengerName}]의 잠재력 상태: <span className="text-amber-300 font-bold">{challengerPot}</span>)
+                                                (현재 [{challengerName}]의 잠재력 상태: <span className="text-amber-700 font-bold">{challengerPot}</span>)
                                             </p>
                                         </div>
                                         <div>
@@ -2557,24 +2557,24 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
                                     </div>
                                 ) : !isFacilityUnlocked ? (
-                                    <div className="bg-[#0c1324]/90 border border-white/10 rounded-3xl p-10 text-center space-y-3">
-                                        <div className="w-14 h-14 rounded-2xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-500 mx-auto">
+                                    <div className="bg-white border border-[#c3cdda] rounded-3xl p-10 text-center space-y-3">
+                                        <div className="w-14 h-14 rounded-2xl bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-[#6b7a90] mx-auto">
                                             <Lock size={28} />
                                         </div>
                                         <div className="space-y-1">
-                                            <h4 className="text-base font-black text-slate-200">
+                                            <h4 className="text-base font-black text-[#2b3648]">
                                                 [{stageConfig.label}] 기지 구동 장치 잠김
                                             </h4>
-                                            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                                                이 시련의 훈련체를 활성화하려면 기지 잠재력 돌파소가 <strong className="text-amber-400">Lv.{stageConfig.minLabLevel}</strong> 이상이어야 합니다.
+                                            <p className="text-xs text-[#5b6a82] max-w-md mx-auto leading-relaxed">
+                                                이 시련의 훈련체를 활성화하려면 기지 잠재력 돌파소가 <strong className="text-amber-700">Lv.{stageConfig.minLabLevel}</strong> 이상이어야 합니다.
                                                 <br />(현재 기지 돌파소 레벨: Lv.{facilityLevel})
                                             </p>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="bg-gradient-to-b from-[#0c1324] via-rose-950/20 to-[#070b16] border border-rose-900/40 rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden shadow-2xl">
+                                    <div className="bg-gradient-to-b from-white via-rose-50 to-[#eef1f6] border border-rose-300 rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden shadow-2xl">
                                         <div className="flex flex-col md:flex-row items-center gap-6">
-                                            <div className="w-32 h-32 rounded-3xl overflow-hidden border-2 border-rose-500/50 shadow-lg shadow-rose-950/50 bg-[#070b16] flex-shrink-0 relative group">
+                                            <div className="w-32 h-32 rounded-3xl overflow-hidden border-2 border-rose-400 shadow-lg shadow-rose-950/50 bg-[#eef1f6] flex-shrink-0 relative group">
                                                 <img
                                                     src={trialEnemy.visualUrl || currentTrialMessenger.visualUrl}
                                                     alt={trialEnemy.name}
@@ -2582,43 +2582,43 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                                     referrerPolicy="no-referrer"
                                                 />
                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-center p-2">
-                                                    <span className="text-[10px] font-black text-amber-300">{stageConfig.subLabel}</span>
+                                                    <span className="text-[10px] font-black text-amber-700">{stageConfig.subLabel}</span>
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2 flex-1 text-center md:text-left">
                                                 <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-400 text-rose-700 text-xs font-bold">
                                                         {stageConfig.label}
                                                     </span>
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-700 text-xs font-bold">
                                                         Lv.{trialEnemy.level} 훈련체
                                                     </span>
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-600/50 text-indigo-300 text-xs font-bold">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-100 border border-indigo-400 text-indigo-700 text-xs font-bold">
                                                         상대 신력: {trialEnemy.shinryokuType || currentTrialMessenger.shinryokuType}
                                                     </span>
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-red-950/90 border border-red-500/60 text-red-300 text-xs font-bold flex items-center gap-1">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-red-100 border border-red-400 text-red-700 text-xs font-bold flex items-center gap-1">
                                                         <Sword size={12} /> {isPlayer ? '1:1 진검승부 (동료 개입 불가)' : `${challengerName} 1:1 솔로 결투 (플레이어 개입 불가)`}
                                                     </span>
                                                     {challengerClearedThisTier ? (
-                                                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-bold flex items-center gap-1">
+                                                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-600 text-emerald-700 text-xs font-bold flex items-center gap-1">
                                                             <CheckCircle size={12} /> 시련 통과 완료
                                                         </span>
                                                     ) : (
-                                                        <span className="px-2.5 py-0.5 rounded-full bg-rose-950 border border-rose-700 text-rose-300 text-xs font-bold flex items-center gap-1">
+                                                        <span className="px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-700 text-rose-700 text-xs font-bold flex items-center gap-1">
                                                             <AlertCircle size={12} /> 시련 미완료
                                                         </span>
                                                     )}
                                                 </div>
 
-                                                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                                                <h3 className="text-xl sm:text-2xl font-black text-[#2b3648] tracking-tight">
                                                     {trialEnemy.name}
                                                 </h3>
 
-                                                <p className="text-xs text-slate-400 leading-relaxed max-w-2xl">
+                                                <p className="text-xs text-[#5b6a82] leading-relaxed max-w-2xl">
                                                     {trialEnemy.description}
                                                     <br />
-                                                    <span className="text-amber-300 font-semibold">
+                                                    <span className="text-amber-700 font-semibold">
                                                         {isPlayer ? (
                                                             `플레이어의 신력 계통([${challengerShinryoku}])에 공명하여 소환된 맞춤형 시련체입니다. 동료의 지원 없이 오직 단신(1:1)으로 격파해야 합니다.`
                                                         ) : (
@@ -2632,12 +2632,12 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         {/* Boss Skills & Attributes */}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                                             {(trialEnemy.skills || currentTrialMessenger.skills).slice(0, 2).map((skill, idx) => (
-                                                <div key={skill.id || idx} className="bg-[#0c1324]/80 p-3.5 rounded-2xl border border-white/10">
-                                                    <div className="font-bold text-amber-400 flex items-center gap-1.5 mb-1">
-                                                        {idx === 0 ? <Sword size={14} /> : <Flame size={14} className="text-rose-400" />}
+                                                <div key={skill.id || idx} className="bg-white p-3.5 rounded-2xl border border-[#c3cdda]">
+                                                    <div className="font-bold text-amber-700 flex items-center gap-1.5 mb-1">
+                                                        {idx === 0 ? <Sword size={14} /> : <Flame size={14} className="text-rose-700" />}
                                                         {skill.name}
                                                     </div>
-                                                    <p className="text-[11px] text-slate-400">
+                                                    <p className="text-[11px] text-[#5b6a82]">
                                                         {skill.description}
                                                     </p>
                                                 </div>
@@ -2645,13 +2645,13 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
                                         </div>
 
                                         {/* Action Banner */}
-                                        <div className="bg-[#070b16]/80 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                            <div className="text-xs text-slate-300">
-                                                <div className="font-bold text-white flex items-center gap-1.5">
-                                                    <Crosshair size={14} className="text-rose-400" />
+                                        <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                            <div className="text-xs text-[#3d4b61]">
+                                                <div className="font-bold text-[#2b3648] flex items-center gap-1.5">
+                                                    <Crosshair size={14} className="text-rose-700" />
                                                     시련 승리 보상
                                                 </div>
-                                                <span className="text-slate-400 text-[11px]">
+                                                <span className="text-[#5b6a82] text-[11px]">
                                                     {isPlayer
                                                         ? `승리 시 플레이어의 [${stageConfig.label} 시련 통과 자격]이 즉시 영구 해금됩니다. (1:1 결투)`
                                                         : `승리 시 ${challengerName}의 [${stageConfig.label} 시련 통과 자격]이 즉시 영구 해금됩니다. (1:1 결투)`

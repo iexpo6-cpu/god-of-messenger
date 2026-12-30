@@ -982,15 +982,15 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
         disabled={disabled}
         onClick={onClick}
         className={`group/slot flex-1 min-w-0 text-left relative overflow-hidden rounded-2xl border transition-all duration-200 flex items-stretch
-          ${disabled ? 'opacity-50 cursor-not-allowed border-white/5 bg-slate-950/30' :
+          ${disabled ? 'opacity-50 cursor-not-allowed border-[#c3cdda] bg-[#e3e8ef]' :
             ch
-              ? `cursor-pointer bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/60 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,.45)] ${isLatest ? 'border-amber-300/50' : 'border-white/10'} hover:border-amber-300/70`
-              : 'cursor-pointer border-dashed border-white/10 bg-slate-950/25 hover:border-amber-200/40 hover:bg-slate-900/50'
+              ? `cursor-pointer bg-gradient-to-r from-slate-50 via-slate-50 to-slate-50 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,.45)] ${isLatest ? 'border-amber-400' : 'border-[#c3cdda]'} hover:border-amber-400`
+              : 'cursor-pointer border-dashed border-[#c3cdda] bg-[#e3e8ef] hover:border-amber-400 hover:bg-[#e3e8ef]'
           }`}
       >
         {/* 왼쪽 칸 번호 */}
         <div className={`w-14 sm:w-16 shrink-0 flex flex-col items-center justify-center border-r ${
-          isAuto ? 'border-violet-300/15 bg-violet-500/10 text-violet-200' : ch ? 'border-amber-200/10 bg-amber-500/[.07] text-amber-200' : 'border-white/5 text-slate-600'
+          isAuto ? 'border-violet-400 bg-violet-100 text-violet-700' : ch ? 'border-[#c3cdda] bg-amber-100 text-amber-700' : 'border-[#c3cdda] text-[#8d99ab]'
         }`}>
           <span className={`font-cinzel font-black leading-none ${isAuto ? 'text-[11px] tracking-widest' : 'text-xl sm:text-2xl'}`}>{slotLabel}</span>
           <span className="text-[9px] mt-1 opacity-70 font-bold">{isAuto ? '자동' : '슬롯'}</span>
@@ -999,39 +999,39 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
         {ch ? (
           <div className="flex-1 min-w-0 flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
             {/* 초상화 */}
-            <div className={`relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl overflow-hidden border ${isLatest ? 'border-amber-300/60' : 'border-white/15'} bg-gradient-to-b from-slate-700 to-slate-900`}>
+            <div className={`relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl overflow-hidden border ${isLatest ? 'border-amber-400' : 'border-[#c3cdda]'} bg-gradient-to-b from-slate-700 to-slate-50`}>
               {/* 그림을 못 불러와도 빈칸이 되지 않게 아이콘을 깔아 둔다 */}
-              <UserIcon size={22} className="absolute inset-0 m-auto text-slate-400" />
+              <UserIcon size={22} className="absolute inset-0 m-auto text-[#5b6a82]" />
               {ch.visualUrl && (
                 <img src={ch.visualUrl} alt={ch.name} className="relative w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
               )}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-extrabold text-white text-base sm:text-lg truncate">{ch.name}</span>
-                <span className="shrink-0 text-[10px] font-black text-amber-200 bg-amber-500/15 border border-amber-300/30 px-1.5 py-0.5 rounded-md">Lv.{ch.level}</span>
+                <span className="font-extrabold text-[#2b3648] text-base sm:text-lg truncate">{ch.name}</span>
+                <span className="shrink-0 text-[10px] font-black text-amber-700 bg-amber-100 border border-amber-400 px-1.5 py-0.5 rounded-md">Lv.{ch.level}</span>
                 {isLatest && <span className="shrink-0 text-[9px] font-black text-slate-950 bg-amber-300 px-1.5 py-0.5 rounded-md">최근</span>}
               </div>
-              <div className="mt-1 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                {job && <span className="flex items-center gap-1 truncate"><Sword size={10} className="text-rose-400 shrink-0" />{job}</span>}
+              <div className="mt-1 text-[11px] text-[#5b6a82] flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                {job && <span className="flex items-center gap-1 truncate"><Sword size={10} className="text-rose-700 shrink-0" />{job}</span>}
                 {place && <span className="truncate">📍 {place}</span>}
                 {ch.currentDate && <span className="truncate">🗓 {ch.currentDate}</span>}
               </div>
-              <div className="mt-1 text-[10px] text-slate-500 flex items-center gap-1">
+              <div className="mt-1 text-[10px] text-[#6b7a90] flex items-center gap-1">
                 <Clock size={10} className="shrink-0" />
                 {data.timestamp ? new Date(data.timestamp).toLocaleString() : '저장 시각 모름'}
               </div>
             </div>
             <div className={`hidden sm:flex shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
-              mode === 'save' ? 'text-sky-200 border-sky-300/30 bg-sky-500/10' : 'text-amber-200 border-amber-300/30 bg-amber-500/10'
+              mode === 'save' ? 'text-sky-700 border-sky-400 bg-sky-100' : 'text-amber-700 border-amber-400 bg-amber-100'
             } opacity-0 group-hover/slot:opacity-100`}>
               {mode === 'save' ? '덮어쓰기' : '불러오기'}
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center gap-2 py-5 text-slate-500 group-hover/slot:text-amber-100/80 transition-colors">
+          <div className="flex-1 flex items-center justify-center gap-2 py-5 text-[#6b7a90] group-hover/slot:text-amber-700 transition-colors">
             {isAuto ? (
-              <span className="text-xs font-bold text-center px-3">자동 저장 기록 없음 <span className="block text-[10px] font-medium text-slate-600 mt-0.5">자동 저장이 켜져 있으면 모험 중에 저절로 남습니다</span></span>
+              <span className="text-xs font-bold text-center px-3">자동 저장 기록 없음 <span className="block text-[10px] font-medium text-[#8d99ab] mt-0.5">자동 저장이 켜져 있으면 모험 중에 저절로 남습니다</span></span>
             ) : mode === 'save' ? (
               <span className="text-sm font-bold flex items-center gap-1.5"><Save size={14} /> 빈 슬롯 — 여기에 기록하기</span>
             ) : (
@@ -1049,32 +1049,32 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
     const ch = data?.character;
     const isNew = tone === 'new';
     return (
-      <div className={`rounded-2xl border p-3 ${isNew ? 'border-amber-300/40 bg-amber-500/[.08]' : 'border-white/10 bg-white/[.03]'}`}>
-        <div className={`text-[10px] font-bold mb-2 ${isNew ? 'text-amber-200' : 'text-slate-400'}`}>{caption}</div>
+      <div className={`rounded-2xl border p-3 ${isNew ? 'border-amber-400 bg-amber-100' : 'border-[#c3cdda] bg-white'}`}>
+        <div className={`text-[10px] font-bold mb-2 ${isNew ? 'text-amber-700' : 'text-[#5b6a82]'}`}>{caption}</div>
         {ch ? (
           <div className="flex items-center gap-3">
-            <div className={`relative w-11 h-11 shrink-0 rounded-xl overflow-hidden border ${isNew ? 'border-amber-300/50' : 'border-white/15'} bg-gradient-to-b from-slate-700 to-slate-900`}>
-              <UserIcon size={20} className="absolute inset-0 m-auto text-slate-400" />
+            <div className={`relative w-11 h-11 shrink-0 rounded-xl overflow-hidden border ${isNew ? 'border-amber-400' : 'border-[#c3cdda]'} bg-gradient-to-b from-slate-700 to-slate-50`}>
+              <UserIcon size={20} className="absolute inset-0 m-auto text-[#5b6a82]" />
               {ch.visualUrl && (
                 <img src={ch.visualUrl} alt="" className="relative w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
               )}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`font-extrabold truncate ${isNew ? 'text-white' : 'text-slate-300'}`}>{ch.name}</span>
-                <span className="shrink-0 text-[10px] font-black text-amber-200 bg-amber-500/15 border border-amber-300/30 px-1.5 rounded-md">Lv.{ch.level}</span>
+                <span className={`font-extrabold truncate ${isNew ? 'text-[#2b3648]' : 'text-[#3d4b61]'}`}>{ch.name}</span>
+                <span className="shrink-0 text-[10px] font-black text-amber-700 bg-amber-100 border border-amber-400 px-1.5 rounded-md">Lv.{ch.level}</span>
               </div>
-              <div className="text-[10.5px] text-slate-400 truncate mt-0.5">
+              <div className="text-[10.5px] text-[#5b6a82] truncate mt-0.5">
                 {[ch.classType || ch.classTier, ch.currentLocation?.city, ch.currentDate].filter(Boolean).join(' · ')}
               </div>
             </div>
             <div className="text-right shrink-0">
-              {typeof ch.money === 'number' && <div className="text-[11px] font-bold text-amber-300">{ch.money.toLocaleString()} G</div>}
-              <div className="text-[9.5px] text-slate-500 mt-0.5">{timeText || (data.timestamp ? new Date(data.timestamp).toLocaleString() : '')}</div>
+              {typeof ch.money === 'number' && <div className="text-[11px] font-bold text-amber-700">{ch.money.toLocaleString()} G</div>}
+              <div className="text-[9.5px] text-[#6b7a90] mt-0.5">{timeText || (data.timestamp ? new Date(data.timestamp).toLocaleString() : '')}</div>
             </div>
           </div>
         ) : (
-          <div className="text-xs text-slate-500 py-1">{emptyText}</div>
+          <div className="text-xs text-[#6b7a90] py-1">{emptyText}</div>
         )}
       </div>
     );
@@ -1082,7 +1082,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
   return (
     <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 font-sans">
-      <div className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-amber-200/15 shadow-[0_30px_80px_rgba(0,0,0,.6)] flex flex-col relative overflow-hidden bg-slate-950 animate-in fade-in slide-in-from-bottom-4 duration-200">
+      <div className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-[#c3cdda] shadow-[0_30px_80px_rgba(0,0,0,.6)] flex flex-col relative overflow-hidden bg-[#e3e8ef] animate-in fade-in slide-in-from-bottom-4 duration-200">
 
         {/* Header: 시작 화면과 같은 신계 그림을 흐릿하게 깔고 제목 */}
         <div className="relative shrink-0 overflow-hidden">
@@ -1096,19 +1096,19 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 className="absolute inset-0 w-full h-full object-cover object-[50%_35%] scale-110 blur-[1px] opacity-60"
                 draggable={false}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-950/40" />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50 to-slate-50" />
             <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/50 to-transparent" />
             <div className="relative px-5 sm:px-7 pt-5 pb-4 flex justify-between items-start gap-3">
                 <div className="min-w-0">
-                    <div className="text-[10px] tracking-[0.4em] text-amber-200/80 font-cinzel">{mode === 'save' ? 'RECORD YOUR DESTINY' : 'RETURN TO YOUR DESTINY'}</div>
-                    <h2 className="mt-1 text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 drop-shadow">
+                    <div className="text-[10px] tracking-[0.4em] text-amber-700 font-cinzel">{mode === 'save' ? 'RECORD YOUR DESTINY' : 'RETURN TO YOUR DESTINY'}</div>
+                    <h2 className="mt-1 text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#1d2c44] via-[#2f66a8] to-[#1d2c44] drop-shadow">
                         {mode === 'save' ? '저장하기' : '불러오기'}
                     </h2>
-                    <p className="mt-1 text-[11px] text-slate-300/80">
+                    <p className="mt-1 text-[11px] text-[#3d4b61]">
                         {mode === 'save' ? '기록을 남길 슬롯을 고르세요.' : '돌아갈 기록을 고르세요.'}
                     </p>
                 </div>
-                <button onClick={onClose} className="shrink-0 text-slate-300 hover:text-white p-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/10 transition-all cursor-pointer" title="닫기">
+                <button onClick={onClose} className="shrink-0 text-[#3d4b61] hover:text-white p-2 rounded-full bg-[#eef1f6] hover:bg-[#eef1f6] border border-[#c3cdda] transition-all cursor-pointer" title="닫기">
                     <X size={20} />
                 </button>
             </div>
@@ -1124,8 +1124,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                       onClick={() => setActiveTab(tab.id as any)}
                       className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center gap-1.5 cursor-pointer ${
                         activeTab === tab.id
-                          ? 'bg-slate-950 text-amber-200 border border-b-0 border-amber-200/20'
-                          : 'text-slate-400 hover:text-slate-100 border border-transparent'
+                          ? 'bg-[#e3e8ef] text-amber-700 border border-b-0 border-[#c3cdda]'
+                          : 'text-[#5b6a82] hover:text-[#2b3648] border border-transparent'
                       }`}
                   >
                       <tab.icon size={13}/> {tab.label}
@@ -1135,24 +1135,24 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar bg-gradient-to-b from-slate-950 to-slate-900 relative">
+        <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar bg-gradient-to-b from-slate-50 to-slate-50 relative">
             {accountSyncMsg && (
-              <div className="mb-3 px-3 py-2 bg-cyan-950/30 border border-cyan-500/30 rounded-xl flex items-center justify-between gap-2 text-[11px] text-cyan-200">
+              <div className="mb-3 px-3 py-2 bg-cyan-100 border border-cyan-400 rounded-xl flex items-center justify-between gap-2 text-[11px] text-cyan-700">
                 <div className="flex items-center gap-2 min-w-0">
                   {accountSyncMsg.includes('중') ? (
-                    <Loader2 size={13} className="animate-spin text-cyan-400 shrink-0" />
+                    <Loader2 size={13} className="animate-spin text-cyan-700 shrink-0" />
                   ) : (
-                    <CheckCircle size={13} className="text-emerald-400 shrink-0" />
+                    <CheckCircle size={13} className="text-emerald-700 shrink-0" />
                   )}
                   <span className="font-bold truncate">{accountSyncMsg}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] text-slate-400 hidden sm:inline">이미지는 변동 시에만 Drive 동기화</span>
+                  <span className="text-[10px] text-[#5b6a82] hidden sm:inline">이미지는 변동 시에만 Drive 동기화</span>
                   {currentUser?.uid && !accountSyncMsg.includes('중') && (
                     <button
                       type="button"
                       onClick={() => performAccountAutoSync(currentUser.uid)}
-                      className="px-2 py-0.5 rounded bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 text-[10px] font-bold flex items-center gap-1"
+                      className="px-2 py-0.5 rounded bg-cyan-100 hover:bg-cyan-100 text-cyan-700 text-[10px] font-bold flex items-center gap-1"
                     >
                       <RefreshCw size={10} /> 동기화
                     </button>
@@ -1164,33 +1164,33 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             {activeTab === 'slots' && (
                 <div className="space-y-4 animate-in fade-in slide-in-from-top-1">
                     {/* 세이브/로드 기능 안내 범례 (Legend) */}
-                    <div className="px-4 py-3 bg-white/[.03] border border-white/10 rounded-2xl text-xs space-y-1.5 text-slate-400">
-                        <p className="text-[11px] leading-relaxed text-slate-400 flex items-start gap-1.5">
-                          <Database size={13} className="text-amber-300/80 shrink-0 mt-0.5" />
+                    <div className="px-4 py-3 bg-white border border-[#c3cdda] rounded-2xl text-xs space-y-1.5 text-[#5b6a82]">
+                        <p className="text-[11px] leading-relaxed text-[#5b6a82] flex items-start gap-1.5">
+                          <Database size={13} className="text-amber-700 shrink-0 mt-0.5" />
                           <span>
-                            슬롯을 누르면 {mode === 'save' ? '이 기기에 ' : '이 기기에서 '}<span className="text-amber-100 font-semibold">{mode === 'save' ? '저장' : '불러옵'}</span>{mode === 'save' ? '합니다.' : '니다.'}
+                            슬롯을 누르면 {mode === 'save' ? '이 기기에 ' : '이 기기에서 '}<span className="text-amber-700 font-semibold">{mode === 'save' ? '저장' : '불러옵'}</span>{mode === 'save' ? '합니다.' : '니다.'}
                             {currentUser ? ' 오른쪽 버튼으로 클라우드에 백업하거나 클라우드에서 되살릴 수 있어요.' : ' 로그인하면 클라우드 백업도 쓸 수 있어요.'}
                           </span>
                         </p>
                         {currentUser && (
-                          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60 text-[10px]">
-                            <div className="flex items-center gap-1.5 text-blue-400">
+                          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#c3cdda] text-[10px]">
+                            <div className="flex items-center gap-1.5 text-blue-700">
                               <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
                               <span className="font-semibold">클라우드 백업:</span>
-                              <span className="text-slate-500">기기 슬롯 → 클라우드 보관</span>
+                              <span className="text-[#6b7a90]">기기 슬롯 → 클라우드 보관</span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-amber-500">
+                            <div className="flex items-center gap-1.5 text-amber-700">
                               <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                               <span className="font-semibold">클라우드 복원:</span>
-                              <span className="text-slate-500">클라우드 보관 → 기기 슬롯</span>
+                              <span className="text-[#6b7a90]">클라우드 보관 → 기기 슬롯</span>
                             </div>
                           </div>
                         )}
                         {currentUser && (googleToken || isSupabaseConfigured()) && (
-                          <div className="pt-2 border-t border-slate-800/60 space-y-2 text-[10px]">
+                          <div className="pt-2 border-t border-[#c3cdda] space-y-2 text-[10px]">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 text-blue-300 font-medium">
-                                <Cloud size={13} className="text-blue-400 shrink-0" />
+                              <div className="flex items-center gap-1.5 text-blue-700 font-medium">
+                                <Cloud size={13} className="text-blue-700 shrink-0" />
                                 <span>{isSupabaseConfigured() ? '세이브 시 계정 자동 백업 (이미지는 변동 시 Drive)' : '세이브 시 구글 드라이브 자동 백업'}</span>
                               </div>
                               <button
@@ -1202,8 +1202,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                 }}
                                 className={`px-2.5 py-1 rounded-lg font-bold text-[10px] transition-all ${
                                   autoBackupEnabled 
-                                    ? 'bg-blue-600/80 hover:bg-blue-500 text-white border border-blue-400/50' 
-                                    : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                    ? 'bg-blue-600/80 hover:bg-blue-500 text-white border border-blue-400' 
+                                    : 'bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda]'
                                 }`}
                               >
                                 {autoBackupEnabled ? "자동 백업 켜짐" : "자동 백업 꺼짐"}
@@ -1212,8 +1212,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
                             {!isSupabaseConfigured() && (
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 text-emerald-300 font-medium">
-                                  <Download size={13} className="text-emerald-400 shrink-0" />
+                                <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                                  <Download size={13} className="text-emerald-700 shrink-0" />
                                   <span>접속 및 열기 시 자동 불러오기</span>
                                 </div>
                                 <button
@@ -1225,8 +1225,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                   }}
                                   className={`px-2.5 py-1 rounded-lg font-bold text-[10px] transition-all ${
                                     autoSyncEnabled 
-                                      ? 'bg-emerald-600/80 hover:bg-emerald-500 text-white border border-emerald-400/50' 
-                                      : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                      ? 'bg-emerald-600/80 hover:bg-emerald-500 text-white border border-emerald-400' 
+                                      : 'bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda]'
                                   }`}
                                 >
                                   {autoSyncEnabled ? "자동 불러오기 켜짐" : "자동 불러오기 꺼짐"}
@@ -1234,9 +1234,9 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between text-[9px] text-slate-400 pt-0.5">
+                            <div className="flex items-center justify-between text-[9px] text-[#5b6a82] pt-0.5">
                               {autoBackupStatus.state === 'syncing' ? (
-                                <span className="text-blue-400 flex items-center gap-1 animate-pulse font-bold">
+                                <span className="text-blue-700 flex items-center gap-1 animate-pulse font-bold">
                                   <RefreshCw size={10} className="animate-spin" /> 자동 백업 진행 중
                                 </span>
                               ) : autoBackupStatus.lastTime ? (
@@ -1246,7 +1246,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                               ) : <span>자동 백업 대기 중</span>}
 
                               {!isSupabaseConfigured() && (autoSyncStatus.state === 'syncing' ? (
-                                <span className="text-emerald-400 flex items-center gap-1 animate-pulse font-bold">
+                                <span className="text-emerald-700 flex items-center gap-1 animate-pulse font-bold">
                                   <RefreshCw size={10} className="animate-spin" /> 자동 불러오기 진행 중
                                 </span>
                               ) : autoSyncStatus.lastCheckedTime ? (
@@ -1256,23 +1256,23 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                           </div>
                         )}
                         {currentUser && (
-                          <div className="pt-2 border-t border-slate-800/60 space-y-1.5 text-[10px]">
+                          <div className="pt-2 border-t border-[#c3cdda] space-y-1.5 text-[10px]">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 text-violet-300 font-medium">
-                                <Download size={13} className="text-violet-400 shrink-0" />
+                              <div className="flex items-center gap-1.5 text-violet-700 font-medium">
+                                <Download size={13} className="text-violet-700 shrink-0" />
                                 <span>이미지 복구</span>
                               </div>
                               <button
                                 type="button"
                                 onClick={handleRepairImages}
                                 disabled={isRepairingImages || isProcessing}
-                                className="px-2.5 py-1 rounded-lg font-bold text-[10px] bg-violet-600/80 hover:bg-violet-500 text-white border border-violet-400/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-lg font-bold text-[10px] bg-violet-600/80 hover:bg-violet-500 text-white border border-violet-400 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                               >
                                 {isRepairingImages && <RefreshCw size={10} className="animate-spin" />}
                                 {isRepairingImages ? '받는 중...' : '빠진 이미지 다시 받기'}
                               </button>
                             </div>
-                            <p className="text-slate-500 leading-relaxed">
+                            <p className="text-[#6b7a90] leading-relaxed">
                               개조실에서 올린 무기 그림·이펙트·오라·동작 그림 같은 이미지는 세이브와 따로 구글 드라이브(신의사자rpg 폴더의 custom_images)에 보관됩니다.
                               다른 기기에서 불러온 뒤 이미지가 비어 보이거나 연결이 불안정해 일부만 받아졌다면 이 버튼을 눌러 주세요.
                               이 기기의 모든 슬롯에서 빠진 이미지만 골라 다시 받아 채우며, 이미 받은 이미지는 건너뜁니다. 구글 로그인이 필요합니다.
@@ -1283,14 +1283,14 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
                     {/* 스마트 최신 세이브 감지 알림 및 원클릭 동기화 배너 (레거시 Drive 전용) */}
                     {!isSupabaseConfigured() && currentUser && googleToken && autoSyncStatus.newerSlots && autoSyncStatus.newerSlots.length > 0 && (
-                      <div className="p-3.5 bg-gradient-to-r from-amber-950/90 via-slate-900 to-blue-950/90 border border-amber-500/50 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-xl animate-in fade-in">
+                      <div className="p-3.5 bg-gradient-to-r from-amber-50 via-slate-50 to-blue-50 border border-amber-400 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-xl animate-in fade-in">
                         <div className="flex items-center gap-2.5">
-                          <Cloud size={20} className="text-amber-400 shrink-0 animate-bounce" />
+                          <Cloud size={20} className="text-amber-700 shrink-0 animate-bounce" />
                           <div>
-                            <div className="font-bold text-amber-200 text-xs sm:text-sm">
+                            <div className="font-bold text-amber-700 text-xs sm:text-sm">
                               클라우드에 더 최신 세이브({autoSyncStatus.newerSlots.map(s => `슬롯 ${s.slotNum}`).join(', ')})가 존재합니다
                             </div>
-                            <div className="text-[10.5px] text-slate-300 mt-0.5">
+                            <div className="text-[10.5px] text-[#3d4b61] mt-0.5">
                               원클릭으로 기기 슬롯에 최신 기록을 손실 없이 빠르게 가져옵니다.
                             </div>
                           </div>
@@ -1323,7 +1323,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                     )}
 
                     <div className="flex items-center gap-3 pt-1">
-                        <span className="text-[10px] font-bold tracking-[0.3em] text-slate-500">SLOTS</span>
+                        <span className="text-[10px] font-bold tracking-[0.3em] text-[#6b7a90]">SLOTS</span>
                         <span className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent" />
                     </div>
 
@@ -1342,7 +1342,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); initiateCloudPushPreview(slotNum); }}
                                         title="기기 데이터를 클라우드로 백업"
-                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-sky-500/10 border border-sky-300/25 hover:bg-sky-500/25 text-sky-200 rounded-xl transition-all cursor-pointer"
+                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-sky-100 border border-sky-400 hover:bg-sky-100 text-sky-700 rounded-xl transition-all cursor-pointer"
                                       >
                                         <FileUp size={14} className="mb-0.5 shrink-0" />
                                         <span className="text-[9px] font-extrabold tracking-tight whitespace-nowrap">클라우드 백업</span>
@@ -1353,7 +1353,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); initiateCloudPullPreview(slotNum); }}
                                         title={`클라우드 데이터 불러오기 (${new Date(cloudSlotsInfo[slotNum].timestamp).toLocaleDateString()})`}
-                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-amber-500/10 border border-amber-300/25 hover:bg-amber-500/25 text-amber-200 rounded-xl transition-all cursor-pointer"
+                                        className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 bg-amber-100 border border-amber-400 hover:bg-amber-100 text-amber-700 rounded-xl transition-all cursor-pointer"
                                       >
                                         <FileDown size={14} className="mb-0.5 shrink-0" />
                                         <span className="text-[9px] font-extrabold tracking-tight whitespace-nowrap">클라우드 복원</span>
@@ -1370,13 +1370,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             {activeTab === 'cloud' && (
               <div className="space-y-6 animate-in fade-in">
                 {!currentUser ? (
-                  <div className="bg-slate-950/50 border border-slate-800 rounded-3xl p-8 space-y-6">
+                  <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-8 space-y-6">
                     <div className="text-center space-y-2">
-                      <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/20">
-                        <Cloud className="text-amber-500" size={32} />
+                      <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto border border-amber-400">
+                        <Cloud className="text-amber-700" size={32} />
                       </div>
-                      <h3 className="text-lg font-bold text-white">구글 드라이브 연동</h3>
-                      <p className="text-[11px] text-slate-400 px-4 leading-relaxed">
+                      <h3 className="text-lg font-bold text-[#2b3648]">구글 드라이브 연동</h3>
+                      <p className="text-[11px] text-[#5b6a82] px-4 leading-relaxed">
                         구글 계정으로 로그인하여 당신의 여정을 안전하게 구글 드라이브에 보관하세요.<br/>
                         모든 기기에서 동일한 운명의 기록을 동기화하여 이어갈 수 있습니다.
                       </p>
@@ -1399,20 +1399,20 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                     </div>
 
                     {authError && (
-                      <div className="p-3 bg-red-950/30 border border-red-900/50 rounded-2xl text-[10px] text-red-400 flex items-start gap-2">
+                      <div className="p-3 bg-red-100 border border-red-300 rounded-2xl text-[10px] text-red-700 flex items-start gap-2">
                         <AlertCircle size={14} className="shrink-0 mt-0.5" />
                         <span>{authError}</span>
                       </div>
                     )}
                   </div>
                 ) : !googleToken ? (
-                  <div className="bg-slate-950/50 border border-slate-800 rounded-3xl p-8 space-y-6">
+                  <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-8 space-y-6">
                     <div className="text-center space-y-2">
-                      <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto border border-blue-500/20">
-                        <Cloud className="text-blue-400" size={32} />
+                      <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto border border-blue-400">
+                        <Cloud className="text-blue-700" size={32} />
                       </div>
-                      <h3 className="text-lg font-bold text-white">구글 드라이브 연동 승인 필요</h3>
-                      <p className="text-[11px] text-slate-400 px-4 leading-relaxed">
+                      <h3 className="text-lg font-bold text-[#2b3648]">구글 드라이브 연동 승인 필요</h3>
+                      <p className="text-[11px] text-[#5b6a82] px-4 leading-relaxed">
                         로그인 세션은 유효하나, 구글 드라이브 세이브 관리를 위해서는 드라이브 액세스 권한 허용이 필요합니다. 아래 버튼을 눌러 연동을 완료해 주세요.
                       </p>
                     </div>
@@ -1429,7 +1429,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                     </div>
 
                     {authError && (
-                      <div className="p-3 bg-red-950/30 border border-red-900/50 rounded-2xl text-[10px] text-red-400 flex items-start gap-2">
+                      <div className="p-3 bg-red-100 border border-red-300 rounded-2xl text-[10px] text-red-700 flex items-start gap-2">
                         <AlertCircle size={14} className="shrink-0 mt-0.5" />
                         <span>{authError}</span>
                       </div>
@@ -1437,34 +1437,34 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="bg-slate-950/50 border border-slate-800 rounded-3xl p-8 flex flex-col items-center text-center space-y-4">
-                      <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center border border-indigo-500/20 relative">
-                        <UserIcon className="text-indigo-400" size={40} />
-                        <div className="absolute -bottom-1 -right-1 p-1.5 bg-green-500 rounded-full border-4 border-slate-900 shadow-lg"></div>
+                    <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-8 flex flex-col items-center text-center space-y-4">
+                      <div className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center border border-indigo-400 relative">
+                        <UserIcon className="text-indigo-700" size={40} />
+                        <div className="absolute -bottom-1 -right-1 p-1.5 bg-green-500 rounded-full border-4 border-[#c3cdda] shadow-lg"></div>
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-white">{currentUser.email || currentUser.displayName}</h3>
-                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">구글 드라이브 연동됨</p>
+                        <p className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-widest">구글 드라이브 연동됨</p>
                       </div>
 
                       {/* 세이브 시 비동기 자동 백업 토글 설정 */}
-                      <div className="w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-left space-y-2">
+                      <div className="w-full bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl p-4 text-left space-y-2">
                         <div className="flex items-center justify-between gap-3">
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-bold text-white">세이브 시 자동 백업</span>
                               {autoBackupStatus.state === 'syncing' && (
-                                <span className="text-[10px] text-blue-400 flex items-center gap-1 font-semibold animate-pulse">
+                                <span className="text-[10px] text-blue-700 flex items-center gap-1 font-semibold animate-pulse">
                                   <RefreshCw size={10} className="animate-spin" /> 배경 동기화 중
                                 </span>
                               )}
                               {autoBackupStatus.state === 'success' && (
-                                <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                                <span className="text-[10px] text-emerald-700 flex items-center gap-1 font-semibold">
                                   <CheckCircle size={10} /> 자동 백업 완료
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10.5px] text-slate-400 leading-relaxed">
+                            <p className="text-[10.5px] text-[#5b6a82] leading-relaxed">
                               세이브 슬롯에 저장할 때마다 렉 없이 배경에서 구글 드라이브로 자동 전송됩니다.
                             </p>
                           </div>
@@ -1476,7 +1476,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                               setAutoBackupEnabled(next);
                             }}
                             className={`w-12 h-6 rounded-full transition-colors relative shrink-0 p-0.5 cursor-pointer ${
-                              autoBackupEnabled ? 'bg-amber-500' : 'bg-slate-700'
+                              autoBackupEnabled ? 'bg-amber-500' : 'bg-[#e3e8ef]'
                             }`}
                           >
                             <div
@@ -1486,10 +1486,10 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             />
                           </button>
                         </div>
-                        <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+                        <div className="pt-2 border-t border-[#c3cdda] flex items-center justify-between text-[10px] text-[#5b6a82]">
                           <span>자동 토큰 갱신: 구글 계정 1회 연결로 영구 동기화</span>
                           {autoBackupStatus.lastTime && (
-                            <span className="text-amber-400/90 font-medium">
+                            <span className="text-amber-700 font-medium">
                               최근: 슬롯 {autoBackupStatus.lastSlot} ({autoBackupStatus.lastTime})
                             </span>
                           )}
@@ -1511,13 +1511,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         </button>
                         <button 
                           onClick={() => setShowConfirmClearCloud(true)}
-                          className="col-span-2 flex items-center justify-center gap-2 py-4 bg-red-950/20 hover:bg-red-900/40 text-red-500 border border-red-900/30 rounded-2xl font-bold transition-all"
+                          className="col-span-2 flex items-center justify-center gap-2 py-4 bg-red-100 hover:bg-red-100 text-red-700 border border-red-300 rounded-2xl font-bold transition-all"
                         >
                           <Trash2 size={18} /> 드라이브 세이브파일 삭제
                         </button>
                         <button 
                           onClick={handleGoogleLogout}
-                          className="col-span-2 flex items-center justify-center gap-2 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-2xl font-bold transition-all"
+                          className="col-span-2 flex items-center justify-center gap-2 py-4 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda] rounded-2xl font-bold transition-all"
                         >
                           <LogOut size={18} /> 연동 해제
                         </button>
@@ -1525,17 +1525,17 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                     </div>
 
                     {/* 구글 드라이브 성좌 보존 슬롯 목록 미리보기 */}
-                    <div className="bg-slate-950/50 border border-slate-800 rounded-3xl p-5 space-y-4 text-left w-full">
+                    <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-5 space-y-4 text-left w-full">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
-                          <Database className="text-amber-500" size={16} />
+                        <h4 className="text-sm font-extrabold text-[#2b3648] flex items-center gap-2">
+                          <Database className="text-amber-700" size={16} />
                           클라우드 성좌의 보존된 슬롯 기록 목록
                         </h4>
                         <button 
                           type="button"
                           onClick={() => fetchCloudSlotsInfo(true)}
                           disabled={isProcessing}
-                          className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
+                          className="p-1.5 hover:bg-[#e3e8ef] rounded-lg text-[#5b6a82] hover:text-[#2b3648] transition-colors cursor-pointer"
                           title="새로고침"
                         >
                           <RefreshCw size={12} className={isProcessing ? "animate-spin" : ""} />
@@ -1547,22 +1547,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                           {Object.entries(cloudSlotsInfo).map(([slotStr, info]) => {
                             const sNum = parseInt(slotStr);
                             return (
-                              <div key={sNum} className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col gap-1.5">
+                              <div key={sNum} className="p-3.5 bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl flex flex-col gap-1.5">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-xs font-black text-amber-400">{sNum}번 슬롯 백업본</span>
-                                  <span className="text-[9px] bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800 font-mono font-bold">
+                                  <span className="text-xs font-black text-amber-700">{sNum}번 슬롯 백업본</span>
+                                  <span className="text-[9px] bg-[#e3e8ef] text-[#5b6a82] px-1.5 py-0.5 rounded border border-[#c3cdda] font-mono font-bold">
                                     {new Date(info.timestamp).toLocaleDateString()}
                                   </span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 flex justify-between items-center">
+                                <div className="text-[10px] text-[#5b6a82] flex justify-between items-center">
                                   <span>저장 시간</span>
-                                  <span className="font-mono text-slate-300 font-bold">{new Date(info.timestamp).toLocaleTimeString()}</span>
+                                  <span className="font-mono text-[#3d4b61] font-bold">{new Date(info.timestamp).toLocaleTimeString()}</span>
                                 </div>
                                 <div className="flex gap-1.5 mt-1.5">
                                   <button
                                     type="button"
                                     onClick={() => initiateCloudPullPreview(sNum)}
-                                    className="flex-1 py-1.5 bg-amber-950/40 hover:bg-amber-900 border border-amber-800 hover:border-amber-700 text-amber-400 hover:text-white text-[10px] font-black rounded-xl transition-all cursor-pointer text-center"
+                                    className="flex-1 py-1.5 bg-amber-100 hover:bg-amber-100 border border-amber-300 hover:border-amber-700 text-amber-700 hover:text-[#2b3648] text-[10px] font-black rounded-xl transition-all cursor-pointer text-center"
                                   >
                                     이 슬롯 복원하기
                                   </button>
@@ -1572,35 +1572,35 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                           })}
                         </div>
                       ) : (
-                        <div className="py-8 text-center text-slate-500 border border-dashed border-slate-800 rounded-2xl space-y-1">
-                          <AlertTriangle className="mx-auto text-slate-600 mb-1" size={18} />
+                        <div className="py-8 text-center text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-2xl space-y-1">
+                          <AlertTriangle className="mx-auto text-[#8d99ab] mb-1" size={18} />
                           <p className="text-[11px] font-bold">클라우드 드라이브가 비어 있습니다</p>
-                          <p className="text-[9px] text-slate-600">로컬 데이터를 클라우드에 먼저 백업해 주세요.</p>
+                          <p className="text-[9px] text-[#8d99ab]">로컬 데이터를 클라우드에 먼저 백업해 주세요.</p>
                         </div>
                       )}
                     </div>
 
                     {/* 구글 1시간 로그인 만료 보안 정책 안내판 */}
-                    <div className="p-4 bg-amber-950/20 border border-amber-500/30 rounded-2xl flex gap-3">
-                      <AlertTriangle className="text-amber-400 shrink-0 mt-0.5 animate-pulse" size={16} />
+                    <div className="p-4 bg-amber-100 border border-amber-400 rounded-2xl flex gap-3">
+                      <AlertTriangle className="text-amber-700 shrink-0 mt-0.5 animate-pulse" size={16} />
                       <div className="text-left space-y-1">
-                        <p className="text-xs font-black text-amber-300">구글 보안 연동 안내 및 주의사항</p>
-                        <p className="text-[10px] text-slate-400 leading-relaxed font-bold">
-                          구글 드라이브 보안 정책상 <span className="text-amber-400">최초 로그인 후 약 1시간이 지나면</span> 보안 열쇠 효력이 자동으로 소멸되어 저장 실패 에러가 뜰 수 있습니다. <br />
+                        <p className="text-xs font-black text-amber-700">구글 보안 연동 안내 및 주의사항</p>
+                        <p className="text-[10px] text-[#5b6a82] leading-relaxed font-bold">
+                          구글 드라이브 보안 정책상 <span className="text-amber-700">최초 로그인 후 약 1시간이 지나면</span> 보안 열쇠 효력이 자동으로 소멸되어 저장 실패 에러가 뜰 수 있습니다. <br />
                           만약 장시간 모험 후 백업 시 실패 창이 뜬다면, 아래의 **[연동 해제]**를 한 번 누르고 **다시 로그인**하여 최신 상태로 새로고침해주시면 즉시 성공적으로 백업됩니다.
                         </p>
                       </div>
                     </div>
 
-                    <div className="p-4 bg-indigo-950/20 border border-indigo-900/30 rounded-2xl">
-                      <p className="text-[10px] text-indigo-400 leading-relaxed text-center font-medium">
+                    <div className="p-4 bg-indigo-100 border border-indigo-300 rounded-2xl">
+                      <p className="text-[10px] text-indigo-700 leading-relaxed text-center font-medium">
                         팁: '저장 슬롯' 탭으로 이동하면 슬롯 옆에 구글 드라이브 백업/복원 버튼이 나타납니다. <br/>
                         개별 세이브 데이터를 사용자님의 개인 구글 드라이브에 안전하게 수동 업로드/다운로드할 수 있습니다.
                       </p>
                     </div>
 
-                    <div className="p-4 bg-emerald-950/20 border border-emerald-900/30 rounded-2xl">
-                      <p className="text-[10px] text-emerald-400 leading-relaxed text-center font-medium">
+                    <div className="p-4 bg-emerald-100 border border-emerald-300 rounded-2xl">
+                      <p className="text-[10px] text-emerald-700 leading-relaxed text-center font-medium">
                         ✨ <strong>속도 개선 완료:</strong> 모달을 열 때마다 구글 드라이브와 연동하던 무거운 작업을 제거했습니다. <br/>
                         이제 <strong>클라우드 탭에 접속하거나 전체 복원/백업 등의 작업을 진행할 때만</strong> 드라이브를 확인하므로 모달 진입 속도가 압도적으로 빨라졌습니다.
                       </p>
@@ -1614,8 +1614,8 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 <div className="space-y-6 animate-in fade-in">
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center">
-                                <FileCode size={16} className="mr-2 text-indigo-400"/> 세이브 코드 내보내기
+                            <h3 className="text-xs font-bold text-[#6b7a90] uppercase tracking-widest flex items-center">
+                                <FileCode size={16} className="mr-2 text-indigo-700"/> 세이브 코드 내보내기
                             </h3>
                         </div>
 
@@ -1631,19 +1631,19 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                 }}
                                 className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 select-none active:scale-[0.99] ${
                                     includeMediaInExport 
-                                        ? 'bg-indigo-950/40 border-indigo-500/60 text-indigo-200' 
-                                        : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                                        ? 'bg-indigo-100 border-indigo-400 text-indigo-700' 
+                                        : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82]'
                                 }`}
                             >
                                 <div className="flex items-center gap-3">
                                     <div className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
-                                        includeMediaInExport ? 'bg-indigo-600 border-indigo-400 text-white' : 'border-slate-700 bg-slate-900'
+                                        includeMediaInExport ? 'bg-indigo-600 border-indigo-400 text-white' : 'border-[#c3cdda] bg-[#e3e8ef] !text-[#6b7a90]'
                                     }`}>
                                         {includeMediaInExport && <CheckCircle size={14} />}
                                     </div>
                                     <div className="text-left">
-                                        <p className="text-xs font-bold text-white">스킬 미디어 (영상 및 이미지) 포함</p>
-                                        <p className="text-[10px] text-slate-400 mt-0.5">
+                                        <p className="text-xs font-bold text-[#2b3648]">스킬 미디어 (영상 및 이미지) 포함</p>
+                                        <p className="text-[10px] text-[#5b6a82] mt-0.5">
                                             {includeMediaInExport ? '스킬 영상과 이미지를 보존하여 내보냅니다.' : '미포함 시 영상, 이미지 및 이펙트 프레임이 모두 제외되어 초경량으로 내보냅니다.'}
                                         </p>
                                     </div>
@@ -1661,19 +1661,19 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                     }}
                                     className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 select-none active:scale-[0.99] ${
                                         includeFrameAnimationInExport 
-                                            ? 'bg-indigo-950/40 border-indigo-400/60 text-indigo-200' 
-                                            : 'bg-slate-950/50 border-slate-800/80 text-slate-400'
+                                            ? 'bg-indigo-100 border-indigo-400 text-indigo-700' 
+                                            : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82]'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3">
                                         <div className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
-                                            includeFrameAnimationInExport ? 'bg-indigo-600 border-indigo-400 text-white' : 'border-slate-700 bg-slate-900'
+                                            includeFrameAnimationInExport ? 'bg-indigo-600 border-indigo-400 text-white' : 'border-[#c3cdda] bg-[#e3e8ef] !text-[#6b7a90]'
                                         }`}>
                                             {includeFrameAnimationInExport && <CheckCircle size={14} />}
                                         </div>
                                         <div className="text-left">
-                                            <p className="text-xs font-bold text-white">스킬 이펙트 프레임 포함</p>
-                                            <p className="text-[10px] text-slate-400 mt-0.5">
+                                            <p className="text-xs font-bold text-[#2b3648]">스킬 이펙트 프레임 포함</p>
+                                            <p className="text-[10px] text-[#5b6a82] mt-0.5">
                                                 {includeFrameAnimationInExport 
                                                     ? '커스텀 이펙트 프레임 이미지를 포함합니다 (세이브 용량이 크게 증가할 수 있습니다).' 
                                                     : '이펙트 프레임 이미지를 제외하여 세이브 용량을 대폭 줄입니다.'}
@@ -1690,7 +1690,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                     key={num}
                                     disabled={!slots[num-1] || isProcessing}
                                     onClick={() => generateCode(num)}
-                                    className={`w-[18%] py-3 text-[10px] font-bold rounded-xl border transition-all ${selectedExportSlot === num ? 'bg-amber-900/40 border-amber-500 text-amber-200 shadow-inner' : slots[num-1] ? 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white' : 'bg-slate-950 border-slate-800 text-slate-700 cursor-not-allowed'}`}
+                                    className={`w-[18%] py-3 text-[10px] font-bold rounded-xl border transition-all ${selectedExportSlot === num ? 'bg-amber-100 border-amber-500 text-amber-700 shadow-inner' : slots[num-1] ? 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#9aa6b8] cursor-not-allowed'}`}
                                 >
                                     {num}
                                 </button>
@@ -1702,7 +1702,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                     <textarea 
                                         readOnly
                                         value={exportCode}
-                                        className="w-full h-24 bg-slate-950 border border-slate-800 rounded-2xl p-4 text-[10px] text-indigo-300 font-mono focus:outline-none resize-none shadow-inner"
+                                        className="w-full h-24 bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl p-4 text-[10px] text-indigo-700 font-mono focus:outline-none resize-none shadow-inner"
                                     />
                                     <button 
                                         onClick={handleCopyCode}
@@ -1715,16 +1715,16 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             </div>
                         )}
                     </div>
-                    <div className="h-px bg-slate-800"></div>
+                    <div className="h-px bg-[#e3e8ef]"></div>
                     <div className="space-y-3">
-                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center">
-                            <ClipboardPaste size={16} className="mr-2 text-green-400"/> 세이브 코드 붙여넣기
+                        <h3 className="text-xs font-bold text-[#6b7a90] uppercase tracking-widest flex items-center">
+                            <ClipboardPaste size={16} className="mr-2 text-green-700"/> 세이브 코드 붙여넣기
                         </h3>
                         <textarea 
                             value={importCode}
                             onChange={(e) => setImportCode(e.target.value)}
                             placeholder="이곳에 코드를 붙여넣으세요"
-                            className="w-full h-24 bg-slate-950 border border-slate-800 rounded-2xl p-4 text-[10px] text-indigo-300 font-mono focus:border-indigo-500 outline-none resize-none shadow-inner"
+                            className="w-full h-24 bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl p-4 text-[10px] text-indigo-700 font-mono focus:border-indigo-500 outline-none resize-none shadow-inner"
                         />
                         <div className="flex gap-2 flex-wrap">
                             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
@@ -1732,7 +1732,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                     key={num}
                                     disabled={isProcessing || !importCode.trim()}
                                     onClick={() => handleImport(num)}
-                                    className="w-[18%] py-3 bg-slate-800 hover:bg-green-900/40 text-green-300 border border-slate-700 hover:border-green-500 rounded-xl text-xs font-bold transition-all disabled:opacity-30"
+                                    className="w-[18%] py-3 bg-[#e3e8ef] hover:bg-green-100 text-green-700 border border-[#c3cdda] hover:border-green-500 rounded-xl text-xs font-bold transition-all disabled:opacity-30"
                                 >
                                     {num}
                                 </button>
@@ -1747,22 +1747,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 const SectionHead = ({ icon, title, desc, tone = 'amber' }: { icon: React.ReactNode; title: string; desc: string; tone?: 'amber' | 'sky' | 'cyan' }) => (
                     <div className="flex items-start gap-3">
                         <div className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border ${
-                            tone === 'sky' ? 'bg-sky-500/10 border-sky-300/30 text-sky-200' : tone === 'cyan' ? 'bg-cyan-500/10 border-cyan-300/30 text-cyan-200' : 'bg-amber-500/10 border-amber-300/30 text-amber-200'
+                            tone === 'sky' ? 'bg-sky-100 border-sky-400 text-sky-700' : tone === 'cyan' ? 'bg-cyan-100 border-cyan-400 text-cyan-700' : 'bg-amber-100 border-amber-400 text-amber-700'
                         }`}>{icon}</div>
                         <div className="min-w-0">
-                            <h3 className="text-sm font-extrabold text-white">{title}</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{desc}</p>
+                            <h3 className="text-sm font-extrabold text-[#2b3648]">{title}</h3>
+                            <p className="text-[11px] text-[#5b6a82] mt-0.5 leading-relaxed">{desc}</p>
                         </div>
                     </div>
                 );
                 /** 켜고 끄는 스위치 줄 */
                 const ToggleRow = ({ on, onToggle, title, desc }: { on: boolean; onToggle: () => void; title: string; desc: string }) => (
-                    <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 text-left px-3 py-2.5 rounded-xl border border-white/10 bg-white/[.03] hover:bg-white/[.06] transition-colors cursor-pointer">
+                    <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 text-left px-3 py-2.5 rounded-xl border border-[#c3cdda] bg-white hover:bg-[#e3e8ef] transition-colors cursor-pointer">
                         <span className="min-w-0">
-                            <span className="block text-xs font-bold text-slate-100">{title}</span>
-                            <span className="block text-[10.5px] text-slate-400 mt-0.5">{desc}</span>
+                            <span className="block text-xs font-bold text-[#2b3648]">{title}</span>
+                            <span className="block text-[10.5px] text-[#5b6a82] mt-0.5">{desc}</span>
                         </span>
-                        <span className={`relative w-10 h-6 shrink-0 rounded-full transition-colors ${on ? 'bg-amber-400' : 'bg-slate-700'}`}>
+                        <span className={`relative w-10 h-6 shrink-0 rounded-full transition-colors ${on ? 'bg-amber-400' : 'bg-[#e3e8ef]'}`}>
                             <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
                         </span>
                     </button>
@@ -1780,21 +1780,21 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                     disabled={!enabled}
                                     onClick={() => onPick(num)}
                                     className={`rounded-xl border px-2 py-2 text-left transition-all ${
-                                        busySlot === num ? 'border-amber-300/70 bg-amber-500/15 animate-pulse' :
-                                        enabled ? 'border-white/10 bg-white/[.04] hover:border-amber-300/50 hover:bg-amber-500/10 cursor-pointer' : 'border-white/5 bg-transparent opacity-40 cursor-not-allowed'
+                                        busySlot === num ? 'border-amber-400 bg-amber-100 animate-pulse' :
+                                        enabled ? 'border-[#c3cdda] bg-white hover:border-amber-400 hover:bg-amber-100 cursor-pointer' : 'border-[#c3cdda] bg-transparent opacity-40 cursor-not-allowed'
                                     }`}
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className="font-cinzel font-black text-amber-200 text-sm">{String(num).padStart(2, '0')}</span>
+                                        <span className="font-cinzel font-black text-amber-700 text-sm">{String(num).padStart(2, '0')}</span>
                                         {renderExtra?.(num)}
                                     </div>
-                                    <div className="text-[10.5px] text-slate-300 truncate mt-0.5">{d?.character ? `${d.character.name} · Lv.${d.character.level}` : '빈 슬롯'}</div>
+                                    <div className="text-[10.5px] text-[#3d4b61] truncate mt-0.5">{d?.character ? `${d.character.name} · Lv.${d.character.level}` : '빈 슬롯'}</div>
                                 </button>
                             );
                         })}
                     </div>
                 );
-                const card = 'rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/80 to-slate-950/60 p-4 sm:p-5 space-y-4';
+                const card = 'rounded-2xl border border-[#c3cdda] bg-gradient-to-b from-slate-50 to-slate-50 p-4 sm:p-5 space-y-4';
                 return (
                 <div className="space-y-4 animate-in fade-in">
                     {/* 파일로 내보내기 */}
@@ -1817,11 +1817,11 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             )}
                         </div>
                         <div>
-                            <div className="text-[10px] font-bold tracking-[0.25em] text-slate-500 mb-2">내보낼 슬롯</div>
+                            <div className="text-[10px] font-bold tracking-[0.25em] text-[#6b7a90] mb-2">내보낼 슬롯</div>
                             <SlotPicker
                                 onPick={(n) => handleSaveToFile(n)}
                                 isEnabled={(n) => !!slots[n - 1] && !isProcessing}
-                                renderExtra={(n) => slots[n - 1] ? <FileDown size={13} className="text-amber-200/80" /> : null}
+                                renderExtra={(n) => slots[n - 1] ? <FileDown size={13} className="text-amber-700" /> : null}
                             />
                         </div>
                     </div>
@@ -1840,20 +1840,20 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isProcessing}
-                            className="w-full py-6 rounded-2xl border-2 border-dashed border-sky-300/30 bg-sky-500/[.06] hover:bg-sky-500/[.12] hover:border-sky-300/60 text-sky-100 flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-[.99]"
+                            className="w-full py-6 rounded-2xl border-2 border-dashed border-sky-400 bg-sky-100 hover:bg-sky-100 hover:border-sky-400 text-sky-700 flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-[.99]"
                         >
-                            <FileUp size={24} className="text-sky-200" />
+                            <FileUp size={24} className="text-sky-700" />
                             <span className="text-sm font-extrabold">파일 고르기</span>
-                            <span className="text-[10.5px] text-slate-400">.sav · .txt</span>
+                            <span className="text-[10.5px] text-[#5b6a82]">.sav · .txt</span>
                         </button>
                         {importCode && (
-                            <div className="rounded-xl border border-sky-300/30 bg-sky-500/[.07] p-3 space-y-2.5">
-                                <div className="flex items-center justify-between text-xs font-bold text-sky-100">
+                            <div className="rounded-xl border border-sky-400 bg-sky-100 p-3 space-y-2.5">
+                                <div className="flex items-center justify-between text-xs font-bold text-sky-700">
                                     <span>불러온 파일을 넣을 슬롯을 고르세요</span>
-                                    <button type="button" onClick={() => setImportCode('')} className="text-[11px] text-slate-400 hover:text-white cursor-pointer">취소</button>
+                                    <button type="button" onClick={() => setImportCode('')} className="text-[11px] text-[#5b6a82] hover:text-[#2b3648] cursor-pointer">취소</button>
                                 </div>
                                 <SlotPicker onPick={(n) => handleImport(n)} isEnabled={() => !isProcessing} />
-                                <p className="text-[10.5px] text-rose-200/80">기록이 있는 슬롯을 고르면 그 기록은 파일 내용으로 바뀝니다.</p>
+                                <p className="text-[10.5px] text-rose-700">기록이 있는 슬롯을 고르면 그 기록은 파일 내용으로 바뀝니다.</p>
                             </div>
                         )}
                     </div>
@@ -1863,41 +1863,41 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         <SectionHead icon={<Database size={18} />} title="세이브 용량 줄이기" desc="스킬에 넣었던 큰 이미지와 이펙트 프레임을 작게(최대 128px) 줄여, 저장·클라우드 속도를 크게 높입니다. 화질은 조금 낮아집니다." />
 
                         {compressingSlot !== null && compressionProgress && (
-                            <div className="p-3 rounded-xl border border-amber-300/30 bg-amber-500/[.07] space-y-2">
+                            <div className="p-3 rounded-xl border border-amber-400 bg-amber-100 space-y-2">
                                 <div className="flex justify-between items-center text-[11px] font-bold">
-                                    <span className="text-amber-200">{compressingSlot}번 슬롯 줄이는 중</span>
-                                    <span className="text-amber-100">{compressionProgress.current} / {compressionProgress.total}</span>
+                                    <span className="text-amber-700">{compressingSlot}번 슬롯 줄이는 중</span>
+                                    <span className="text-amber-700">{compressionProgress.current} / {compressionProgress.total}</span>
                                 </div>
-                                <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden">
+                                <div className="w-full bg-[#e3e8ef] rounded-full h-2 overflow-hidden">
                                     <div
                                         className="bg-gradient-to-r from-amber-400 to-amber-200 h-full transition-all duration-300"
                                         style={{ width: `${Math.round((compressionProgress.current / compressionProgress.total) * 100)}%` }}
                                     />
                                 </div>
-                                <p className="text-[10px] text-slate-400 text-center">{compressionProgress.label}</p>
+                                <p className="text-[10px] text-[#5b6a82] text-center">{compressionProgress.label}</p>
                             </div>
                         )}
 
                         {compressionResult && (
-                            <div className="p-3 rounded-xl border border-emerald-300/30 bg-emerald-500/[.07] space-y-2 text-center animate-in fade-in zoom-in-95">
-                                <p className="text-xs font-bold text-emerald-200">{compressionResult.slotNum}번 슬롯 용량을 줄였어요!</p>
+                            <div className="p-3 rounded-xl border border-emerald-400 bg-emerald-100 space-y-2 text-center animate-in fade-in zoom-in-95">
+                                <p className="text-xs font-bold text-emerald-700">{compressionResult.slotNum}번 슬롯 용량을 줄였어요!</p>
                                 <div className="flex items-center justify-center gap-3 text-[11px] font-mono">
-                                    <span className="text-slate-400">{(compressionResult.originalSize / 1024).toFixed(1)} KB</span>
-                                    <span className="text-slate-500">→</span>
-                                    <span className="font-bold text-emerald-300">{(compressionResult.compressedSize / 1024).toFixed(1)} KB</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">-{compressionResult.ratio}%</span>
+                                    <span className="text-[#5b6a82]">{(compressionResult.originalSize / 1024).toFixed(1)} KB</span>
+                                    <span className="text-[#6b7a90]">→</span>
+                                    <span className="font-bold text-emerald-700">{(compressionResult.compressedSize / 1024).toFixed(1)} KB</span>
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">-{compressionResult.ratio}%</span>
                                 </div>
                             </div>
                         )}
 
                         <div>
-                            <div className="text-[10px] font-bold tracking-[0.25em] text-slate-500 mb-2">줄일 슬롯</div>
+                            <div className="text-[10px] font-bold tracking-[0.25em] text-[#6b7a90] mb-2">줄일 슬롯</div>
                             <SlotPicker
                                 onPick={(n) => handleCompressSlotMedia(n)}
                                 isEnabled={(n) => !!slots[n - 1] && compressingSlot === null}
                                 busySlot={compressingSlot}
                                 renderExtra={(n) => slots[n - 1] ? (
-                                    <span className="text-[9.5px] font-mono text-slate-400">{(JSON.stringify(slots[n - 1]).length / 1024).toFixed(0)}KB</span>
+                                    <span className="text-[9.5px] font-mono text-[#5b6a82]">{(JSON.stringify(slots[n - 1]).length / 1024).toFixed(0)}KB</span>
                                 ) : null}
                             />
                         </div>
@@ -1933,14 +1933,14 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                 setDedupLoading(false);
                               }
                             }}
-                            className="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-300/30 text-cyan-100 text-xs font-bold shrink-0 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-cyan-100 hover:bg-cyan-100 border border-cyan-400 text-cyan-700 text-xs font-bold shrink-0 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                           >
                             {dedupLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                             {dedupLoading ? '정리 중...' : '중복 정리'}
                           </button>
                         </div>
                         {dedupResult && (
-                          <div className="px-3 py-2 rounded-xl bg-white/[.04] border border-white/10 text-[11px] text-cyan-100">
+                          <div className="px-3 py-2 rounded-xl bg-white border border-[#c3cdda] text-[11px] text-cyan-700">
                             {dedupResult}
                           </div>
                         )}
@@ -1953,25 +1953,25 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             {isProcessing && (
                 <div className="fixed inset-0 bg-slate-950/90 z-[150] flex flex-col items-center justify-center backdrop-blur-sm p-6 text-center">
                     <div className="relative mb-6">
-                        <div className="absolute inset-0 bg-amber-500/30 blur-3xl opacity-30 animate-pulse"></div>
-                        <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center border border-amber-500/30 shadow-inner relative z-10 animate-bounce">
-                            <Cloud className="text-amber-500 animate-pulse" size={40} />
+                        <div className="absolute inset-0 bg-amber-100 blur-3xl opacity-30 animate-pulse"></div>
+                        <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center border border-amber-400 shadow-inner relative z-10 animate-bounce">
+                            <Cloud className="text-amber-700 animate-pulse" size={40} />
                         </div>
                     </div>
                     
                     <div className="w-full max-w-sm space-y-5">
                         <div className="space-y-1.5">
-                            <h3 className="text-white font-extrabold tracking-wide text-base sm:text-lg">
+                            <h3 className="text-[#2b3648] font-extrabold tracking-wide text-base sm:text-lg">
                                 클라우드 동기화 운행 중
                             </h3>
-                            <p className="text-amber-500 font-bold tracking-widest text-xs sm:text-sm animate-pulse min-h-[1.5rem]">
+                            <p className="text-amber-700 font-bold tracking-widest text-xs sm:text-sm animate-pulse min-h-[1.5rem]">
                                 {cloudProgress?.label || '클라우드와 운명을 연결하는 중입니다...'}
                             </p>
                         </div>
                         
                         {cloudProgress ? (
-                            <div className="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3 shadow-2xl">
-                                <div className="w-full bg-slate-900 rounded-full h-3.5 overflow-hidden border border-slate-800/80 p-0.5 relative">
+                            <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-4 space-y-3 shadow-2xl">
+                                <div className="w-full bg-[#e3e8ef] rounded-full h-3.5 overflow-hidden border border-[#c3cdda] p-0.5 relative">
                                     <div 
                                         className="bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-400 h-full rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(245,158,11,0.6)] relative overflow-hidden"
                                         style={{ 
@@ -1979,27 +1979,27 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                                         }}
                                     ></div>
                                 </div>
-                                <div className="flex justify-between items-center text-[10.5px] text-slate-400 font-mono font-bold">
+                                <div className="flex justify-between items-center text-[10.5px] text-[#5b6a82] font-mono font-bold">
                                     <span>동기화 진행률</span>
-                                    <span className="text-amber-400 font-bold flex items-center gap-1.5">
+                                    <span className="text-amber-700 font-bold flex items-center gap-1.5">
                                         {cloudProgress.total > 0 ? `${Math.round((cloudProgress.current / cloudProgress.total) * 100)}%` : '준비 중'}
-                                        <span className="text-slate-500 font-normal">({cloudProgress.current}/{cloudProgress.total})</span>
+                                        <span className="text-[#6b7a90] font-normal">({cloudProgress.current}/{cloudProgress.total})</span>
                                     </span>
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-slate-950/80 border border-slate-800 rounded-3xl p-4 space-y-3 shadow-2xl animate-pulse">
-                                <div className="w-full bg-slate-900 rounded-full h-3.5 overflow-hidden border border-slate-800/80 p-0.5 relative">
+                            <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-4 space-y-3 shadow-2xl animate-pulse">
+                                <div className="w-full bg-[#e3e8ef] rounded-full h-3.5 overflow-hidden border border-[#c3cdda] p-0.5 relative">
                                     <div className="bg-gradient-to-r from-amber-600 to-amber-400 h-full rounded-full w-2/3 animate-pulse"></div>
                                 </div>
-                                <div className="flex justify-between items-center text-[10.5px] text-slate-400 font-mono font-bold">
+                                <div className="flex justify-between items-center text-[10.5px] text-[#5b6a82] font-mono font-bold">
                                     <span>구글 드라이브 응답 대기</span>
-                                    <span className="text-amber-400 font-bold">대기 중</span>
+                                    <span className="text-amber-700 font-bold">대기 중</span>
                                 </div>
                             </div>
                         )}
                         
-                        <p className="text-[10px] text-slate-500 leading-normal">
+                        <p className="text-[10px] text-[#6b7a90] leading-normal">
                             네트워크 환경 및 세이브 파일 크기에 따라 수 초 정도 걸릴 수 있습니다.<br />
                             동기화가 완료될 때까지 브라우저 창을 닫지 말아주세요.
                         </p>
@@ -2009,22 +2009,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
             {showConfirmSyncAll && (
                 <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
-                    <div className="bg-slate-950 border border-amber-200/20 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto border border-indigo-500/20">
-                            <RefreshCw className="text-indigo-400 animate-spin-slow" size={32} />
+                    <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto border border-indigo-400">
+                            <RefreshCw className="text-indigo-700 animate-spin-slow" size={32} />
                         </div>
                         <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white">클라우드 동기화 확인</h3>
-                            <p className="text-xs text-slate-400 leading-relaxed">
+                            <h3 className="text-xl font-bold text-[#2b3648]">클라우드 동기화 확인</h3>
+                            <p className="text-xs text-[#5b6a82] leading-relaxed">
                                 클라우드에 보관된 모든 여정의 기록을 현재 기기로 가져옵니다.<br/>
-                                <span className="text-indigo-400 font-bold">로컬 데이터가 덮어씌워질 수 있습니다.</span><br/>
+                                <span className="text-indigo-700 font-bold">로컬 데이터가 덮어씌워질 수 있습니다.</span><br/>
                                 계속하시겠습니까?
                             </p>
                         </div>
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmSyncAll(false)}
-                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
+                                className="flex-1 py-3 rounded-xl border border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef] font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
@@ -2041,22 +2041,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
             {showConfirmBackupAll && (
                 <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
-                    <div className="bg-slate-950 border border-amber-200/20 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/20">
-                            <Cloud className="text-amber-500" size={32} />
+                    <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto border border-amber-400">
+                            <Cloud className="text-amber-700" size={32} />
                         </div>
                         <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white">전체 백업 확인</h3>
-                            <p className="text-xs text-slate-400 leading-relaxed">
+                            <h3 className="text-xl font-bold text-[#2b3648]">전체 백업 확인</h3>
+                            <p className="text-xs text-[#5b6a82] leading-relaxed">
                                 현재 기기에 있는 모든 슬롯의 데이터를 클라우드 서버로 백업합니다.<br/>
-                                <span className="text-amber-500 font-bold">클라우드에 기존 데이터가 있다면 덮어씌워집니다.</span><br/>
+                                <span className="text-amber-700 font-bold">클라우드에 기존 데이터가 있다면 덮어씌워집니다.</span><br/>
                                 계속하시겠습니까?
                             </p>
                         </div>
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmBackupAll(false)}
-                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
+                                className="flex-1 py-3 rounded-xl border border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef] font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
@@ -2073,14 +2073,14 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
 
             {showConfirmClearCloud && (
                 <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
-                    <div className="bg-slate-950 border border-rose-400/30 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto border border-red-500/20">
-                            <Trash2 className="text-red-500" size={32} />
+                    <div className="bg-[#e3e8ef] border border-rose-400 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto border border-red-400">
+                            <Trash2 className="text-red-700" size={32} />
                         </div>
                         <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white">클라우드 초기화 경고</h3>
-                            <p className="text-xs text-slate-400 leading-relaxed">
-                                성좌에 보관된 <span className="text-red-500 font-bold underline">모든 데이터</span>가 영구적으로 삭제됩니다.<br/>
+                            <h3 className="text-xl font-bold text-[#2b3648]">클라우드 초기화 경고</h3>
+                            <p className="text-xs text-[#5b6a82] leading-relaxed">
+                                성좌에 보관된 <span className="text-red-700 font-bold underline">모든 데이터</span>가 영구적으로 삭제됩니다.<br/>
                                 이 작업은 되돌릴 수 없습니다.<br/>
                                 정말로 초기화하시겠습니까?
                             </p>
@@ -2088,7 +2088,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                         <div className="flex gap-3">
                             <button 
                                 onClick={() => setShowConfirmClearCloud(false)}
-                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold transition-all cursor-pointer"
+                                className="flex-1 py-3 rounded-xl border border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef] font-bold transition-all cursor-pointer"
                             >
                                 취소
                             </button>
@@ -2117,29 +2117,29 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 return (
                 <div className="fixed inset-0 bg-black/70 z-[140] flex items-end sm:items-center justify-center backdrop-blur-sm sm:p-6" onClick={() => setPreviewState(null)}>
                     <div
-                        className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-slate-950 border border-amber-200/20 rounded-t-3xl sm:rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,.6)] animate-in fade-in slide-in-from-bottom-4 duration-200"
+                        className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-[#e3e8ef] border border-[#c3cdda] rounded-t-3xl sm:rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,.6)] animate-in fade-in slide-in-from-bottom-4 duration-200"
                         onClick={(e) => e.stopPropagation()}
                         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
                     >
                         {/* 제목 */}
-                        <div className="relative px-5 pt-5 pb-4 border-b border-white/10 bg-gradient-to-b from-amber-500/10 to-transparent">
+                        <div className="relative px-5 pt-5 pb-4 border-b border-[#c3cdda] bg-gradient-to-b from-amber-500/10 to-transparent">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 border border-amber-300/30 text-amber-200 flex items-center justify-center">
+                                <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 flex items-center justify-center">
                                     {meta.icon}
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-[10px] font-cinzel tracking-[0.3em] text-amber-200/80">{slotLabel}</div>
-                                    <h3 className="text-lg font-black text-white leading-tight">{meta.title}</h3>
+                                    <div className="text-[10px] font-cinzel tracking-[0.3em] text-amber-700">{slotLabel}</div>
+                                    <h3 className="text-lg font-black text-[#2b3648] leading-tight">{meta.title}</h3>
                                 </div>
                             </div>
-                            <p className="mt-2 text-[11.5px] text-slate-400 leading-relaxed">{meta.sub}</p>
+                            <p className="mt-2 text-[11.5px] text-[#5b6a82] leading-relaxed">{meta.sub}</p>
                         </div>
 
                         {/* 무엇을 → 어디에 */}
                         <div className="px-5 py-4 space-y-2">
                             {t === 'local_save' && (<>
                                 {renderPreviewRecord({ caption: '새로 저장할 기록 (지금 진행 상태)', data: previewState.newData, tone: 'new', timeText: '지금 이 순간', emptyText: '저장할 데이터가 없습니다.' })}
-                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
+                                <div className="flex justify-center text-amber-700 text-xs">▼ 덮어씀</div>
                                 {renderPreviewRecord({ caption: '지금 이 슬롯에 있는 기록', data: previewState.localData, tone: 'old', emptyText: '빈 슬롯 — 지워지는 기록 없이 안전하게 저장됩니다.' })}
                             </>)}
                             {t === 'local_load' && (
@@ -2147,22 +2147,22 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             )}
                             {t === 'cloud_backup' && (<>
                                 {renderPreviewRecord({ caption: '클라우드에 올릴 기록 (이 기기)', data: previewState.localData, tone: 'new', emptyText: '이 기기에 기록이 없습니다.' })}
-                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
-                                <div className="rounded-2xl border border-white/10 bg-white/[.03] p-3">
-                                    <div className="text-[10px] font-bold mb-1 text-slate-400">지금 클라우드에 있는 기록</div>
-                                    <div className="text-xs text-slate-300">{cloudTime ? `${cloudTime}에 백업된 기록` : '없음 — 처음 백업합니다.'}</div>
+                                <div className="flex justify-center text-amber-700 text-xs">▼ 덮어씀</div>
+                                <div className="rounded-2xl border border-[#c3cdda] bg-white p-3">
+                                    <div className="text-[10px] font-bold mb-1 text-[#5b6a82]">지금 클라우드에 있는 기록</div>
+                                    <div className="text-xs text-[#3d4b61]">{cloudTime ? `${cloudTime}에 백업된 기록` : '없음 — 처음 백업합니다.'}</div>
                                 </div>
                             </>)}
                             {t === 'cloud_restore' && (<>
                                 {renderPreviewRecord({ caption: '가져올 클라우드 기록', data: previewState.newData, tone: 'new', timeText: cloudTime, emptyText: '클라우드 기록을 읽지 못했습니다.' })}
-                                <div className="flex justify-center text-amber-300/70 text-xs">▼ 덮어씀</div>
+                                <div className="flex justify-center text-amber-700 text-xs">▼ 덮어씀</div>
                                 {renderPreviewRecord({ caption: '지금 이 기기 슬롯에 있는 기록', data: previewState.localData, tone: 'old', emptyText: '빈 슬롯 — 지워지는 기록 없이 안전하게 가져옵니다.' })}
                             </>)}
 
                             {/* 주의 */}
-                            <div className="mt-2 rounded-xl border border-rose-400/25 bg-rose-500/[.07] px-3 py-2.5 flex gap-2">
-                                <AlertTriangle className="text-rose-300 shrink-0 mt-0.5" size={14} />
-                                <p className="text-[11px] text-rose-200/90 leading-relaxed">{meta.warn}</p>
+                            <div className="mt-2 rounded-xl border border-rose-400 bg-rose-100 px-3 py-2.5 flex gap-2">
+                                <AlertTriangle className="text-rose-700 shrink-0 mt-0.5" size={14} />
+                                <p className="text-[11px] text-rose-700 leading-relaxed">{meta.warn}</p>
                             </div>
                         </div>
 
@@ -2171,7 +2171,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                             <button
                                 type="button"
                                 onClick={() => setPreviewState(null)}
-                                className="flex-1 py-3 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 font-bold text-sm transition-all cursor-pointer"
+                                className="flex-1 py-3 rounded-xl border border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef] font-bold text-sm transition-all cursor-pointer"
                             >
                                 취소
                             </button>
@@ -2205,13 +2205,13 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             onClose={() => setIsPrivacyModalOpen(false)} 
         />
 
-        <div className="px-4 py-3 bg-slate-950 border-t border-amber-200/10 flex items-center justify-between gap-3 shrink-0" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-             <p className="text-[10px] text-slate-500 font-cinzel tracking-[0.25em] truncate">
+        <div className="px-4 py-3 bg-[#e3e8ef] border-t border-[#c3cdda] flex items-center justify-between gap-3 shrink-0" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+             <p className="text-[10px] text-[#6b7a90] font-cinzel tracking-[0.25em] truncate">
                  {activeTab === 'slots'
                     ? (mode === 'save' ? "RECORD YOUR DESTINY" : "CHOOSE A MOMENT TO RETURN")
                     : "SAVE FILE ARCHIVE"}
              </p>
-             <button onClick={onClose} className="shrink-0 px-4 py-1.5 rounded-lg text-xs font-bold text-slate-300 border border-white/10 hover:bg-white/5 hover:text-white cursor-pointer">
+             <button onClick={onClose} className="shrink-0 px-4 py-1.5 rounded-lg text-xs font-bold text-[#3d4b61] border border-[#c3cdda] hover:bg-[#e3e8ef] hover:text-[#2b3648] cursor-pointer">
                  닫기
              </button>
         </div>

@@ -31,35 +31,35 @@ const SkillLabGuide: React.FC<Props> = ({ open, onClose, onGoPerform }) => {
     if (!open) return null;
     return (
         <div className="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm" role="dialog" aria-label="스킬 꾸미기 도움말">
-            <div className="w-full max-w-lg rounded-2xl border border-cyan-400/50 bg-[#0c1324] shadow-[0_0_40px_rgba(6,182,212,.25)] overflow-hidden">
-                <div className="px-4 sm:px-5 py-3 border-b border-cyan-500/30 bg-gradient-to-b from-cyan-500/10 to-transparent">
-                    <h3 className="text-base sm:text-lg font-black text-cyan-200">스킬 꾸미기, 처음이라면 3단계</h3>
-                    <p className="text-xs sm:text-sm text-slate-400 mt-0.5">모든 스킬을 꾸밀 필요는 없습니다. 자주 쓰는 스킬 몇 개만 해도 전투가 달라 보입니다.</p>
+            <div className="w-full max-w-lg rounded-2xl border border-cyan-400 bg-white shadow-[0_0_40px_rgba(6,182,212,.25)] overflow-hidden">
+                <div className="px-4 sm:px-5 py-3 border-b border-cyan-400 bg-gradient-to-b from-cyan-500/10 to-transparent">
+                    <h3 className="text-base sm:text-lg font-black text-cyan-700">스킬 꾸미기, 처음이라면 3단계</h3>
+                    <p className="text-xs sm:text-sm text-[#5b6a82] mt-0.5">모든 스킬을 꾸밀 필요는 없습니다. 자주 쓰는 스킬 몇 개만 해도 전투가 달라 보입니다.</p>
                 </div>
                 <ol className="px-4 sm:px-5 py-3 space-y-3">
                     {STEPS.map(s => (
                         <li key={s.no} className="flex gap-3">
                             <span className="shrink-0 w-7 h-7 rounded-full bg-cyan-600 text-white text-sm font-black flex items-center justify-center">{s.no}</span>
                             <div className="min-w-0">
-                                <div className="text-sm font-black text-slate-100">{s.title}</div>
-                                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mt-0.5">{s.body}</p>
+                                <div className="text-sm font-black text-[#2b3648]">{s.title}</div>
+                                <p className="text-xs sm:text-sm text-[#3d4b61] leading-relaxed mt-0.5">{s.body}</p>
                             </div>
                         </li>
                     ))}
                 </ol>
-                <div className="px-4 sm:px-5 py-2 text-xs text-slate-500">다시 보려면 위쪽 탭 줄 끝의 ❓ 도움말을 누르세요.</div>
+                <div className="px-4 sm:px-5 py-2 text-xs text-[#6b7a90]">다시 보려면 위쪽 탭 줄 끝의 ❓ 도움말을 누르세요.</div>
                 <div className="px-4 sm:px-5 pb-4 flex flex-wrap justify-end gap-2">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#16203a] border border-white/15 text-slate-200 hover:text-white active:scale-95 transition-all"
+                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#e3e8ef] border border-[#c3cdda] text-[#2b3648] hover:text-white active:scale-95 transition-all"
                     >
                         닫기
                     </button>
                     <button
                         type="button"
                         onClick={() => { onGoPerform(); onClose(); }}
-                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-cyan-600 text-white border border-cyan-300/60 hover:bg-cyan-500 active:scale-95 transition-all"
+                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-cyan-600 text-white border border-cyan-400 hover:bg-cyan-500 active:scale-95 transition-all"
                     >
                         합쳐 보기로 가기
                     </button>

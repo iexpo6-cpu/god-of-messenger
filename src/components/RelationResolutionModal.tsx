@@ -35,9 +35,9 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
     if (!targetNpc) {
         return (
             <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
-                <div className="bg-[#0c1324] border border-amber-200/15 p-6 rounded-xl text-center">
-                    <p className="text-slate-400">데이터를 찾을 수 없습니다.</p>
-                    <button onClick={onClose} className="mt-4 px-4 py-2 bg-[#16203a] rounded">닫기</button>
+                <div className="bg-white border border-[#c3cdda] p-6 rounded-xl text-center">
+                    <p className="text-[#5b6a82]">데이터를 찾을 수 없습니다.</p>
+                    <button onClick={onClose} className="mt-4 px-4 py-2 bg-[#e3e8ef] text-[#2b3648] rounded">닫기</button>
                 </div>
             </div>
         );
@@ -260,17 +260,17 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-            <div className={`bg-[#0c1324] border-2 w-full max-w-lg rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative ${isEnemy ? 'border-red-600' : 'border-red-900/50'}`}>
-                <div className={`p-8 border-b bg-red-950/20 flex flex-col items-center text-center gap-2 ${isEnemy ? 'border-red-900/50' : 'border-white/10'}`}>
-                    {isEnemy ? <Skull size={48} className="text-red-500 animate-pulse" /> : <AlertTriangle size={48} className="text-orange-500" />}
-                    <h2 className="text-2xl font-bold text-white font-cinzel">Relation Resolution</h2>
-                    <p className="text-xs text-slate-400">전투 승리 - 대상의 처분을 결정하십시오.</p>
+            <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2 w-full max-w-lg rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative ${isEnemy ? '' : ''}`}>
+                <div className={`bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-8  bg-red-950/20 flex flex-col items-center text-center gap-2 ${isEnemy ? 'border-red-900/50' : ''}`}>
+                    {isEnemy ? <Skull size={48} className="text-red-700 animate-pulse" /> : <AlertTriangle size={48} className="text-orange-700" />}
+                    <h2 className="text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">Relation Resolution</h2>
+                    <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">전투 승리 - 대상의 처분을 결정하십시오.</p>
                 </div>
 
                 <div className="p-8 space-y-8 flex-1 overflow-y-auto custom-scrollbar">
                     <div className="text-center space-y-2">
-                        <h3 className="text-3xl font-black text-white">{targetNpc.name}</h3>
-                        <p className={`text-sm font-bold ${targetNpc.isEternalRival ? 'text-red-500 animate-pulse' : isEnemy ? 'text-red-500' : targetNpc.isRival ? 'text-orange-400' : 'text-orange-400'}`}>
+                        <h3 className="text-3xl font-black text-[#2b3648]">{targetNpc.name}</h3>
+                        <p className={`text-sm font-bold ${targetNpc.isEternalRival ? 'text-red-700 animate-pulse' : isEnemy ? 'text-red-700' : targetNpc.isRival ? 'text-orange-700' : 'text-orange-700'}`}>
                             현재 관계: {targetNpc.isEternalRival ? '🔥 영원의 라이벌 (Eternal Rival)' : isEnemy ? '원수 (Enemy)' : targetNpc.isRival ? '라이벌 (Rival)' : '갈등 (Conflict)'}
                         </p>
                     </div>
@@ -280,32 +280,32 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleSpareRival}
-                                    className="p-6 bg-[#16203a] hover:bg-blue-900/30 border-2 border-amber-200/15 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-blue-100 border-2 border-[#c3cdda] hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+                                    <UserCheck size={32} className="text-blue-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">실력 인정하고 격려하기</h4>
-                                        <p className="text-[10px] text-blue-300">실력을 칭찬하고 다음 승부를 기약합니다. (존중도 상승)</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">실력 인정하고 격려하기</h4>
+                                        <p className="text-[10px] text-blue-700">실력을 칭찬하고 다음 승부를 기약합니다. (존중도 상승)</p>
                                     </div>
                                 </button>
                                 <button 
                                     onClick={handleHumiliateRival}
-                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-red-100 border-2 border-[#c3cdda] hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
+                                    <Flame size={32} className="text-orange-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">철저히 비웃어주기</h4>
-                                        <p className="text-[10px] text-red-400">패배한 상대를 조롱합니다. (긴장도 상승)</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">철저히 비웃어주기</h4>
+                                        <p className="text-[10px] text-red-700">패배한 상대를 조롱합니다. (긴장도 상승)</p>
                                     </div>
                                 </button>
                                 <button 
                                     onClick={handleExecute}
-                                    className="p-6 bg-red-950/40 hover:bg-red-900/50 border-2 border-red-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-red-100 hover:bg-red-100 border-2 border-red-700 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <Skull size={32} className="text-red-500 group-hover:scale-110 transition-transform" />
+                                    <Skull size={32} className="text-red-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg text-red-400">영원의 라이벌 처단하기</h4>
-                                        <p className="text-[10px] text-red-300">숙적의 목숨을 끊어 운명의 굴레를 영원히 끊어냅니다. (이후 재등장 불가)</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg text-red-700">영원의 라이벌 처단하기</h4>
+                                        <p className="text-[10px] text-red-700">숙적의 목숨을 끊어 운명의 굴레를 영원히 끊어냅니다. (이후 재등장 불가)</p>
                                     </div>
                                 </button>
                             </>
@@ -313,22 +313,22 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleExecute}
-                                    className="p-6 bg-red-900/40 hover:bg-red-800 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-red-100 hover:bg-red-100 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <Skull size={32} className="text-red-500 group-hover:scale-110 transition-transform" />
+                                    <Skull size={32} className="text-red-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">처단하기</h4>
-                                        <p className="text-[10px] text-red-300">세상에서 영구히 제거합니다. (악명도 대폭 상승)</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">처단하기</h4>
+                                        <p className="text-[10px] text-red-700">세상에서 영구히 제거합니다. (악명도 대폭 상승)</p>
                                     </div>
                                 </button>
                                 <button 
                                     onClick={handleSpare}
-                                    className="p-6 bg-[#16203a] hover:bg-green-900/30 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-green-100 border-2 border-[#c3cdda] hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <HeartCrack size={32} className="text-green-500 group-hover:scale-110 transition-transform" />
+                                    <HeartCrack size={32} className="text-green-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">자비 베풀기</h4>
-                                        <p className="text-[10px] text-slate-400">살려보내고 유대감 회복의 기회를 얻습니다.</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">자비 베풀기</h4>
+                                        <p className="text-[10px] text-[#5b6a82]">살려보내고 유대감 회복의 기회를 얻습니다.</p>
                                     </div>
                                 </button>
                             </>
@@ -336,22 +336,22 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleSpareRival}
-                                    className="p-6 bg-[#16203a] hover:bg-blue-900/30 border-2 border-amber-200/15 hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-blue-100 border-2 border-[#c3cdda] hover:border-blue-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+                                    <UserCheck size={32} className="text-blue-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">실력 인정하고 격려하기</h4>
-                                        <p className="text-[10px] text-blue-300">존중도가 크게 오르고 긴장도가 낮아집니다.</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">실력 인정하고 격려하기</h4>
+                                        <p className="text-[10px] text-blue-700">존중도가 크게 오르고 긴장도가 낮아집니다.</p>
                                     </div>
                                 </button>
                                 <button 
                                     onClick={handleHumiliateRival}
-                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-red-100 border-2 border-[#c3cdda] hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
+                                    <Flame size={32} className="text-orange-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">철저히 비웃어주기</h4>
-                                        <p className="text-[10px] text-red-400">긴장도가 폭등하고 호감도가 깎입니다.</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">철저히 비웃어주기</h4>
+                                        <p className="text-[10px] text-red-700">긴장도가 폭등하고 호감도가 깎입니다.</p>
                                     </div>
                                 </button>
                             </>
@@ -359,22 +359,22 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                             <>
                                 <button 
                                     onClick={handleWorsenConflict}
-                                    className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-red-100 border-2 border-red-700 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <Flame size={32} className="text-orange-500 group-hover:scale-110 transition-transform" />
+                                    <Flame size={32} className="text-orange-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">철저히 짓밟기</h4>
-                                        <p className="text-[10px] text-slate-400">상대에게 굴욕을 주어 관계를 최악으로 만듭니다.</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">철저히 짓밟기</h4>
+                                        <p className="text-[10px] text-[#5b6a82]">상대에게 굴욕을 주어 관계를 최악으로 만듭니다.</p>
                                     </div>
                                 </button>
                                 <button 
                                     onClick={handleSpare}
-                                    className="p-6 bg-[#16203a] hover:bg-green-900/30 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                                    className="p-6 bg-[#e3e8ef] hover:bg-green-100 border-2 border-[#c3cdda] hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                                 >
-                                    <UserCheck size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+                                    <UserCheck size={32} className="text-blue-700 group-hover:scale-110 transition-transform" />
                                     <div className="text-center">
-                                        <h4 className="font-bold text-white text-lg">훈계하고 놓아주기</h4>
-                                        <p className="text-[10px] text-slate-500">무력 시위 후 자비를 베풀어 공포와 존경을 섞습니다.</p>
+                                        <h4 className="font-bold text-[#2b3648] text-lg">훈계하고 놓아주기</h4>
+                                        <p className="text-[10px] text-[#6b7a90]">무력 시위 후 자비를 베풀어 공포와 존경을 섞습니다.</p>
                                     </div>
                                 </button>
                             </>
@@ -382,8 +382,8 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
                     </div>
                 </div>
 
-                <div className="p-8 bg-[#070b16] border-t border-white/10 text-center">
-                    <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">Moral Choice System v1.1</p>
+                <div className="p-8 bg-[#eef1f6] border-t border-[#c3cdda] text-center">
+                    <p className="text-[10px] text-[#8d99ab] font-bold uppercase tracking-widest">Moral Choice System v1.1</p>
                 </div>
             </div>
         </div>

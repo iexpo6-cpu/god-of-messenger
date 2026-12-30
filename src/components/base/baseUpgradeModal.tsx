@@ -37,17 +37,17 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
             const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, instance.constructionCompletionDate, instance.constructionCompletionTime);
             return (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
-                    <div className="bg-[#0c1324] w-full max-w-sm rounded-xl border border-amber-600/70 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6 text-center">
-                        <Hammer className="mx-auto text-amber-400 mb-3 animate-bounce" size={36} />
-                        <h3 className="text-lg font-bold text-white mb-2">{facilityName} 공사 진행 중</h3>
-                        <p className="text-xs text-slate-300 mb-4">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-sm rounded-xl    p-6 text-center">
+                        <Hammer className="mx-auto text-amber-700 mb-3 animate-bounce" size={36} />
+                        <h3 className="text-lg font-bold text-[#2b3648] mb-2">{facilityName} 공사 진행 중</h3>
+                        <p className="text-xs text-[#3d4b61] mb-4">
                             현재 Lv.{instance.targetLevel || (instance.level + 1)} 증축 공사가 진행되고 있습니다.
                         </p>
-                        <div className="p-3 rounded-lg bg-amber-950/40 border border-amber-500/40 mb-5">
-                            <span className="text-xs text-amber-300 font-bold block mb-1">완공까지 남은 시간</span>
-                            <span className="text-base text-amber-400 font-extrabold">{rem.text}</span>
+                        <div className="p-3 rounded-lg bg-amber-100 border border-amber-400 mb-5">
+                            <span className="text-xs text-amber-700 font-bold block mb-1">완공까지 남은 시간</span>
+                            <span className="text-base text-amber-700 font-extrabold">{rem.text}</span>
                         </div>
-                        <button onClick={() => setUpgradingFacility(null)} className="w-full py-2.5 bg-[#16203a] text-slate-200 rounded-lg hover:bg-slate-700 font-bold text-xs">닫기</button>
+                        <button onClick={() => setUpgradingFacility(null)} className="w-full py-2.5 bg-[#e3e8ef] text-[#2b3648] rounded-lg hover:bg-[#e3e8ef] font-bold text-xs">닫기</button>
                     </div>
                 </div>
             );
@@ -80,42 +80,42 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
 
         return (
             <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
-                <div className="bg-[#0c1324] w-full max-w-sm rounded-xl border border-amber-200/15 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6">
+                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-sm rounded-xl    p-6">
                     <h3 className="text-lg font-bold text-white mb-2 text-center">{facilityName} 증축 (Lv.{nextLevel})</h3>
                     
-                    <div className="p-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/40 mb-4 flex items-center justify-between text-xs text-indigo-200">
+                    <div className="p-2.5 rounded-lg bg-indigo-100 border border-indigo-400 mb-4 flex items-center justify-between text-xs text-indigo-700">
                         <span className="flex items-center gap-1.5 font-bold">
-                            <Clock size={14} className="text-indigo-400" /> 공사 소요 시간
+                            <Clock size={14} className="text-indigo-700" /> 공사 소요 시간
                         </span>
-                        <span className="text-amber-400 font-extrabold">{remTime.text}</span>
+                        <span className="text-amber-700 font-extrabold">{remTime.text}</span>
                     </div>
 
                     <div className="space-y-2 mb-6">
                         <div className="flex justify-between text-xs">
-                            <span className="text-green-400">목재</span>
-                            <span className={res.wood >= woodCost ? 'text-white' : 'text-red-400'}>{woodCost} / {res.wood}</span>
+                            <span className="text-green-700">목재</span>
+                            <span className={res.wood >= woodCost ? 'text-[#2b3648]' : 'text-red-700'}>{woodCost} / {res.wood}</span>
                         </div>
                         <div className="flex justify-between text-xs">
-                            <span className="text-slate-400">석재</span>
-                            <span className={res.stone >= stoneCost ? 'text-white' : 'text-red-400'}>{stoneCost} / {res.stone}</span>
+                            <span className="text-[#5b6a82]">석재</span>
+                            <span className={res.stone >= stoneCost ? 'text-[#2b3648]' : 'text-red-700'}>{stoneCost} / {res.stone}</span>
                         </div>
                         <div className="flex justify-between text-xs">
-                            <span className="text-orange-400">식량</span>
-                            <span className={res.food >= foodCost ? 'text-white' : 'text-red-400'}>{foodCost} / {res.food}</span>
+                            <span className="text-orange-700">식량</span>
+                            <span className={res.food >= foodCost ? 'text-[#2b3648]' : 'text-red-700'}>{foodCost} / {res.food}</span>
                         </div>
                         {manaCost > 0 && (
                             <div className="flex justify-between text-xs">
-                                <span className="text-purple-400">마정석</span>
-                                <span className={res.manaCrystal >= manaCost ? 'text-white' : 'text-red-400'}>{manaCost} / {res.manaCrystal}</span>
+                                <span className="text-purple-700">마정석</span>
+                                <span className={res.manaCrystal >= manaCost ? 'text-[#2b3648]' : 'text-red-700'}>{manaCost} / {res.manaCrystal}</span>
                             </div>
                         )}
                         <div className="flex justify-between text-xs">
-                            <span className="text-amber-400">골드</span>
-                            <span className={character.money >= goldCost ? 'text-white' : 'text-red-400'}>{goldCost.toLocaleString()} / {character.money.toLocaleString()}</span>
+                            <span className="text-amber-700">골드</span>
+                            <span className={character.money >= goldCost ? 'text-[#2b3648]' : 'text-red-700'}>{goldCost.toLocaleString()} / {character.money.toLocaleString()}</span>
                         </div>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={() => setUpgradingFacility(null)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded hover:bg-slate-700 font-bold">취소</button>
+                        <button onClick={() => setUpgradingFacility(null)} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded hover:bg-[#e3e8ef] font-bold">취소</button>
                         <button 
                             onClick={() => { 
                                 if (!canAfford || !character.base) return;
@@ -166,7 +166,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
                                 setUpgradingFacility(null); 
                             }} 
                             disabled={!canAfford}
-                            className={`flex-1 py-3 rounded font-bold transition-colors ${canAfford ? 'bg-green-700 text-white hover:bg-green-600' : 'bg-slate-700 text-slate-500 cursor-not-allowed'}`}
+                            className={`flex-1 py-3 rounded font-bold transition-colors ${canAfford ? 'bg-green-700 text-white hover:bg-green-600' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed'}`}
                         >
                             공사 시작
                         </button>

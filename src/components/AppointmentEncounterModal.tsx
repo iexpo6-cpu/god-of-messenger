@@ -398,17 +398,17 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
     if (isTooLate) {
         return (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-[#0c1324] border border-red-500/50 w-full max-w-md rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col p-6 text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto text-red-400">
+                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md rounded-3xl  overflow-hidden flex flex-col p-6 text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full bg-red-100 border border-red-400 flex items-center justify-center mx-auto text-red-700">
                         <AlertCircle size={32} />
                     </div>
                     <div>
-                        <h3 className="text-lg font-black text-white mb-2">약속 시간 초과 (지각)</h3>
-                        <p className="text-sm text-slate-300 leading-relaxed">
-                            약속 시각(<span className="text-red-400 font-bold">{apptTimeStr}</span>)으로부터 1시간 이상 경과하여 약속이 자동 취소되었습니다.<br />
-                            상대방은 기다리다 지쳐 돌아갔습니다. (현재 시각: <span className="text-slate-400">{currentTimeStr}</span>)
+                        <h3 className="text-lg font-black text-[#2b3648] mb-2">약속 시간 초과 (지각)</h3>
+                        <p className="text-sm text-[#3d4b61] leading-relaxed">
+                            약속 시각(<span className="text-red-700 font-bold">{apptTimeStr}</span>)으로부터 1시간 이상 경과하여 약속이 자동 취소되었습니다.<br />
+                            상대방은 기다리다 지쳐 돌아갔습니다. (현재 시각: <span className="text-[#5b6a82]">{currentTimeStr}</span>)
                         </p>
-                        <p className="text-xs text-red-400 mt-2 font-medium">
+                        <p className="text-xs text-red-700 mt-2 font-medium">
                             ※ 시간 약속 미준수로 인해 {targetNpc.name}님의 호감도가 5 하락합니다.
                         </p>
                     </div>
@@ -426,23 +426,23 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
     if (isTooEarly) {
         return (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-[#0c1324] border border-amber-500/50 w-full max-w-md rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col p-6 text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md rounded-3xl  overflow-hidden flex flex-col p-6 text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center mx-auto text-amber-700">
                         <Clock size={32} />
                     </div>
                     <div>
-                        <h3 className="text-lg font-black text-white mb-2">아직 너무 이른 시간입니다</h3>
-                        <p className="text-sm text-slate-300 leading-relaxed">
-                            {targetNpc.name}님과의 약속 시각은 <span className="text-amber-400 font-bold">{apptTimeStr}</span>입니다.<br />
-                            약속 시각의 1시간 전부터만 만남을 시작할 수 있습니다. (현재 시각: <span className="text-slate-400">{currentTimeStr}</span>)
+                        <h3 className="text-lg font-black text-[#2b3648] mb-2">아직 너무 이른 시간입니다</h3>
+                        <p className="text-sm text-[#3d4b61] leading-relaxed">
+                            {targetNpc.name}님과의 약속 시각은 <span className="text-amber-700 font-bold">{apptTimeStr}</span>입니다.<br />
+                            약속 시각의 1시간 전부터만 만남을 시작할 수 있습니다. (현재 시각: <span className="text-[#5b6a82]">{currentTimeStr}</span>)
                         </p>
-                        <p className="text-xs text-amber-300 mt-2 font-medium">
+                        <p className="text-xs text-amber-700 mt-2 font-medium">
                             약속 시간에 맞춰 다시 장소를 방문해주세요!
                         </p>
                     </div>
                     <button
                         onClick={handleTooEarlyLeave}
-                        className="w-full py-3 rounded-2xl bg-[#16203a] hover:bg-slate-700 text-white font-black text-sm transition-all active:scale-98 cursor-pointer border border-amber-200/15"
+                        className="w-full py-3 rounded-2xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-black text-sm transition-all active:scale-98 cursor-pointer border border-[#c3cdda]"
                     >
                         돌아가기
                     </button>
@@ -453,33 +453,33 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-lg rounded-3xl  overflow-hidden flex flex-col max-h-[92vh]">
                 {/* 헤더 */}
-                <div className="p-4 sm:p-5 border-b border-white/10 flex justify-between items-center bg-[#070b16]/80">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5   flex justify-between items-center ">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400">
+                        <div className="p-2 rounded-xl bg-indigo-100 border border-indigo-400 text-indigo-700">
                             {appointment.type === 'duel' ? <Swords size={20} /> : <Coffee size={20} />}
                         </div>
                         <div>
-                            <h3 className="text-base sm:text-lg font-black text-white">
+                            <h3 className="text-base sm:text-lg font-black text-white [text-shadow:0_1px_0_#173a66]">
                                 {appointment.type === 'duel' ? '결투 약속의 현장' : '약속된 인연과의 만남'}
                             </h3>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">
                                 {appointment.location.nation} {appointment.location.city} 거주구역
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-full hover:bg-[#16203a] text-slate-400 hover:text-white transition-colors"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 프로필 요약 카드 */}
-                <div className="p-4 sm:p-5 bg-gradient-to-br from-[#070b16] via-[#0c1324] to-indigo-950/40 border-b border-white/10 flex items-center gap-4">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-indigo-500/50 bg-[#070b16] flex-shrink-0 flex items-center justify-center text-3xl shadow-lg">
+                <div className="p-4 sm:p-5 bg-gradient-to-br from-white via-white to-indigo-50 border-b border-[#c3cdda] flex items-center gap-4">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-indigo-400 bg-[#eef1f6] flex-shrink-0 flex items-center justify-center text-3xl shadow-lg">
                         {targetNpc.visualUrl ? (
                             <img src={targetNpc.visualUrl} alt={targetNpc.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                         ) : (
@@ -488,20 +488,20 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                     </div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                            <h4 className="text-lg font-black text-white truncate">{targetNpc.name}</h4>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-700 text-indigo-300">
+                            <h4 className="text-lg font-black text-[#2b3648] truncate">{targetNpc.name}</h4>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 border border-indigo-700 text-indigo-700">
                                 레벨 {(targetNpc as any).level || 10}
                             </span>
                         </div>
-                        <p className="text-xs text-indigo-300 mb-2 font-medium">
+                        <p className="text-xs text-indigo-700 mb-2 font-medium">
                             {(targetNpc as any).job || (targetNpc as any).classType || '인연'} · 성격: {(targetNpc as any).personality || '온화함'}
                         </p>
                         <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1.5 bg-pink-950/40 border border-pink-800/50 px-2.5 py-1 rounded-xl text-xs text-pink-300 font-bold">
-                                <Heart size={13} className="fill-current text-pink-400" />
+                            <div className="flex items-center gap-1.5 bg-pink-100 border border-pink-300 px-2.5 py-1 rounded-xl text-xs text-pink-700 font-bold">
+                                <Heart size={13} className="fill-current text-pink-700" />
                                 <span>호감도 {affection}</span>
                             </div>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-[#5b6a82]">
                                 약속: {appointment.type === 'duel' ? '결투 대련' : '차와 담소'}
                             </span>
                         </div>
@@ -510,8 +510,8 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
 
                 {/* 피드백 알림 */}
                 {actionFeedback && (
-                    <div className="mx-4 mt-3 p-3 bg-indigo-950/70 border border-indigo-500/50 rounded-2xl text-xs text-indigo-200 flex items-center gap-2 animate-in fade-in">
-                        <Sparkles size={14} className="text-amber-400 flex-shrink-0" />
+                    <div className="mx-4 mt-3 p-3 bg-indigo-100 border border-indigo-400 rounded-2xl text-xs text-indigo-700 flex items-center gap-2 animate-in fade-in">
+                        <Sparkles size={14} className="text-amber-700 flex-shrink-0" />
                         <span className="font-medium">{actionFeedback}</span>
                     </div>
                 )}
@@ -520,9 +520,9 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                 <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
                     {/* 대화 로그 */}
                     {dialogueLog.length > 0 && (
-                        <div className="bg-[#070b16]/80 border border-white/10 p-3.5 rounded-2xl space-y-2 max-h-36 overflow-y-auto custom-scrollbar">
+                        <div className="bg-[#eef1f6] border border-[#c3cdda] p-3.5 rounded-2xl space-y-2 max-h-36 overflow-y-auto custom-scrollbar">
                             {dialogueLog.map((log, idx) => (
-                                <p key={idx} className="text-xs text-slate-200 leading-relaxed font-serif">
+                                <p key={idx} className="text-xs text-[#2b3648] leading-relaxed font-serif">
                                     {log}
                                 </p>
                             ))}
@@ -537,19 +537,19 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                             disabled={hasTalked}
                             className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 active:scale-98 ${
                                 hasTalked
-                                    ? 'bg-[#070b16]/40 border-white/10 opacity-50 cursor-not-allowed text-slate-500'
-                                    : 'bg-[#070b16]/60 hover:bg-[#16203a]/80 border-white/10 hover:border-indigo-500/50 text-white'
+                                    ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50 cursor-not-allowed text-[#6b7a90]'
+                                    : 'bg-[#eef1f6] hover:bg-[#e3e8ef] border-[#c3cdda] hover:border-indigo-400 text-[#2b3648]'
                             }`}
                         >
-                            <div className={`p-2.5 rounded-xl ${hasTalked ? 'bg-[#0c1324] text-slate-600' : 'bg-indigo-500/10 text-indigo-400'}`}>
+                            <div className={`p-2.5 rounded-xl ${hasTalked ? 'bg-white text-[#8d99ab]' : 'bg-indigo-100 text-indigo-700'}`}>
                                 <MessageSquare size={18} />
                             </div>
                             <div>
                                 <div className="flex items-center gap-1.5">
-                                    <h5 className="text-xs sm:text-sm font-black text-white">대화 나누기</h5>
-                                    {hasTalked && <span className="text-[10px] text-indigo-400 font-bold">(완료)</span>}
+                                    <h5 className="text-xs sm:text-sm font-black text-[#2b3648]">대화 나누기</h5>
+                                    {hasTalked && <span className="text-[10px] text-indigo-700 font-bold">(완료)</span>}
                                 </div>
-                                <p className="text-[10px] sm:text-[11px] text-slate-400">
+                                <p className="text-[10px] sm:text-[11px] text-[#5b6a82]">
                                     {hasTalked ? '오늘의 대화를 마쳤습니다' : '담소를 나누며 호감도 상승 (1회)'}
                                 </p>
                             </div>
@@ -567,21 +567,21 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                             disabled={hasGifted}
                             className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 active:scale-98 ${
                                 hasGifted
-                                    ? 'bg-[#070b16]/40 border-white/10 opacity-50 cursor-not-allowed text-slate-500'
+                                    ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50 cursor-not-allowed text-[#6b7a90]'
                                     : activeTab === 'gift'
-                                    ? 'bg-pink-950/40 border-pink-500 text-white'
-                                    : 'bg-[#070b16]/60 hover:bg-[#16203a]/80 border-white/10 hover:border-pink-500/50 text-white'
+                                    ? 'bg-pink-100 border-pink-500 text-[#2b3648]'
+                                    : 'bg-[#eef1f6] hover:bg-[#e3e8ef] border-[#c3cdda] hover:border-pink-400 text-[#2b3648]'
                             }`}
                         >
-                            <div className={`p-2.5 rounded-xl ${hasGifted ? 'bg-[#0c1324] text-slate-600' : 'bg-pink-500/10 text-pink-400'}`}>
+                            <div className={`p-2.5 rounded-xl ${hasGifted ? 'bg-white text-[#8d99ab]' : 'bg-pink-100 text-pink-700'}`}>
                                 <Gift size={18} />
                             </div>
                             <div>
                                 <div className="flex items-center gap-1.5">
-                                    <h5 className="text-xs sm:text-sm font-black text-white">선물 전달하기</h5>
-                                    {hasGifted && <span className="text-[10px] text-pink-400 font-bold">(완료)</span>}
+                                    <h5 className="text-xs sm:text-sm font-black text-[#2b3648]">선물 전달하기</h5>
+                                    {hasGifted && <span className="text-[10px] text-pink-700 font-bold">(완료)</span>}
                                 </div>
-                                <p className="text-[10px] sm:text-[11px] text-slate-400">
+                                <p className="text-[10px] sm:text-[11px] text-[#5b6a82]">
                                     {hasGifted ? '오늘의 선물을 전달했습니다' : '골드를 선물하여 호감도 상승 (1회)'}
                                 </p>
                             </div>
@@ -591,16 +591,16 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                         {onBattle && (
                             <button
                                 onClick={handleStartDuel}
-                                className="p-3.5 rounded-2xl bg-rose-950/30 hover:bg-rose-900/40 border border-rose-500/40 hover:border-rose-400 text-left transition-all flex items-center gap-3 active:scale-98 shadow-lg shadow-rose-950/30"
+                                className="p-3.5 rounded-2xl bg-rose-100 hover:bg-rose-100 border border-rose-400 hover:border-rose-400 text-left transition-all flex items-center gap-3 active:scale-98 shadow-lg shadow-rose-950/30"
                             >
-                                <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-300">
+                                <div className="p-2.5 rounded-xl bg-rose-100 text-rose-700">
                                     <Swords size={18} />
                                 </div>
                                 <div>
-                                    <h5 className="text-xs sm:text-sm font-black text-rose-200">
+                                    <h5 className="text-xs sm:text-sm font-black text-rose-700">
                                         {appointment.type === 'duel' ? '결투 개시 (약속된 대련)' : '현장 결투 신청'}
                                     </h5>
-                                    <p className="text-[10px] sm:text-[11px] text-rose-300/80">1대1 진검승부 시작</p>
+                                    <p className="text-[10px] sm:text-[11px] text-rose-700">1대1 진검승부 시작</p>
                                 </div>
                             </button>
                         )}
@@ -611,11 +611,11 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                                 onClick={handleRecruitCompanion}
                                 className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 active:scale-98 ${
                                     affection >= 80
-                                        ? 'bg-emerald-950/40 hover:bg-emerald-900/50 border-emerald-500/50 text-emerald-200'
-                                        : 'bg-[#070b16]/30 border-white/10 opacity-60 text-slate-500 cursor-not-allowed'
+                                        ? 'bg-emerald-100 hover:bg-emerald-100 border-emerald-400 text-emerald-700'
+                                        : 'bg-[#eef1f6] border-[#c3cdda] opacity-60 text-[#6b7a90] cursor-not-allowed'
                                 }`}
                             >
-                                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400">
+                                <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-700">
                                     <UserPlus size={18} />
                                 </div>
                                 <div>
@@ -630,35 +630,35 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
 
                     {/* 선물하기 서브 패널 (5만 골드 +15, 20만 골드 +40, 100만 골드 +100) */}
                     {activeTab === 'gift' && !hasGifted && (
-                        <div className="bg-[#070b16] border border-pink-900/40 p-3.5 sm:p-4 rounded-2xl space-y-2.5 animate-in fade-in duration-150">
+                        <div className="bg-[#eef1f6] border border-pink-300 p-3.5 sm:p-4 rounded-2xl space-y-2.5 animate-in fade-in duration-150">
                             <div className="flex justify-between items-center">
-                                <h5 className="text-xs font-bold text-pink-300">선물할 골드 선택 (1회 한정)</h5>
-                                <span className="text-[11px] text-slate-400">보유: <strong className="text-amber-300">{character.money.toLocaleString()}골드</strong></span>
+                                <h5 className="text-xs font-bold text-pink-700">선물할 골드 선택 (1회 한정)</h5>
+                                <span className="text-[11px] text-[#5b6a82]">보유: <strong className="text-amber-700">{character.money.toLocaleString()}골드</strong></span>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <button
                                     onClick={() => handleGiveGift(50000, 15)}
                                     disabled={character.money < 50000}
-                                    className="py-3 px-2 rounded-xl bg-[#0c1324] hover:bg-pink-950/60 border border-white/10 hover:border-pink-500/50 text-xs font-bold text-slate-200 disabled:opacity-40 transition-all text-center active:scale-98"
+                                    className="py-3 px-2 rounded-xl bg-white hover:bg-pink-100 border border-[#c3cdda] hover:border-pink-400 text-xs font-bold text-[#2b3648] disabled:opacity-40 transition-all text-center active:scale-98"
                                 >
-                                    <p className="text-amber-400 font-black">50,000골드</p>
-                                    <p className="text-[11px] text-pink-400 mt-0.5">+15 호감도</p>
+                                    <p className="text-amber-700 font-black">50,000골드</p>
+                                    <p className="text-[11px] text-pink-700 mt-0.5">+15 호감도</p>
                                 </button>
                                 <button
                                     onClick={() => handleGiveGift(200000, 40)}
                                     disabled={character.money < 200000}
-                                    className="py-3 px-2 rounded-xl bg-[#0c1324] hover:bg-pink-950/60 border border-white/10 hover:border-pink-500/50 text-xs font-bold text-slate-200 disabled:opacity-40 transition-all text-center active:scale-98"
+                                    className="py-3 px-2 rounded-xl bg-white hover:bg-pink-100 border border-[#c3cdda] hover:border-pink-400 text-xs font-bold text-[#2b3648] disabled:opacity-40 transition-all text-center active:scale-98"
                                 >
-                                    <p className="text-amber-400 font-black">200,000골드</p>
-                                    <p className="text-[11px] text-pink-400 mt-0.5">+40 호감도</p>
+                                    <p className="text-amber-700 font-black">200,000골드</p>
+                                    <p className="text-[11px] text-pink-700 mt-0.5">+40 호감도</p>
                                 </button>
                                 <button
                                     onClick={() => handleGiveGift(1000000, 100)}
                                     disabled={character.money < 1000000}
-                                    className="py-3 px-2 rounded-xl bg-[#0c1324] hover:bg-pink-950/60 border border-white/10 hover:border-pink-500/50 text-xs font-bold text-slate-200 disabled:opacity-40 transition-all text-center active:scale-98"
+                                    className="py-3 px-2 rounded-xl bg-white hover:bg-pink-100 border border-[#c3cdda] hover:border-pink-400 text-xs font-bold text-[#2b3648] disabled:opacity-40 transition-all text-center active:scale-98"
                                 >
-                                    <p className="text-amber-400 font-black">1,000,000골드</p>
-                                    <p className="text-[11px] text-pink-400 mt-0.5">+100 호감도</p>
+                                    <p className="text-amber-700 font-black">1,000,000골드</p>
+                                    <p className="text-[11px] text-pink-700 mt-0.5">+100 호감도</p>
                                 </button>
                             </div>
                         </div>
@@ -666,7 +666,7 @@ const AppointmentEncounterBody: React.FC<AppointmentEncounterModalProps> = ({
                 </div>
 
                 {/* 푸터 (약속 마무리 / 작별) */}
-                <div className="p-4 border-t border-white/10 bg-[#070b16] flex gap-2">
+                <div className="p-4 border-t border-[#c3cdda] bg-[#eef1f6] flex gap-2">
                     <button
                         onClick={handleLeave}
                         className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 active:scale-98 shadow-lg shadow-indigo-950"

@@ -1240,24 +1240,24 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-[#0c1324] border border-pink-500/40 rounded-2xl w-full max-w-5xl h-[92vh] max-h-[900px] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100">
+      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-5xl h-[92vh] max-h-[900px] flex flex-col  overflow-hidden text-slate-100">
         
         {/* Modal Header */}
-        <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-4 sm:px-6 py-3.5 border-b border-pink-500/30 flex items-center justify-between shrink-0">
+        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)]     px-4 sm:px-6 py-3.5  border-pink-500/30 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center shadow-[0_0_15px_rgba(236,72,153,0.3)]">
-              <Wand2 className="text-pink-400" size={22} />
+            <div className="w-10 h-10 rounded-xl bg-pink-100 border border-pink-400 flex items-center justify-center shadow-[0_0_15px_rgba(236,72,153,0.3)]">
+              <Wand2 className="text-pink-700" size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-pink-300 tracking-wide">
+                <h2 className="text-base sm:text-lg font-black text-white [text-shadow:0_1px_0_#173a66] tracking-wide">
                   커스텀 개조실
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-950/80 text-pink-400 border border-pink-500/40">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-100 text-pink-700 border border-pink-400">
                   Lv.{facilityLevel}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">
                 동료/몬스터 커스텀 승격, 외형 변환, 전투 등장 테마곡(BGM) 설정 전용 연구 시설
               </p>
             </div>
@@ -1265,7 +1265,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a]/80 transition-colors"
+            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
             title="닫기"
           >
             <X size={20} />
@@ -1273,19 +1273,19 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
         </div>
 
         {/* Tab Navigation Bar - Touch Friendly & Scrollable with Level Restrictions */}
-        <div className="bg-[#070b16]/95 border-b border-white/10 px-2 sm:px-4 py-2 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+        <div className="bg-[#eef1f6] border-b border-[#c3cdda] px-2 sm:px-4 py-2 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
           {/* Tab 1: Custom Modification (Lv.1) */}
           <button
             onClick={() => setActiveTab('custom')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
               activeTab === 'custom'
                 ? 'bg-pink-600 text-white shadow-lg shadow-pink-900/30 ring-1 ring-pink-400'
-                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
-            <Sparkles size={15} className="text-pink-400" />
+            <Sparkles size={15} className="text-pink-700" />
             <span>커스텀 개조</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#16203a] text-pink-300 border border-pink-500/30">Lv.1</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#e3e8ef] text-pink-700 border border-pink-400">Lv.1</span>
           </button>
 
           {/* Tab 2: Transmute (Lv.3) */}
@@ -1299,15 +1299,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
               !isTransmuteUnlocked
-                ? 'bg-[#070b16]/60 text-slate-600 border border-white/10 cursor-not-allowed opacity-75'
+                ? 'bg-[#eef1f6] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed opacity-75'
                 : activeTab === 'transmute'
                   ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/30 ring-1 ring-purple-400'
-                  : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+                  : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
-            {isTransmuteUnlocked ? <Palette size={15} className="text-purple-400" /> : <Lock size={15} className="text-slate-500" />}
+            {isTransmuteUnlocked ? <Palette size={15} className="text-purple-700" /> : <Lock size={15} className="text-[#6b7a90]" />}
             <span>외형 변환</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded ${isTransmuteUnlocked ? 'bg-[#16203a] text-purple-300 border border-purple-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded ${isTransmuteUnlocked ? 'bg-[#e3e8ef] text-purple-700 border border-purple-400' : 'bg-red-100 text-red-700 border border-red-300'}`}>
               Lv.3 {isTransmuteUnlocked ? '해금' : '필요'}
             </span>
           </button>
@@ -1323,15 +1323,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
               !isBgmUnlocked
-                ? 'bg-[#070b16]/60 text-slate-600 border border-white/10 cursor-not-allowed opacity-75'
+                ? 'bg-[#eef1f6] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed opacity-75'
                 : activeTab === 'bgm'
                   ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30 ring-1 ring-cyan-400'
-                  : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+                  : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
-            {isBgmUnlocked ? <Music size={15} className="text-cyan-400" /> : <Lock size={15} className="text-slate-500" />}
+            {isBgmUnlocked ? <Music size={15} className="text-cyan-700" /> : <Lock size={15} className="text-[#6b7a90]" />}
             <span>등장 BGM</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded ${isBgmUnlocked ? 'bg-[#16203a] text-cyan-300 border border-cyan-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded ${isBgmUnlocked ? 'bg-[#e3e8ef] text-cyan-700 border border-cyan-400' : 'bg-red-100 text-red-700 border border-red-300'}`}>
               Lv.5 {isBgmUnlocked ? '해금' : '필요'}
             </span>
           </button>
@@ -1339,7 +1339,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
           <button
             onClick={() => setActiveTab('weaponfx')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
-              activeTab === 'weaponfx' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+              activeTab === 'weaponfx' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
             <span>⚔️ 무기 이펙트</span>
@@ -1348,7 +1348,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
           <button
             onClick={() => setActiveTab('aura')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
-              activeTab === 'aura' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+              activeTab === 'aura' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
             <span>✨ 오라</span>
@@ -1357,7 +1357,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
           <button
             onClick={() => setActiveTab('element')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
-              activeTab === 'element' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
+              activeTab === 'element' ? 'bg-amber-600 text-white ring-1 ring-amber-400' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
             }`}
           >
             <span>🔥 속성 이펙트</span>
@@ -1382,16 +1382,16 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
           {activeTab === 'custom' && (
             <div className="space-y-4 animate-in fade-in">
               {/* Header Banner */}
-              <div className="bg-gradient-to-r from-pink-950/50 via-purple-950/40 to-[#0c1324] border border-pink-500/30 rounded-xl p-3.5 sm:p-4">
+              <div className="bg-gradient-to-r from-pink-50 via-purple-50 to-[#eef1f6] border border-pink-400 rounded-xl p-3.5 sm:p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-pink-600/20 border border-pink-500/40 flex items-center justify-center shrink-0">
-                    <Sparkles className="text-pink-400" size={20} />
+                  <div className="w-10 h-10 rounded-lg bg-pink-100 border border-pink-400 flex items-center justify-center shrink-0">
+                    <Sparkles className="text-pink-700" size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-pink-300">
+                    <h3 className="text-sm sm:text-base font-bold text-pink-700">
                       커스텀 개조 승격 및 신력 속성 변환
                     </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-[#5b6a82] mt-0.5">
                       일반 동료와 몬스터를 [커스텀 개체]로 승격하여 외형 변경, 테마곡 설정, 스킬 이펙트 커스터마이징 권한을 부여합니다.
                     </p>
                   </div>
@@ -1400,15 +1400,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 {/* Left: Companion / Monster List */}
-                <div className="md:col-span-6 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
+                <div className="md:col-span-6 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
                   <div className="flex items-center justify-between shrink-0">
-                    <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <UserCheck size={14} className="text-pink-400" /> 대상 목록 ({allCompanionsList.length})
+                    <span className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                      <UserCheck size={14} className="text-pink-700" /> 대상 목록 ({allCompanionsList.length})
                     </span>
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => setCustomCompSort(prev => prev === 'level' ? 'name' : 'level')}
-                        className="p-1 text-[11px] font-bold text-slate-400 hover:text-pink-300 bg-[#0c1324] px-2 rounded border border-white/10 flex items-center gap-1"
+                        className="p-1 text-[11px] font-bold text-[#5b6a82] hover:text-pink-700 bg-white px-2 rounded border border-[#c3cdda] flex items-center gap-1"
                       >
                         <ArrowUpDown size={11} />
                         <span>{customCompSort === 'level' ? '레벨순' : '이름순'}</span>
@@ -1419,13 +1419,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                   {/* Filter & Search */}
                   <div className="space-y-2 shrink-0">
                     <div className="relative">
-                      <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                      <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                       <input
                         type="text"
                         value={customCompSearch}
                         onChange={(e) => setCustomCompSearch(e.target.value)}
                         placeholder="이름 또는 직업/종족 검색..."
-                        className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"
+                        className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-pink-500"
                       />
                     </div>
 
@@ -1444,7 +1444,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
                             customCompFilter === tab.id
                               ? 'bg-pink-600 text-white'
-                              : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                              : 'bg-white text-[#5b6a82] hover:text-[#2b3648]'
                           }`}
                         >
                           {tab.label}
@@ -1480,36 +1480,36 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           onClick={() => setSelectedCustomCompanionId(comp.id)}
                           className={`p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
                             isSelected
-                              ? 'bg-pink-950/60 border-pink-500 text-white shadow-[0_0_12px_rgba(236,72,153,0.2)]'
-                              : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                              ? 'bg-pink-100 border-pink-500 text-[#2b3648] shadow-[0_0_12px_rgba(236,72,153,0.2)]'
+                              : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                           }`}
                         >
                           <img
                             src={getCompanionDisplayVisualUrl(comp)}
                             alt={comp.name}
-                            className="w-11 h-11 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                            className="w-11 h-11 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold truncate flex items-center gap-1">
                                 {comp.name}
                                 {comp.isCustom && (
-                                  <span className="text-[9px] px-1 py-0.2 rounded bg-pink-950 text-pink-300 border border-pink-500/40">
+                                  <span className="text-[9px] px-1 py-0.2 rounded bg-pink-100 text-pink-700 border border-pink-400">
                                     커스텀
                                   </span>
                                 )}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono">Lv.{comp.level}</span>
+                              <span className="text-[10px] text-[#5b6a82] font-mono">Lv.{comp.level}</span>
                             </div>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[10px] text-slate-500 truncate">
+                              <span className="text-[10px] text-[#6b7a90] truncate">
                                 {isMon ? (comp.stage || '마수') : (comp.classType || comp.job || '동료')}
                               </span>
                               {comp._inParty && (
-                                <span className="text-[9px] text-indigo-400 font-bold">파티중</span>
+                                <span className="text-[9px] text-indigo-700 font-bold">파티중</span>
                               )}
                               {(comp as any).shinryokuType && (
-                                <span className="text-[9px] text-amber-400">속성: {(comp as any).shinryokuType}</span>
+                                <span className="text-[9px] text-amber-700">속성: {(comp as any).shinryokuType}</span>
                               )}
                             </div>
                           </div>
@@ -1520,7 +1520,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                 </div>
 
                 {/* Right: Selected Target Actions */}
-                <div className="md:col-span-6 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-4 flex flex-col justify-between h-[520px]">
+                <div className="md:col-span-6 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-4 flex flex-col justify-between h-[520px]">
                   {selectedCustomCompanionId ? (() => {
                     const selectedComp = allCompanionsList.find(c => c.id === selectedCustomCompanionId);
                     if (!selectedComp) return null;
@@ -1534,26 +1534,26 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                     return (
                       <div className="flex-1 flex flex-col justify-between space-y-4">
                         {/* Target Info Header */}
-                        <div className="bg-[#0c1324]/80 border border-white/10 rounded-xl p-3.5 flex items-center gap-3">
+                        <div className="bg-white border border-[#c3cdda] rounded-xl p-3.5 flex items-center gap-3">
                           <img
                             src={getCompanionDisplayVisualUrl(selectedComp)}
                             alt={selectedComp.name}
-                            className="w-16 h-16 rounded-xl object-cover border border-pink-500/40 bg-[#070b16] shrink-0"
+                            className="w-16 h-16 rounded-xl object-cover border border-pink-400 bg-[#eef1f6] shrink-0"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <h4 className="text-sm font-bold text-white truncate">{selectedComp.name}</h4>
+                              <h4 className="text-sm font-bold text-[#2b3648] truncate">{selectedComp.name}</h4>
                               <span className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold ${
-                                selectedComp.isCustom ? 'bg-pink-950 text-pink-300 border border-pink-500/40' : 'bg-[#16203a] text-slate-400'
+                                selectedComp.isCustom ? 'bg-pink-100 text-pink-700 border border-pink-400' : 'bg-[#e3e8ef] text-[#5b6a82]'
                               }`}>
                                 {selectedComp.isCustom ? '커스텀 개체' : '일반 개체'}
                               </span>
                             </div>
-                            <span className="text-xs text-slate-400 block mt-0.5 font-mono">
+                            <span className="text-xs text-[#5b6a82] block mt-0.5 font-mono">
                               Lv.{selectedComp.level} • {isMon ? '몬스터' : '동료'}
                             </span>
                             {(selectedComp as any).shinryokuType && (
-                              <span className="text-xs text-amber-400 font-bold block mt-0.5">
+                              <span className="text-xs text-amber-700 font-bold block mt-0.5">
                                 신력 속성: {(selectedComp as any).shinryokuType}
                               </span>
                             )}
@@ -1561,45 +1561,45 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                         </div>
 
                         {/* Action 1: Upgrade to Custom */}
-                        <div className="bg-[#0c1324]/60 border border-pink-500/30 rounded-xl p-3.5 space-y-2.5">
+                        <div className="bg-white border border-pink-400 rounded-xl p-3.5 space-y-2.5">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-pink-300 flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-pink-700 flex items-center gap-1.5">
                               <Wand2 size={13} /> 커스텀 개체 승격
                             </span>
                             {selectedComp.isCustom && (
-                              <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+                              <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
                                 <Check size={12} /> 승격 완료됨
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                          <p className="text-[11px] text-[#5b6a82] leading-relaxed">
                             일반 개체를 커스텀 개체로 승격하여 외형 변환, 등장 테마곡 설정, 스킬 이펙트 커스터마이징 권한을 부여합니다.
                           </p>
                           {/* 소모 자원 및 현재 보유 분리 레이아웃 */}
-                          <div className="bg-[#070b16]/70 border border-white/10 rounded-lg p-2.5 space-y-2 text-xs">
-                            <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
-                              <span className="text-slate-400 font-bold">소모 필요 자원</span>
+                          <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg p-2.5 space-y-2 text-xs">
+                            <div className="flex items-center justify-between pb-1.5 border-b border-[#c3cdda]">
+                              <span className="text-[#5b6a82] font-bold">소모 필요 자원</span>
                               <div className="flex items-center gap-3 font-mono font-bold text-[11px]">
-                                <span className="text-purple-300">마정석 {CUSTOM_CONVERT_MANA_CRYSTAL}개</span>
-                                <span className="text-pink-300">신력꽃 {CUSTOM_CONVERT_FLOWER}송이</span>
+                                <span className="text-purple-700">마정석 {CUSTOM_CONVERT_MANA_CRYSTAL}개</span>
+                                <span className="text-pink-700">신력꽃 {CUSTOM_CONVERT_FLOWER}송이</span>
                               </div>
                             </div>
 
                             <div className="space-y-1">
-                              <div className="text-[10px] text-slate-500 font-semibold">현재 보유 자원</div>
+                              <div className="text-[10px] text-[#6b7a90] font-semibold">현재 보유 자원</div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] font-mono">
-                                <div className={`flex items-center justify-between px-2 py-1 rounded bg-[#0c1324]/80 border ${currentMana >= CUSTOM_CONVERT_MANA_CRYSTAL ? 'border-purple-900/50 text-purple-300' : 'border-red-900/50 text-red-400'}`}>
-                                  <span className="text-slate-400 text-[10px]">마정석</span>
+                                <div className={`flex items-center justify-between px-2 py-1 rounded bg-white border ${currentMana >= CUSTOM_CONVERT_MANA_CRYSTAL ? 'border-purple-300 text-purple-700' : 'border-red-300 text-red-700'}`}>
+                                  <span className="text-[#5b6a82] text-[10px]">마정석</span>
                                   <span className="font-bold">{currentMana}개 {currentMana < CUSTOM_CONVERT_MANA_CRYSTAL ? '(부족)' : '(보유)'}</span>
                                 </div>
-                                <div className={`flex items-center justify-between px-2 py-1 rounded bg-[#0c1324]/80 border ${flowerInfo.total >= CUSTOM_CONVERT_FLOWER ? 'border-pink-900/50 text-pink-300' : 'border-red-900/50 text-red-400'}`}>
-                                  <span className="text-slate-400 text-[10px]">신력꽃</span>
+                                <div className={`flex items-center justify-between px-2 py-1 rounded bg-white border ${flowerInfo.total >= CUSTOM_CONVERT_FLOWER ? 'border-pink-300 text-pink-700' : 'border-red-300 text-red-700'}`}>
+                                  <span className="text-[#5b6a82] text-[10px]">신력꽃</span>
                                   <span className="font-bold">
                                     총 {flowerInfo.total}송이 {flowerInfo.total < CUSTOM_CONVERT_FLOWER ? '(부족)' : '(보유)'}
                                   </span>
                                 </div>
                               </div>
-                              <div className="text-[9px] text-slate-500 text-right pr-0.5">
+                              <div className="text-[9px] text-[#6b7a90] text-right pr-0.5">
                                 신력꽃 상세: 기지 {flowerInfo.base}송이 / 소지품 {flowerInfo.inv}송이
                               </div>
                             </div>
@@ -1607,7 +1607,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           <button
                             onClick={handleUpgradeToCustom}
                             disabled={selectedComp.isCustom || currentMana < CUSTOM_CONVERT_MANA_CRYSTAL || flowerInfo.total < CUSTOM_CONVERT_FLOWER}
-                            className="w-full py-2 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:from-[#16203a] disabled:to-[#16203a] disabled:text-slate-500 text-white font-bold rounded-lg text-xs shadow transition-all flex items-center justify-center gap-1.5"
+                            className="w-full py-2 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:from-white disabled:to-[#eef1f6] disabled:text-[#6b7a90] text-white font-bold rounded-lg text-xs shadow transition-all flex items-center justify-center gap-1.5"
                           >
                             <Sparkles size={14} />
                             <span>{selectedComp.isCustom ? '이미 커스텀 개체입니다' : '커스텀 개체로 승격하기'}</span>
@@ -1616,8 +1616,8 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                         {/* Action 2: Monster Shinryoku Transformation (Only for Monsters) */}
                         {isMon ? (
-                          <div className="bg-[#0c1324]/60 border border-amber-500/30 rounded-xl p-3.5 space-y-2.5">
-                            <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                          <div className="bg-white border border-amber-400 rounded-xl p-3.5 space-y-2.5">
+                            <span className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
                               <Flame size={13} /> 몬스터 신력 속성 변환
                             </span>
                             <div className="grid grid-cols-4 gap-1">
@@ -1631,8 +1631,8 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                     onClick={() => setTargetMonsterShinryoku(type)}
                                     className={`py-1 px-1.5 rounded text-[11px] font-bold border transition-all flex items-center justify-center gap-1 ${
                                       isTarget
-                                        ? 'bg-amber-950/80 border-amber-400 text-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.25)]'
-                                        : 'bg-[#070b16]/60 border-white/10 text-slate-400 hover:border-amber-200/15'
+                                        ? 'bg-amber-100 border-amber-400 text-amber-700 shadow-[0_0_8px_rgba(245,158,11,0.25)]'
+                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda]'
                                     }`}
                                   >
                                     <span style={{ color: config.color || '#fbbf24' }}>●</span>
@@ -1642,16 +1642,16 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                               })}
                             </div>
                             {/* 소모 필요량 및 현재 보유 분리 레이아웃 */}
-                            <div className="bg-[#070b16]/70 border border-white/10 rounded-lg p-2.5 space-y-2 text-xs">
-                              <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
-                                <span className="text-slate-400 font-bold">소모 필요 자원</span>
-                                <span className="font-mono font-bold text-[11px] text-amber-300">
+                            <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg p-2.5 space-y-2 text-xs">
+                              <div className="flex items-center justify-between pb-1.5 border-b border-[#c3cdda]">
+                                <span className="text-[#5b6a82] font-bold">소모 필요 자원</span>
+                                <span className="font-mono font-bold text-[11px] text-amber-700">
                                   [{targetMonsterShinryoku}] 신력 조각 {reqShards}개
                                 </span>
                               </div>
                               <div className="flex items-center justify-between text-[11px] font-mono">
-                                <span className="text-slate-500 font-semibold text-[10px]">현재 보유 자원</span>
-                                <span className={`font-bold px-2 py-0.5 rounded bg-[#0c1324]/80 border ${availableShards >= reqShards ? 'border-amber-900/50 text-amber-300' : 'border-red-900/50 text-red-400'}`}>
+                                <span className="text-[#6b7a90] font-semibold text-[10px]">현재 보유 자원</span>
+                                <span className={`font-bold px-2 py-0.5 rounded bg-white border ${availableShards >= reqShards ? 'border-amber-300 text-amber-700' : 'border-red-300 text-red-700'}`}>
                                   {availableShards}개 {availableShards < reqShards ? '(부족)' : '(보유)'}
                                 </span>
                               </div>
@@ -1659,24 +1659,24 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             <button
                               onClick={handleConvertMonsterShinryoku}
                               disabled={availableShards < reqShards}
-                              className="w-full py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:from-[#16203a] disabled:to-[#16203a] disabled:text-slate-500 text-white font-bold rounded-lg text-xs shadow transition-all flex items-center justify-center gap-1.5"
+                              className="w-full py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 disabled:from-white disabled:to-[#eef1f6] disabled:text-[#6b7a90] text-white font-bold rounded-lg text-xs shadow transition-all flex items-center justify-center gap-1.5"
                             >
                               <Flame size={14} />
                               <span>[{targetMonsterShinryoku}] 속성으로 변환</span>
                             </button>
                           </div>
                         ) : (
-                          <div className="p-3 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center">
-                            <span className="text-xs text-slate-500">인간형 동료는 스킬 연구소 및 전용 직업 훈련소에서 속성 변경이 가능합니다.</span>
+                          <div className="p-3 bg-white rounded-xl border border-[#c3cdda] text-center">
+                            <span className="text-xs text-[#6b7a90]">인간형 동료는 스킬 연구소 및 전용 직업 훈련소에서 속성 변경이 가능합니다.</span>
                           </div>
                         )}
                       </div>
                     );
                   })() : (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-                      <Sparkles size={36} className="mb-2 text-slate-600 opacity-60" />
-                      <span className="text-sm font-bold text-slate-400">개조할 대상을 선택하세요</span>
-                      <p className="text-xs text-slate-500 mt-1 max-w-xs">
+                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#6b7a90]">
+                      <Sparkles size={36} className="mb-2 text-[#8d99ab] opacity-60" />
+                      <span className="text-sm font-bold text-[#5b6a82]">개조할 대상을 선택하세요</span>
+                      <p className="text-xs text-[#6b7a90] mt-1 max-w-xs">
                         좌측 목록에서 일반 동료 또는 몬스터를 선택하여 커스텀 승격 및 속성 변환을 진행할 수 있습니다.
                       </p>
                     </div>
@@ -1731,28 +1731,28 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
             return (
               <div className="space-y-4 animate-in fade-in">
                 {/* Header Banner */}
-                <div className="bg-gradient-to-r from-purple-950/50 via-[#0c1324] to-indigo-950/40 border border-purple-500/30 rounded-xl p-3.5 sm:p-4">
+                <div className="bg-gradient-to-r from-purple-50 via-white to-indigo-50 border border-purple-400 rounded-xl p-3.5 sm:p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-purple-600/20 border border-purple-500/40 flex items-center justify-center shrink-0">
-                      <Palette className="text-purple-400" size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-purple-100 border border-purple-400 flex items-center justify-center shrink-0">
+                      <Palette className="text-purple-700" size={20} />
                     </div>
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-purple-300">
+                      <h3 className="text-sm sm:text-base font-bold text-purple-700">
                         외형 변환 공방
                       </h3>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-xs text-[#5b6a82] mt-0.5">
                         플레이어, 커스텀 동료, 커스텀 몬스터, 장비의 외형을 다른 외형이나 직접 등록한 이미지로 변환합니다. (소모: 마정석 5개)
                       </p>
                     </div>
                   </div>
 
                   {/* Category / Mode Selector */}
-                  <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/10">
+                  <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-[#c3cdda]">
                     <button
                       type="button"
                       onClick={() => { setTransmuteMode('companion'); setTransmuteMaterialType('companion'); }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        transmuteMode === 'companion' ? 'bg-purple-600 text-white shadow' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                        transmuteMode === 'companion' ? 'bg-purple-600 text-white shadow' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648]'
                       }`}
                     >
                       <UserCheck size={13} /> 커스텀 동료
@@ -1761,7 +1761,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       type="button"
                       onClick={() => { setTransmuteMode('monster'); setTransmuteMaterialType('monster'); }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        transmuteMode === 'monster' ? 'bg-purple-600 text-white shadow' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                        transmuteMode === 'monster' ? 'bg-purple-600 text-white shadow' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648]'
                       }`}
                     >
                       <Sparkles size={13} /> 커스텀 몬스터
@@ -1770,7 +1770,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       type="button"
                       onClick={() => { setTransmuteMode('player'); }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        transmuteMode === 'player' ? 'bg-purple-600 text-white shadow' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                        transmuteMode === 'player' ? 'bg-purple-600 text-white shadow' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648]'
                       }`}
                     >
                       <UserCheck size={13} /> 플레이어
@@ -1779,7 +1779,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       type="button"
                       onClick={() => { setTransmuteMode('equipment'); setTransmuteMaterialType('equipment'); }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        transmuteMode === 'equipment' ? 'bg-purple-600 text-white shadow' : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                        transmuteMode === 'equipment' ? 'bg-purple-600 text-white shadow' : 'bg-white !text-[#6b7a90] text-[#5b6a82] hover:text-[#2b3648]'
                       }`}
                     >
                       <Sword size={13} /> 장비
@@ -1788,7 +1788,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       type="button"
                       onClick={() => setTransmuteMode('sprite')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        transmuteMode === 'sprite' ? 'bg-amber-600 text-white shadow' : 'bg-[#0c1324] text-amber-300/90 hover:text-amber-200 border border-amber-500/30'
+                        transmuteMode === 'sprite' ? 'bg-amber-600 text-white shadow' : 'bg-white !text-[#6b7a90] text-amber-700 hover:text-amber-700 border border-amber-400'
                       }`}
                     >
                       <Palette size={13} /> 2D 스프라이트 (변환·업로드)
@@ -1808,24 +1808,24 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                 /* Main Transmute Grid */
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   {/* Left: Base Target Selection */}
-                  <div className="md:col-span-5 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
+                  <div className="md:col-span-5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
                     <div className="flex items-center justify-between shrink-0">
-                      <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                        <Palette size={14} className="text-purple-400" /> 변환할 기본 대상
+                      <span className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                        <Palette size={14} className="text-purple-700" /> 변환할 기본 대상
                       </span>
                     </div>
 
                     {/* Mode Specific Selection List */}
                     {transmuteMode === 'player' ? (
-                      <div className="p-4 bg-[#0c1324]/80 rounded-xl border border-purple-500/30 flex items-center gap-3">
+                      <div className="p-4 bg-white rounded-xl border border-purple-400 flex items-center gap-3">
                         <img 
                           src={character.visualUrl || generateDefaultVisualUrl(character.name, '기타', '인간', '남성')} 
                           alt={character.name}
-                          className="w-16 h-16 rounded-xl object-cover border border-purple-500/40 bg-[#070b16]"
+                          className="w-16 h-16 rounded-xl object-cover border border-purple-400 bg-[#eef1f6]"
                         />
                         <div>
-                          <h4 className="text-sm font-bold text-white">{character.name}</h4>
-                          <span className="text-xs text-purple-300">Lv.{character.level} 플레이어</span>
+                          <h4 className="text-sm font-bold text-[#2b3648]">{character.name}</h4>
+                          <span className="text-xs text-purple-700">Lv.{character.level} 플레이어</span>
                         </div>
                       </div>
                     ) : transmuteMode === 'companion' ? (
@@ -1833,13 +1833,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                         {/* Companion search & filters */}
                         <div className="space-y-1.5 shrink-0">
                           <div className="relative">
-                            <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                            <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                             <input
                               type="text"
                               value={transmuteCompSearch}
                               onChange={(e) => setTransmuteCompSearch(e.target.value)}
                               placeholder="커스텀 동료 검색..."
-                              className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                             />
                           </div>
                           <div className="flex items-center justify-between">
@@ -1849,7 +1849,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   key={f}
                                   onClick={() => setTransmuteCompPartyFilter(f)}
                                   className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                    transmuteCompPartyFilter === f ? 'bg-purple-600 text-white' : 'bg-[#0c1324] text-slate-400'
+                                    transmuteCompPartyFilter === f ? 'bg-purple-600 text-white' : 'bg-white !text-[#6b7a90] text-[#5b6a82]'
                                   }`}
                                 >
                                   {f === 'all' ? '전체' : f === 'party' ? '파티원' : '대기원'}
@@ -1858,7 +1858,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             </div>
                             <button
                               onClick={() => setTransmuteCompSort(prev => prev === 'level' ? 'name' : 'level')}
-                              className="text-[10px] text-slate-400 flex items-center gap-1 hover:text-purple-300"
+                              className="text-[10px] text-[#5b6a82] flex items-center gap-1 hover:text-purple-700"
                             >
                               <ArrowUpDown size={10} /> {transmuteCompSort === 'level' ? '레벨순' : '이름순'}
                             </button>
@@ -1867,10 +1867,10 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                         <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
                           {filteredBaseCompanions.length === 0 ? (
-                            <div className="p-4 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center space-y-1.5">
-                              <AlertTriangle size={24} className="mx-auto text-amber-400" />
-                              <span className="text-xs font-bold text-slate-300 block">커스텀 동료가 없습니다</span>
-                              <p className="text-[11px] text-slate-500">
+                            <div className="p-4 bg-white rounded-xl border border-[#c3cdda] text-center space-y-1.5">
+                              <AlertTriangle size={24} className="mx-auto text-amber-700" />
+                              <span className="text-xs font-bold text-[#3d4b61] block">커스텀 동료가 없습니다</span>
+                              <p className="text-[11px] text-[#6b7a90]">
                                 외형 변환은 1단계 [커스텀 개조] 탭에서 승격된 커스텀 동료만 가능합니다.
                               </p>
                             </div>
@@ -1882,20 +1882,20 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   key={c.id}
                                   onClick={() => setTransmuteBaseCompanionId(c.id)}
                                   className={`p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                    isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                    isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                   }`}
                                 >
                                   <img
                                     src={getCompanionDisplayVisualUrl(c)}
                                     alt={c.name}
-                                    className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                                    className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                                   />
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between">
                                       <span className="text-xs font-bold truncate">{c.name}</span>
-                                      <span className="text-[10px] text-slate-400 font-mono">Lv.{c.level}</span>
+                                      <span className="text-[10px] text-[#5b6a82] font-mono">Lv.{c.level}</span>
                                     </div>
-                                    <span className="text-[10px] text-slate-500 truncate block">{c.classType || c.job || '동료'}</span>
+                                    <span className="text-[10px] text-[#6b7a90] truncate block">{c.classType || c.job || '동료'}</span>
                                   </div>
                                 </div>
                               );
@@ -1908,13 +1908,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                         {/* Monster search & filters */}
                         <div className="space-y-1.5 shrink-0">
                           <div className="relative">
-                            <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                            <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                             <input
                               type="text"
                               value={transmuteMonsterSearch}
                               onChange={(e) => setTransmuteMonsterSearch(e.target.value)}
                               placeholder="커스텀 몬스터 검색..."
-                              className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                             />
                           </div>
                           <div className="flex items-center justify-between">
@@ -1924,7 +1924,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   key={f}
                                   onClick={() => setTransmuteMonsterSourceFilter(f)}
                                   className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                    transmuteMonsterSourceFilter === f ? 'bg-purple-600 text-white' : 'bg-[#0c1324] text-slate-400'
+                                    transmuteMonsterSourceFilter === f ? 'bg-purple-600 text-white' : 'bg-white !text-[#6b7a90] text-[#5b6a82]'
                                   }`}
                                 >
                                   {f === 'all' ? '전체' : f === 'captured' ? '포획' : f === 'party' ? '파티' : '대기'}
@@ -1933,7 +1933,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             </div>
                             <button
                               onClick={() => setTransmuteMonsterSort(prev => prev === 'level' ? 'name' : 'level')}
-                              className="text-[10px] text-slate-400 flex items-center gap-1 hover:text-purple-300"
+                              className="text-[10px] text-[#5b6a82] flex items-center gap-1 hover:text-purple-700"
                             >
                               <ArrowUpDown size={10} /> {transmuteMonsterSort === 'level' ? '레벨순' : '이름순'}
                             </button>
@@ -1942,10 +1942,10 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                         <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
                           {filteredBaseMonsters.length === 0 ? (
-                            <div className="p-4 bg-[#0c1324]/40 rounded-xl border border-white/10 text-center space-y-1.5">
-                              <AlertTriangle size={24} className="mx-auto text-amber-400" />
-                              <span className="text-xs font-bold text-slate-300 block">커스텀 몬스터가 없습니다</span>
-                              <p className="text-[11px] text-slate-500">
+                            <div className="p-4 bg-white rounded-xl border border-[#c3cdda] text-center space-y-1.5">
+                              <AlertTriangle size={24} className="mx-auto text-amber-700" />
+                              <span className="text-xs font-bold text-[#3d4b61] block">커스텀 몬스터가 없습니다</span>
+                              <p className="text-[11px] text-[#6b7a90]">
                                 외형 변환은 1단계 [커스텀 개조] 탭에서 승격된 커스텀 몬스터만 가능합니다.
                               </p>
                             </div>
@@ -1957,20 +1957,20 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   key={m.id}
                                   onClick={() => setTransmuteBaseMonsterId(m.id)}
                                   className={`p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                    isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                    isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                   }`}
                                 >
                                   <img
                                     src={m.visualUrl}
                                     alt={m.name}
-                                    className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                                    className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                                   />
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between">
                                       <span className="text-xs font-bold truncate">{m.nickname || m.name}</span>
-                                      <span className="text-[10px] text-slate-400 font-mono">Lv.{m.level}</span>
+                                      <span className="text-[10px] text-[#5b6a82] font-mono">Lv.{m.level}</span>
                                     </div>
-                                    <span className="text-[10px] text-slate-500 truncate block">{m.stage || '마수'}</span>
+                                    <span className="text-[10px] text-[#6b7a90] truncate block">{m.stage || '마수'}</span>
                                   </div>
                                 </div>
                               );
@@ -1984,13 +1984,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                         {/* Equipment filters */}
                         <div className="space-y-1.5 shrink-0">
                           <div className="relative">
-                            <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                            <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                             <input
                               type="text"
                               value={transmuteEquipSearch}
                               onChange={(e) => setTransmuteEquipSearch(e.target.value)}
                               placeholder="장비 이름 검색..."
-                              className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                             />
                           </div>
 
@@ -2006,7 +2006,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   key={cat.id}
                                   onClick={() => setTransmuteEquipCategory(cat.id as any)}
                                   className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                    transmuteEquipCategory === cat.id ? 'bg-purple-600 text-white' : 'bg-[#0c1324] text-slate-400'
+                                    transmuteEquipCategory === cat.id ? 'bg-purple-600 text-white' : 'bg-white !text-[#6b7a90] text-[#5b6a82]'
                                   }`}
                                 >
                                   {cat.label}
@@ -2015,7 +2015,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             </div>
                             <button
                               onClick={() => setTransmuteEquipSort(prev => prev === 'rarity' ? 'name' : 'rarity')}
-                              className="text-[10px] text-slate-400 flex items-center gap-1 hover:text-purple-300"
+                              className="text-[10px] text-[#5b6a82] flex items-center gap-1 hover:text-purple-700"
                             >
                               <ArrowUpDown size={10} /> {transmuteEquipSort === 'rarity' ? '등급순' : '이름순'}
                             </button>
@@ -2035,11 +2035,11 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                   else setTransmuteBaseIdx(null);
                                 }}
                                 className={`group relative p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                  isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                  isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                 }`}
                               >
                                 <ItemTooltip item={item} character={character} />
-                                <div className="w-10 h-10 rounded-lg bg-[#070b16] border border-amber-200/15 flex items-center justify-center shrink-0 overflow-hidden">
+                                <div className="w-10 h-10 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0 overflow-hidden">
                                   {visual ? (
                                     <img 
                                       src={visual} 
@@ -2050,21 +2050,21 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                       }}
                                     />
                                   ) : (
-                                    <Sword size={18} className="text-amber-400" />
+                                    <Sword size={18} className="text-amber-700" />
                                   )}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="text-xs font-bold truncate block">{item.name}</span>
                                     {item.rarity && (
-                                      <span className="text-[9px] px-1 py-0.2 rounded bg-[#16203a] text-amber-300 border border-amber-200/15 shrink-0">
+                                      <span className="text-[9px] px-1 py-0.2 rounded bg-[#e3e8ef] text-amber-700 border border-[#c3cdda] shrink-0">
                                         {item.rarity}
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex items-center justify-between gap-1 text-[10px] text-slate-500 mt-0.5">
+                                  <div className="flex items-center justify-between gap-1 text-[10px] text-[#6b7a90] mt-0.5">
                                     <span>{item.type || '장비'}</span>
-                                    <span className="text-purple-300/80 font-mono text-[9px]">{item._sourceLabel}</span>
+                                    <span className="text-purple-700 font-mono text-[9px]">{item._sourceLabel}</span>
                                   </div>
                                 </div>
                               </div>
@@ -2076,23 +2076,23 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                   </div>
 
                   {/* Right: Material / Custom Image Input */}
-                  <div className="md:col-span-7 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
+                  <div className="md:col-span-7 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
                     <div className="flex items-center justify-between shrink-0">
-                      <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                        <Sparkles size={14} className="text-purple-400" /> 적용할 외형 소스
+                      <span className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                        <Sparkles size={14} className="text-purple-700" /> 적용할 외형 소스
                       </span>
-                      <div className="flex items-center gap-1 bg-[#0c1324] p-0.5 rounded-lg border border-white/10">
+                      <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-[#c3cdda]">
                         <button
                           type="button"
                           onClick={() => setIsCustomTransmute(false)}
-                          className={`px-2 py-1 rounded text-[11px] font-bold transition-all ${!isCustomTransmute ? 'bg-purple-600 text-white' : 'text-slate-400'}`}
+                          className={`px-2 py-1 rounded text-[11px] font-bold transition-all ${!isCustomTransmute ? 'bg-purple-600 text-white' : 'text-[#5b6a82]'}`}
                         >
                           기존 목록에서 선택
                         </button>
                         <button
                           type="button"
                           onClick={() => setIsCustomTransmute(true)}
-                          className={`px-2 py-1 rounded text-[11px] font-bold transition-all ${isCustomTransmute ? 'bg-purple-600 text-white' : 'text-slate-400'}`}
+                          className={`px-2 py-1 rounded text-[11px] font-bold transition-all ${isCustomTransmute ? 'bg-purple-600 text-white' : 'text-[#5b6a82]'}`}
                         >
                           직접 이미지 등록
                         </button>
@@ -2100,15 +2100,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                     </div>
 
                     {isCustomTransmute ? (
-                      <div className="flex-1 flex flex-col justify-between space-y-3 bg-[#0c1324]/60 p-4 rounded-xl border border-white/10">
+                      <div className="flex-1 flex flex-col justify-between space-y-3 bg-white p-4 rounded-xl border border-[#c3cdda]">
                         <div className="space-y-3">
-                          <label className="text-xs font-bold text-slate-300 block">이미지 웹 주소(URL) 직접 입력</label>
+                          <label className="text-xs font-bold text-[#3d4b61] block">이미지 웹 주소(URL) 직접 입력</label>
                           <input
                             type="text"
                             value={customTransmuteUrl}
                             onChange={(e) => setCustomTransmuteUrl(e.target.value)}
                             placeholder="https://... 이미지 웹 주소 입력"
-                            className="w-full px-3 py-2 bg-[#070b16] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                            className="w-full px-3 py-2 bg-[#eef1f6] border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                           />
 
                           <div className="relative">
@@ -2121,7 +2121,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             />
                             <label
                               htmlFor="custom-transmute-file-input"
-                              className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                              className="w-full py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                             >
                               <Upload size={14} />
                               <span>{isUploadingImage ? '이미지 최적화 중...' : '이미지 파일 직접 업로드'}</span>
@@ -2129,16 +2129,16 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           </div>
 
                           {/* 실시간 웹 업로드 선택 토글 (모바일 최적화 및 완벽 보안) */}
-                          <div className="p-3 bg-[#070b16] rounded-xl border border-white/10 space-y-1.5 shadow-inner">
+                          <div className="p-3 bg-[#eef1f6] rounded-xl border border-[#c3cdda] space-y-1.5 shadow-inner">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] sm:text-xs font-bold text-slate-300">실시간 외부 서버 업로드</span>
+                              <span className="text-[11px] sm:text-xs font-bold text-[#3d4b61]">실시간 외부 서버 업로드</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setUseWebUpload(!useWebUpload);
                                 }}
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                  useWebUpload ? 'bg-purple-600' : 'bg-[#16203a]'
+                                  useWebUpload ? 'bg-purple-600' : 'bg-[#e3e8ef]'
                                 }`}
                               >
                                 <span
@@ -2148,7 +2148,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                 />
                               </button>
                             </div>
-                            <p className="text-[9px] sm:text-[10px] text-slate-500 leading-normal">
+                            <p className="text-[9px] sm:text-[10px] text-[#6b7a90] leading-normal">
                               {useWebUpload 
                                 ? '외부 익명 서버에 이미지를 즉시 올려 세이브 파일 용량을 최소화합니다. 단, 이미지 주소가 공개될 수 있습니다.' 
                                 : '기기를 통해서만 안전하게 로컬 데이터를 사용합니다. 개인정보가 철저히 보호되지만, 세이브 코드 용량이 증가할 수 있습니다.'}
@@ -2156,29 +2156,29 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           </div>
 
                           {customTransmuteUrl && (
-                            <div className="flex items-center gap-3 p-2.5 bg-[#070b16] rounded-xl border border-purple-500/40">
+                            <div className="flex items-center gap-3 p-2.5 bg-[#eef1f6] rounded-xl border border-purple-400">
                               <img
                                 src={customTransmuteUrl}
                                 alt="미리보기"
-                                className="w-16 h-16 rounded-lg object-cover border border-purple-500/40 bg-[#0c1324] shrink-0"
+                                className="w-16 h-16 rounded-lg object-cover border border-purple-400 bg-white shrink-0"
                               />
                               <div className="min-w-0 flex-1">
-                                <span className="text-xs font-bold text-purple-300 block">등록된 외형 미리보기</span>
-                                <span className="text-[10px] text-slate-500 truncate block">{customTransmuteUrl.substring(0, 40)}...</span>
+                                <span className="text-xs font-bold text-purple-700 block">등록된 외형 미리보기</span>
+                                <span className="text-[10px] text-[#6b7a90] truncate block">{customTransmuteUrl.substring(0, 40)}...</span>
                               </div>
                             </div>
                           )}
                         </div>
 
-                        <div className="space-y-2 pt-2 border-t border-white/10">
-                          <div className="flex items-center justify-between text-xs text-slate-400">
+                        <div className="space-y-2 pt-2 border-t border-[#c3cdda]">
+                          <div className="flex items-center justify-between text-xs text-[#5b6a82]">
                             <span>소모 마정석</span>
-                            <span className="font-mono font-bold text-purple-400">5 / {currentMana}개</span>
+                            <span className="font-mono font-bold text-purple-700">5 / {currentMana}개</span>
                           </div>
                           <button
                             onClick={handleTransmute}
                             disabled={currentMana < 5 || !customTransmuteUrl.trim()}
-                            className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-[#16203a] disabled:to-[#16203a] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                            className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-white disabled:to-[#eef1f6] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
                           >
                             <Palette size={16} /> 외형 변환 적용
                           </button>
@@ -2189,11 +2189,11 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       <div className="flex-1 flex flex-col justify-between space-y-2.5 overflow-hidden">
                         {/* Material Type Tabs if not equipment */}
                         {transmuteMode !== 'equipment' && (
-                          <div className="flex gap-1 bg-[#0c1324] p-1 rounded-lg border border-white/10 shrink-0">
+                          <div className="flex gap-1 bg-white p-1 rounded-lg border border-[#c3cdda] shrink-0">
                             <button
                               onClick={() => setTransmuteMaterialType('companion')}
                               className={`flex-1 py-1 rounded text-xs font-bold ${
-                                transmuteMaterialType === 'companion' ? 'bg-purple-600 text-white' : 'text-slate-400'
+                                transmuteMaterialType === 'companion' ? 'bg-purple-600 text-white' : 'text-[#5b6a82]'
                               }`}
                             >
                               동료 외형
@@ -2201,7 +2201,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             <button
                               onClick={() => setTransmuteMaterialType('monster')}
                               className={`flex-1 py-1 rounded text-xs font-bold ${
-                                transmuteMaterialType === 'monster' ? 'bg-purple-600 text-white' : 'text-slate-400'
+                                transmuteMaterialType === 'monster' ? 'bg-purple-600 text-white' : 'text-[#5b6a82]'
                               }`}
                             >
                               도감 몬스터 외형 ({bestiaryMonsters.length})
@@ -2211,7 +2211,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                         {/* Search Input for Materials */}
                         <div className="relative shrink-0">
-                          <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                          <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                           <input
                             type="text"
                             value={matSearchQuery}
@@ -2223,14 +2223,14 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                 ? '100회 이상 처치한 몬스터 검색...'
                                 : '적용할 동료 이름 검색...'
                             }
-                            className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                            className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-purple-500"
                           />
                         </div>
 
                         {transmuteMaterialType === 'monster' && transmuteMode !== 'equipment' && (
-                          <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 shrink-0">
+                          <div className="flex items-center justify-between text-[11px] text-[#5b6a82] px-1 shrink-0">
                             <span>도감 100회 이상 처치 마물만 등록됩니다</span>
-                            <span className="text-purple-400 font-mono font-bold">{bestiaryMonsters.length}종 개방</span>
+                            <span className="text-purple-700 font-mono font-bold">{bestiaryMonsters.length}종 개방</span>
                           </div>
                         )}
 
@@ -2251,11 +2251,11 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                       else setTransmuteMaterialIdx(null);
                                     }}
                                     className={`group relative p-2 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                      isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                      isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                     }`}
                                   >
                                     <ItemTooltip item={item} character={character} />
-                                    <div className="w-10 h-10 rounded-lg bg-[#070b16] border border-amber-200/15 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <div className="w-10 h-10 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0 overflow-hidden">
                                       {visual ? (
                                         <img 
                                           src={visual} 
@@ -2266,15 +2266,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                           }}
                                         />
                                       ) : (
-                                        <Sword size={18} className="text-amber-400" />
+                                        <Sword size={18} className="text-amber-700" />
                                       )}
                                     </div>
                                     <div className="min-w-0 flex-1">
                                       <div className="flex items-center justify-between gap-1">
                                         <span className="text-xs font-bold truncate block">{item.name}</span>
-                                        <span className="text-[9px] text-slate-500">{item._sourceLabel}</span>
+                                        <span className="text-[9px] text-[#6b7a90]">{item._sourceLabel}</span>
                                       </div>
-                                      <span className="text-[10px] text-slate-500">{item.rarity || item.type || '장비'}</span>
+                                      <span className="text-[10px] text-[#6b7a90]">{item.rarity || item.type || '장비'}</span>
                                     </div>
                                   </div>
                                 );
@@ -2283,10 +2283,10 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             bestiaryMonsters
                               .filter(m => !matSearchQuery.trim() || m.name.toLowerCase().includes(matSearchQuery.trim().toLowerCase()))
                               .length === 0 ? (
-                                <div className="p-6 text-center bg-[#0c1324]/40 rounded-xl border border-dashed border-white/10 space-y-1.5">
-                                  <AlertTriangle size={24} className="mx-auto text-amber-500/80 mb-2" />
-                                  <span className="text-xs font-bold text-slate-300 block">100회 이상 처치한 몬스터가 없습니다</span>
-                                  <span className="text-[10px] text-slate-500 block leading-relaxed">
+                                <div className="p-6 text-center bg-white rounded-xl border border-dashed border-[#c3cdda] space-y-1.5">
+                                  <AlertTriangle size={24} className="mx-auto text-amber-700 mb-2" />
+                                  <span className="text-xs font-bold text-[#3d4b61] block">100회 이상 처치한 몬스터가 없습니다</span>
+                                  <span className="text-[10px] text-[#6b7a90] block leading-relaxed">
                                     몬스터 도감에서 100회 이상 처치한 몬스터만 외형 변환 재료로 개방됩니다.
                                   </span>
                                 </div>
@@ -2300,13 +2300,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                         key={m.id}
                                         onClick={() => setTransmuteMaterialMonsterId(m.id)}
                                         className={`p-2 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                          isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                          isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                         }`}
                                       >
                                         <img
                                           src={m.visualUrl}
                                           alt={m.name}
-                                          className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                                          className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                                           onError={(e) => {
                                             (e.currentTarget as HTMLImageElement).src = "https://i.ibb.co/Kz56VGDS/image.png";
                                           }}
@@ -2316,13 +2316,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                             <span className="text-xs font-bold truncate block">{m.name}</span>
                                             <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                                               m.isBoss 
-                                                ? 'bg-amber-950 text-amber-400 border border-amber-800/40' 
-                                                : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
+                                                ? 'bg-amber-100 text-amber-700 border border-amber-300' 
+                                                : 'bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda]'
                                             }`}>
                                               {m.stage}
                                             </span>
                                           </div>
-                                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-purple-400 font-mono">
+                                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-purple-700 font-mono">
                                             <span>처치 {m.defeatedCount.toLocaleString()}회</span>
                                           </div>
                                         </div>
@@ -2340,17 +2340,17 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                                     key={c.id}
                                     onClick={() => setTransmuteMaterialCompanionId(c.id)}
                                     className={`p-2 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
-                                      isSelected ? 'bg-purple-950/60 border-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                                      isSelected ? 'bg-purple-100 border-purple-500 text-[#2b3648] shadow-[0_0_10px_rgba(168,85,247,0.3)]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                     }`}
                                   >
                                     <img
                                       src={getCompanionDisplayVisualUrl(c)}
                                       alt={c.name}
-                                      className="w-9 h-9 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                                      className="w-9 h-9 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                                     />
                                     <div className="min-w-0 flex-1">
                                       <span className="text-xs font-bold truncate block">{c.name}</span>
-                                      <span className="text-[10px] text-slate-500">{c.classType || c.job || '동료'}</span>
+                                      <span className="text-[10px] text-[#6b7a90]">{c.classType || c.job || '동료'}</span>
                                     </div>
                                   </div>
                                 );
@@ -2358,15 +2358,15 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           )}
                         </div>
 
-                        <div className="space-y-2 pt-2 border-t border-white/10 shrink-0">
-                          <div className="flex items-center justify-between text-xs text-slate-400">
+                        <div className="space-y-2 pt-2 border-t border-[#c3cdda] shrink-0">
+                          <div className="flex items-center justify-between text-xs text-[#5b6a82]">
                             <span>소모 마정석</span>
-                            <span className="font-mono font-bold text-purple-400">5 / {currentMana}개</span>
+                            <span className="font-mono font-bold text-purple-700">5 / {currentMana}개</span>
                           </div>
                           <button
                             onClick={handleTransmute}
                             disabled={currentMana < 5}
-                            className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-[#16203a] disabled:to-[#16203a] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                            className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-white disabled:to-[#eef1f6] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
                           >
                             <Palette size={16} /> 선택한 외형으로 변환
                           </button>
@@ -2386,16 +2386,16 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
           {activeTab === 'bgm' && (
             <div className="space-y-4 animate-in fade-in">
               {/* Header Banner */}
-              <div className="bg-gradient-to-r from-cyan-950/50 via-indigo-950/40 to-[#0c1324] border border-cyan-500/30 rounded-xl p-3.5 sm:p-4">
+              <div className="bg-gradient-to-r from-cyan-50 via-indigo-50 to-[#eef1f6] border border-cyan-400 rounded-xl p-3.5 sm:p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
-                    <Music className="text-cyan-400" size={20} />
+                  <div className="w-10 h-10 rounded-lg bg-cyan-100 border border-cyan-400 flex items-center justify-center shrink-0">
+                    <Music className="text-cyan-700" size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-cyan-300">
+                    <h3 className="text-sm sm:text-base font-bold text-cyan-700">
                       전투 등장 테마곡(BGM) 설정실
                     </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-[#5b6a82] mt-0.5">
                       플레이어 및 동료, 몬스터가 전투에 진입할 때 재생되는 고유 등장 음악을 설정합니다. (소모: 마정석 5개)
                     </p>
                   </div>
@@ -2405,14 +2405,14 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
               {/* Main BGM Grid */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 {/* Left: Target Selection Column */}
-                <div className="md:col-span-5 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
+                <div className="md:col-span-5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-3 flex flex-col h-[520px]">
                   <div className="flex items-center justify-between shrink-0">
-                    <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <UserCheck size={14} className="text-cyan-400" /> 대상 선택
+                    <span className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                      <UserCheck size={14} className="text-cyan-700" /> 대상 선택
                     </span>
                     <button
                       onClick={() => setBgmCompSort(prev => prev === 'name' ? 'level' : 'name')}
-                      className="text-[10px] text-slate-400 flex items-center gap-1 hover:text-cyan-300"
+                      className="text-[10px] text-[#5b6a82] flex items-center gap-1 hover:text-cyan-700"
                     >
                       <ArrowUpDown size={10} /> {bgmCompSort === 'name' ? '이름순' : '레벨순'}
                     </button>
@@ -2421,13 +2421,13 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                   {/* Search and Filters */}
                   <div className="space-y-2 shrink-0">
                     <div className="relative">
-                      <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
+                      <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
                       <input
                         type="text"
                         value={bgmCompSearch}
                         onChange={(e) => setBgmCompSearch(e.target.value)}
                         placeholder="이름 또는 직업 검색..."
-                        className="w-full pl-8 pr-3 py-1.5 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                        className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-cyan-500"
                       />
                     </div>
 
@@ -2444,7 +2444,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
                             bgmCompFilter === tab.id
                               ? 'bg-cyan-600 text-white'
-                              : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
+                              : 'bg-white text-[#5b6a82] hover:text-[#2b3648]'
                           }`}
                         >
                           {tab.label}
@@ -2460,27 +2460,27 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       onClick={() => setSelectedBgmTargetId('player')}
                       className={`p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
                         selectedBgmTargetId === 'player'
-                          ? 'bg-cyan-950/60 border-cyan-500 text-white shadow-[0_0_12px_rgba(6,182,212,0.2)]'
-                          : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                          ? 'bg-cyan-100 border-cyan-500 text-[#2b3648] shadow-[0_0_12px_rgba(6,182,212,0.2)]'
+                          : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                       }`}
                     >
                       <img
                         src={character.visualUrl || generateDefaultVisualUrl(character.name, '기타', '인간', '남성')}
                         alt={character.name}
-                        className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold truncate flex items-center gap-1">
                             {character.name}
-                            <span className="text-[9px] px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-500/40">플레이어</span>
+                            <span className="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-700 border border-amber-400">플레이어</span>
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono">Lv.{character.level}</span>
+                          <span className="text-[10px] text-[#5b6a82] font-mono">Lv.{character.level}</span>
                         </div>
                         <div className="flex items-center justify-between mt-0.5">
-                          <span className="text-[10px] text-slate-500">{character.classTier || '주인공'}</span>
+                          <span className="text-[10px] text-[#6b7a90]">{character.classTier || '주인공'}</span>
                           {character.bgmUrl && (
-                            <span className="text-[9px] text-cyan-400 font-bold flex items-center gap-0.5">
+                            <span className="text-[9px] text-cyan-700 font-bold flex items-center gap-0.5">
                               <Music size={10} /> 전용 BGM
                             </span>
                           )}
@@ -2513,33 +2513,33 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                           onClick={() => setSelectedBgmTargetId(comp.id)}
                           className={`p-2.5 rounded-xl border cursor-pointer flex items-center gap-2.5 transition-all ${
                             isSelected
-                              ? 'bg-cyan-950/60 border-cyan-500 text-white shadow-[0_0_12px_rgba(6,182,212,0.2)]'
-                              : 'bg-[#0c1324]/60 border-white/10 text-slate-300 hover:border-amber-200/15'
+                              ? 'bg-cyan-100 border-cyan-500 text-[#2b3648] shadow-[0_0_12px_rgba(6,182,212,0.2)]'
+                              : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                           }`}
                         >
                           <img
                             src={getCompanionDisplayVisualUrl(comp)}
                             alt={comp.name}
-                            className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 bg-[#070b16] shrink-0"
+                            className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] bg-[#eef1f6] shrink-0"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold truncate flex items-center gap-1">
                                 {comp.name}
                                 {comp.isCustom && (
-                                  <span className="text-[9px] px-1 py-0.2 rounded bg-pink-950 text-pink-300 border border-pink-500/40">
+                                  <span className="text-[9px] px-1 py-0.2 rounded bg-pink-100 text-pink-700 border border-pink-400">
                                     커스텀
                                   </span>
                                 )}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono">Lv.{comp.level}</span>
+                              <span className="text-[10px] text-[#5b6a82] font-mono">Lv.{comp.level}</span>
                             </div>
                             <div className="flex items-center justify-between mt-0.5">
-                              <span className="text-[10px] text-slate-500 truncate">
+                              <span className="text-[10px] text-[#6b7a90] truncate">
                                 {isMon ? (comp.stage || '마수') : (comp.classType || comp.job || '동료')}
                               </span>
                               {comp.bgmUrl && (
-                                <span className="text-[9px] text-cyan-400 font-bold flex items-center gap-0.5 shrink-0">
+                                <span className="text-[9px] text-cyan-700 font-bold flex items-center gap-0.5 shrink-0">
                                   <Music size={10} /> 전용 BGM
                                 </span>
                               )}
@@ -2552,10 +2552,10 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                 </div>
 
                 {/* Right: BGM Configuration Column */}
-                <div className="md:col-span-7 bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 space-y-4 flex flex-col justify-between h-[520px]">
+                <div className="md:col-span-7 bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 space-y-4 flex flex-col justify-between h-[520px]">
                   <div className="space-y-4">
                     {/* Current Entity Header */}
-                    <div className="p-3.5 bg-[#0c1324]/80 rounded-xl border border-cyan-500/30 flex items-center gap-3">
+                    <div className="p-3.5 bg-white rounded-xl border border-cyan-400 flex items-center gap-3">
                       <img
                         src={
                           selectedBgmTargetId === 'player'
@@ -2563,18 +2563,18 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                             : getCompanionDisplayVisualUrl(currentSelectedBgmEntity)
                         }
                         alt="Target"
-                        className="w-14 h-14 rounded-xl object-cover border border-cyan-500/40 bg-[#070b16] shrink-0"
+                        className="w-14 h-14 rounded-xl object-cover border border-cyan-400 bg-[#eef1f6] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-white truncate">
+                          <h4 className="text-sm font-bold text-[#2b3648] truncate">
                             {selectedBgmTargetId === 'player' ? character.name : currentSelectedBgmEntity?.name}
                           </h4>
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-700 border border-cyan-400">
                             {selectedBgmTargetId === 'player' ? '플레이어' : (currentSelectedBgmEntity?._isMonster ? '몬스터' : '동료')}
                           </span>
                         </div>
-                        <span className="text-xs text-slate-400 block mt-0.5 font-mono">
+                        <span className="text-xs text-[#5b6a82] block mt-0.5 font-mono">
                           Lv.{selectedBgmTargetId === 'player' ? character.level : currentSelectedBgmEntity?.level}
                         </span>
                       </div>
@@ -2582,7 +2582,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                     {/* Audio URL Input */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-300 block">
+                      <label className="text-xs font-bold text-[#3d4b61] block">
                         등장 테마곡 오디오 URL
                       </label>
                       <input
@@ -2590,7 +2590,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                         value={bgmInputUrl}
                         onChange={(e) => setBgmInputUrl(e.target.value)}
                         placeholder="https://... MP3 또는 오디오 웹 URL 입력"
-                        className="w-full px-3 py-2 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                        className="w-full px-3 py-2 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-cyan-500"
                       />
                     </div>
 
@@ -2605,7 +2605,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                       />
                       <label
                         htmlFor="custom-bgm-file-input"
-                        className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                        className="w-full py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                       >
                         <Upload size={14} />
                         <span>오디오 파일 직접 업로드 (MP3, WAV, OGG)</span>
@@ -2614,14 +2614,14 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
 
                     {/* Audio Player Preview */}
                     {bgmInputUrl.trim() && (
-                      <div className="p-3 bg-[#0c1324] rounded-xl border border-cyan-500/30 flex items-center justify-between">
+                      <div className="p-3 bg-white rounded-xl border border-cyan-400 flex items-center justify-between">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Volume2 size={18} className="text-cyan-400 shrink-0" />
+                          <Volume2 size={18} className="text-cyan-700 shrink-0" />
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-200 block truncate">
+                            <span className="text-xs font-bold text-[#2b3648] block truncate">
                               오디오 미리듣기
                             </span>
-                            <span className="text-[10px] text-slate-500 truncate block">
+                            <span className="text-[10px] text-[#6b7a90] truncate block">
                               {bgmInputUrl.substring(0, 40)}...
                             </span>
                           </div>
@@ -2644,23 +2644,23 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
                   </div>
 
                   {/* Actions Footer */}
-                  <div className="space-y-2 pt-2 border-t border-white/10">
-                    <div className="flex items-center justify-between text-xs text-slate-400">
+                  <div className="space-y-2 pt-2 border-t border-[#c3cdda]">
+                    <div className="flex items-center justify-between text-xs text-[#5b6a82]">
                       <span>소모 마정석</span>
-                      <span className="font-mono font-bold text-cyan-400">5 / {character.base?.resources.manaCrystal || 0}개</span>
+                      <span className="font-mono font-bold text-cyan-700">5 / {character.base?.resources.manaCrystal || 0}개</span>
                     </div>
 
                     <div className="flex gap-2">
                       <button
                         onClick={handleResetBgm}
-                        className="px-3 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-colors"
+                        className="px-3 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-xs font-bold rounded-xl transition-colors"
                       >
                         초기화
                       </button>
                       <button
                         onClick={handleSaveBgm}
                         disabled={(character.base?.resources.manaCrystal || 0) < 5}
-                        className="flex-1 py-2.5 bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:from-[#16203a] disabled:to-[#16203a] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2.5 bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:from-white disabled:to-[#eef1f6] text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm flex items-center justify-center gap-1.5"
                       >
                         <Music size={15} /> 등장 테마곡 저장
                       </button>
@@ -2679,20 +2679,20 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
       {resultOverlay.show && resultOverlay.data && (
         <TheaterFirst request={resultOverlay.data.theater}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-in fade-in">
-          <div className="bg-[#0c1324] border border-pink-500/50 rounded-2xl max-w-sm w-full p-5 text-center space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
-            <div className="w-12 h-12 rounded-full bg-pink-500/20 border border-pink-500/40 flex items-center justify-center mx-auto text-pink-400">
+          <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-sm w-full p-5 text-center space-y-4 ">
+            <div className="w-12 h-12 rounded-full bg-pink-100 border border-pink-400 flex items-center justify-center mx-auto text-pink-700">
               <Sparkles size={24} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-pink-300">{resultOverlay.data.title}</h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">{resultOverlay.data.message}</p>
+              <h3 className="text-base font-bold text-pink-700">{resultOverlay.data.title}</h3>
+              <p className="text-xs text-[#3d4b61] mt-1 leading-relaxed">{resultOverlay.data.message}</p>
             </div>
             {resultOverlay.data.items && (
-              <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 space-y-1.5 text-xs text-left">
+              <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] space-y-1.5 text-xs text-left">
                 {resultOverlay.data.items.map((it, idx) => (
                   <div key={idx} className="flex justify-between items-center">
-                    <span className="text-slate-500">{it.label}</span>
-                    <span className="font-bold text-slate-200">{it.after}</span>
+                    <span className="text-[#6b7a90]">{it.label}</span>
+                    <span className="font-bold text-[#2b3648]">{it.after}</span>
                   </div>
                 ))}
               </div>

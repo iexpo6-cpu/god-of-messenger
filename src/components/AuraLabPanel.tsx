@@ -47,12 +47,12 @@ const ColorPalette: React.FC<{ label: string; value?: string; onPreview: (color?
     return (
         <div className="space-y-2">
             <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-slate-200">{label}</span>
-                <span className="w-6 h-6 rounded-md border border-white/30" style={{ background: value || 'linear-gradient(135deg,#f55,#5f5,#55f)' }} />
+                <span className="text-sm font-bold text-[#2b3648]">{label}</span>
+                <span className="w-6 h-6 rounded-md border border-[#c3cdda]" style={{ background: value || 'linear-gradient(135deg,#f55,#5f5,#55f)' }} />
                 <button
                     type="button"
                     onClick={() => { setMark(null); onPick(undefined); }}
-                    className={`px-3 py-1.5 rounded-lg border text-xs font-bold ${!value ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-[#0c1324] border-white/15 text-slate-200'}`}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-bold ${!value ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-white border-[#c3cdda] text-[#2b3648]'}`}
                 >
                     원래 색
                 </button>
@@ -60,14 +60,14 @@ const ColorPalette: React.FC<{ label: string; value?: string; onPreview: (color?
             <div
                 role="application"
                 aria-label={`${label} 팔레트`}
-                className="relative h-28 w-full rounded-lg border border-white/20 cursor-crosshair touch-none"
+                className="relative h-28 w-full rounded-lg border border-[#c3cdda] cursor-crosshair touch-none"
                 style={{ background: 'linear-gradient(to bottom, rgba(140,140,140,0), #8c8c8c), linear-gradient(to right, #ff2a2a, #ffff2a, #2aff2a, #2affff, #2a2aff, #ff2aff, #ff2a2a)' }}
                 onPointerDown={e => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
                 onPointerMove={e => { if (dragging.current) move(e); }}
                 onPointerUp={e => { if (!dragging.current) return; dragging.current = false; const next = at(e); setMark(next); onPick(next.color); }}
                 onPointerCancel={() => { dragging.current = false; onPreview(undefined); }}
             >
-                {shown && <span className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white shadow pointer-events-none" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
+                {shown && <span className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-[#c3cdda] shadow pointer-events-none" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
             </div>
         </div>
     );
@@ -255,7 +255,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
     };
     const ranged = weapon ? isRangedWeaponFx(weapon) : false;
 
-    const chip = (on: boolean) => `px-3 py-2 rounded-lg border text-xs font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${on ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-[#0c1324] border-white/15 text-slate-200 hover:bg-[#16203a]'}`;
+    const chip = (on: boolean) => `px-3 py-2 rounded-lg border text-xs font-bold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${on ? 'bg-amber-600 border-amber-300 text-slate-950' : 'bg-white border-[#c3cdda] text-[#2b3648] hover:bg-[#e3e8ef]'}`;
 
     return (
         <div className="space-y-4">
@@ -267,17 +267,17 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
                 ))}
             </div>
 
-            <div ref={boxRef} className="relative w-full aspect-video rounded-xl overflow-hidden border border-white/10">
+            <div ref={boxRef} className="relative w-full aspect-video rounded-xl overflow-hidden border border-[#c3cdda]">
                 <canvas ref={canvasRef} className="block w-full h-full" aria-label="이펙트 미리보기" />
             </div>
 
             {people.length === 1 && (
-                <p className="text-xs text-slate-400">동료는 커스텀 동료만 바꿀 수 있습니다. ‘커스텀 개조’ 탭에서 승격하면 여기에 나옵니다.</p>
+                <p className="text-xs text-[#5b6a82]">동료는 커스텀 동료만 바꿀 수 있습니다. ‘커스텀 개조’ 탭에서 승격하면 여기에 나옵니다.</p>
             )}
 
             {section === 'aura' && (
                 <>
-                    {isAuraDisabled() && <p className="text-xs text-rose-300 font-bold">게임 설정에서 오라가 꺼져 있어 전투에서는 보이지 않습니다.</p>}
+                    {isAuraDisabled() && <p className="text-xs text-rose-700 font-bold">게임 설정에서 오라가 꺼져 있어 전투에서는 보이지 않습니다.</p>}
                     {(art || target.customAura) && (
                         <div className="flex flex-wrap gap-2 items-center">
                             <button type="button" className={chip(!style.off)} onClick={() => save({ ...style, off: false })}>오라 켜기</button>
@@ -285,7 +285,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
                         </div>
                     )}
                     {!art ? (
-                        <p className="text-sm text-slate-400">클래스를 해방하면 기본 오라가 생깁니다. 직접 올린 오라는 바로 쓸 수 있습니다.</p>
+                        <p className="text-sm text-[#5b6a82]">클래스를 해방하면 기본 오라가 생깁니다. 직접 올린 오라는 바로 쓸 수 있습니다.</p>
                     ) : !target.customAura && (
                         <>
                             <div className="flex flex-wrap gap-2">
@@ -317,10 +317,10 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
             )}
 
             {section === 'weapon' && (!weapon ? (
-                <p className="text-sm text-slate-400">지금 든 장비는 공격 연출이 없습니다. 무기를 바꾸면 여기에서 꾸밀 수 있습니다.</p>
+                <p className="text-sm text-[#5b6a82]">지금 든 장비는 공격 연출이 없습니다. 무기를 바꾸면 여기에서 꾸밀 수 있습니다.</p>
             ) : (
                 <>
-                    {isWeaponFxOff() && <p className="text-xs text-rose-300 font-bold">게임 설정에서 무기 이펙트가 꺼져 있어 전투에서는 보이지 않습니다.</p>}
+                    {isWeaponFxOff() && <p className="text-xs text-rose-700 font-bold">게임 설정에서 무기 이펙트가 꺼져 있어 전투에서는 보이지 않습니다.</p>}
                     <WeaponArtEditor
                         key={`art-${targetId}-${weapon}`}
                         kind={weapon}
@@ -342,7 +342,7 @@ const AuraLabPanel: React.FC<Props & { section: 'weapon' | 'aura' | 'element' }>
                         onPreview={setFxDraft}
                         onSave={saveWeaponFx}
                     />
-                    <div className="pt-3 border-t border-white/10">
+                    <div className="pt-3 border-t border-[#c3cdda]">
                         <ColorPalette
                             key={`fx-${targetId}`}
                             label="공격 효과 색"

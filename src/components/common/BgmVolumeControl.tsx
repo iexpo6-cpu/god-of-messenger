@@ -54,16 +54,16 @@ export const BgmVolumeControl: React.FC<BgmVolumeControlProps> = ({
 
   return (
     <div
-      className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0c1324]/90 border border-amber-200/15 shadow-lg backdrop-blur-md ${className}`}
+      className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#c3cdda] shadow-lg backdrop-blur-md ${className}`}
     >
-      {!compact && <Music size={13} className="text-cyan-400 shrink-0" />}
+      {!compact && <Music size={13} className="text-cyan-700 shrink-0" />}
       <button
         type="button"
         onClick={toggleMute}
         className={`p-1 rounded-full transition-colors cursor-pointer shrink-0 ${
           volume === 0
-            ? 'text-rose-400 hover:bg-rose-950/60'
-            : 'text-cyan-300 hover:bg-[#16203a]'
+            ? 'text-rose-700 hover:bg-rose-100'
+            : 'text-cyan-700 hover:bg-[#e3e8ef]'
         }`}
         title={volume === 0 ? '배경음악 켜기' : '배경음악 음소거'}
       >
@@ -75,10 +75,10 @@ export const BgmVolumeControl: React.FC<BgmVolumeControlProps> = ({
         max={100}
         value={volume}
         onChange={e => handleChange(parseInt(e.target.value, 10))}
-        className="w-20 sm:w-24 accent-cyan-400 cursor-pointer h-1.5 bg-[#16203a] rounded-lg"
+        className="w-20 sm:w-24 accent-cyan-400 cursor-pointer h-1.5 bg-[#e3e8ef] rounded-lg"
         aria-label="배경음악 음량"
       />
-      <span className="text-[11px] font-bold font-mono text-slate-300 w-8 text-right shrink-0">
+      <span className="text-[11px] font-bold font-mono text-[#3d4b61] w-8 text-right shrink-0">
         {volume === 0 ? 'OFF' : `${volume}%`}
       </span>
     </div>

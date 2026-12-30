@@ -285,46 +285,46 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
-            <div className="bg-[#0c1324] border-t sm:border border-amber-200/15 rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[88vh] sm:max-h-[82vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-t sm:border  rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[88vh] sm:max-h-[82vh] flex flex-col  overflow-hidden">
                 {/* 헤더 */}
-                <div className="flex items-center justify-between px-4 py-3.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between px-4 py-3.5       shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="p-2 rounded-xl bg-indigo-950/80 border border-indigo-700/50 text-indigo-400 shrink-0">
+                        <div className="p-2 rounded-xl bg-indigo-100 border border-indigo-400 text-indigo-700 shrink-0">
                             <Briefcase size={18} />
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                                <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
+                                <h3 className="text-sm sm:text-base font-extrabold text-white [text-shadow:0_1px_0_#173a66] truncate">
                                     {companion.name} 시설 배치 관리
                                 </h3>
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-amber-400 font-bold border border-amber-200/15">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#e3e8ef] text-amber-700 font-bold border border-[#c3cdda]">
                                     Lv.{companion.level}
                                 </span>
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-950/80 text-indigo-300 font-bold border border-indigo-800/60">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold border border-indigo-300">
                                     {companion.job || '모험가'}
                                 </span>
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] mt-0.5 truncate">
                                 거주민을 배치할 기지 시설을 선택하거나 해제할 수 있습니다.
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 text-slate-400 hover:text-white hover:bg-[#16203a] rounded-lg transition-colors shrink-0"
+                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 현재 배정된 업무 상태 요약 */}
-                <div className="px-4 py-3 bg-[#070b16]/60 border-b border-white/10 shrink-0 space-y-2">
+                <div className="px-4 py-3 bg-[#eef1f6] border-b border-[#c3cdda] shrink-0 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-400">현재 배정된 업무</span>
+                        <span className="text-xs font-bold text-[#5b6a82]">현재 배정된 업무</span>
                         {dutySummary.facilityAssignments.length > 0 && (
                             <button
                                 onClick={handleUnassignCurrentFacilities}
-                                className="px-2.5 py-1 bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-700/60 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors active:scale-95"
+                                className="px-2.5 py-1 bg-red-100 hover:bg-red-100 text-red-700 border border-red-400 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors active:scale-95"
                             >
                                 <UserMinus size={12} /> 시설 배치 전체 해제
                             </button>
@@ -335,23 +335,23 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                         {dutySummary.facilityAssignments.map(fac => (
                             <span
                                 key={fac.instanceId}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-500/50 text-indigo-200 text-xs font-bold"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-400 text-indigo-700 text-xs font-bold"
                             >
-                                <Briefcase size={12} className="text-indigo-400" />
+                                <Briefcase size={12} className="text-indigo-700" />
                                 {fac.displayName} (Lv.{fac.level}) 담당
                             </span>
                         ))}
                         {dutySummary.houseDuties.map(hd => (
                             <span
                                 key={`${hd.houseId}_${hd.role}`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-600/50 text-amber-200 text-xs font-bold"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-400 text-amber-700 text-xs font-bold"
                             >
-                                <Home size={12} className="text-amber-400" />
+                                <Home size={12} className="text-amber-700" />
                                 {hd.label}
                                 {onUnassignHouseDuty && (
                                     <button
                                         onClick={() => onUnassignHouseDuty(companion.id, hd.houseId, hd.role)}
-                                        className="ml-1 px-1.5 py-0.5 bg-red-900/80 hover:bg-red-800 text-red-100 rounded text-[10px] font-bold"
+                                        className="ml-1 px-1.5 py-0.5 bg-red-100 hover:bg-red-100 text-red-700 rounded text-[10px] font-bold"
                                     >
                                         해제
                                     </button>
@@ -361,23 +361,23 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                         {dutySummary.dispatchDuties.map((dd, i) => (
                             <span
                                 key={i}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-950/80 border border-purple-600/50 text-purple-200 text-xs font-bold"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-100 border border-purple-400 text-purple-700 text-xs font-bold"
                             >
-                                <Compass size={12} className="text-purple-400" />
+                                <Compass size={12} className="text-purple-700" />
                                 {dd}
                             </span>
                         ))}
                         {dutySummary.trainingDuties.map((td, i) => (
                             <span
                                 key={i}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-600/50 text-cyan-200 text-xs font-bold"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-100 border border-cyan-400 text-cyan-700 text-xs font-bold"
                             >
-                                <GraduationCap size={12} className="text-cyan-400" />
+                                <GraduationCap size={12} className="text-cyan-700" />
                                 {td}
                             </span>
                         ))}
                         {!dutySummary.isBusyWithWork && dutySummary.trainingDuties.length === 0 && (
-                            <span className="text-xs text-slate-500 py-0.5">
+                            <span className="text-xs text-[#6b7a90] py-0.5">
                                 현재 배정된 시설 업무가 없습니다. (대기 중)
                             </span>
                         )}
@@ -387,7 +387,7 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                 {/* 시설 목록 */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-4 space-y-2.5">
                     {layout.length === 0 ? (
-                        <div className="text-center py-12 text-slate-500 text-xs bg-[#070b16]/40 rounded-xl border border-dashed border-white/10">
+                        <div className="text-center py-12 text-[#6b7a90] text-xs bg-[#eef1f6] rounded-xl border border-dashed border-[#c3cdda]">
                             기지에 건설된 시설이 없습니다.
                         </div>
                     ) : (
@@ -451,21 +451,21 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                                         key={instance.id}
                                         className={`p-3 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                             isAssignedHere
-                                                ? 'bg-indigo-950/40 border-indigo-500/70 shadow-md shadow-indigo-950/30'
+                                                ? 'bg-indigo-100 border-indigo-400 shadow-md shadow-indigo-950/30'
                                                 : canAssign
-                                                ? 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15'
-                                                : 'bg-[#070b16]/40 border-[#0c1324] opacity-65'
+                                                ? 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'
+                                                : 'bg-[#eef1f6] border-[#c3cdda] opacity-65'
                                         }`}
                                     >
                                         <div className="min-w-0 flex-1 space-y-1">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-extrabold text-xs sm:text-sm text-white">
+                                                <span className="font-extrabold text-xs sm:text-sm text-[#2b3648]">
                                                     {displayInfo?.displayName || facInfo.name}
                                                 </span>
-                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#16203a] text-amber-400 border border-amber-200/15">
+                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#e3e8ef] text-amber-700 border border-[#c3cdda]">
                                                     Lv.{facilityLevel}
                                                 </span>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0c1324] text-slate-300 border border-white/10">
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#3d4b61] border border-[#c3cdda]">
                                                     {isMulti ? `정원 ${assignedComps.length}/${maxCapacity}명` : '단일 담당'}
                                                 </span>
                                                 {isAssignedHere && (
@@ -476,27 +476,27 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                                             </div>
 
                                             <div className="flex items-center gap-2 flex-wrap text-[11px]">
-                                                <span className="text-slate-400">
+                                                <span className="text-[#5b6a82]">
                                                     현재 담당:{' '}
-                                                    <strong className={assignedComps.length > 0 ? 'text-indigo-300' : 'text-slate-500'}>
+                                                    <strong className={assignedComps.length > 0 ? 'text-indigo-700' : 'text-[#6b7a90]'}>
                                                         {assignedComps.length > 0
                                                             ? assignedComps.map(c => c.name).join(', ')
                                                             : '미배치'}
                                                     </strong>
                                                 </span>
-                                                <span className="text-slate-600">|</span>
-                                                <span className={jobCheck.allowed ? 'text-emerald-400' : 'text-red-400'}>
+                                                <span className="text-[#8d99ab]">|</span>
+                                                <span className={jobCheck.allowed ? 'text-emerald-700' : 'text-red-700'}>
                                                     필요 직업: {jobCheck.requiredJobLabel}
                                                 </span>
                                             </div>
 
                                             {!isUnlocked && (
-                                                <div className="text-[10px] text-red-400 flex items-center gap-1">
+                                                <div className="text-[10px] text-red-700 flex items-center gap-1">
                                                     <Lock size={10} /> 기지 레벨 {facInfo.minLevel} 이상 필요
                                                 </div>
                                             )}
                                             {isUnderConstruction && (
-                                                <div className="text-[10px] text-amber-400 flex items-center gap-1">
+                                                <div className="text-[10px] text-amber-700 flex items-center gap-1">
                                                     <Hammer size={10} /> 현재 시설 공사 진행 중
                                                 </div>
                                             )}
@@ -512,7 +512,7 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                                                             onAssignCompanion('', instance.id);
                                                         }
                                                     }}
-                                                    className="w-full sm:w-auto px-3.5 py-2 bg-red-900/80 hover:bg-red-800 text-red-100 border border-red-600/60 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                                                    className="w-full sm:w-auto px-3.5 py-2 bg-red-100 hover:bg-red-100 text-red-700 border border-red-400 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95"
                                                 >
                                                     <UserMinus size={14} /> 배치 해제
                                                 </button>
@@ -523,8 +523,8 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                                                     }}
                                                     className={`w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
                                                         !isMulti && assignedComps.length > 0
-                                                            ? 'bg-amber-700 hover:bg-amber-600 text-white border border-amber-500/60'
-                                                            : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50'
+                                                            ? 'bg-amber-700 hover:bg-amber-600 text-white border border-amber-400'
+                                                            : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400'
                                                     }`}
                                                 >
                                                     {!isMulti && assignedComps.length > 0 ? (
@@ -538,7 +538,7 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                                                     )}
                                                 </button>
                                             ) : (
-                                                <span className="w-full sm:w-auto text-center px-3 py-1.5 bg-[#0c1324] text-slate-500 border border-white/10 rounded-xl text-[11px] font-bold">
+                                                <span className="w-full sm:w-auto text-center px-3 py-1.5 bg-white text-[#6b7a90] border border-[#c3cdda] rounded-xl text-[11px] font-bold">
                                                     {isUnderConstruction
                                                         ? '공사 중'
                                                         : !isUnlocked
@@ -558,10 +558,10 @@ export const ResidentFacilityModal: React.FC<ResidentFacilityModalProps> = ({
                 </div>
 
                 {/* 하단 닫기 버튼 (모바일 터치 최적화) */}
-                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 shrink-0">
+                <div className="p-3 sm:p-4 bg-[#eef1f6] border-t border-[#c3cdda] shrink-0">
                     <button
                         onClick={onClose}
-                        className="w-full py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-extrabold rounded-xl text-xs sm:text-sm transition-colors active:scale-95"
+                        className="w-full py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-extrabold rounded-xl text-xs sm:text-sm transition-colors active:scale-95"
                     >
                         닫기
                     </button>

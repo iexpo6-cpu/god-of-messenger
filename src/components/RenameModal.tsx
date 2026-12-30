@@ -53,20 +53,20 @@ export const RenameModal: React.FC<RenameModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#070b16]/85 backdrop-blur-sm animate-fadeIn">
       <div 
-        className="w-full max-w-sm bg-[#0c1324] border border-amber-500/40 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
+        className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm bg-[#cfd9e6]   rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between   pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            <div className="p-2 rounded-xl bg-amber-100 text-amber-700 border border-amber-400">
               <Edit2 size={18} />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-amber-300">
+              <h3 className="text-base font-extrabold text-white [text-shadow:0_1px_0_#173a66]">
                 캐릭터 개명
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">
                 새로운 플레이어 이름을 설정합니다.
               </p>
             </div>
@@ -74,7 +74,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white bg-[#16203a] hover:bg-slate-700 rounded-lg transition-all"
+            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -83,8 +83,8 @@ export const RenameModal: React.FC<RenameModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              현재 이름: <span className="text-amber-400 font-mono ml-1">{currentName}</span>
+            <label className="block text-xs font-bold text-[#3d4b61] mb-1.5">
+              현재 이름: <span className="text-amber-700 font-mono ml-1">{currentName}</span>
             </label>
             <input
               type="text"
@@ -96,10 +96,10 @@ export const RenameModal: React.FC<RenameModalProps> = ({
               placeholder="새 이름 입력"
               maxLength={12}
               autoFocus
-              className="w-full px-3.5 py-2.5 bg-[#070b16] border border-amber-200/15 rounded-xl text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-500 transition-colors placeholder:text-slate-600"
+              className="w-full px-3.5 py-2.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-sm font-bold text-[#2b3648] focus:outline-none focus:border-amber-500 transition-colors placeholder:text-[#8d99ab]"
             />
             {error && (
-              <p className="text-xs font-semibold text-red-400 mt-1.5">
+              <p className="text-xs font-semibold text-red-700 mt-1.5">
                 {error}
               </p>
             )}
@@ -110,7 +110,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-amber-200/15 transition-all active:scale-95"
+              className="flex-1 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] font-bold text-xs rounded-xl border border-[#c3cdda] transition-all active:scale-95"
             >
               취소
             </button>

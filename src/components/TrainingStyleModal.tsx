@@ -132,13 +132,13 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                 onClick={() => handleSelectStyle(style)}
                 className={`relative w-full text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 group flex flex-col justify-between ${
                     isSelected
-                        ? 'ring-2 ring-blue-500 bg-blue-950/40 border-blue-400 shadow-lg shadow-blue-950/50 scale-[1.02]'
+                        ? 'ring-2 ring-blue-500 bg-blue-100 border-blue-400 shadow-lg shadow-blue-950/50 scale-[1.02]'
                         : inLineage
-                        ? 'bg-blue-950/20 border-blue-600/60 hover:border-blue-400'
+                        ? 'bg-blue-100 border-blue-400 hover:border-blue-400'
                         : status.isCurrent
-                        ? 'bg-blue-900/25 border-blue-500/60 shadow-[0_0_12px_rgba(59,130,246,0.2)]'
+                        ? 'bg-blue-100 border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.2)]'
                         : status.isTarget
-                        ? 'bg-amber-900/25 border-amber-500/60'
+                        ? 'bg-amber-100 border-amber-400'
                         : status.isUnlocked
                         ? 'bg-neutral-800/90 border-neutral-700 hover:border-neutral-500'
                         : status.meetsParent && !isFacilityLocked
@@ -149,17 +149,17 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                 {/* 상단 뱃지 및 차수 */}
                 <div className="flex items-center justify-between w-full mb-1">
                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        status.config.tier === 1 ? 'bg-[#16203a] text-slate-300' :
-                        status.config.tier === 2 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/40' :
-                        status.config.tier === 3 ? 'bg-indigo-950 text-indigo-300 border border-indigo-800/40' :
-                        'bg-purple-950 text-purple-300 border border-purple-800/40'
+                        status.config.tier === 1 ? 'bg-[#e3e8ef] text-[#3d4b61]' :
+                        status.config.tier === 2 ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' :
+                        status.config.tier === 3 ? 'bg-indigo-100 text-indigo-700 border border-indigo-300' :
+                        'bg-purple-100 text-purple-700 border border-purple-300'
                     }`}>
                         {status.config.tier}차
                     </span>
 
                     <div className="flex items-center gap-1">
                         {isFacilityLocked && !status.isUnlocked && (
-                            <Lock size={12} className="text-red-400 opacity-80" />
+                            <Lock size={12} className="text-red-700 opacity-80" />
                         )}
                         {status.isCurrent && (
                             <span className="bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold shadow">
@@ -172,7 +172,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                             </span>
                         )}
                         {status.isUnlocked && !status.isCurrent && (
-                            <span className="bg-emerald-900/70 text-emerald-300 text-[9px] px-1 py-0.5 rounded font-bold border border-emerald-700/50 flex items-center">
+                            <span className="bg-emerald-100 text-emerald-700 text-[9px] px-1 py-0.5 rounded font-bold border border-emerald-400 flex items-center">
                                 <Check size={10} className="mr-0.5" /> 해금
                             </span>
                         )}
@@ -181,8 +181,8 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
 
                 {/* 스타일 이름 */}
                 <div className={`font-bold text-xs sm:text-sm tracking-tight truncate w-full ${
-                    isSelected ? 'text-white' :
-                    status.isCurrent ? 'text-blue-200' :
+                    isSelected ? 'text-[#2b3648]' :
+                    status.isCurrent ? 'text-blue-700' :
                     status.isUnlocked ? 'text-neutral-100' :
                     'text-neutral-300'
                 }`}>
@@ -200,7 +200,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                         </div>
                         <div className="flex justify-between text-[9px] text-neutral-400 font-mono">
                             <span>진척도</span>
-                            <span className={status.progressPercent >= 100 ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                            <span className={status.progressPercent >= 100 ? 'text-emerald-700 font-bold' : 'text-amber-700'}>
                                 {Math.floor(status.progressPercent)}%
                             </span>
                         </div>
@@ -221,13 +221,13 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                 {/* 헤더 */}
                 <div className="flex justify-between items-center px-4 py-3 sm:px-6 sm:py-4 border-b border-neutral-800 bg-neutral-950 shrink-0">
                     <div className="flex items-center gap-2.5 sm:gap-3">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-950/80 border border-blue-600/50 flex items-center justify-center text-blue-400 shrink-0">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-100 border border-blue-400 flex items-center justify-center text-blue-700 shrink-0">
                             <GitBranch size={20} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-base sm:text-xl font-bold text-white tracking-wide">전투 스타일 훈련소</h2>
-                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 font-bold border border-blue-700/50">
+                                <h2 className="text-base sm:text-xl font-bold text-[#2b3648] tracking-wide">전투 스타일 훈련소</h2>
+                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold border border-blue-400">
                                     훈련소 Lv.{facilityLevel}
                                 </span>
                             </div>
@@ -238,7 +238,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="p-2 text-neutral-400 hover:text-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-neutral-800"
+                        className="p-2 text-neutral-400 hover:text-[#2b3648] transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-neutral-800"
                         aria-label="닫기"
                     >
                         <X size={20} />
@@ -274,7 +274,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                     <button
                         onClick={() => setMobileTab('tree')}
                         className={`flex-1 py-2.5 text-xs font-bold text-center border-b-2 transition-colors min-h-[44px] flex items-center justify-center gap-1.5 ${
-                            mobileTab === 'tree' ? 'border-blue-500 text-blue-400 bg-neutral-800/50' : 'border-transparent text-neutral-400'
+                            mobileTab === 'tree' ? 'border-blue-500 text-blue-700 bg-neutral-800/50' : 'border-transparent text-neutral-400'
                         }`}
                     >
                         <GitBranch size={14} />
@@ -283,13 +283,13 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                     <button
                         onClick={() => setMobileTab('detail')}
                         className={`flex-1 py-2.5 text-xs font-bold text-center border-b-2 transition-colors flex items-center justify-center gap-1.5 min-h-[44px] ${
-                            mobileTab === 'detail' ? 'border-blue-500 text-blue-400 bg-neutral-800/50' : 'border-transparent text-neutral-400'
+                            mobileTab === 'detail' ? 'border-blue-500 text-blue-700 bg-neutral-800/50' : 'border-transparent text-neutral-400'
                         }`}
                     >
                         <Sparkles size={14} />
                         <span>계열 상세 정보</span>
                         {selectedStyle && (
-                            <span className="text-[10px] bg-blue-900/80 text-blue-200 px-1.5 py-0.5 rounded font-normal truncate max-w-[90px]">
+                            <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-normal truncate max-w-[90px]">
                                 {selectedStyle}
                             </span>
                         )}
@@ -301,7 +301,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                     {/* 데스크탑 좌측: 캐릭터 대상 선택 */}
                     <div className="hidden md:block w-52 lg:w-60 border-r border-neutral-800 bg-neutral-950/60 overflow-y-auto p-3.5 space-y-2 shrink-0">
                         <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-3 px-2 flex items-center gap-1.5">
-                            <User size={13} className="text-blue-400" />
+                            <User size={13} className="text-blue-700" />
                             <span>대상 캐릭터 선택</span>
                         </h3>
                         {actors.map(actor => {
@@ -313,14 +313,14 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                     onClick={() => handleSelectActor(actorId)}
                                     className={`w-full text-left p-3 rounded-2xl transition-all border ${
                                         isSelected
-                                            ? 'bg-blue-950/60 border-blue-500/60 text-blue-100 shadow-md shadow-blue-950/50'
+                                            ? 'bg-blue-100 border-blue-400 text-blue-700 shadow-md shadow-blue-950/50'
                                             : 'bg-neutral-900/60 border-neutral-800/80 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
                                     }`}
                                 >
-                                    <div className="font-bold text-sm text-white">{actor.name}</div>
+                                    <div className="font-bold text-sm text-[#2b3648]">{actor.name}</div>
                                     <div className="text-xs text-neutral-400 mt-1 flex items-center justify-between">
                                         <span>Lv.{actor.level || 1}</span>
-                                        <span className="text-blue-400 font-medium truncate max-w-[100px]">{actor.combatStyle || '무직'}</span>
+                                        <span className="text-blue-700 font-medium truncate max-w-[100px]">{actor.combatStyle || '무직'}</span>
                                     </div>
                                 </button>
                             );
@@ -333,7 +333,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                         <div className="mb-4 shrink-0 bg-neutral-900/80 p-2 rounded-2xl border border-neutral-800">
                             <div className="text-[11px] font-bold text-neutral-400 mb-1.5 px-1 flex items-center justify-between">
                                 <span className="flex items-center gap-1.5">
-                                    <Layers size={13} className="text-blue-400" />
+                                    <Layers size={13} className="text-blue-700" />
                                     <span>1차 기본 계열 선택</span>
                                 </span>
                                 <span className="text-neutral-500 text-[10px]">
@@ -366,29 +366,29 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                         </div>
 
                         {styleMult > 1 && (
-                            <div className="mb-4 bg-purple-950/70 border border-purple-500/50 rounded-2xl p-3 flex items-center justify-between text-xs text-purple-200 font-bold shadow-md">
+                            <div className="mb-4 bg-purple-100 border border-purple-400 rounded-2xl p-3 flex items-center justify-between text-xs text-purple-700 font-bold shadow-md">
                                 <span className="flex items-center gap-2">
-                                    <Sparkles size={16} className="text-purple-400 shrink-0" />
+                                    <Sparkles size={16} className="text-purple-700 shrink-0" />
                                     <span>전투 스타일 트레이너 효과 적용 중: 수련 경험치 획득량 {styleMult}배 증가!</span>
                                 </span>
-                                <span className="text-[10px] bg-purple-900/80 text-purple-300 px-2 py-0.5 rounded-full border border-purple-700/50">
+                                <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full border border-purple-400">
                                     배치 완료
                                 </span>
                             </div>
                         )}
 
                         {/* 2. 현재 선택된 1차 계열 헤더 & 분기 필터 안내 바 */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-950/40 via-neutral-900/60 to-neutral-900/40 p-3 rounded-2xl border border-blue-900/40 mb-4 shrink-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 via-neutral-900/60 to-neutral-900/40 p-3 rounded-2xl border border-blue-300 mb-4 shrink-0">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-8 rounded-xl bg-blue-900/40 border border-blue-500/40 flex items-center justify-center text-blue-300 font-bold text-xs shrink-0">
+                                <div className="w-8 h-8 rounded-xl bg-blue-100 border border-blue-400 flex items-center justify-center text-blue-700 font-bold text-xs shrink-0">
                                     1차
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="font-bold text-white text-sm sm:text-base">
+                                        <h3 className="font-bold text-[#2b3648] text-sm sm:text-base">
                                             {selectedRootStyle} 계열 전직 트리
                                         </h3>
-                                        <span className="text-[11px] text-blue-300 bg-blue-950/80 px-2 py-0.5 rounded-full border border-blue-800/50">
+                                        <span className="text-[11px] text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-300">
                                             {currentRootConfig?.specialtyText || '고유 특화'}
                                         </span>
                                     </div>
@@ -428,7 +428,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                             key={s2} 
                                             className={`p-3 sm:p-4 rounded-3xl border transition-all ${
                                                 isThisBranchFocused 
-                                                    ? 'bg-neutral-900/90 border-blue-500/50 shadow-xl' 
+                                                    ? 'bg-neutral-900/90 border-blue-400 shadow-xl' 
                                                     : 'bg-neutral-900/50 border-neutral-800/90 hover:border-neutral-700'
                                             }`}
                                         >
@@ -437,14 +437,14 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                 <div className="flex items-center gap-2">
                                                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
                                                     <h4 className="font-bold text-xs sm:text-sm text-neutral-200">
-                                                        2차 전직: <strong className="text-emerald-300">{s2}</strong> 분기
+                                                        2차 전직: <strong className="text-emerald-700">{s2}</strong> 분기
                                                     </h4>
                                                 </div>
                                                 <button
                                                     onClick={() => setFocusedBranch2nd(isThisBranchFocused ? null : s2)}
                                                     className={`text-[11px] px-2 py-1 rounded-lg border transition-colors ${
                                                         isThisBranchFocused
-                                                            ? 'bg-blue-950 text-blue-300 border-blue-700/60 font-bold'
+                                                            ? 'bg-blue-100 text-blue-700 border-blue-400 font-bold'
                                                             : 'bg-neutral-950/60 text-neutral-400 border-neutral-800 hover:text-neutral-200'
                                                     }`}
                                                 >
@@ -473,14 +473,14 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                                 <div key={s3} className="bg-neutral-950/70 p-2.5 rounded-2xl border border-neutral-800 space-y-2">
                                                                     {/* 3차 카드 */}
                                                                     <div>
-                                                                        <div className="text-[9px] text-indigo-400 font-bold mb-1">3차 전직</div>
+                                                                        <div className="text-[9px] text-indigo-700 font-bold mb-1">3차 전직</div>
                                                                         {renderStyleCard(s3, true)}
                                                                     </div>
 
                                                                     {/* 4차 카드들 (3차 아래에 바로 직관적으로 배치) */}
                                                                     {tier4List.length > 0 && (
                                                                         <div className="pt-1.5 border-t border-neutral-800/80 space-y-1.5">
-                                                                            <div className="text-[9px] text-purple-400 font-bold flex items-center gap-1">
+                                                                            <div className="text-[9px] text-purple-700 font-bold flex items-center gap-1">
                                                                                 <ArrowRight size={10} />
                                                                                 <span>4차 최종 승급</span>
                                                                             </div>
@@ -519,34 +519,34 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                         <div className="space-y-1.5">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-300 font-bold border border-blue-800/60">
+                                                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold border border-blue-300">
                                                         {status.config.tier}차 전직
                                                     </span>
                                                     {status.isUnlocked && (
-                                                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold border border-emerald-800/60">
+                                                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold border border-emerald-300">
                                                             해금 완료
                                                         </span>
                                                     )}
                                                 </div>
                                                 <button
                                                     onClick={() => setMobileTab('tree')}
-                                                    className="md:hidden text-xs text-blue-400 hover:underline flex items-center gap-1 font-bold p-1"
+                                                    className="md:hidden text-xs text-blue-700 hover:underline flex items-center gap-1 font-bold p-1"
                                                 >
                                                     ← 트리 보기
                                                 </button>
                                             </div>
-                                            <h3 className="text-xl sm:text-2xl font-black text-white">{selectedStyle}</h3>
+                                            <h3 className="text-xl sm:text-2xl font-black text-[#2b3648]">{selectedStyle}</h3>
                                             <p className="text-xs text-neutral-300 leading-relaxed">{status.config.label || status.config.description}</p>
                                         </div>
 
                                         {/* 전투 특수 효과 (추가 효과) 강조 박스 */}
-                                        <div className="space-y-1.5 bg-gradient-to-br from-blue-950/40 to-neutral-900 border border-blue-500/30 rounded-2xl p-3.5 shadow-md">
-                                            <div className="flex items-center gap-1.5 text-blue-400 font-bold text-xs">
-                                                <Zap size={14} className="text-blue-400 shrink-0" />
+                                        <div className="space-y-1.5 bg-gradient-to-br from-blue-50 to-neutral-900 border border-blue-400 rounded-2xl p-3.5 shadow-md">
+                                            <div className="flex items-center gap-1.5 text-blue-700 font-bold text-xs">
+                                                <Zap size={14} className="text-blue-700 shrink-0" />
                                                 <span>전투 특수 효과 (추가 효과)</span>
                                             </div>
                                             {status.config.bonusDescription ? (
-                                                <p className="text-xs sm:text-sm text-blue-100 font-semibold leading-relaxed whitespace-pre-wrap pt-0.5">
+                                                <p className="text-xs sm:text-sm text-blue-700 font-semibold leading-relaxed whitespace-pre-wrap pt-0.5">
                                                     {status.config.bonusDescription}
                                                 </p>
                                             ) : (
@@ -564,20 +564,20 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                 <div className="space-y-2.5 bg-neutral-950/80 border border-neutral-800 rounded-2xl p-3.5 shadow-md">
                                                     <div className="flex items-center justify-between border-b border-neutral-800 pb-1.5">
                                                         <h4 className="text-xs font-bold text-neutral-200 flex items-center gap-1.5">
-                                                            <Sparkles size={13} className="text-indigo-400" />
+                                                            <Sparkles size={13} className="text-indigo-700" />
                                                             <span>계열 스킬 구성</span>
                                                         </h4>
                                                         <span className="text-[10px] text-neutral-500">패시브 및 액티브</span>
                                                     </div>
 
                                                     {/* 1. 습득 보유 패시브 */}
-                                                    <div className="bg-neutral-900/80 border border-emerald-900/40 rounded-xl p-2.5 space-y-1">
+                                                    <div className="bg-neutral-900/80 border border-emerald-300 rounded-xl p-2.5 space-y-1">
                                                         <div className="flex items-center justify-between">
-                                                            <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
-                                                                <span className="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-800/60 text-[9px] font-medium text-emerald-300">습득 패시브</span>
+                                                            <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                                                                <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-300 text-[9px] font-medium text-emerald-700">습득 패시브</span>
                                                                 {skillSet.learnedPassive.name}
                                                             </span>
-                                                            <span className={`text-[10px] font-bold ${status.isUnlocked ? 'text-emerald-400' : 'text-neutral-500'}`}>
+                                                            <span className={`text-[10px] font-bold ${status.isUnlocked ? 'text-emerald-700' : 'text-neutral-500'}`}>
                                                                 {status.isUnlocked ? '✓ 상시 적용 중' : '미습득'}
                                                             </span>
                                                         </div>
@@ -590,13 +590,13 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     </div>
 
                                                     {/* 2. 장착 전용 패시브 */}
-                                                    <div className="bg-neutral-900/80 border border-blue-900/40 rounded-xl p-2.5 space-y-1">
+                                                    <div className="bg-neutral-900/80 border border-blue-300 rounded-xl p-2.5 space-y-1">
                                                         <div className="flex items-center justify-between">
-                                                            <span className="text-[11px] font-bold text-blue-400 flex items-center gap-1">
-                                                                <span className="px-1.5 py-0.5 rounded bg-blue-950 border border-blue-800/60 text-[9px] font-medium text-blue-300">장착 패시브</span>
+                                                            <span className="text-[11px] font-bold text-blue-700 flex items-center gap-1">
+                                                                <span className="px-1.5 py-0.5 rounded bg-blue-100 border border-blue-300 text-[9px] font-medium text-blue-700">장착 패시브</span>
                                                                 {skillSet.equippedPassive.name}
                                                             </span>
-                                                            <span className={`text-[10px] font-bold ${status.isCurrent ? 'text-blue-400' : 'text-neutral-500'}`}>
+                                                            <span className={`text-[10px] font-bold ${status.isCurrent ? 'text-blue-700' : 'text-neutral-500'}`}>
                                                                 {status.isCurrent ? '✓ 장착 활성화' : '장착 시 활성'}
                                                             </span>
                                                         </div>
@@ -606,13 +606,13 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     </div>
 
                                                     {/* 3. 장착 전용 액티브 스킬 */}
-                                                    <div className="bg-neutral-900/80 border border-purple-900/40 rounded-xl p-2.5 space-y-1">
+                                                    <div className="bg-neutral-900/80 border border-purple-300 rounded-xl p-2.5 space-y-1">
                                                         <div className="flex items-center justify-between">
-                                                            <span className="text-[11px] font-bold text-purple-400 flex items-center gap-1">
-                                                                <span className="px-1.5 py-0.5 rounded bg-purple-950 border border-purple-800/60 text-[9px] font-medium text-purple-300">장착 액티브</span>
+                                                            <span className="text-[11px] font-bold text-purple-700 flex items-center gap-1">
+                                                                <span className="px-1.5 py-0.5 rounded bg-purple-100 border border-purple-300 text-[9px] font-medium text-purple-700">장착 액티브</span>
                                                                 {skillSet.equippedActive.name}
                                                             </span>
-                                                            <span className="text-[10px] text-purple-300 font-bold bg-purple-950/60 px-1.5 py-0.5 rounded border border-purple-800/40">
+                                                            <span className="text-[10px] text-purple-700 font-bold bg-purple-100 px-1.5 py-0.5 rounded border border-purple-300">
                                                                 마나 {skillSet.equippedActive.mpCost}
                                                             </span>
                                                         </div>
@@ -620,8 +620,8 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                             {skillSet.equippedActive.description}
                                                         </p>
                                                         <div className="flex items-center justify-between text-[10px] text-neutral-400 pl-1 pt-0.5">
-                                                            <span>위력 배율: <strong className="text-purple-300">{Math.round(skillSet.equippedActive.powerRatio)}%</strong></span>
-                                                            <span className={status.isCurrent ? 'text-purple-400 font-bold' : 'text-neutral-500'}>
+                                                            <span>위력 배율: <strong className="text-purple-700">{Math.round(skillSet.equippedActive.powerRatio)}%</strong></span>
+                                                            <span className={status.isCurrent ? 'text-purple-700 font-bold' : 'text-neutral-500'}>
                                                                 {status.isCurrent ? '전투 사용 가능' : '장착 시 사용 가능'}
                                                             </span>
                                                         </div>
@@ -654,7 +654,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     <div>
                                                         <div className="flex justify-between text-xs mb-1">
                                                             <span className="text-neutral-400">레벨 조건 (Lv.{status.config.tier === 1 ? 1 : status.config.tier === 2 ? 100 : status.config.tier === 3 ? 300 : 500}+)</span>
-                                                            <span className={status.meetsLevel ? 'text-emerald-400 font-bold' : 'text-red-400'}>
+                                                            <span className={status.meetsLevel ? 'text-emerald-700 font-bold' : 'text-red-700'}>
                                                                 {selectedActor.level || 1} / {status.config.tier === 1 ? 1 : status.config.tier === 2 ? 100 : status.config.tier === 3 ? 300 : 500}
                                                             </span>
                                                         </div>
@@ -663,7 +663,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     <div>
                                                         <div className="flex justify-between text-xs mb-1">
                                                             <span className="text-neutral-400">무기 숙련도 ({status.config.minMastery}+)</span>
-                                                            <span className={status.meetsMastery ? 'text-emerald-400 font-bold' : 'text-red-400'}>
+                                                            <span className={status.meetsMastery ? 'text-emerald-700 font-bold' : 'text-red-700'}>
                                                                 {status.meetsMastery ? '달성' : '미달'}
                                                             </span>
                                                         </div>
@@ -672,7 +672,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     <div>
                                                         <div className="flex justify-between text-xs mb-1">
                                                             <span className="text-neutral-400">수련 경험치</span>
-                                                            <span className={status.currentExp >= status.reqExp ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                                                            <span className={status.currentExp >= status.reqExp ? 'text-emerald-700 font-bold' : 'text-amber-700'}>
                                                                 {Math.floor(status.currentExp).toLocaleString()} / {status.reqExp.toLocaleString()}
                                                             </span>
                                                         </div>
@@ -684,7 +684,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     <div>
                                                         <div className="flex justify-between text-xs mb-1">
                                                             <span className="text-neutral-400">Lv.{req.minMonsterLevel}+ 몬스터 처치</span>
-                                                            <span className={status.currentKills >= status.reqKills ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                                                            <span className={status.currentKills >= status.reqKills ? 'text-emerald-700 font-bold' : 'text-amber-700'}>
                                                                 {status.currentKills} / {status.reqKills}
                                                             </span>
                                                         </div>
@@ -697,7 +697,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                         <div>
                                                             <div className="flex justify-between text-xs mb-1">
                                                                 <span className="text-neutral-400">보스 처치</span>
-                                                                <span className={status.currentBossKills >= status.reqBossKills ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                                                                <span className={status.currentBossKills >= status.reqBossKills ? 'text-emerald-700 font-bold' : 'text-amber-700'}>
                                                                     {status.currentBossKills} / {status.reqBossKills}
                                                                 </span>
                                                             </div>
@@ -713,7 +713,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                         {/* 액션 버튼 */}
                                         <div className="pt-2 flex flex-col gap-2">
                                             {status.isCurrent ? (
-                                                <button disabled className="w-full py-3 rounded-2xl bg-blue-900/30 text-blue-400 font-bold border border-blue-900/50 cursor-not-allowed text-xs sm:text-sm min-h-[44px]">
+                                                <button disabled className="w-full py-3 rounded-2xl bg-blue-100 text-blue-700 font-bold border border-blue-300 cursor-not-allowed text-xs sm:text-sm min-h-[44px]">
                                                     현재 장착 중인 계열
                                                 </button>
                                             ) : status.isUnlocked ? (
@@ -728,7 +728,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     이 계열로 변경 (무료)
                                                 </button>
                                             ) : status.config.tier > maxAllowedTier ? (
-                                                <div className="text-center p-3 rounded-2xl bg-red-900/20 border border-red-900/30 text-red-400 text-xs font-medium leading-relaxed">
+                                                <div className="text-center p-3 rounded-2xl bg-red-100 border border-red-300 text-red-700 text-xs font-medium leading-relaxed">
                                                     훈련소 레벨이 낮아 수련할 수 없습니다.<br/>(필요 훈련소 레벨: {status.config.tier === 4 ? 5 : status.config.tier === 3 ? 3 : status.config.tier === 2 ? 2 : 1})
                                                 </div>
                                             ) : status.canPromote ? (
@@ -750,8 +750,8 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     }}
                                                     className={`w-full py-3 rounded-2xl font-bold transition-colors text-xs sm:text-sm border min-h-[44px] ${
                                                         status.isTarget 
-                                                            ? 'bg-amber-900/30 text-amber-500 border-amber-900/50 cursor-default' 
-                                                            : 'bg-neutral-800 text-neutral-200 hover:bg-neutral-700 hover:text-white border-neutral-700'
+                                                            ? 'bg-amber-100 text-amber-700 border-amber-300 cursor-default' 
+                                                            : 'bg-neutral-800 text-neutral-200 hover:bg-neutral-700 hover:text-[#2b3648] border-neutral-700'
                                                     }`}
                                                 >
                                                     {status.isTarget ? '수련 중' : '수련 목표로 지정'}
@@ -761,7 +761,7 @@ const TrainingStyleModalComponent: React.FC<TrainingStyleModalProps> = ({
                                                     선행 조건 미충족 (레벨 및 숙련도 필요)
                                                 </button>
                                             ) : (
-                                                <div className="text-center p-3 rounded-2xl bg-red-900/20 border border-red-900/30 text-red-400 text-xs font-medium">
+                                                <div className="text-center p-3 rounded-2xl bg-red-100 border border-red-300 text-red-700 text-xs font-medium">
                                                     이전 차수 계열의 해금이 필요합니다.
                                                 </div>
                                             )}

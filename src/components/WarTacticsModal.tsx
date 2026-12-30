@@ -1156,83 +1156,83 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                 <TheaterScene script={buildTheater(character, { kind: 'conquer', nation: conqueredNation })} onDone={() => setConqueredNation(null)} />
             )}
             {/* 반응형 최적화 대형 전술 모달 */}
-            <div className="bg-[#0c1324] border-2 border-rose-600/70 w-[99vw] max-w-[1360px] h-[95vh] max-h-[920px] rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(225,29,72,0.4)] flex flex-col relative overflow-hidden">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-[99vw] max-w-[1360px] h-[95vh] max-h-[920px] rounded-2xl sm:rounded-3xl  flex flex-col relative overflow-hidden">
                 
                 {/* 상단 헤더 바 (컴팩트 반응형) */}
-                <div className="p-2.5 sm:p-4 border-b border-rose-900/40 bg-gradient-to-r from-rose-950/90 via-[#0c1324] to-[#070b16] flex justify-between items-center shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-2.5 sm:p-4  border-rose-900/40     flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                        <div className="p-2 sm:p-2.5 bg-rose-900/40 border border-rose-500/60 rounded-xl text-rose-400 shadow-md shrink-0">
+                        <div className="p-2 sm:p-2.5 bg-rose-100 border border-rose-400 rounded-xl text-rose-700 shadow-md shrink-0">
                             <Flag size={20} className="sm:w-6 sm:h-6 animate-pulse" />
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                <h2 className="text-sm sm:text-lg lg:text-xl font-black text-white tracking-wider uppercase font-cinzel truncate">
+                                <h2 className="text-sm sm:text-lg lg:text-xl font-black text-white [text-shadow:0_1px_0_#173a66] tracking-wider uppercase font-cinzel truncate">
                                     {mode === 'invasion' ? '거점 전술 습격' : '전술 거점 방어전'}
                                 </h2>
                                 <span className="text-[10px] sm:text-xs bg-rose-600 text-white font-bold px-2 py-0.5 rounded-full border border-rose-400">
                                     대 {targetNation}
                                 </span>
-                                <span className="text-[10px] sm:text-xs bg-[#16203a] text-slate-300 font-mono px-1.5 py-0.5 rounded-full border border-amber-200/15">
+                                <span className="text-[10px] sm:text-xs bg-[#e3e8ef] text-[#3d4b61] font-mono px-1.5 py-0.5 rounded-full border border-[#c3cdda]">
                                     {numRows}×{numCols}
                                 </span>
-                                <span className="text-[10px] sm:text-xs bg-emerald-950 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-600/60 hidden sm:inline-block">
+                                <span className="text-[10px] sm:text-xs bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-400 hidden sm:inline-block">
                                     점유율 +{expectedGain}% ({currentRankLabel})
                                 </span>
                             </div>
-                            <p className="text-[10px] sm:text-xs text-rose-300/80 mt-0.5 truncate">
-                                현재 점유율: <span className="font-bold text-amber-400 font-mono">{currentOccupation}%</span> 
+                            <p className="text-[10px] sm:text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5 truncate">
+                                현재 점유율: <span className="font-bold text-white [text-shadow:0_1px_0_#173a66] font-mono">{currentOccupation}%</span> 
                                 {isRaid ? ' (최종 수도 결전)' : ` → 승리 시 ${Math.min(100, currentOccupation + expectedGain)}%`}
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors shrink-0">
-                        <X size={20} className="sm:w-6 sm:h-6" />
+                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                        <X size={20} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer" />
                     </button>
                 </div>
 
                 {/* 본문 콘텐츠: 단계별 렌더링 */}
-                <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-[#070b16] custom-scrollbar flex flex-col relative">
+                <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-[#eef1f6] custom-scrollbar flex flex-col relative">
                     
                     {/* [PHASE 1] 출진 부대 편성 화면 */}
                     {phase === 'setup' && (
                         <div className="space-y-6 max-w-4xl mx-auto w-full my-auto animate-in slide-in-from-bottom-4 duration-300">
                             <div className="text-center space-y-2">
-                                <h3 className="text-2xl sm:text-3xl font-black text-white flex items-center justify-center gap-3">
-                                    <Users className="text-rose-400" size={32}/> 거점 습격 총력 부대 소집
+                                <h3 className="text-2xl sm:text-3xl font-black text-[#2b3648] flex items-center justify-center gap-3">
+                                    <Users className="text-rose-700" size={32}/> 거점 습격 총력 부대 소집
                                 </h3>
-                                <p className="text-sm text-slate-400">
+                                <p className="text-sm text-[#5b6a82]">
                                     이번 거점 습격에 출진할 정예 동료들을 선택하십시오. (최대 6명 편성 가능)
                                 </p>
                             </div>
 
                             {/* 플레이어(사령관) 고정 카드 */}
-                            <div className="p-5 bg-gradient-to-r from-rose-950/50 via-[#0c1324] to-[#0c1324] border-2 border-rose-500/60 rounded-3xl flex items-center justify-between shadow-xl">
+                            <div className="p-5 bg-gradient-to-r from-rose-50 via-white to-[#eef1f6] border-2 border-rose-400 rounded-3xl flex items-center justify-between shadow-xl">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-16 h-16 rounded-2xl bg-rose-900/40 border border-rose-500/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                                    <div className="w-16 h-16 rounded-2xl bg-rose-100 border border-rose-400 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
                                         {character.visualUrl ? (
                                             <img src={character.visualUrl} alt={character.name} className="w-full h-full object-cover" />
                                         ) : (
-                                            <Crown size={32} className="text-amber-400" />
+                                            <Crown size={32} className="text-amber-700" />
                                         )}
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <span className="font-black text-white text-lg">{character.name}</span>
+                                            <span className="font-black text-[#2b3648] text-lg">{character.name}</span>
                                             <span className="text-xs bg-rose-600 text-white font-bold px-2 py-0.5 rounded">총사령관</span>
                                         </div>
-                                        <div className="text-xs text-rose-300 font-mono mt-1">
+                                        <div className="text-xs text-rose-700 font-mono mt-1">
                                             Lv.{character.level} · {character.job} · 계급: {currentRankLabel} (적장 처치 시 점유율 +{expectedGain}%)
                                         </div>
                                     </div>
                                 </div>
-                                <span className="text-xs font-bold text-emerald-400 px-4 py-1.5 bg-emerald-950/80 border border-emerald-500/50 rounded-xl">
+                                <span className="text-xs font-bold text-emerald-700 px-4 py-1.5 bg-emerald-100 border border-emerald-400 rounded-xl">
                                     사령관 자동 출격
                                 </span>
                             </div>
 
                             {/* 동료 선택 그리드 */}
                             <div className="space-y-3">
-                                <div className="flex justify-between items-center text-xs text-slate-400 px-2">
+                                <div className="flex justify-between items-center text-xs text-[#5b6a82] px-2">
                                     <span>소집 가능한 동료 풀 ({selectedCompanionIds.length}/{WAR_MAX_COMPANIONS}명 선택됨)</span>
                                     <span>* 전술판에서 단독 전투하거나 인접 아군과 겹쳐 결합(Pair-Up)할 수 있습니다.</span>
                                 </div>
@@ -1251,24 +1251,24 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
                                                         setSelectedCompanionIds(prev => [...prev, comp.id]);
                                                     }
                                                 }}
-                                                className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-rose-950/60 border-rose-500 shadow-lg ring-2 ring-rose-500/40' : 'bg-[#0c1324]/90 border-white/10 hover:border-amber-200/15'}`}
+                                                className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-rose-100 border-rose-500 shadow-lg ring-2 ring-rose-500/40' : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-12 h-12 rounded-xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center overflow-hidden shrink-0">
+                                                    <div className="w-12 h-12 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center overflow-hidden shrink-0">
                                                         {comp.visualUrl ? (
                                                             <img src={comp.visualUrl} alt={comp.name} className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <Users size={22} className="text-slate-400" />
+                                                            <Users size={22} className="text-[#5b6a82]" />
                                                         )}
                                                     </div>
                                                     <div className="truncate">
-                                                        <h4 className="font-bold text-white text-sm truncate">{comp.name}</h4>
-                                                        <div className="text-xs text-slate-400 mt-0.5">
+                                                        <h4 className="font-bold text-[#1d2c44] text-sm truncate">{comp.name}</h4>
+                                                        <div className="text-xs text-[#5b6a82] mt-0.5">
                                                             Lv.{comp.level} · {comp.job || '부대원'}
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black border transition-colors ${isSelected ? 'bg-rose-600 text-white border-rose-400 shadow-md' : 'bg-[#16203a] text-slate-500 border-amber-200/15'}`}>
+                                                <div className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black border transition-colors ${isSelected ? 'bg-rose-600 text-white border-rose-400 shadow-md' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] border-[#c3cdda]'}`}>
                                                     {isSelected ? '✓' : '+'}
                                                 </div>
                                             </button>
@@ -1312,13 +1312,13 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                     {/* [PHASE 3] 정규 CombatInterface 전투 오버레이! */}
                     {phase === 'battle' && localCombatState && activeCombat && (
-                        <div className="absolute inset-0 z-50 bg-[#070b16] flex flex-col animate-in zoom-in-95 duration-200">
-                            <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-rose-900/50 flex justify-between items-center px-4 shrink-0">
-                                <div className="flex items-center gap-2 text-xs font-bold text-rose-300">
-                                    <Sword size={16} className="text-rose-500 animate-pulse" />
+                        <div className="absolute inset-0 z-50 bg-[#eef1f6] flex flex-col animate-in zoom-in-95 duration-200">
+                            <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-white to-[#eef1f6] border-b border-rose-300 flex justify-between items-center px-4 shrink-0">
+                                <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
+                                    <Sword size={16} className="text-rose-700 animate-pulse" />
                                     <span>[전술 분대 교전] {activeCombat.ally.name} VS {activeCombat.enemy.name} (적군 {localCombatState.enemies.filter(e => e.hp > 0).length}명 생존)</span>
                                 </div>
-                                <span className="text-[11px] text-slate-400">
+                                <span className="text-[11px] text-[#5b6a82]">
                                     전투 종료 시 자동으로 전술판으로 복귀합니다.
                                 </span>
                             </div>
@@ -1337,41 +1337,41 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                     {/* [PHASE 4] 전쟁 최종 결과 화면: 점유율 상승 및 계급 반영 확실한 시각 피드백! */}
                     {phase === 'result' && warResult && (
-                        <div className="max-w-xl mx-auto my-auto p-8 bg-[#0c1324] border-2 border-emerald-500/60 rounded-3xl text-center space-y-6 animate-in zoom-in-95 duration-200 shadow-[0_0_60px_rgba(16,185,129,0.25)]">
-                            <div className="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center border-2 shadow-2xl bg-gradient-to-br from-rose-950 to-[#0c1324] border-amber-400/80 text-amber-400">
-                                {warResult.won ? <Crown size={44} className="text-amber-400 animate-bounce" /> : <Skull size={44} className="text-rose-400" />}
+                        <div className="max-w-xl mx-auto my-auto p-8 bg-white border-2 border-emerald-400 rounded-3xl text-center space-y-6 animate-in zoom-in-95 duration-200 shadow-[0_0_60px_rgba(16,185,129,0.25)]">
+                            <div className="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center border-2 shadow-2xl bg-gradient-to-br from-rose-50 to-[#eef1f6] border-amber-400 text-amber-700">
+                                {warResult.won ? <Crown size={44} className="text-amber-700 animate-bounce" /> : <Skull size={44} className="text-rose-700" />}
                             </div>
 
                             <div>
-                                <h3 className="text-2xl font-black text-white">{warResult.title}</h3>
-                                <p className="text-sm text-slate-300 mt-2.5 leading-relaxed whitespace-pre-line">
+                                <h3 className="text-2xl font-black text-[#2b3648]">{warResult.title}</h3>
+                                <p className="text-sm text-[#3d4b61] mt-2.5 leading-relaxed whitespace-pre-line">
                                     {warResult.message}
                                 </p>
                             </div>
 
                             {/* 점유율 변동 카드 */}
-                            <div className="p-5 bg-[#070b16] rounded-2xl border-2 border-emerald-500/40 space-y-3">
-                                <div className="flex justify-between items-center text-xs text-slate-400">
-                                    <span>적용 복무 계급: <strong className="text-sky-300">{warResult.rankName}</strong></span>
-                                    <span className="text-emerald-400 font-bold">전선 지배율 상승 반영 완료!</span>
+                            <div className="p-5 bg-[#eef1f6] rounded-2xl border-2 border-emerald-400 space-y-3">
+                                <div className="flex justify-between items-center text-xs text-[#5b6a82]">
+                                    <span>적용 복무 계급: <strong className="text-sky-700">{warResult.rankName}</strong></span>
+                                    <span className="text-emerald-700 font-bold">전선 지배율 상승 반영 완료!</span>
                                 </div>
 
                                 <div className="flex items-center justify-center gap-4 py-2">
                                     <div className="text-center">
-                                        <div className="text-xs text-slate-500">기존 점유율</div>
-                                        <div className="text-lg font-bold text-slate-400 font-mono">{warResult.prevOccupation}%</div>
+                                        <div className="text-xs text-[#6b7a90]">기존 점유율</div>
+                                        <div className="text-lg font-bold text-[#5b6a82] font-mono">{warResult.prevOccupation}%</div>
                                     </div>
-                                    <ArrowRight size={22} className="text-emerald-400 animate-pulse" />
+                                    <ArrowRight size={22} className="text-emerald-700 animate-pulse" />
                                     <div className="text-center">
-                                        <div className="text-xs text-emerald-400 font-bold">최종 점유율</div>
-                                        <div className="text-3xl font-black text-emerald-400 font-mono">{warResult.newOccupation}%</div>
+                                        <div className="text-xs text-emerald-700 font-bold">최종 점유율</div>
+                                        <div className="text-3xl font-black text-emerald-700 font-mono">{warResult.newOccupation}%</div>
                                     </div>
-                                    <span className="text-sm font-black px-3 py-1 bg-emerald-950 border border-emerald-500 rounded-xl text-emerald-300 font-mono shadow-lg">
+                                    <span className="text-sm font-black px-3 py-1 bg-emerald-100 border border-emerald-500 rounded-xl text-emerald-700 font-mono shadow-lg">
                                         +{warResult.occupationChange}% 상승!
                                     </span>
                                 </div>
 
-                                <div className="w-full bg-[#16203a] h-3 rounded-full overflow-hidden p-0.5">
+                                <div className="w-full bg-[#e3e8ef] h-3 rounded-full overflow-hidden p-0.5">
                                     <div 
                                         className="bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 h-full rounded-full transition-all duration-1000" 
                                         style={{ width: `${Math.min(100, warResult.newOccupation)}%` }} 

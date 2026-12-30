@@ -35,21 +35,21 @@ const ConfessionBody: React.FC<Props> = ({ character, companionId, onRespond }) 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
-          className="bg-[#0c1324] border-2 border-pink-500/50 rounded-2xl p-6 max-w-sm w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] shadow-pink-900/20 text-center"
+          className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  rounded-2xl p-6 max-w-sm w-full  shadow-pink-900/20 text-center"
         >
-          <div className="w-20 h-20 mx-auto rounded-full bg-[#16203a] border-2 border-pink-400 overflow-hidden mb-4 shadow-lg flex items-center justify-center relative">
+          <div className="w-20 h-20 mx-auto rounded-full bg-[#e3e8ef] border-2 border-pink-400 overflow-hidden mb-4 shadow-lg flex items-center justify-center relative">
             {companion.visualUrl ? (
                 <img src={companion.visualUrl} alt={companion.name} className="w-full h-full object-cover" />
             ) : (
-                <User size={32} className="text-slate-400" />
+                <User size={32} className="text-[#5b6a82]" />
             )}
             <div className="absolute -bottom-1 -right-1 bg-pink-500 text-white rounded-full p-1 animate-bounce">
                 <Heart size={14} className="fill-white" />
             </div>
           </div>
           
-          <h2 className="text-xl font-bold text-pink-300 mb-2">{companion.name}의 고백</h2>
-          <p className="text-slate-300 text-sm leading-relaxed mb-6">
+          <h2 className="text-xl font-bold text-pink-700 mb-2">{companion.name}의 고백</h2>
+          <p className="text-[#3d4b61] text-sm leading-relaxed mb-6">
             "{character.name}님... 오랫동안 마음에 담아두었던 말이 있습니다. 저와 연인이 되어 주시겠습니까?"
           </p>
 
@@ -62,7 +62,7 @@ const ConfessionBody: React.FC<Props> = ({ character, companionId, onRespond }) 
             </button>
             <button
               onClick={() => onRespond(false)}
-              className="flex-1 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-medium flex items-center justify-center gap-2 border border-amber-200/25 transition-colors"
+              className="flex-1 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-medium flex items-center justify-center gap-2 border border-[#c3cdda] transition-colors"
             >
               <HeartCrack size={16} /> 거절하기
             </button>

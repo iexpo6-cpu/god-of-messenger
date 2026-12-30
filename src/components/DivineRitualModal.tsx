@@ -206,70 +206,70 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
-            <div className="bg-[#0c1324] border-2 border-purple-500 w-full max-w-3xl h-[92vh] md:h-[80vh] rounded-3xl shadow-[0_0_100px_rgba(168,85,247,0.3)] flex flex-col overflow-hidden relative">
-                <div className="p-4 md:p-6 border-b border-purple-900/50 bg-purple-950/20 flex justify-between items-center shrink-0">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-3xl h-[92vh] md:h-[80vh] rounded-3xl  flex flex-col overflow-hidden relative">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 md:p-6  border-purple-900/50 bg-purple-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <Flame size={24} className="text-purple-400 mr-3 animate-pulse md:size-8" />
+                        <Flame size={24} className="text-purple-700 mr-3 animate-pulse md:size-8" />
                         <div>
-                            <h2 className="text-lg md:text-2xl font-bold text-white font-cinzel tracking-widest">SACRED RITUALS</h2>
-                            <p className="text-[10px] md:text-xs text-purple-300 font-bold uppercase">{templeCity} 신성 의식 홀</p>
+                            <h2 className="text-lg md:text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-widest">SACRED RITUALS</h2>
+                            <p className="text-[10px] md:text-xs text-white [text-shadow:0_1px_0_#173a66] font-bold uppercase">{templeCity} 신성 의식 홀</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 md:p-2 rounded-full hover:bg-[#16203a] transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
+                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-1.5 md:p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#0c1324] custom-scrollbar space-y-6 md:space-y-8 overscroll-contain">
+                <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-white custom-scrollbar space-y-6 md:space-y-8 overscroll-contain">
                     {!hasPresidingOfficer ? (
                         <div className="flex flex-col items-center justify-center h-64 text-center space-y-4">
-                            <AlertTriangle size={64} className="text-red-500 opacity-50" />
-                            <h3 className="text-xl font-bold text-white">집례자 부재</h3>
-                            <p className="text-sm text-slate-400">의식을 거행하기 위해서는 '신관' 또는 '부사제'가 성전에 배치되어 있어야 합니다.</p>
+                            <AlertTriangle size={64} className="text-red-700 opacity-50" />
+                            <h3 className="text-xl font-bold text-[#2b3648]">집례자 부재</h3>
+                            <p className="text-sm text-[#5b6a82]">의식을 거행하기 위해서는 '신관' 또는 '부사제'가 성전에 배치되어 있어야 합니다.</p>
                         </div>
                     ) : !isReady ? (
                         <div className="flex flex-col items-center justify-center h-64 text-center space-y-4">
-                            <Clock size={64} className="text-slate-600" />
-                            <h3 className="text-xl font-bold text-slate-400">의식 준비 중</h3>
-                            <p className="text-sm text-slate-500">신성 의식은 1년에 단 한 번만 거행할 수 있습니다.<br/>{currentYear}년의 의식은 이미 완료되었습니다.</p>
-                            <span className="text-[10px] text-purple-400 font-bold tracking-widest bg-purple-950/50 px-3 py-1 rounded-full border border-purple-900">NEXT RITUAL: {currentYear + 1}ND YEAR</span>
+                            <Clock size={64} className="text-[#8d99ab]" />
+                            <h3 className="text-xl font-bold text-[#5b6a82]">의식 준비 중</h3>
+                            <p className="text-sm text-[#6b7a90]">신성 의식은 1년에 단 한 번만 거행할 수 있습니다.<br/>{currentYear}년의 의식은 이미 완료되었습니다.</p>
+                            <span className="text-[10px] text-purple-700 font-bold tracking-widest bg-purple-100 px-3 py-1 rounded-full border border-purple-300">NEXT RITUAL: {currentYear + 1}ND YEAR</span>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <button 
                                 onClick={() => { setSelectedRitual('Blessing'); setSelectedTargetId(null); }}
-                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Blessing' ? 'bg-indigo-900/40 border-indigo-500 shadow-xl scale-105' : 'bg-[#070b16] border-white/10 hover:border-indigo-500/50'}`}
+                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Blessing' ? 'bg-indigo-100 border-indigo-500 shadow-xl scale-105' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-indigo-400'}`}
                             >
-                                <Sparkles size={40} className={`mb-4 ${selectedRitual === 'Blessing' ? 'text-indigo-400' : 'text-slate-600'}`}/>
-                                <h4 className="font-bold text-white mb-2 text-lg">축복 의식</h4>
-                                <p className="text-[10px] text-slate-500 leading-relaxed">다음 달 자원 생산량 +50%<br/>신성 장비 강화 성공률 보정</p>
-                                <div className="mt-4 pt-4 border-t border-white/10 w-full flex justify-between text-[10px]">
-                                    <span className="text-slate-500">신앙심: 50</span>
-                                    <span className="text-slate-500">마정석: 20</span>
+                                <Sparkles size={40} className={`mb-4 ${selectedRitual === 'Blessing' ? 'text-indigo-700' : 'text-[#8d99ab]'}`}/>
+                                <h4 className="font-bold text-[#2b3648] mb-2 text-lg">축복 의식</h4>
+                                <p className="text-[10px] text-[#6b7a90] leading-relaxed">다음 달 자원 생산량 +50%<br/>신성 장비 강화 성공률 보정</p>
+                                <div className="mt-4 pt-4 border-t border-[#c3cdda] w-full flex justify-between text-[10px]">
+                                    <span className="text-[#6b7a90]">신앙심: 50</span>
+                                    <span className="text-[#6b7a90]">마정석: 20</span>
                                 </div>
                             </button>
 
                             <button 
                                 onClick={() => { setSelectedRitual('Awakening'); setSelectedTargetId(null); }}
-                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Awakening' ? 'bg-amber-900/40 border-amber-500 shadow-xl scale-105' : 'bg-[#070b16] border-white/10 hover:border-amber-500/50'}`}
+                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Awakening' ? 'bg-amber-100 border-amber-500 shadow-xl scale-105' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-amber-400'}`}
                             >
-                                <Zap size={40} className={`mb-4 ${selectedRitual === 'Awakening' ? 'text-amber-400' : 'text-slate-600'}`}/>
-                                <h4 className="font-bold text-white mb-2 text-lg">신력 각성 의식</h4>
-                                <p className="text-[10px] text-slate-500 leading-relaxed">대상 1인 영구 초월적 강화<br/>대성공 및 축복 기회 존재</p>
-                                <div className="mt-4 pt-4 border-t border-white/10 w-full flex justify-between text-[10px]">
-                                    <span className="text-slate-500">신앙심: 100</span>
-                                    <span className="text-slate-500">마정석: 50</span>
+                                <Zap size={40} className={`mb-4 ${selectedRitual === 'Awakening' ? 'text-amber-700' : 'text-[#8d99ab]'}`}/>
+                                <h4 className="font-bold text-[#2b3648] mb-2 text-lg">신력 각성 의식</h4>
+                                <p className="text-[10px] text-[#6b7a90] leading-relaxed">대상 1인 영구 초월적 강화<br/>대성공 및 축복 기회 존재</p>
+                                <div className="mt-4 pt-4 border-t border-[#c3cdda] w-full flex justify-between text-[10px]">
+                                    <span className="text-[#6b7a90]">신앙심: 100</span>
+                                    <span className="text-[#6b7a90]">마정석: 50</span>
                                 </div>
                             </button>
 
                             <button 
                                 onClick={() => { setSelectedRitual('Revelation'); setSelectedTargetId(null); }}
-                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Revelation' ? 'bg-red-900/40 border-red-500 shadow-xl scale-105' : 'bg-[#070b16] border-white/10 hover:border-red-500/50'}`}
+                                className={`p-6 rounded-3xl border transition-all flex flex-col items-center text-center group relative overflow-hidden ${selectedRitual === 'Revelation' ? 'bg-red-100 border-red-500 shadow-xl scale-105' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-red-400'}`}
                             >
-                                <ScrollText size={40} className={`mb-4 ${selectedRitual === 'Revelation' ? 'text-red-400' : 'text-slate-600'}`}/>
-                                <h4 className="font-bold text-white mb-2 text-lg">계시 의식</h4>
-                                <p className="text-[10px] text-slate-500 leading-relaxed">올해의 신탁 수령 기회 초기화<br/>새로운 신탁 수령 가능</p>
-                                <div className="mt-4 pt-4 border-t border-white/10 w-full flex justify-between text-[10px]">
-                                    <span className="text-slate-500">신앙심: 50</span>
-                                    <span className="text-slate-500">마정석: 20</span>
+                                <ScrollText size={40} className={`mb-4 ${selectedRitual === 'Revelation' ? 'text-red-700' : 'text-[#8d99ab]'}`}/>
+                                <h4 className="font-bold text-[#2b3648] mb-2 text-lg">계시 의식</h4>
+                                <p className="text-[10px] text-[#6b7a90] leading-relaxed">올해의 신탁 수령 기회 초기화<br/>새로운 신탁 수령 가능</p>
+                                <div className="mt-4 pt-4 border-t border-[#c3cdda] w-full flex justify-between text-[10px]">
+                                    <span className="text-[#6b7a90]">신앙심: 50</span>
+                                    <span className="text-[#6b7a90]">마정석: 20</span>
                                 </div>
                             </button>
                         </div>
@@ -277,7 +277,7 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
 
                     {selectedRitual === 'Awakening' && isReady && hasPresidingOfficer && (
                         <div className="animate-in slide-in-from-top-4 space-y-4">
-                            <h4 className="text-sm font-bold text-amber-500 flex items-center justify-center">
+                            <h4 className="text-sm font-bold text-amber-700 flex items-center justify-center">
                                 <UserCheck size={18} className="mr-2"/> 각성 대상자 선택 (계통 일치자 전용)
                             </h4>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -285,14 +285,14 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
                                     <button
                                         key={p.id}
                                         onClick={() => setSelectedTargetId(p.id)}
-                                        className={`p-3 rounded-xl border text-center transition-all ${selectedTargetId === p.id ? 'bg-amber-900/40 border-amber-500 shadow-md ring-1 ring-amber-500' : 'bg-[#070b16] border-white/10 hover:border-amber-200/15'}`}
+                                        className={`p-3 rounded-xl border text-center transition-all ${selectedTargetId === p.id ? 'bg-amber-100 border-amber-500 shadow-md ring-1 ring-amber-500' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                     >
-                                        <div className="text-xs font-bold text-slate-200">{p.name}</div>
-                                        <div className="text-[9px] text-slate-500">Lv.{p.entity.level}</div>
+                                        <div className="text-xs font-bold text-[#2b3648]">{p.name}</div>
+                                        <div className="text-[9px] text-[#6b7a90]">Lv.{p.entity.level}</div>
                                     </button>
                                 ))}
                                 {awakeningTargets.length === 0 && (
-                                    <div className="col-span-full py-10 text-center text-xs text-slate-600 italic">
+                                    <div className="col-span-full py-10 text-center text-xs text-[#8d99ab] italic">
                                         현재 이 성전의 계통과 일치하는 각성 가능한 인원이 없습니다.
                                     </div>
                                 )}
@@ -301,31 +301,31 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
                     )}
 
                     {selectedRitual && isReady && hasPresidingOfficer && (
-                        <div className="bg-[#070b16] p-6 rounded-3xl border border-purple-900/30 text-center space-y-4 shadow-inner">
-                            <div className="flex justify-center gap-2 items-center text-purple-400 font-bold">
+                        <div className="bg-[#eef1f6] p-6 rounded-3xl border border-purple-300 text-center space-y-4 shadow-inner">
+                            <div className="flex justify-center gap-2 items-center text-purple-700 font-bold">
                                 <Sparkles size={20} className="animate-pulse" />
                                 <h3>{selectedRitual === 'Blessing' ? '축복의 의식 거행' : selectedRitual === 'Awakening' ? '신력 각성의 의식 거행' : '하늘의 계시를 구하는 의식'}</h3>
                                 <Sparkles size={20} className="animate-pulse" />
                             </div>
-                            <div className="bg-[#0c1324] p-4 rounded-2xl border border-white/10 inline-block text-left space-y-1">
+                            <div className="bg-white p-4 rounded-2xl border border-[#c3cdda] inline-block text-left space-y-1">
                                 <div className="text-xs flex justify-between gap-8">
-                                    <span className="text-slate-500">주요 집례자</span> 
-                                    <span className="text-indigo-400 font-bold">{priest?.name || subPriest?.name}</span>
+                                    <span className="text-[#6b7a90]">주요 집례자</span> 
+                                    <span className="text-indigo-700 font-bold">{priest?.name || subPriest?.name}</span>
                                 </div>
                                 <div className="text-xs flex justify-between gap-8">
-                                    <span className="text-slate-500 flex items-center gap-1"><Medal size={12}/> 신관 근속 연수</span> 
-                                    <span className="text-amber-300 font-bold font-mono">{yearsOfService}년 (+{yearsOfService.toFixed(2)}%)</span>
+                                    <span className="text-[#6b7a90] flex items-center gap-1"><Medal size={12}/> 신관 근속 연수</span> 
+                                    <span className="text-amber-700 font-bold font-mono">{yearsOfService}년 (+{yearsOfService.toFixed(2)}%)</span>
                                 </div>
                                 <div className="text-xs flex justify-between gap-8">
-                                    <span className="text-slate-500">의식 위력 (보정)</span> 
-                                    <span className="text-amber-400 font-bold">{ritualPower}</span>
+                                    <span className="text-[#6b7a90]">의식 위력 (보정)</span> 
+                                    <span className="text-amber-700 font-bold">{ritualPower}</span>
                                 </div>
-                                <div className="text-xs flex justify-between gap-8 border-t border-white/10 pt-1 mt-1">
-                                    <span className="text-slate-300 font-bold">집례 성공률</span> 
-                                    <span className="text-green-400 font-bold font-mono">{successRate.toFixed(2)}%</span>
+                                <div className="text-xs flex justify-between gap-8 border-t border-[#c3cdda] pt-1 mt-1">
+                                    <span className="text-[#3d4b61] font-bold">집례 성공률</span> 
+                                    <span className="text-green-700 font-bold font-mono">{successRate.toFixed(2)}%</span>
                                 </div>
                                 {selectedRitual === 'Awakening' && (
-                                    <div className="text-[9px] text-slate-500 mt-2 italic">* 성공 시 20% 확률로 대성공(2배 강화), 1% 확률로 신의 축복 보너스(+{Math.floor(ritualPower * 0.01)})</div>
+                                    <div className="text-[9px] text-[#6b7a90] mt-2 italic">* 성공 시 20% 확률로 대성공(2배 강화), 1% 확률로 신의 축복 보너스(+{Math.floor(ritualPower * 0.01)})</div>
                                 )}
                             </div>
                             <button 
@@ -340,12 +340,12 @@ const DivineRitualModal: React.FC<Props> = ({ character, templeCity, onClose, on
                     )}
                 </div>
 
-                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
+                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-between items-center shrink-0">
                     <div className="flex gap-4">
-                        <div className="flex items-center text-xs text-indigo-400 font-mono"><Zap size={14} className="mr-1.5"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
-                        <div className="flex items-center text-xs text-amber-400 font-mono"><Sparkles size={14} className="mr-1.5"/> 신앙심: {character.faith || 0}</div>
+                        <div className="flex items-center text-xs text-indigo-700 font-mono"><Zap size={14} className="mr-1.5"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
+                        <div className="flex items-center text-xs text-amber-700 font-mono"><Sparkles size={14} className="mr-1.5"/> 신앙심: {character.faith || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-sm transition-colors">닫기</button>
+                    <button onClick={onClose} className="px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold text-sm transition-colors">닫기</button>
                 </div>
             </div>
         </div>

@@ -15,7 +15,7 @@ const HINT: Record<QualitySetting, string> = {
 };
 
 const buttonClass = (on: boolean) =>
-    `px-3 py-1 text-[10px] font-bold rounded ${on ? 'bg-emerald-600 text-white' : 'text-slate-500 hover:text-slate-300'}`;
+    `px-3 py-1 text-[10px] font-bold rounded ${on ? 'bg-emerald-600 text-white' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`;
 
 /** 게임 설정 창의 그래픽 품질·성능 표시 줄 */
 export const PerfSettingRows: React.FC = () => {
@@ -45,17 +45,17 @@ export const PerfSettingRows: React.FC = () => {
 
     return (
         <>
-            <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
+            <div className="p-2.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl flex items-center justify-between gap-3 pt-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg border shrink-0 bg-[#0c1324] border-amber-200/15 text-slate-400">
+                    <div className="p-1.5 rounded-lg border shrink-0 bg-white border-[#c3cdda] text-[#5b6a82]">
                         <Gauge size={15} />
                     </div>
                     <div className="min-w-0">
-                        <span className="text-xs font-bold text-slate-200 block truncate">그래픽 품질</span>
-                        <span className="text-[10px] text-slate-400 block truncate">{HINT[quality]}</span>
+                        <span className="text-xs font-bold text-[#2b3648] block truncate">그래픽 품질</span>
+                        <span className="text-[10px] text-[#5b6a82] block truncate">{HINT[quality]}</span>
                     </div>
                 </div>
-                <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0">
+                <div className="flex bg-white rounded-lg p-0.5 border border-[#c3cdda] shrink-0">
                     {QUALITY.map(q => (
                         <button key={q.id} type="button" onClick={() => changeQuality(q.id)} className={buttonClass(quality === q.id)}>
                             {q.label}
@@ -63,18 +63,18 @@ export const PerfSettingRows: React.FC = () => {
                     ))}
                 </div>
             </div>
-            <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl flex items-center justify-between gap-3 pt-2">
+            <div className="p-2.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl flex items-center justify-between gap-3 pt-2">
                 <div className="min-w-0">
-                    <span className="text-xs font-bold text-slate-200 block truncate">성능 표시</span>
-                    <span className="text-[10px] text-slate-400 block truncate">프레임 수·전투 시작·저장 시간 기록 (렉 원인 확인용)</span>
+                    <span className="text-xs font-bold text-[#2b3648] block truncate">성능 표시</span>
+                    <span className="text-[10px] text-[#5b6a82] block truncate">프레임 수·전투 시작·저장 시간 기록 (렉 원인 확인용)</span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                     {stats && (
-                        <button type="button" onClick={copyReport} className="px-2.5 py-1 text-[10px] font-bold rounded border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/30">
+                        <button type="button" onClick={copyReport} className="px-2.5 py-1 text-[10px] font-bold rounded border border-emerald-400 text-emerald-700 hover:bg-emerald-100">
                             {copied ? "복사됨" : "기록 복사"}
                         </button>
                     )}
-                    <div className="flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10">
+                    <div className="flex bg-white rounded-lg p-0.5 border border-[#c3cdda]">
                         <button type="button" onClick={() => changeStats(true)} className={buttonClass(stats)}>켜기</button>
                         <button type="button" onClick={() => changeStats(false)} className={buttonClass(!stats)}>끄기</button>
                     </div>

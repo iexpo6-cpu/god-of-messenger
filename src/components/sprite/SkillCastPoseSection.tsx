@@ -133,16 +133,16 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
     };
 
     return (
-        <div className="bg-[#070b16]/75 border border-fuchsia-500/30 rounded-2xl p-4 space-y-3">
+        <div className="bg-[#eef1f6] border border-fuchsia-400 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-sm font-black text-fuchsia-300">🎭 [{skillName}] 시전 동작</span>
-                <span className="text-xs text-slate-400">올리지 않으면 이 인물의 일반 무기 공격 동작 그대로 씁니다.</span>
+                <span className="text-sm font-black text-fuchsia-700">🎭 [{skillName}] 시전 동작</span>
+                <span className="text-xs text-[#5b6a82]">올리지 않으면 이 인물의 일반 무기 공격 동작 그대로 씁니다.</span>
             </div>
 
             <div className="flex justify-center">
                 <div className="text-center">
-                    <canvas ref={canvasRef} width={320} height={120} className="w-80 max-w-full rounded-xl bg-[#0c1324]" />
-                    <div className="flex justify-around text-xs font-bold text-slate-300 mt-1">
+                    <canvas ref={canvasRef} width={320} height={120} className="w-80 max-w-full rounded-xl bg-white" />
+                    <div className="flex justify-around text-xs font-bold text-[#3d4b61] mt-1">
                         <span>기본 동작 (무기 공격)</span>
                         <span>{castPose ? '시전 동작 (올린 그림)' : '시전 동작 (미등록)'}</span>
                     </div>
@@ -151,12 +151,12 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
 
             <div className="flex items-center gap-2 flex-wrap">
                 {([['가로', 'cols', CAST_MAX_COLS], ['세로', 'rows', CAST_MAX_ROWS]] as const).map(([label, key, max]) => (
-                    <label key={key} className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                    <label key={key} className="flex items-center gap-1.5 text-xs font-bold text-[#3d4b61]">
                         {label}
                         <select
                             value={grid[key]}
                             onChange={e => setGrid(g => ({ ...g, [key]: Number(e.target.value) }))}
-                            className="px-2 py-1 rounded-md bg-[#0c1324] border border-white/15 text-white text-xs"
+                            className="px-2 py-1 rounded-md bg-white border border-[#c3cdda] text-[#2b3648] text-xs"
                         >
                             {Array.from({ length: max }, (_, i) => i + 1)
                                 .filter(v => v * (key === 'cols' ? rows : cols) <= CAST_MAX_FRAMES)
@@ -175,44 +175,44 @@ const SkillCastPoseSection: React.FC<Props> = ({ name, skillName, spriteUrl, ent
                 </label>
                 {castPose && (
                     <>
-                        <button type="button" disabled={disabled} onClick={() => onChange(undefined)} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-slate-300 text-xs font-bold flex items-center gap-1 disabled:opacity-50">
+                        <button type="button" disabled={disabled} onClick={() => onChange(undefined)} className="px-3 py-1.5 rounded-lg bg-[#e3e8ef] text-[#3d4b61] text-xs font-bold flex items-center gap-1 disabled:opacity-50">
                             <Trash2 size={12} /> 기본 동작으로 되돌리기
                         </button>
-                        <button type="button" onClick={saveCastPose} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-cyan-300 text-xs font-bold flex items-center gap-1">
+                        <button type="button" onClick={saveCastPose} className="px-3 py-1.5 rounded-lg bg-[#e3e8ef] text-cyan-700 text-xs font-bold flex items-center gap-1">
                             <Download size={12} /> 올린 동작 저장
                         </button>
                     </>
                 )}
             </div>
-            {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
-            {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
-            <p className="text-xs text-slate-500 leading-relaxed">
+            {busy && <p className="text-xs text-cyan-700 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
+            {error && <p className="text-xs text-rose-700 font-bold">{error}</p>}
+            <p className="text-xs text-[#6b7a90] leading-relaxed">
                 가로 1~8, 세로 1~6(모두 40칸까지)에서 고릅니다. 올린 그림의 격자를 위 숫자와 같게 맞추면, 왼쪽에서 오른쪽, 위에서 아래 순서로 재생됩니다. 8칸이 넘으면 동작 시간이 그만큼 길어집니다. 오른쪽을 보는 그림이어야 하고 배경은 한 가지 색으로 두세요.
                 외형(스프라이트)을 바꾸면 동작이 어울리지 않을 수 있으니 다시 올려 주세요.
             </p>
 
-            <div className="space-y-2 border-t border-white/10 pt-3">
+            <div className="space-y-2 border-t border-[#c3cdda] pt-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black text-slate-200">1. 이 인물의 스프라이트 내려받기</span>
+                    <span className="text-xs font-black text-[#2b3648]">1. 이 인물의 스프라이트 내려받기</span>
                     <div className="flex items-center gap-3">
-                        <button type="button" onClick={saveSprite} className="text-xs font-bold text-cyan-300 flex items-center gap-1">
+                        <button type="button" onClick={saveSprite} className="text-xs font-bold text-cyan-700 flex items-center gap-1">
                             <Download size={12} /> 스프라이트 원본
                         </button>
-                        <button type="button" onClick={saveReference} className="text-xs font-bold text-cyan-300 flex items-center gap-1">
+                        <button type="button" onClick={saveReference} className="text-xs font-bold text-cyan-700 flex items-center gap-1">
                             <Download size={12} /> 참고 그림 (생성용)
                         </button>
                     </div>
                 </div>
-                <span className="text-xs font-black text-slate-200 block">2. 추천 프롬프트 · {gridLabel} (참고 그림을 첨부하고 붙여 넣으세요)</span>
+                <span className="text-xs font-black text-[#2b3648] block">2. 추천 프롬프트 · {gridLabel} (참고 그림을 첨부하고 붙여 넣으세요)</span>
                 {castPosePrompts(cols, rows).map(p => (
-                    <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
+                    <div key={p.id} className="bg-white border border-[#c3cdda] rounded-xl p-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-xs font-bold text-amber-200">{p.label}</span>
+                            <span className="text-xs font-bold text-amber-700">{p.label}</span>
                             <button type="button" onClick={() => copy(p.id, p.text)} className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-black flex items-center gap-1">
                                 {copied === p.id ? <Check size={12} /> : <Copy size={12} />} {copied === p.id ? '복사됨' : '복사'}
                             </button>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
+                        <p className="text-xs leading-relaxed text-[#5b6a82] select-text max-h-16 overflow-y-auto">{p.text}</p>
                     </div>
                 ))}
             </div>

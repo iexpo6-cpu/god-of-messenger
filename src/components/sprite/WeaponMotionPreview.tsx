@@ -134,19 +134,19 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
     }, [url, kind, grade, motion, customPose]);
 
     const chip = (active: boolean) =>
-        `px-2 py-0.5 rounded-md text-[11px] font-bold border ${active ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300 hover:text-white'}`;
+        `px-2 py-0.5 rounded-md text-[11px] font-bold border ${active ? 'bg-amber-600 border-amber-400 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61] hover:text-white'}`;
 
     return (
-        <div className="bg-[#070b16]/75 border border-amber-500/30 rounded-2xl p-4 space-y-3">
-            <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
-                <Swords size={13} className="text-amber-400" /> 무기 동작 미리보기
+        <div className="bg-[#eef1f6] border border-amber-400 rounded-2xl p-4 space-y-3">
+            <span className="text-xs font-black text-[#2b3648] flex items-center gap-1.5">
+                <Swords size={13} className="text-amber-700" /> 무기 동작 미리보기
             </span>
             <div className="flex flex-col sm:flex-row gap-3 items-center sm:items-start">
                 <canvas
                     ref={canvasRef}
                     width={VIEW_W * ZOOM}
                     height={VIEW_H * ZOOM}
-                    className="w-full max-w-[300px] rounded-xl bg-[#1c2538] border border-amber-200/15"
+                    className="w-full max-w-[300px] rounded-xl bg-[#e3e8ef] border border-[#c3cdda]"
                 />
                 <div className="space-y-2 min-w-0 flex-1">
                     <div className="flex flex-wrap gap-1">
@@ -161,7 +161,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
                             </button>
                         ))}
                     </div>}
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[10px] text-[#5b6a82]">
                         {uploaded
                             ? '직접 올린 스프라이트는 올려 둔 그림의 동작만 나오고, 장착 무기 그림은 덧그리지 않습니다.'
                             : '전투에서 그려지는 모습과 같습니다. ●는 지금 장착한 무기이고, 여기서 무기를 골라도 장비는 바뀌지 않습니다.'}

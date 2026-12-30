@@ -29,11 +29,11 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                     replay
                 />
             )}
-            <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 text-[11px] text-slate-400">
+            <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] text-[11px] text-[#5b6a82]">
                 결혼·탄생·이별·항복·성인식처럼 인생의 큰 장면이 자동으로 남습니다. 카드를 누르면 그날의 장면을 다시 볼 수 있어요. (이 브라우저에 저장, 최근 60장)
             </div>
             {album.length === 0 ? (
-                <div className="text-center py-16 text-slate-500 text-sm">
+                <div className="text-center py-16 text-[#6b7a90] text-sm">
                     <div className="text-4xl mb-2 opacity-40">🎞️</div>
                     아직 앨범에 남은 장면이 없습니다.
                 </div>
@@ -42,15 +42,15 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                     {album.map(e => (
                         <div
                             key={e.id}
-                            className="group relative p-3 rounded-xl bg-[#070b16] border border-white/10 hover:border-amber-500/60 cursor-pointer transition-colors"
+                            className="group relative p-3 rounded-xl bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-400 cursor-pointer transition-colors"
                             onClick={() => setPlaying(e)}
                         >
                             <div className="flex items-start gap-3">
                                 <div className="text-3xl leading-none shrink-0">{e.script.emoji}</div>
                                 <div className="min-w-0 flex-1">
-                                    <div className="text-sm font-bold text-amber-200 truncate">{e.script.title}</div>
-                                    <div className="text-[10px] text-slate-500 mt-0.5">{e.gameDate || '날짜 미상'}</div>
-                                    <div className="text-[11px] text-slate-400 mt-1 line-clamp-2">
+                                    <div className="text-sm font-bold text-amber-700 truncate">{e.script.title}</div>
+                                    <div className="text-[10px] text-[#6b7a90] mt-0.5">{e.gameDate || '날짜 미상'}</div>
+                                    <div className="text-[11px] text-[#5b6a82] mt-1 line-clamp-2">
                                         {e.script.lines.find(l => l.speaker !== 'narrator')?.text || e.script.lines[0]?.text}
                                     </div>
                                 </div>
@@ -63,7 +63,7 @@ const SceneAlbumPanel: React.FC<{ character: Character }> = ({ character }) => {
                                     removeSceneFromAlbum(charId, e.id);
                                     setVersion(v => v + 1);
                                 }}
-                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded bg-[#0c1324] border border-amber-200/15 text-[10px] text-slate-400 hover:text-rose-300"
+                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded bg-white border border-[#c3cdda] text-[10px] text-[#5b6a82] hover:text-rose-700"
                             >
                                 지우기
                             </button>

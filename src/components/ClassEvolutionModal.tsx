@@ -145,63 +145,63 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
     switch (tier) {
       case ClassTier.FIRST:
         return {
-          wrapper: "border-emerald-500/50 shadow-[0_0_30px_rgba(16,185,129,0.2)]",
-          bgOverlay: "from-emerald-900/20 to-teal-900/10",
-          iconColor: "text-emerald-400",
-          title: "text-emerald-100",
-          subtitle: "text-emerald-400 border-emerald-500/30 bg-emerald-950/50",
+          wrapper: "border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.2)]",
+          bgOverlay: "from-emerald-50 to-teal-50",
+          iconColor: "text-emerald-700",
+          title: "text-emerald-700",
+          subtitle: "text-emerald-700 border-emerald-400 bg-emerald-100",
           btnBg: "from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500",
-          glow: "bg-emerald-500/10",
+          glow: "bg-emerald-100",
           inputFocus: "focus:border-emerald-500",
-          label: "text-emerald-300/80"
+          label: "text-emerald-700"
         };
       case ClassTier.SECOND:
         return {
-          wrapper: "border-blue-500/60 shadow-[0_0_40px_rgba(59,130,246,0.3)]",
-          bgOverlay: "from-blue-900/30 to-indigo-900/20",
-          iconColor: "text-blue-400",
-          title: "text-blue-100",
-          subtitle: "text-blue-400 border-blue-500/30 bg-blue-950/50",
+          wrapper: "border-blue-400 shadow-[0_0_40px_rgba(59,130,246,0.3)]",
+          bgOverlay: "from-blue-50 to-indigo-50",
+          iconColor: "text-blue-700",
+          title: "text-blue-700",
+          subtitle: "text-blue-700 border-blue-400 bg-blue-100",
           btnBg: "from-blue-700 to-indigo-600 hover:from-blue-600 hover:to-indigo-500",
-          glow: "bg-blue-500/10",
+          glow: "bg-blue-100",
           inputFocus: "focus:border-blue-500",
-          label: "text-blue-300/80"
+          label: "text-blue-700"
         };
       case ClassTier.LAST:
         return {
-          wrapper: "border-rose-500/80 shadow-[0_0_50px_rgba(244,63,94,0.4)]",
-          bgOverlay: "from-rose-900/40 to-red-900/20",
-          iconColor: "text-rose-400",
-          title: "text-rose-100",
-          subtitle: "text-rose-400 border-rose-500/30 bg-rose-950/50",
+          wrapper: "border-rose-400 shadow-[0_0_50px_rgba(244,63,94,0.4)]",
+          bgOverlay: "from-rose-50 to-red-50",
+          iconColor: "text-rose-700",
+          title: "text-rose-700",
+          subtitle: "text-rose-700 border-rose-400 bg-rose-100",
           btnBg: "from-rose-700 to-red-600 hover:from-rose-600 hover:to-red-500",
-          glow: "bg-rose-500/15",
+          glow: "bg-rose-100",
           inputFocus: "focus:border-rose-500",
-          label: "text-rose-300/80"
+          label: "text-rose-700"
         };
       case ClassTier.FINAL:
         return {
           wrapper: "border-amber-400 shadow-[0_0_80px_rgba(245,158,11,0.6)] ring-1 ring-fuchsia-500/30",
-          bgOverlay: "from-purple-900/60 via-fuchsia-900/20 to-amber-900/40",
-          iconColor: "text-amber-400",
-          title: "text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-200 to-amber-200 animate-pulse",
-          subtitle: "text-amber-400 border-amber-400/50 bg-amber-950/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]",
+          bgOverlay: "from-purple-50 via-fuchsia-50 to-amber-50",
+          iconColor: "text-amber-700",
+          title: "text-transparent bg-clip-text bg-gradient-to-r from-[#1d2c44] via-[#2f66a8] to-[#1d2c44] animate-pulse",
+          subtitle: "text-amber-700 border-amber-400 bg-amber-100 shadow-[0_0_15px_rgba(245,158,11,0.3)]",
           btnBg: "from-amber-600 via-fuchsia-600 to-purple-600 hover:from-amber-500 hover:via-fuchsia-500 hover:to-purple-500 bg-[length:200%_auto] animate-gradient",
-          glow: "bg-fuchsia-500/20",
+          glow: "bg-fuchsia-100",
           inputFocus: "focus:border-amber-400 focus:ring-1 focus:ring-amber-400",
-          label: "text-amber-300/80"
+          label: "text-amber-700"
         };
       default:
         return {
-          wrapper: "border-slate-500/50 shadow-lg",
-          bgOverlay: "from-slate-900/20 to-transparent",
-          iconColor: "text-slate-400",
-          title: "text-slate-100",
-          subtitle: "text-slate-400 border-slate-500/30 bg-slate-950/50",
+          wrapper: "border-slate-400 shadow-lg",
+          bgOverlay: "from-slate-50 to-transparent",
+          iconColor: "text-[#5b6a82]",
+          title: "text-[#2b3648]",
+          subtitle: "text-[#5b6a82] border-slate-400 bg-[#e3e8ef]",
           btnBg: "from-slate-700 to-slate-600 hover:from-slate-600 hover:to-slate-500",
           glow: "bg-transparent",
           inputFocus: "focus:border-slate-500",
-          label: "text-slate-400"
+          label: "text-[#5b6a82]"
         };
     }
   };
@@ -230,7 +230,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
         >
           {n}
         </span>
-        <h3 className="text-sm font-extrabold text-white truncate">{title}</h3>
+        <h3 className="text-sm font-extrabold text-[#2b3648] truncate">{title}</h3>
       </div>
       {right}
     </div>
@@ -247,7 +247,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
       )}
 
       <div
-        className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col relative overflow-hidden rounded-t-3xl sm:rounded-3xl border bg-slate-950 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300"
+        className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col relative overflow-hidden rounded-t-3xl sm:rounded-3xl border bg-[#e3e8ef] animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-300"
         style={{ borderColor: `rgba(${tierHex},.45)`, boxShadow: `0 0 60px rgba(${tierHex},.25), 0 30px 80px rgba(0,0,0,.7)` }}
       >
         {/* 머리: 후광 + 단계 메달 */}
@@ -272,7 +272,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-black/40 border border-white/10 text-slate-300 hover:text-white hover:border-white/30 transition-colors"
+              className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-[#eef1f6] border border-[#c3cdda] text-[#3d4b61] hover:text-[#2b3648] hover:border-[#c3cdda] transition-colors"
               aria-label="닫기"
             >
               <X size={18} />
@@ -295,9 +295,9 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                 {tier} 해방
               </span>
               {who && (
-                <span className="text-[11px] sm:text-xs text-slate-300">
-                  <b className="text-white">{who}</b>
-                  {currentJob && <span className="text-slate-400"> · 지금 {currentJob}</span>}
+                <span className="text-[11px] sm:text-xs text-[#3d4b61]">
+                  <b className="text-[#2b3648]">{who}</b>
+                  {currentJob && <span className="text-[#5b6a82]"> · 지금 {currentJob}</span>}
                 </span>
               )}
             </div>
@@ -307,8 +307,8 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
         {/* 본문 */}
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 sm:px-6 pb-4 space-y-3 text-left">
           {isFirstClass && (
-            <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
-              <StepTitle n={1} title="근원이 될 신력 계통" right={<span className="text-[10.5px] text-slate-500 shrink-0">잠재된 힘을 깨울 시간입니다</span>} />
+            <section className="rounded-2xl border border-[#c3cdda] bg-white p-3 sm:p-4">
+              <StepTitle n={1} title="근원이 될 신력 계통" right={<span className="text-[10.5px] text-[#6b7a90] shrink-0">잠재된 힘을 깨울 시간입니다</span>} />
               <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                 {SHINRYOKU_TYPES.map((type) => {
                   const Icon = type.icon;
@@ -321,8 +321,8 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                       title={type.desc}
                       className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl border transition-all ${
                         isSelected
-                          ? 'bg-emerald-500/15 border-emerald-300/80 text-emerald-100 shadow-[0_0_14px_rgba(16,185,129,.35)]'
-                          : 'bg-slate-900/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-white/25'
+                          ? 'bg-emerald-100 border-emerald-400 text-emerald-700 shadow-[0_0_14px_rgba(16,185,129,.35)]'
+                          : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
                       }`}
                     >
                       <Icon size={17} />
@@ -332,27 +332,27 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                 })}
               </div>
               {/* 고른 계통 설명 + 상성 (모바일도 볼 수 있게 항상 표시) */}
-              <div className="mt-2.5 rounded-xl border border-white/10 bg-black/30 px-3 py-2 min-h-[52px]">
+              <div className="mt-2.5 rounded-xl border border-[#c3cdda] bg-[#eef1f6] px-3 py-2 min-h-[52px]">
                 {selectedTypeInfo ? (
                   <>
                     <div className="flex items-center gap-2 text-[12px]">
-                      <selectedTypeInfo.icon size={14} className="text-emerald-300 shrink-0" />
-                      <b className="text-emerald-100">{selectedTypeInfo.name}</b>
-                      <span className="text-slate-400 truncate">{selectedTypeInfo.desc}</span>
+                      <selectedTypeInfo.icon size={14} className="text-emerald-700 shrink-0" />
+                      <b className="text-emerald-700">{selectedTypeInfo.name}</b>
+                      <span className="text-[#5b6a82] truncate">{selectedTypeInfo.desc}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px]">
-                      <span><span className="text-green-400 font-bold">우세</span> <span className="text-slate-300">{selectedAffinity?.strong.join(', ') || '-'}</span></span>
-                      <span><span className="text-red-400 font-bold">열세</span> <span className="text-slate-300">{selectedAffinity?.weak.join(', ') || '-'}</span></span>
+                      <span><span className="text-green-700 font-bold">우세</span> <span className="text-[#3d4b61]">{selectedAffinity?.strong.join(', ') || '-'}</span></span>
+                      <span><span className="text-red-700 font-bold">열세</span> <span className="text-[#3d4b61]">{selectedAffinity?.weak.join(', ') || '-'}</span></span>
                     </div>
                   </>
                 ) : (
-                  <p className="text-[11.5px] text-slate-500 leading-[36px] text-center">계통을 하나 고르면 설명과 상성이 여기 나와요.</p>
+                  <p className="text-[11.5px] text-[#6b7a90] leading-[36px] text-center">계통을 하나 고르면 설명과 상성이 여기 나와요.</p>
                 )}
               </div>
             </section>
           )}
 
-          <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
+          <section className="rounded-2xl border border-[#c3cdda] bg-white p-3 sm:p-4">
             <StepTitle
               n={stepNo(2)}
               title="새로운 클래스 이름"
@@ -361,7 +361,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                   type="button"
                   onClick={handleNameSuggestion}
                   disabled={isNameLoading || !desc.trim() || (isFirstClass && !selectedType)}
-                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors disabled:opacity-30 shrink-0"
+                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda] transition-colors disabled:opacity-30 shrink-0"
                 >
                   {isNameLoading ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
                   묘사로 이름 추천
@@ -373,11 +373,11 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={isFirstClass ? "예: 화염 검사" : "클래스 이름 입력"}
-              className={`w-full bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-3 text-white ${theme.inputFocus} outline-none transition-all font-black text-base`}
+              className={`w-full bg-[#e3e8ef] border border-[#c3cdda] rounded-xl px-3.5 py-3 text-[#2b3648] ${theme.inputFocus} outline-none transition-all font-black text-base`}
             />
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-4">
+          <section className="rounded-2xl border border-[#c3cdda] bg-white p-3 sm:p-4">
             <StepTitle
               n={stepNo(3)}
               title="능력에 대한 묘사"
@@ -386,7 +386,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
                   type="button"
                   onClick={handleDescSuggestion}
                   disabled={isDescLoading || !name.trim() || (isFirstClass && !selectedType)}
-                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors disabled:opacity-30 shrink-0"
+                  className="text-[10.5px] flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda] transition-colors disabled:opacity-30 shrink-0"
                 >
                   {isDescLoading ? <Loader2 size={11} className="animate-spin" /> : <Sparkle size={11} />}
                   이름으로 묘사 추천
@@ -397,7 +397,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder={isFirstClass ? "예: 불꽃을 검에 휘감아 폭발적인 화염 타격을 입힌다." : "능력 묘사 입력"}
-              className={`w-full bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-3 text-slate-200 ${theme.inputFocus} outline-none transition-all resize-none h-24 text-sm leading-relaxed`}
+              className={`w-full bg-[#e3e8ef] border border-[#c3cdda] rounded-xl px-3.5 py-3 text-[#2b3648] ${theme.inputFocus} outline-none transition-all resize-none h-24 text-sm leading-relaxed`}
             />
           </section>
 
@@ -405,7 +405,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
             type="button"
             onClick={handleAiSuggestion}
             disabled={isGenerating || (isFirstClass && !selectedType)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-indigo-400/40 bg-indigo-500/[.07] hover:bg-indigo-500/[.14] text-indigo-200 text-[12px] font-bold transition-colors disabled:opacity-40"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-100 hover:bg-indigo-100 text-indigo-700 text-[12px] font-bold transition-colors disabled:opacity-40"
           >
             {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Brain size={14} />}
             AI에게 이름과 묘사 함께 추천받기
@@ -414,14 +414,14 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
 
         {/* 아래 고정 줄 */}
         <div
-          className="shrink-0 flex gap-2 px-4 sm:px-6 pt-3 border-t border-white/10 bg-slate-950/95"
+          className="shrink-0 flex gap-2 px-4 sm:px-6 pt-3 border-t border-[#c3cdda] bg-[#e3e8ef]"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-sm transition-colors"
+              className="w-1/3 py-3 rounded-xl border border-[#c3cdda] bg-white hover:bg-[#e3e8ef] text-[#3d4b61] font-bold text-sm transition-colors"
             >
               나중에
             </button>
@@ -441,7 +441,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
               }
             }}
             disabled={!canSubmit}
-            className={`${onClose ? 'flex-1' : 'w-full'} py-3 rounded-xl bg-gradient-to-r ${theme.btnBg} text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 border border-white/15 transition-all active:scale-[.98] disabled:opacity-45 disabled:cursor-not-allowed`}
+            className={`${onClose ? 'flex-1' : 'w-full'} py-3 rounded-xl bg-gradient-to-r ${theme.btnBg} text-[#2b3648] font-black text-sm sm:text-base flex items-center justify-center gap-2 border border-[#c3cdda] transition-all active:scale-[.98] disabled:opacity-45 disabled:cursor-not-allowed`}
             style={canSubmit ? { boxShadow: `0 6px 26px rgba(${tierHex},.45)` } : undefined}
           >
             {tier === ClassTier.FINAL ? <Stars size={18} className="animate-spin-slow" /> : <Sparkles size={18} />}

@@ -422,21 +422,21 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
   // 태그 분류 함수
   const getEventCategory = (text: string) => {
     if (text.includes('클래스 해방') || text.includes('해방') || text.includes('각성') || text.includes('전직')) {
-      return { id: 'class_liberation', label: '클래스 해방', color: 'bg-emerald-950/80 text-emerald-400 border-emerald-800/60', icon: ShieldCheck };
+      return { id: 'class_liberation', label: '클래스 해방', color: 'bg-emerald-100 text-emerald-700 border-emerald-300', icon: ShieldCheck };
     }
     if (text.includes('스킬') || text.includes('기술') || text.includes('습득') || text.includes('배우')) {
-      return { id: 'skill_acquisition', label: '스킬 습득', color: 'bg-cyan-950/80 text-cyan-400 border-cyan-800/60', icon: Zap };
+      return { id: 'skill_acquisition', label: '스킬 습득', color: 'bg-cyan-100 text-cyan-700 border-cyan-300', icon: Zap };
     }
     if (text.includes('[BOSS]') || text.includes('처치') || text.includes('격퇴') || text.includes('승리') || text.includes('전투') || text.includes('토벌')) {
-      return { id: 'combat', label: '전투 토벌', color: 'bg-red-950/80 text-red-400 border-red-800/60', icon: Sword };
+      return { id: 'combat', label: '전투 토벌', color: 'bg-red-100 text-red-700 border-red-300', icon: Sword };
     }
     if (text.includes('결혼') || text.includes('출산') || text.includes('배우자') || text.includes('자녀') || text.includes('동료') || text.includes('연애')) {
-      return { id: 'family', label: '인연 혈통', color: 'bg-pink-950/80 text-pink-400 border-pink-800/60', icon: Heart };
+      return { id: 'family', label: '인연 혈통', color: 'bg-pink-100 text-pink-700 border-pink-300', icon: Heart };
     }
     if (text.includes('레벨') || text.includes('달성')) {
-      return { id: 'growth', label: '성장 달성', color: 'bg-amber-950/80 text-amber-400 border-amber-800/60', icon: Sparkles };
+      return { id: 'growth', label: '성장 달성', color: 'bg-amber-100 text-amber-700 border-amber-300', icon: Sparkles };
     }
-    return { id: 'general', label: '가문 기록', color: 'bg-indigo-950/80 text-indigo-400 border-indigo-800/60', icon: ScrollText };
+    return { id: 'general', label: '가문 기록', color: 'bg-indigo-100 text-indigo-700 border-indigo-300', icon: ScrollText };
   };
 
   const filteredTimeline = useMemo(() => {
@@ -452,51 +452,51 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 md:p-6 animate-in fade-in duration-300">
-      <div className="bg-[#0c1324] border border-amber-600/40 w-full max-w-6xl h-full md:h-[92vh] rounded-2xl md:rounded-3xl shadow-[0_0_80px_rgba(245,158,11,0.15)] flex flex-col overflow-hidden relative">
+      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-6xl h-full md:h-[92vh] rounded-2xl md:rounded-3xl  flex flex-col overflow-hidden relative">
         
         {/* Subtle Decorative Background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-100 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-100 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Header */}
-        <div className="px-5 py-4 md:px-7 md:py-5 border-b border-white/10 bg-[#070b16]/80 flex justify-between items-center shrink-0 z-10">
+        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4 md:px-7 md:py-5    flex justify-between items-center shrink-0 z-10">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-700/10 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-md shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-700/10 border border-amber-400 flex items-center justify-center text-amber-700 shadow-md shrink-0">
               <History size={24} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg md:text-2xl font-bold text-slate-100 font-cinzel tracking-tight">
+                <h2 className="text-lg md:text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-tight">
                   {character.name.split(' ')[0]} 가문 연대기
                 </h2>
-                <span className="text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/30">
+                <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-400">
                   신성력 {currentYear}년
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">대대로 이어져 온 가문의 명예와 역사의 기록입니다.</p>
+              <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">대대로 이어져 온 가문의 명예와 역사의 기록입니다.</p>
             </div>
           </div>
 
           <button 
             onClick={onClose} 
-            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors shrink-0"
+            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
           >
             <X size={22} />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex bg-[#070b16]/90 border-b border-white/10 overflow-x-auto no-scrollbar shrink-0 z-10 px-2">
+        <div className="flex bg-[#eef1f6] border-b border-[#c3cdda] overflow-x-auto no-scrollbar shrink-0 z-10 px-2">
           <button 
             onClick={() => setActiveTab('timeline')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'timeline' 
-                ? 'text-amber-400 border-amber-500 bg-amber-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-amber-700 border-amber-500 bg-amber-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
             <ScrollText size={16} /> 가문 연표 
-            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#16203a] rounded text-slate-300 ml-1">
+            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#e3e8ef] rounded text-[#3d4b61] ml-1">
               {rawTimeline.length}
             </span>
           </button>
@@ -505,8 +505,8 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('lineage')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'lineage' 
-                ? 'text-amber-400 border-amber-500 bg-amber-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-amber-700 border-amber-500 bg-amber-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
             <Ghost size={16} /> 혈통 계보
@@ -517,12 +517,12 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('romance')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'romance' 
-                ? 'text-pink-400 border-pink-500 bg-pink-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-pink-700 border-pink-500 bg-pink-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
-            <Heart size={16} className="text-pink-400" /> 연애 혼인 기록
-            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-pink-950 border border-pink-800 text-pink-300 ml-1 rounded-full">
+            <Heart size={16} className="text-pink-700" /> 연애 혼인 기록
+            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-pink-100 border border-pink-300 text-pink-700 ml-1 rounded-full">
               {romanceList.length}
             </span>
           </button>
@@ -532,12 +532,12 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('rivalry')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'rivalry' 
-                ? 'text-red-400 border-red-500 bg-red-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-red-700 border-red-500 bg-red-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
-            <Sword size={16} className="text-red-400" /> 라이벌 대결 스토리
-            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-red-950 border border-red-800 text-red-300 ml-1 rounded-full">
+            <Sword size={16} className="text-red-700" /> 라이벌 대결 스토리
+            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-red-100 border border-red-300 text-red-700 ml-1 rounded-full">
               {rivalList.length}
             </span>
           </button>
@@ -546,12 +546,12 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('legacy')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'legacy' 
-                ? 'text-amber-400 border-amber-500 bg-amber-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-amber-700 border-amber-500 bg-amber-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
             <Crown size={16} /> 역대 가주
-            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#16203a] rounded text-slate-300 ml-1">
+            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#e3e8ef] rounded text-[#3d4b61] ml-1">
               {predecessors.length + 1}
             </span>
           </button>
@@ -560,12 +560,12 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('gallery')} 
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'gallery' 
-                ? 'text-amber-400 border-amber-500 bg-amber-500/10' 
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-amber-700 border-amber-500 bg-amber-100' 
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
             <Gem size={16} /> 가문 보물고
-            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#16203a] rounded text-slate-300 ml-1">
+            <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#e3e8ef] rounded text-[#3d4b61] ml-1">
               {groupedRelics.length}
             </span>
           </button>
@@ -574,8 +574,8 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             onClick={() => setActiveTab('album')}
             className={`px-4 md:px-6 py-3.5 text-xs md:text-sm font-bold transition-all border-b-2 flex items-center gap-2 shrink-0 ${
               activeTab === 'album'
-                ? 'text-amber-400 border-amber-500 bg-amber-500/10'
-                : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#0c1324]/50'
+                ? 'text-amber-700 border-amber-500 bg-amber-100'
+                : 'text-[#5b6a82] border-transparent hover:text-[#2b3648] hover:bg-white'
             }`}
           >
             <Film size={16} /> 추억 앨범
@@ -590,7 +590,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
             <div className="max-w-4xl mx-auto space-y-5 animate-in fade-in duration-200">
               
               {/* Controls Bar */}
-              <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 flex flex-col md:flex-row items-center justify-between gap-3">
+              <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] flex flex-col md:flex-row items-center justify-between gap-3">
                 {/* Category Filters */}
                 <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto no-scrollbar">
                   {[
@@ -609,8 +609,8 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                         onClick={() => setTimelineFilter(tab.id as any)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 border ${
                           isActive 
-                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' 
-                            : 'bg-[#0c1324] text-slate-400 border-white/10 hover:text-slate-200'
+                            ? 'bg-amber-100 text-amber-700 border-amber-400' 
+                            : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648]'
                         }`}
                       >
                         <Icon size={13} />
@@ -622,16 +622,16 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
                 {/* Search Bar */}
                 <div className="relative w-full md:w-64">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7a90]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="기록 검색..."
-                    className="w-full bg-[#0c1324] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
+                    className="w-full bg-white border border-[#c3cdda] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-amber-400"
                   />
                   {searchQuery && (
-                    <button onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">
+                    <button onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7a90] hover:text-[#3d4b61]">
                       <X size={12} />
                     </button>
                   )}
@@ -639,7 +639,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
               </div>
 
               {/* Timeline Items */}
-              <div className="relative border-l-2 border-white/10 ml-4 md:ml-6 pl-5 md:pl-8 space-y-4 py-2">
+              <div className="relative border-l-2 border-[#c3cdda] ml-4 md:ml-6 pl-5 md:pl-8 space-y-4 py-2">
                 {filteredTimeline.length > 0 ? filteredTimeline.map((event, idx) => {
                   const dateMatch = event.match(/\[(.*?)\]/);
                   const dateStr = dateMatch ? dateMatch[1] : '기록 일자 미상';
@@ -650,13 +650,13 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                   return (
                     <div key={idx} className="relative group">
                       {/* Timeline Node Dot */}
-                      <div className="absolute -left-[27px] md:-left-[39px] top-3.5 w-3.5 h-3.5 rounded-full bg-[#0c1324] border-2 border-amber-500/80 group-hover:border-amber-400 group-hover:scale-125 transition-all shadow-[0_0_8px_rgba(245,158,11,0.3)]"></div>
+                      <div className="absolute -left-[27px] md:-left-[39px] top-3.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-amber-400 group-hover:border-amber-400 group-hover:scale-125 transition-all shadow-[0_0_8px_rgba(245,158,11,0.3)]"></div>
                       
                       {/* Event Card */}
-                      <div className="bg-[#070b16] p-3.5 md:p-4 rounded-xl border border-white/10 group-hover:border-amber-200/15 transition-all shadow-md">
+                      <div className="bg-[#eef1f6] p-3.5 md:p-4 rounded-xl border border-[#c3cdda] group-hover:border-[#c3cdda] transition-all shadow-md">
                         <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="text-[11px] font-mono text-amber-400 font-bold flex items-center gap-1">
-                            <Calendar size={12} className="text-amber-500" />
+                          <span className="text-[11px] font-mono text-amber-700 font-bold flex items-center gap-1">
+                            <Calendar size={12} className="text-amber-700" />
                             {dateStr}
                           </span>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border flex items-center gap-1 ${cat.color}`}>
@@ -664,15 +664,15 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                             {cat.label}
                           </span>
                         </div>
-                        <p className="text-slate-200 text-xs md:text-sm leading-relaxed font-serif">
+                        <p className="text-[#2b3648] text-xs md:text-sm leading-relaxed font-serif">
                           "{content}"
                         </p>
                       </div>
                     </div>
                   );
                 }) : (
-                  <div className="text-center py-16 bg-[#070b16]/40 rounded-xl border border-[#0c1324] text-slate-500 text-xs">
-                    <Book size={36} className="mx-auto mb-2 opacity-30 text-amber-500" />
+                  <div className="text-center py-16 bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-[#6b7a90] text-xs">
+                    <Book size={36} className="mx-auto mb-2 opacity-30 text-amber-700" />
                     검색 조건에 맞는 가문 기록이 없습니다.
                   </div>
                 )}
@@ -691,21 +691,21 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
           {activeTab === 'romance' && (
             <div className="space-y-6 animate-in fade-in duration-200 max-w-5xl mx-auto">
               {/* 안내 헤더 */}
-              <div className="bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-[#070b16] p-4 rounded-2xl border border-pink-700/40 flex items-center justify-between gap-3 shadow-md">
+              <div className="bg-gradient-to-r from-pink-50 via-purple-50 to-[#eef1f6] p-4 rounded-2xl border border-pink-400 flex items-center justify-between gap-3 shadow-md">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-pink-500/20 border border-pink-500/40 rounded-xl text-pink-400 shrink-0">
+                  <div className="p-2.5 bg-pink-100 border border-pink-400 rounded-xl text-pink-700 shrink-0">
                     <Heart size={24} className="fill-current" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-pink-200">가문 사랑과 혼인 실록</h3>
-                    <p className="text-xs text-slate-300">가주의 평생을 함께한 반려자와 연인들의 로맨스 및 혼인 일지입니다.</p>
+                    <h3 className="text-base font-bold text-pink-700">가문 사랑과 혼인 실록</h3>
+                    <p className="text-xs text-[#3d4b61]">가주의 평생을 함께한 반려자와 연인들의 로맨스 및 혼인 일지입니다.</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-bold shrink-0">
-                  <span className="text-pink-300 bg-pink-950/80 px-3 py-1.5 rounded-xl border border-pink-700/60">
+                  <span className="text-pink-700 bg-pink-100 px-3 py-1.5 rounded-xl border border-pink-400">
                     연인/혼인: {romanceList.length}명
                   </span>
-                  <span className="text-purple-300 bg-purple-950/80 px-3 py-1.5 rounded-xl border border-purple-700/60">
+                  <span className="text-purple-700 bg-purple-100 px-3 py-1.5 rounded-xl border border-purple-400">
                     친한 사람들: {closeFriendsList.length}명
                   </span>
                 </div>
@@ -713,7 +713,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
               {/* 1. 주요 연애 및 혼인 인물 카드 목록 */}
               <div>
-                <h4 className="text-xs font-bold text-pink-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-pink-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Heart size={14} className="fill-current" /> 연인 및 혼인 관계 인연들
                 </h4>
                 {romanceList.length > 0 ? (
@@ -721,9 +721,9 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     {romanceList.map(item => (
                       <div 
                         key={item.id} 
-                        className="bg-[#070b16]/90 p-4 rounded-2xl border-2 border-pink-900/60 hover:border-pink-500/80 transition-all shadow-lg flex gap-4 items-start relative overflow-hidden group"
+                        className="bg-[#eef1f6] p-4 rounded-2xl border-2 border-pink-300 hover:border-pink-400 transition-all shadow-lg flex gap-4 items-start relative overflow-hidden group"
                       >
-                        <div className="w-16 h-16 rounded-full border-2 border-pink-400 bg-[#0c1324] flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+                        <div className="w-16 h-16 rounded-full border-2 border-pink-400 bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                           {item.visualUrl ? (
                             <img src={item.visualUrl} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
@@ -732,22 +732,22 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <span className="text-[10px] font-bold text-pink-300 bg-pink-950 border border-pink-700 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-pink-700 bg-pink-100 border border-pink-700 px-2 py-0.5 rounded-md flex items-center gap-1">
                               <HeartHandshake size={11} /> {item.relationType}
                             </span>
                             {item.job && (
-                              <span className="text-[10px] text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
+                              <span className="text-[10px] text-[#5b6a82] bg-white border border-[#c3cdda] px-2 py-0.5 rounded-md">
                                 {item.job}
                               </span>
                             )}
                           </div>
-                          <h5 className="text-base font-bold text-white truncate">{item.name}</h5>
+                          <h5 className="text-base font-bold text-[#2b3648] truncate">{item.name}</h5>
                           <div className="flex items-center gap-2 mt-1 text-xs">
-                            <span className="text-pink-400 font-bold flex items-center gap-1">
+                            <span className="text-pink-700 font-bold flex items-center gap-1">
                               <Heart size={11} className="fill-current" /> 호감도: {item.affection}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-300 mt-2 leading-relaxed bg-[#0c1324]/80 p-2.5 rounded-xl border border-white/10 italic font-serif">
+                          <p className="text-xs text-[#3d4b61] mt-2 leading-relaxed bg-white p-2.5 rounded-xl border border-[#c3cdda] italic font-serif">
                             "{item.note}"
                           </p>
                         </div>
@@ -755,8 +755,8 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 bg-[#070b16]/40 rounded-2xl border border-[#0c1324] text-slate-500 text-xs">
-                    <Heart size={32} className="mx-auto mb-2 opacity-30 text-pink-500" />
+                  <div className="text-center py-8 bg-[#eef1f6] rounded-2xl border border-[#c3cdda] text-[#6b7a90] text-xs">
+                    <Heart size={32} className="mx-auto mb-2 opacity-30 text-pink-700" />
                     아직 가문에 기록된 정식 연인이나 혼인 인연이 없습니다.
                   </div>
                 )}
@@ -764,41 +764,41 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
               {/* 2. 친한 사람들 (호감도 높은 지인 및 동료) 목록 */}
               <div>
-                <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  <Users size={14} className="text-purple-400" /> 친한 사람들 (친밀한 지인 및 동료)
+                <h4 className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <Users size={14} className="text-purple-700" /> 친한 사람들 (친밀한 지인 및 동료)
                 </h4>
                 {closeFriendsList.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {closeFriendsList.map(item => (
                       <div 
                         key={item.id} 
-                        className="bg-[#070b16]/90 p-4 rounded-2xl border border-purple-900/40 hover:border-purple-600/60 transition-all shadow-md flex gap-4 items-start relative overflow-hidden group"
+                        className="bg-[#eef1f6] p-4 rounded-2xl border border-purple-300 hover:border-purple-400 transition-all shadow-md flex gap-4 items-start relative overflow-hidden group"
                       >
-                        <div className="w-14 h-14 rounded-full border border-purple-500/60 bg-[#0c1324] flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                        <div className="w-14 h-14 rounded-full border border-purple-400 bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                           {item.visualUrl ? (
                             <img src={item.visualUrl} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
-                            <Users size={20} className="text-purple-400" />
+                            <Users size={20} className="text-purple-700" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <span className="text-[10px] font-bold text-purple-300 bg-purple-950 border border-purple-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-purple-700 bg-purple-100 border border-purple-300 px-2 py-0.5 rounded-md flex items-center gap-1">
                               {item.relationType}
                             </span>
                             {item.job && (
-                              <span className="text-[10px] text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
+                              <span className="text-[10px] text-[#5b6a82] bg-white border border-[#c3cdda] px-2 py-0.5 rounded-md">
                                 {item.job}
                               </span>
                             )}
                           </div>
-                          <h5 className="text-sm font-bold text-white truncate">{item.name}</h5>
+                          <h5 className="text-sm font-bold text-[#2b3648] truncate">{item.name}</h5>
                           <div className="flex items-center gap-2 mt-1 text-xs">
-                            <span className="text-purple-300 font-bold flex items-center gap-1 text-[11px]">
-                              <Heart size={10} className="fill-current text-purple-400" /> 호감도: {item.affection}
+                            <span className="text-purple-700 font-bold flex items-center gap-1 text-[11px]">
+                              <Heart size={10} className="fill-current text-purple-700" /> 호감도: {item.affection}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed bg-[#0c1324]/60 p-2 rounded-lg border border-white/10 italic font-serif">
+                          <p className="text-[11px] text-[#5b6a82] mt-1.5 leading-relaxed bg-white p-2 rounded-lg border border-[#c3cdda] italic font-serif">
                             "{item.note}"
                           </p>
                         </div>
@@ -806,7 +806,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-6 bg-[#070b16]/40 rounded-2xl border border-[#0c1324] text-slate-500 text-xs">
+                  <div className="text-center py-6 bg-[#eef1f6] rounded-2xl border border-[#c3cdda] text-[#6b7a90] text-xs">
                     아직 가문과 친분을 나누는 특별한 지인이 없습니다.
                   </div>
                 )}
@@ -814,7 +814,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
               {/* 2. 연애/혼인 관련 연표 사건 타임라인 */}
               <div>
-                <h4 className="text-xs font-bold text-pink-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-pink-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Sparkles size={14} /> 로맨스 및 혼인 일지 기록
                 </h4>
                 {romanceMemories.length > 0 ? (
@@ -824,15 +824,15 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                       const dateStr = dateMatch ? dateMatch[1] : '일자 미상';
                       const text = mem.replace(/\[.*?\]/, '').trim();
                       return (
-                        <div key={idx} className="bg-[#070b16] p-3.5 rounded-xl border border-pink-950 hover:border-pink-800/60 transition-all flex items-start gap-3">
-                          <div className="p-2 bg-pink-950/80 rounded-lg text-pink-400 shrink-0 mt-0.5">
+                        <div key={idx} className="bg-[#eef1f6] p-3.5 rounded-xl border border-pink-300 hover:border-pink-300 transition-all flex items-start gap-3">
+                          <div className="p-2 bg-pink-100 rounded-lg text-pink-700 shrink-0 mt-0.5">
                             <Heart size={14} className="fill-current" />
                           </div>
                           <div className="flex-1">
-                            <div className="text-[11px] font-mono text-pink-400 font-bold mb-0.5">
+                            <div className="text-[11px] font-mono text-pink-700 font-bold mb-0.5">
                               [{dateStr}]
                             </div>
-                            <p className="text-xs text-slate-200 font-serif leading-relaxed">
+                            <p className="text-xs text-[#2b3648] font-serif leading-relaxed">
                               "{text}"
                             </p>
                           </div>
@@ -841,7 +841,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-8 bg-[#070b16]/40 rounded-xl border border-[#0c1324] text-slate-500 text-xs">
+                  <div className="text-center py-8 bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-[#6b7a90] text-xs">
                     혼인 및 연애에 관련된 연표 기록이 아직 없습니다.
                   </div>
                 )}
@@ -853,61 +853,61 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
           {activeTab === 'rivalry' && (
             <div className="space-y-6 animate-in fade-in duration-200 max-w-5xl mx-auto">
               {/* 안내 헤더 */}
-              <div className="bg-gradient-to-r from-red-950/40 via-orange-950/30 to-[#070b16] p-4 rounded-2xl border border-red-700/40 flex items-center justify-between gap-3 shadow-md">
+              <div className="bg-gradient-to-r from-red-50 via-orange-50 to-[#eef1f6] p-4 rounded-2xl border border-red-400 flex items-center justify-between gap-3 shadow-md">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-red-500/20 border border-red-500/40 rounded-xl text-red-400 shrink-0">
+                  <div className="p-2.5 bg-red-100 border border-red-400 rounded-xl text-red-700 shrink-0">
                     <Sword size={24} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-red-200">라이벌 및 숙적 대결 실록</h3>
-                    <p className="text-xs text-slate-300">가주의 자존심과 승부를 겨뤄 온 라이벌 및 대련 숙적들과의 서사입니다.</p>
+                    <h3 className="text-base font-bold text-red-700">라이벌 및 숙적 대결 실록</h3>
+                    <p className="text-xs text-[#3d4b61]">가주의 자존심과 승부를 겨뤄 온 라이벌 및 대련 숙적들과의 서사입니다.</p>
                   </div>
                 </div>
-                <div className="text-xs font-bold text-red-300 bg-red-950/80 px-3 py-1.5 rounded-xl border border-red-700/60 shrink-0">
+                <div className="text-xs font-bold text-red-700 bg-red-100 px-3 py-1.5 rounded-xl border border-red-400 shrink-0">
                   경쟁 상대: {rivalList.length}명
                 </div>
               </div>
 
               {/* 1. 라이벌 인물 목록 */}
               <div>
-                <h4 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  <Flame size={14} className="text-red-500" /> 숙명의 경쟁 상대들
+                <h4 className="text-xs font-bold text-red-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <Flame size={14} className="text-red-700" /> 숙명의 경쟁 상대들
                 </h4>
                 {rivalList.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {rivalList.map(item => (
                       <div 
                         key={item.id} 
-                        className="bg-[#070b16]/90 p-4 rounded-2xl border-2 border-red-900/60 hover:border-red-500/80 transition-all shadow-lg flex gap-4 items-start relative overflow-hidden group"
+                        className="bg-[#eef1f6] p-4 rounded-2xl border-2 border-red-300 hover:border-red-400 transition-all shadow-lg flex gap-4 items-start relative overflow-hidden group"
                       >
-                        <div className="w-16 h-16 rounded-full border-2 border-red-500 bg-[#0c1324] flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+                        <div className="w-16 h-16 rounded-full border-2 border-red-500 bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                           {item.visualUrl ? (
                             <img src={item.visualUrl} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
-                            <Sword size={24} className="text-red-400" />
+                            <Sword size={24} className="text-red-700" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <span className="text-[10px] font-bold text-red-300 bg-red-950 border border-red-700 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-red-700 bg-red-100 border border-red-700 px-2 py-0.5 rounded-md flex items-center gap-1">
                               <Trophy size={11} /> {item.type}
                             </span>
                             {item.job && (
-                              <span className="text-[10px] text-slate-400 bg-[#0c1324] border border-white/10 px-2 py-0.5 rounded-md">
+                              <span className="text-[10px] text-[#5b6a82] bg-white border border-[#c3cdda] px-2 py-0.5 rounded-md">
                                 {item.job}
                               </span>
                             )}
                           </div>
-                          <h5 className="text-base font-bold text-white truncate">{item.name}</h5>
-                          <div className="flex items-center gap-3 mt-1 text-xs text-slate-300">
+                          <h5 className="text-base font-bold text-[#2b3648] truncate">{item.name}</h5>
+                          <div className="flex items-center gap-3 mt-1 text-xs text-[#3d4b61]">
                             {item.level && <span>레벨: Lv.{item.level}</span>}
                             {item.wins !== undefined && (
-                              <span className="text-amber-400 font-bold">
+                              <span className="text-amber-700 font-bold">
                                 전적: {item.wins}승 {item.losses || 0}패
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-300 mt-2 leading-relaxed bg-[#0c1324]/80 p-2.5 rounded-xl border border-white/10 italic font-serif">
+                          <p className="text-xs text-[#3d4b61] mt-2 leading-relaxed bg-white p-2.5 rounded-xl border border-[#c3cdda] italic font-serif">
                             "{item.note}"
                           </p>
                         </div>
@@ -915,8 +915,8 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-10 bg-[#070b16]/40 rounded-2xl border border-[#0c1324] text-slate-500 text-xs">
-                    <Sword size={32} className="mx-auto mb-2 opacity-30 text-red-500" />
+                  <div className="text-center py-10 bg-[#eef1f6] rounded-2xl border border-[#c3cdda] text-[#6b7a90] text-xs">
+                    <Sword size={32} className="mx-auto mb-2 opacity-30 text-red-700" />
                     아직 가문에 기록된 공식 라이벌 및 숙적이 없습니다.
                   </div>
                 )}
@@ -924,7 +924,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
               {/* 2. 라이벌/결투 연표 일지 */}
               <div>
-                <h4 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-red-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Zap size={14} /> 결투 및 대련 승부 기록
                 </h4>
                 {rivalMemories.length > 0 ? (
@@ -934,15 +934,15 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                       const dateStr = dateMatch ? dateMatch[1] : '일자 미상';
                       const text = mem.replace(/\[.*?\]/, '').trim();
                       return (
-                        <div key={idx} className="bg-[#070b16] p-3.5 rounded-xl border border-red-950 hover:border-red-800/60 transition-all flex items-start gap-3">
-                          <div className="p-2 bg-red-950/80 rounded-lg text-red-400 shrink-0 mt-0.5">
+                        <div key={idx} className="bg-[#eef1f6] p-3.5 rounded-xl border border-red-300 hover:border-red-300 transition-all flex items-start gap-3">
+                          <div className="p-2 bg-red-100 rounded-lg text-red-700 shrink-0 mt-0.5">
                             <Sword size={14} />
                           </div>
                           <div className="flex-1">
-                            <div className="text-[11px] font-mono text-red-400 font-bold mb-0.5">
+                            <div className="text-[11px] font-mono text-red-700 font-bold mb-0.5">
                               [{dateStr}]
                             </div>
-                            <p className="text-xs text-slate-200 font-serif leading-relaxed">
+                            <p className="text-xs text-[#2b3648] font-serif leading-relaxed">
                               "{text}"
                             </p>
                           </div>
@@ -951,7 +951,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-8 bg-[#070b16]/40 rounded-xl border border-[#0c1324] text-slate-500 text-xs">
+                  <div className="text-center py-8 bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-[#6b7a90] text-xs">
                     라이벌 및 대현 승부와 관련된 연표 기록이 아직 없습니다.
                   </div>
                 )}
@@ -962,80 +962,80 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
           {/* TAB: LEGACY HALL */}
           {activeTab === 'legacy' && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              <div className="bg-[#070b16]/80 p-4 rounded-xl border border-white/10 flex items-center gap-3">
-                <Crown size={22} className="text-amber-400 shrink-0" />
+              <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] flex items-center gap-3">
+                <Crown size={22} className="text-amber-700 shrink-0" />
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100">가문 명예의 전당</h3>
-                  <p className="text-xs text-slate-400">가문의 번영을 일구어낸 현재 가주와 역대 가주들의 기록입니다.</p>
+                  <h3 className="text-sm font-bold text-[#2b3648]">가문 명예의 전당</h3>
+                  <p className="text-xs text-[#5b6a82]">가문의 번영을 일구어낸 현재 가주와 역대 가주들의 기록입니다.</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Current Head Card */}
-                <div className="bg-gradient-to-b from-amber-950/30 to-[#070b16] p-5 rounded-2xl border-2 border-amber-500/80 relative overflow-hidden group shadow-lg flex flex-col justify-between">
+                <div className="bg-gradient-to-b from-amber-50 to-[#eef1f6] p-5 rounded-2xl border-2 border-amber-400 relative overflow-hidden group shadow-lg flex flex-col justify-between">
                   <div className="absolute top-2.5 right-2.5 bg-amber-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded shadow font-mono uppercase">
                     현재 가주
                   </div>
                   
                   <div>
-                    <div className="w-16 h-16 rounded-full bg-[#0c1324] border-2 border-amber-400 flex items-center justify-center mx-auto mb-3 overflow-hidden shadow-md">
+                    <div className="w-16 h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center mx-auto mb-3 overflow-hidden shadow-md">
                       {character.visualUrl ? (
                         <img src={character.visualUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <Crown size={28} className="text-amber-400" />
+                        <Crown size={28} className="text-amber-700" />
                       )}
                     </div>
 
                     <div className="text-center">
-                      <h4 className="text-base font-bold text-slate-100">{character.name}</h4>
-                      <p className="text-xs font-bold text-amber-400 mt-0.5">{character.job}</p>
-                      <p className="text-[11px] text-slate-400 mt-2 italic bg-[#0c1324]/80 p-2 rounded-lg border border-white/10">
+                      <h4 className="text-base font-bold text-[#2b3648]">{character.name}</h4>
+                      <p className="text-xs font-bold text-amber-700 mt-0.5">{character.job}</p>
+                      <p className="text-[11px] text-[#5b6a82] mt-2 italic bg-white p-2 rounded-lg border border-[#c3cdda]">
                         "{character.motto || '가문의 영광을 위하여 끝없이 정진하리라.'}"
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
-                    <div className="text-slate-400">현재 레벨: <span className="text-amber-300 font-bold font-mono">Lv.{character.level}</span></div>
-                    <div className="text-slate-400">소속 국적: <span className="text-slate-200 font-bold">{character.nation || '무소속'}</span></div>
+                  <div className="mt-4 pt-3 border-t border-[#c3cdda] grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="text-[#5b6a82]">현재 레벨: <span className="text-amber-700 font-bold font-mono">Lv.{character.level}</span></div>
+                    <div className="text-[#5b6a82]">소속 국적: <span className="text-[#2b3648] font-bold">{character.nation || '무소속'}</span></div>
                   </div>
                 </div>
 
                 {/* Predecessors Cards */}
                 {predecessors.map((pre, idx) => (
-                  <div key={idx} className="bg-[#070b16] p-5 rounded-2xl border border-white/10 hover:border-amber-200/15 transition-all flex flex-col justify-between">
+                  <div key={idx} className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] hover:border-[#c3cdda] transition-all flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-[10px] font-mono font-bold text-slate-400 bg-[#0c1324] px-2 py-0.5 rounded border border-white/10">
+                        <span className="text-[10px] font-mono font-bold text-[#5b6a82] bg-white px-2 py-0.5 rounded border border-[#c3cdda]">
                           제{idx + 1}대 가주
                         </span>
-                        <span className="text-[10px] text-slate-500 font-mono">
+                        <span className="text-[10px] text-[#6b7a90] font-mono">
                           {pre.birthYear ? `${pre.birthYear}년생` : ''}
                         </span>
                       </div>
 
-                      <div className="w-14 h-14 rounded-full bg-[#0c1324] border border-amber-200/15 flex items-center justify-center mx-auto mb-3 overflow-hidden">
+                      <div className="w-14 h-14 rounded-full bg-white border border-[#c3cdda] flex items-center justify-center mx-auto mb-3 overflow-hidden">
                         {pre.visualUrl ? (
                           <img src={pre.visualUrl} alt={pre.name} className="w-full h-full object-cover" />
                         ) : (
-                          <Ghost size={24} className="text-slate-500" />
+                          <Ghost size={24} className="text-[#6b7a90]" />
                         )}
                       </div>
 
                       <div className="text-center">
-                        <h4 className="text-sm font-bold text-slate-200">{pre.name}</h4>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">{pre.classType || '전 가주'}</p>
+                        <h4 className="text-sm font-bold text-[#2b3648]">{pre.name}</h4>
+                        <p className="text-xs text-[#5b6a82] font-medium mt-0.5">{pre.classType || '전 가주'}</p>
                         {pre.purgedReason && (
-                          <p className="text-[11px] text-slate-400 mt-2 italic bg-[#0c1324]/60 p-2 rounded-lg border border-white/10">
+                          <p className="text-[11px] text-[#5b6a82] mt-2 italic bg-white p-2 rounded-lg border border-[#c3cdda]">
                             "{pre.purgedReason}"
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
-                      <div className="text-slate-400">최종 레벨: <span className="text-slate-300 font-bold font-mono">Lv.{pre.level || 1}</span></div>
-                      <div className="text-slate-400">상태: <span className="text-slate-300 font-bold">{pre.isPurged ? '은퇴/서거' : '가문 계승'}</span></div>
+                    <div className="mt-4 pt-3 border-t border-[#c3cdda] grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="text-[#5b6a82]">최종 레벨: <span className="text-[#3d4b61] font-bold font-mono">Lv.{pre.level || 1}</span></div>
+                      <div className="text-[#5b6a82]">상태: <span className="text-[#3d4b61] font-bold">{pre.isPurged ? '은퇴/서거' : '가문 계승'}</span></div>
                     </div>
                   </div>
                 ))}
@@ -1046,15 +1046,15 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
           {/* TAB: GALLERY (Relics) */}
           {activeTab === 'gallery' && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="bg-[#070b16]/80 p-4 rounded-xl border border-white/10 flex items-center justify-between gap-3">
+              <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Gem size={22} className="text-amber-400 shrink-0" />
+                  <Gem size={22} className="text-amber-700 shrink-0" />
                   <div>
-                    <h3 className="text-sm font-bold text-slate-100">가문 보물고 (유물)</h3>
-                    <p className="text-xs text-slate-400">가문이 모아온 유니크/전설/신화 등급의 귀중한 장비와 성물입니다.</p>
+                    <h3 className="text-sm font-bold text-[#2b3648]">가문 보물고 (유물)</h3>
+                    <p className="text-xs text-[#5b6a82]">가문이 모아온 유니크/전설/신화 등급의 귀중한 장비와 성물입니다.</p>
                   </div>
                 </div>
-                <div className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/30">
+                <div className="text-xs font-mono font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-lg border border-amber-400">
                   총 {groupedRelics.length}종 수집
                 </div>
               </div>
@@ -1063,7 +1063,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                 {groupedRelics.length > 0 ? groupedRelics.map((group, idx) => (
                   <div 
                     key={idx} 
-                    className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 hover:border-amber-500/40 transition-all flex flex-col justify-between gap-2 relative group"
+                    className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] hover:border-amber-400 transition-all flex flex-col justify-between gap-2 relative group"
                   >
                     {group.count > 1 && (
                       <div className="absolute top-2 right-2 bg-amber-500 text-slate-950 font-bold font-mono text-[10px] px-1.5 py-0.2 rounded shadow z-10">
@@ -1072,10 +1072,10 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
                     )}
 
                     <div className="flex items-center gap-3">
-                      <div className={`w-14 h-14 rounded-lg border flex items-center justify-center overflow-hidden shrink-0 bg-[#0c1324] ${
-                        group.item.rarity === ItemRarity.MYTHTIC ? 'border-red-500/80 bg-red-950/20' : 
-                        group.item.rarity === ItemRarity.LEGENDARY ? 'border-amber-500/80 bg-amber-950/20' : 
-                        'border-purple-500/80 bg-purple-950/20'
+                      <div className={`w-14 h-14 rounded-lg border flex items-center justify-center overflow-hidden shrink-0 bg-white ${
+                        group.item.rarity === ItemRarity.MYTHTIC ? 'border-red-400 bg-red-100' : 
+                        group.item.rarity === ItemRarity.LEGENDARY ? 'border-amber-400 bg-amber-100' : 
+                        'border-purple-400 bg-purple-100'
                       }`}>
                         <img 
                           src={group.item.imageUrl || "https://api.dicebear.com/7.x/shapes/svg?seed=relic"} 
@@ -1086,25 +1086,25 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
 
                       <div className="min-w-0">
                         <span className={`text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 rounded border ${
-                          group.item.rarity === ItemRarity.MYTHTIC ? 'text-red-400 border-red-900/60 bg-red-950/40' : 
-                          group.item.rarity === ItemRarity.LEGENDARY ? 'text-amber-400 border-amber-900/60 bg-amber-950/40' : 
-                          'text-purple-400 border-purple-900/60 bg-purple-950/40'
+                          group.item.rarity === ItemRarity.MYTHTIC ? 'text-red-700 border-red-300 bg-red-100' : 
+                          group.item.rarity === ItemRarity.LEGENDARY ? 'text-amber-700 border-amber-300 bg-amber-100' : 
+                          'text-purple-700 border-purple-300 bg-purple-100'
                         }`}>
                           {group.item.rarity}
                         </span>
-                        <h4 className="text-xs font-bold text-slate-200 truncate mt-1" title={group.item.name}>
+                        <h4 className="text-xs font-bold text-[#2b3648] truncate mt-1" title={group.item.name}>
                           {group.item.name}
                         </h4>
                       </div>
                     </div>
 
-                    <p className="text-[10px] text-slate-400 line-clamp-2 italic bg-[#0c1324]/50 p-2 rounded border border-[#0c1324] leading-relaxed">
+                    <p className="text-[10px] text-[#5b6a82] line-clamp-2 italic bg-white p-2 rounded border border-[#c3cdda] leading-relaxed">
                       "{group.item.description || '가문의 보물고에 간직된 역사적인 유물입니다.'}"
                     </p>
                   </div>
                 )) : (
-                  <div className="col-span-full py-16 text-center text-slate-500 bg-[#070b16]/40 rounded-xl border border-[#0c1324] text-xs">
-                    <Package size={40} className="mx-auto mb-2 opacity-20 text-amber-500" />
+                  <div className="col-span-full py-16 text-center text-[#6b7a90] bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-xs">
+                    <Package size={40} className="mx-auto mb-2 opacity-20 text-amber-700" />
                     아직 가문 보물고에 등록된 전설적인 유물이 없습니다.
                   </div>
                 )}
@@ -1118,25 +1118,25 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 bg-[#070b16] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 z-10 text-xs">
-          <div className="flex items-center gap-6 text-slate-400">
+        <div className="px-5 py-3.5 bg-[#eef1f6] border-t border-[#c3cdda] flex flex-wrap items-center justify-between gap-3 shrink-0 z-10 text-xs">
+          <div className="flex items-center gap-6 text-[#5b6a82]">
             <div className="flex items-center gap-2">
-              <ScrollText size={15} className="text-amber-400" />
-              <span>기록 수: <strong className="text-slate-200 font-mono">{rawTimeline.length}</strong>개</span>
+              <ScrollText size={15} className="text-amber-700" />
+              <span>기록 수: <strong className="text-[#2b3648] font-mono">{rawTimeline.length}</strong>개</span>
             </div>
             <div className="flex items-center gap-2">
-              <Users size={15} className="text-indigo-400" />
-              <span>가문 혈통/인연: <strong className="text-slate-200 font-mono">{(character.socialNetwork?.length || 0) + character.companions.length}</strong>명</span>
+              <Users size={15} className="text-indigo-700" />
+              <span>가문 혈통/인연: <strong className="text-[#2b3648] font-mono">{(character.socialNetwork?.length || 0) + character.companions.length}</strong>명</span>
             </div>
             <div className="flex items-center gap-2">
-              <Gem size={15} className="text-amber-400" />
-              <span>가문 보물: <strong className="text-slate-200 font-mono">{relics.length}</strong>개</span>
+              <Gem size={15} className="text-amber-700" />
+              <span>가문 보물: <strong className="text-[#2b3648] font-mono">{relics.length}</strong>개</span>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-lg text-xs transition-colors ml-auto"
+            className="px-4 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold rounded-lg text-xs transition-colors ml-auto"
           >
             닫기
           </button>

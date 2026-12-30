@@ -77,7 +77,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       foodCost: 15,
       manaCost: 0,
       timeHours: 2,
-      color: 'from-amber-600/20 to-amber-950/40 border-amber-500/40'
+      color: 'from-amber-600/20 to-amber-50 border-amber-400'
     },
     {
       id: 'advanced',
@@ -88,7 +88,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       foodCost: 25,
       manaCost: 1,
       timeHours: 4,
-      color: 'from-blue-600/20 to-blue-950/40 border-blue-500/40'
+      color: 'from-blue-600/20 to-blue-50 border-blue-400'
     },
     {
       id: 'combat',
@@ -99,7 +99,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       foodCost: 40,
       manaCost: 3,
       timeHours: 6,
-      color: 'from-purple-600/20 to-purple-950/40 border-purple-500/40'
+      color: 'from-purple-600/20 to-purple-50 border-purple-400'
     },
     {
       id: 'research',
@@ -110,7 +110,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       foodCost: 60,
       manaCost: 5,
       timeHours: 8,
-      color: 'from-indigo-600/20 to-indigo-950/40 border-indigo-500/40'
+      color: 'from-indigo-600/20 to-indigo-50 border-indigo-400'
     },
     {
       id: 'master',
@@ -121,7 +121,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       foodCost: 80,
       manaCost: 8,
       timeHours: 12,
-      color: 'from-emerald-600/20 to-emerald-950/40 border-emerald-500/40'
+      color: 'from-emerald-600/20 to-emerald-50 border-emerald-400'
     }
   ];
 
@@ -131,8 +131,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       role: BattleRole.DEALER,
       title: '딜러',
       icon: Sword,
-      color: 'text-red-400 border-red-500/50',
-      bgBadge: 'bg-red-950/60 text-red-300 border-red-700/50',
+      color: 'text-red-700 border-red-400',
+      bgBadge: 'bg-red-100 text-red-700 border-red-400',
       desc: '주요 데미지 딜러 역할. 공격 타겟팅 확률 기본(3배 가중치).',
       effectBadge: '공격력 +8%, 명중률 +8%'
     },
@@ -140,8 +140,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       role: BattleRole.TANKER,
       title: '탱커',
       icon: Shield,
-      color: 'text-blue-400 border-blue-500/50',
-      bgBadge: 'bg-blue-950/60 text-blue-300 border-blue-700/50',
+      color: 'text-blue-700 border-blue-400',
+      bgBadge: 'bg-blue-100 text-blue-700 border-blue-400',
       desc: '전열 도발 및 방어 역할. 적 공격 최우선 피격(6배 가중치).',
       effectBadge: '물리/마법 방어력 +10%'
     },
@@ -149,8 +149,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
       role: BattleRole.SUPPORTER,
       title: '서포터',
       icon: Heart,
-      color: 'text-emerald-400 border-emerald-500/50',
-      bgBadge: 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50',
+      color: 'text-emerald-700 border-emerald-400',
+      bgBadge: 'bg-emerald-100 text-emerald-700 border-emerald-400',
       desc: '아군 치료 및 보조 역할. 적 공격 후순위 타겟(1배 가중치).',
       effectBadge: '라운드당 MP 1% 회복'
     }
@@ -461,14 +461,14 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-[#0c1324] border border-amber-500/30 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden relative text-slate-100 my-auto">
+      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col  overflow-hidden relative text-slate-100 my-auto">
         
         {/* 토스트 알림 */}
         {toastMessage && (
           <div className={`absolute top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold animate-in fade-in slide-in-from-top-2 backdrop-blur-md border ${
-            toastMessage.type === 'success' ? 'bg-emerald-950/90 text-emerald-200 border-emerald-500' :
-            toastMessage.type === 'error' ? 'bg-red-950/90 text-red-200 border-red-500' :
-            'bg-indigo-950/90 text-indigo-200 border-indigo-500'
+            toastMessage.type === 'success' ? 'bg-emerald-100 text-emerald-700 border-emerald-500' :
+            toastMessage.type === 'error' ? 'bg-red-100 text-red-700 border-red-500' :
+            'bg-indigo-100 text-indigo-700 border-indigo-500'
           }`}>
             <Sparkles size={16} className="shrink-0 animate-spin" />
             <span>{toastMessage.text}</span>
@@ -476,56 +476,56 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
         )}
 
         {/* 헤더 */}
-        <div className="p-3 sm:p-5 border-b border-white/10 flex justify-between items-center bg-[#0c1324]/80 shrink-0">
+        <div className="p-3 sm:p-5 border-b border-[#c3cdda] flex justify-between items-center bg-white shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="p-2 bg-amber-500/20 rounded-xl border border-amber-500/40 text-amber-400">
+            <div className="p-2 bg-amber-100 rounded-xl border border-amber-400 text-amber-700">
               <Target size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base sm:text-xl text-white">전술 훈련소</h3>
-                <span className="text-[10px] bg-amber-950/80 text-amber-300 border border-amber-700/60 px-2 py-0.5 rounded-full font-bold">
+                <h3 className="font-bold text-base sm:text-xl text-[#2b3648]">전술 훈련소</h3>
+                <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-400 px-2 py-0.5 rounded-full font-bold">
                   시설 Lv.{tacticalFacilityLevel}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-[#5b6a82]">
                 1차 전투 역할 및 세부 2차 역할을 100까지 연마하여 특화 효과를 획득합니다.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-[#16203a] rounded-full text-slate-400 hover:text-white transition-colors"
+            className="p-2 hover:bg-[#e3e8ef] rounded-full text-[#5b6a82] hover:text-[#2b3648] transition-colors"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* 자원 및 상태 바 */}
-        <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 px-3 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between text-xs text-slate-300 overflow-x-auto custom-scrollbar shrink-0 gap-3">
+        <div className="bg-gradient-to-b from-amber-500/[.08] via-white to-[#eef1f6] border-b border-[#c3cdda] px-3 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between text-xs text-[#3d4b61] overflow-x-auto custom-scrollbar shrink-0 gap-3">
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-[10px] sm:text-xs text-slate-400 font-bold uppercase flex items-center gap-1">
-              <Flame size={12} className="text-amber-400" /> 보유 자원:
+            <span className="text-[10px] sm:text-xs text-[#5b6a82] font-bold uppercase flex items-center gap-1">
+              <Flame size={12} className="text-amber-700" /> 보유 자원:
             </span>
-            <span className="text-amber-300 font-bold">💰 {currentGold.toLocaleString()}G</span>
-            <span className="text-emerald-400 font-bold">🌾 식량 {currentFood}</span>
-            <span className="text-purple-400 font-bold">💎 마정석 {currentManaCrystal}</span>
+            <span className="text-amber-700 font-bold">💰 {currentGold.toLocaleString()}G</span>
+            <span className="text-emerald-700 font-bold">🌾 식량 {currentFood}</span>
+            <span className="text-purple-700 font-bold">💎 마정석 {currentManaCrystal}</span>
           </div>
           {efficiencyBonus > 0 && (
-            <span className="text-[10px] text-amber-400 bg-amber-950/50 border border-amber-800/60 px-2 py-0.5 rounded font-medium shrink-0">
+            <span className="text-[10px] text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded font-medium shrink-0">
               ⚡ 시설 효과: 훈련 효율 +{efficiencyBonus}%
             </span>
           )}
         </div>
 
         {/* 메인 콘텐츠 영역 */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 custom-scrollbar bg-[#070b16]/40">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 custom-scrollbar bg-[#eef1f6]">
           
           {/* 캐릭터 선택 탭 */}
           <div>
-            <div className="text-[11px] font-bold text-slate-400 mb-2 uppercase flex items-center justify-between">
+            <div className="text-[11px] font-bold text-[#5b6a82] mb-2 uppercase flex items-center justify-between">
               <span>훈련 대상 파티원 선택</span>
-              <span className="text-[10px] text-slate-500">클릭하여 전환</span>
+              <span className="text-[10px] text-[#6b7a90]">클릭하여 전환</span>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
               {members.map((m) => {
@@ -544,43 +544,43 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                     onClick={() => setSelectedMemberId(m.id)}
                     className={`flex items-center gap-2.5 p-2 sm:p-2.5 rounded-xl border min-w-[155px] sm:min-w-[185px] shrink-0 text-left transition-all relative ${
                       isSelected
-                        ? 'bg-amber-950/40 border-amber-500 shadow-md shadow-amber-950/30'
-                        : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'
+                        ? 'bg-amber-100 border-amber-500 shadow-md shadow-amber-950/30'
+                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                     }`}
                   >
-                    <div className={`p-2 rounded-lg shrink-0 ${m.isPlayer ? 'bg-amber-500/20 text-amber-400' : 'bg-indigo-500/20 text-indigo-400'}`}>
+                    <div className={`p-2 rounded-lg shrink-0 ${m.isPlayer ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}>
                       {m.isPlayer ? <User size={16} /> : <Users size={16} />}
                     </div>
                     <div className="overflow-hidden min-w-0 flex-1">
-                      <div className="font-bold text-xs text-white truncate flex items-center justify-between gap-1">
+                      <div className="font-bold text-xs text-[#2b3648] truncate flex items-center justify-between gap-1">
                         <span className="truncate">{m.name}</span>
                         {trainedToday ? (
-                          <span className="text-[8px] bg-emerald-950 text-emerald-300 border border-emerald-700 px-1 py-0.2 rounded shrink-0 font-bold">
+                          <span className="text-[8px] bg-emerald-100 text-emerald-700 border border-emerald-700 px-1 py-0.2 rounded shrink-0 font-bold">
                             ✓ 완료
                           </span>
                         ) : (
-                          <span className="text-[8px] bg-[#16203a] text-slate-400 border border-amber-200/15 px-1 py-0.2 rounded shrink-0 font-mono">
+                          <span className="text-[8px] bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda] px-1 py-0.2 rounded shrink-0 font-mono">
                             0/1회
                           </span>
                         )}
                       </div>
-                      <div className="text-[9px] text-slate-400 mt-0.5 truncate flex items-center gap-1">
+                      <div className="text-[9px] text-[#5b6a82] mt-0.5 truncate flex items-center gap-1">
                         <span>역할:</span>
                         <span className={`font-bold ${
-                          secRole !== SecondaryBattleRole.NONE ? 'text-amber-300' :
-                          role === BattleRole.TANKER ? 'text-blue-400' :
-                          role === BattleRole.DEALER ? 'text-red-400' :
-                          role === BattleRole.SUPPORTER ? 'text-emerald-400' :
-                          role === BattleRole.ALLROUNDER ? 'text-yellow-400' : 'text-slate-400'
+                          secRole !== SecondaryBattleRole.NONE ? 'text-amber-700' :
+                          role === BattleRole.TANKER ? 'text-blue-700' :
+                          role === BattleRole.DEALER ? 'text-red-700' :
+                          role === BattleRole.SUPPORTER ? 'text-emerald-700' :
+                          role === BattleRole.ALLROUNDER ? 'text-yellow-700' : 'text-[#5b6a82]'
                         }`}>
                           {secRole !== SecondaryBattleRole.NONE ? secRole : role}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 text-[8px] font-mono text-slate-500 mt-0.5">
-                        <span className={dealerProf >= 100 ? 'text-red-400 font-bold' : ''}>D:{dealerProf}</span>
-                        <span className={tankerProf >= 100 ? 'text-blue-400 font-bold' : ''}>T:{tankerProf}</span>
-                        <span className={suppProf >= 100 ? 'text-emerald-400 font-bold' : ''}>S:{suppProf}</span>
-                        {isAllRound && <span className="text-yellow-400 font-bold">★올라운더</span>}
+                      <div className="flex items-center gap-1 text-[8px] font-mono text-[#6b7a90] mt-0.5">
+                        <span className={dealerProf >= 100 ? 'text-red-700 font-bold' : ''}>D:{dealerProf}</span>
+                        <span className={tankerProf >= 100 ? 'text-blue-700 font-bold' : ''}>T:{tankerProf}</span>
+                        <span className={suppProf >= 100 ? 'text-emerald-700 font-bold' : ''}>S:{suppProf}</span>
+                        {isAllRound && <span className="text-yellow-700 font-bold">★올라운더</span>}
                       </div>
                     </div>
                   </button>
@@ -590,29 +590,29 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
           </div>
 
           {/* 선택된 캐릭터 카드 및 역할 훈련 탭 전환 */}
-          <div className="bg-[#0c1324]/90 border border-white/10 rounded-xl p-3 sm:p-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
+          <div className="bg-white border border-[#c3cdda] rounded-xl p-3 sm:p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#c3cdda] pb-3 mb-3">
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-bold">선택된 캐릭터</span>
-                <h4 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span className="text-[10px] text-[#5b6a82] uppercase font-bold">선택된 캐릭터</span>
+                <h4 className="text-base sm:text-lg font-bold text-[#2b3648] flex items-center gap-2">
                   {currentMember.name}
-                  <span className="text-xs text-slate-400 font-mono">Lv.{(currentMember.entity as any).level || 1}</span>
+                  <span className="text-xs text-[#5b6a82] font-mono">Lv.{(currentMember.entity as any).level || 1}</span>
                 </h4>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-slate-400">현재 역할:</span>
+                  <span className="text-[#5b6a82]">현재 역할:</span>
                   <span className={`px-2 py-0.5 rounded-lg text-xs font-bold border ${
-                    effectivePrimaryRole === BattleRole.ALLROUNDER ? 'bg-yellow-950 border-yellow-600 text-yellow-300' :
-                    effectivePrimaryRole === BattleRole.TANKER ? 'bg-blue-950 border-blue-600 text-blue-300' :
-                    effectivePrimaryRole === BattleRole.DEALER ? 'bg-red-950 border-red-600 text-red-300' :
-                    effectivePrimaryRole === BattleRole.SUPPORTER ? 'bg-emerald-950 border-emerald-600 text-emerald-300' :
-                    'bg-[#070b16] border-white/10 text-slate-400'
+                    effectivePrimaryRole === BattleRole.ALLROUNDER ? 'bg-yellow-100 border-yellow-600 text-yellow-700' :
+                    effectivePrimaryRole === BattleRole.TANKER ? 'bg-blue-100 border-blue-600 text-blue-700' :
+                    effectivePrimaryRole === BattleRole.DEALER ? 'bg-red-100 border-red-600 text-red-700' :
+                    effectivePrimaryRole === BattleRole.SUPPORTER ? 'bg-emerald-100 border-emerald-600 text-emerald-700' :
+                    'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82]'
                   }`}>
                     {effectivePrimaryRole}
                   </span>
                   {effectiveSecondaryRole !== SecondaryBattleRole.NONE && (
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-bold border bg-purple-950 border-purple-600 text-purple-200">
+                    <span className="px-2 py-0.5 rounded-lg text-xs font-bold border bg-purple-100 border-purple-600 text-purple-700">
                       2차: {effectiveSecondaryRole}
                     </span>
                   )}
@@ -622,19 +622,19 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
 
             {/* 올라운더 달성 특별 배너 */}
             {allRounderUnlocked && (
-              <div className="mb-4 p-3 bg-gradient-to-r from-yellow-950/60 via-amber-900/40 to-yellow-950/60 border border-yellow-500/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+              <div className="mb-4 p-3 bg-gradient-to-r from-yellow-50 via-amber-50 to-yellow-50 border border-yellow-400 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-yellow-500/20 border border-yellow-500/40 rounded-lg text-yellow-300">
+                  <div className="p-2 bg-yellow-100 border border-yellow-400 rounded-lg text-yellow-700">
                     <Star size={20} className="animate-spin" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm sm:text-base text-yellow-200">올라운더 (모든 역할 숙련도 100 달성 완료)</span>
-                      <span className="text-[10px] bg-yellow-950 text-yellow-300 border border-yellow-600 px-2 py-0.5 rounded-full font-bold">
+                      <span className="font-bold text-sm sm:text-base text-yellow-700">올라운더 (모든 역할 숙련도 100 달성 완료)</span>
+                      <span className="text-[10px] bg-yellow-100 text-yellow-700 border border-yellow-600 px-2 py-0.5 rounded-full font-bold">
                         만능 전투체제
                       </span>
                     </div>
-                    <p className="text-xs text-yellow-300/80 mt-0.5">
+                    <p className="text-xs text-yellow-700 mt-0.5">
                       공격력 +4%, 방어력 +4%, 명중률 +4%, 매 라운드 마나 0.5% 회복
                     </p>
                   </div>
@@ -649,13 +649,13 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
             )}
 
             {/* 훈련 단계 탭 (1차 기본 역할 / 2차 세부 특화 역할) */}
-            <div className="flex border-b border-white/10 mb-4 gap-2">
+            <div className="flex border-b border-[#c3cdda] mb-4 gap-2">
               <button
                 onClick={() => setActiveTab('primary')}
                 className={`pb-2 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all ${
                   activeTab === 'primary'
-                    ? 'border-amber-500 text-amber-400'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-amber-500 text-amber-700'
+                    : 'border-transparent text-[#5b6a82] hover:text-[#2b3648]'
                 }`}
               >
                 <Compass size={14} />
@@ -665,8 +665,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                 onClick={() => setActiveTab('secondary')}
                 className={`pb-2 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all ${
                   activeTab === 'secondary'
-                    ? 'border-indigo-500 text-indigo-400'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-indigo-500 text-indigo-700'
+                    : 'border-transparent text-[#5b6a82] hover:text-[#2b3648]'
                 }`}
               >
                 <Zap size={14} />
@@ -685,36 +685,36 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                   const inactiveDays = memberEntity.roleInactivityDays?.[info.role] || 0;
 
                   return (
-                    <div key={info.role} className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 hover:border-amber-200/15 transition-all">
+                    <div key={info.role} className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 hover:border-[#c3cdda] transition-all">
                       
                       {/* 카드 헤더 */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2.5">
-                          <div className={`p-2 rounded-lg border ${info.color} bg-[#0c1324]`}>
+                          <div className={`p-2 rounded-lg border ${info.color} bg-white`}>
                             <IconComponent size={18} />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm sm:text-base text-white">{info.title}</span>
-                              <span className="text-[10px] bg-[#16203a] text-slate-300 border border-amber-200/15 px-2 py-0.5 rounded font-mono">
+                              <span className="font-bold text-sm sm:text-base text-[#2b3648]">{info.title}</span>
+                              <span className="text-[10px] bg-[#e3e8ef] text-[#3d4b61] border border-[#c3cdda] px-2 py-0.5 rounded font-mono">
                                 {info.effectBadge}
                               </span>
                               {isUnlocked ? (
-                                <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                   <CheckCircle size={10} /> 100 달성 완료 (2차 역할 해금)
                                 </span>
                               ) : (
-                                <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                   <Lock size={10} /> 훈련 필요 ({currentProf}/100)
                                 </span>
                               )}
                               {inactiveDays >= 30 ? (
-                                <span className="text-[10px] bg-red-950 text-red-300 border border-red-700 px-2 py-0.5 rounded-full font-bold animate-pulse">
+                                <span className="text-[10px] bg-red-100 text-red-700 border border-red-700 px-2 py-0.5 rounded-full font-bold animate-pulse">
                                   ⚠️ 숙련도 감소 중 ({inactiveDays}일 미수행)
                                 </span>
                               ) : null}
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{info.desc}</p>
+                            <p className="text-[11px] text-[#5b6a82] mt-0.5">{info.desc}</p>
                           </div>
                         </div>
 
@@ -725,7 +725,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                             disabled={isAssigned}
                             className={`self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                               isAssigned
-                                ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                                ? 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                                 : 'bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-900/30 active:scale-95'
                             }`}
                           >
@@ -741,12 +741,12 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                       {/* 숙련도 바 */}
                       <div className="my-2.5">
                         <div className="flex justify-between text-[11px] font-bold mb-1">
-                          <span className="text-slate-400">1차 역할 숙련도</span>
-                          <span className={isUnlocked ? 'text-emerald-400' : 'text-amber-400'}>
+                          <span className="text-[#5b6a82]">1차 역할 숙련도</span>
+                          <span className={isUnlocked ? 'text-emerald-700' : 'text-amber-700'}>
                             {currentProf} / 100 ({Math.min(100, currentProf)}%)
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-[#0c1324] border border-white/10 rounded-full overflow-hidden p-0.5">
+                        <div className="w-full h-2.5 bg-white border border-[#c3cdda] rounded-full overflow-hidden p-0.5">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
                               isUnlocked
@@ -762,10 +762,10 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                       {!isUnlocked ? (
                         <div className="mt-3">
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase">훈련 과정 선택</span>
-                            <span className="text-[10px] text-amber-400 font-mono">
+                            <span className="text-[10px] font-bold text-[#5b6a82] uppercase">훈련 과정 선택</span>
+                            <span className="text-[10px] text-amber-700 font-mono">
                               {hasCurrentMemberTrainedToday ? (
-                                <span className="text-red-400 font-bold">오늘 훈련 완료 (하루 1회 제한)</span>
+                                <span className="text-red-700 font-bold">오늘 훈련 완료 (하루 1회 제한)</span>
                               ) : (
                                 '시설 레벨에 따라 훈련 해금 (하루 1회)'
                               )}
@@ -785,21 +785,21 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                   disabled={!isUsable}
                                   className={`flex flex-col justify-between min-h-[90px] p-2.5 rounded-xl border text-left transition-all ${
                                     hasCurrentMemberTrainedToday
-                                      ? 'bg-[#070b16]/90 border-white/10 opacity-50 cursor-not-allowed'
+                                      ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50 cursor-not-allowed'
                                       : !isFacilityUnlocked
-                                      ? 'bg-[#070b16]/90 border-white/10 opacity-60 cursor-not-allowed'
+                                      ? 'bg-[#eef1f6] border-[#c3cdda] opacity-60 cursor-not-allowed'
                                       : canAfford
                                       ? `bg-gradient-to-br ${opt.color} hover:brightness-125 cursor-pointer shadow-sm active:scale-[0.98]`
-                                      : 'bg-[#0c1324]/60 border-white/10 opacity-60 cursor-not-allowed'
+                                      : 'bg-white border-[#c3cdda] opacity-60 cursor-not-allowed'
                                   }`}
                                 >
                                   <div>
-                                    <div className="font-bold text-xs text-white flex items-center justify-between gap-1">
+                                    <div className="font-bold text-xs text-[#2b3648] flex items-center justify-between gap-1">
                                       <span className="truncate">{opt.name}</span>
                                       {isFacilityUnlocked ? (
-                                        <span className="text-[10px] text-amber-300 font-mono shrink-0 font-bold">+{gainValue}</span>
+                                        <span className="text-[10px] text-amber-700 font-mono shrink-0 font-bold">+{gainValue}</span>
                                       ) : (
-                                        <span className="text-[9px] bg-[#16203a] text-amber-400 border border-amber-800/50 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
+                                        <span className="text-[9px] bg-[#e3e8ef] text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
                                           <Lock size={9} /> Lv.{opt.reqLevel}
                                         </span>
                                       )}
@@ -807,27 +807,27 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                   </div>
                                   
                                   {isFacilityUnlocked ? (
-                                    <div className="mt-2 pt-2 border-t border-white/10 text-[10px] space-y-0.5 font-mono">
-                                      <div className={currentGold >= opt.goldCost ? 'text-amber-300' : 'text-red-400 font-bold'}>
+                                    <div className="mt-2 pt-2 border-t border-[#c3cdda] text-[10px] space-y-0.5 font-mono">
+                                      <div className={currentGold >= opt.goldCost ? 'text-amber-700' : 'text-red-700 font-bold'}>
                                         💰 {opt.goldCost.toLocaleString()}G
                                       </div>
                                       <div className="flex items-center justify-between text-[10px]">
                                         <div className="flex items-center gap-2">
-                                          <span className={currentFood >= opt.foodCost ? 'text-emerald-400' : 'text-red-400 font-bold'}>
+                                          <span className={currentFood >= opt.foodCost ? 'text-emerald-700' : 'text-red-700 font-bold'}>
                                             🌾 {opt.foodCost}
                                           </span>
                                           {opt.manaCost > 0 && (
-                                            <span className={currentManaCrystal >= opt.manaCost ? 'text-purple-400' : 'text-red-400 font-bold'}>
+                                            <span className={currentManaCrystal >= opt.manaCost ? 'text-purple-700' : 'text-red-700 font-bold'}>
                                               💎 {opt.manaCost}
                                             </span>
                                           )}
                                         </div>
-                                        <span className="text-slate-400 font-medium">⏳ {opt.timeHours}시간</span>
+                                        <span className="text-[#5b6a82] font-medium">⏳ {opt.timeHours}시간</span>
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="mt-2 pt-2 border-t border-white/10 text-[9px] text-slate-500 font-medium flex items-center gap-1">
-                                      <Lock size={10} className="text-amber-500 shrink-0" />
+                                    <div className="mt-2 pt-2 border-t border-[#c3cdda] text-[9px] text-[#6b7a90] font-medium flex items-center gap-1">
+                                      <Lock size={10} className="text-amber-700 shrink-0" />
                                       <span>시설 Lv.{opt.reqLevel} 필요</span>
                                     </div>
                                   )}
@@ -837,9 +837,9 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="mt-2 p-2.5 bg-emerald-950/30 border border-emerald-900/40 rounded-xl text-xs text-emerald-300/90 flex items-center justify-between">
+                        <div className="mt-2 p-2.5 bg-emerald-100 border border-emerald-300 rounded-xl text-xs text-emerald-700 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Award size={16} className="text-emerald-400 shrink-0" />
+                            <Award size={16} className="text-emerald-700 shrink-0" />
                             <span>1차 숙련도 100 달성 완료! 상단의 '2차 세부역할 훈련' 탭에서 특화 역할을 연마할 수 있습니다.</span>
                           </div>
                           <button
@@ -863,8 +863,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
             {/* 2차 세부역할 훈련 탭 */}
             {activeTab === 'secondary' && (
               <div className="space-y-4">
-                <div className="bg-indigo-950/40 border border-indigo-800/40 rounded-xl p-2.5 text-xs text-indigo-300/90 flex items-center gap-2">
-                  <Sparkles size={16} className="text-indigo-400 shrink-0" />
+                <div className="bg-indigo-100 border border-indigo-300 rounded-xl p-2.5 text-xs text-indigo-700 flex items-center gap-2">
+                  <Sparkles size={16} className="text-indigo-700 shrink-0" />
                   <span>2차 세부 역할 훈련은 고난도 심화 수련이므로 숙련도 올리기에 더 많은 노력(획득량 50% 보정)과 시간(2~12시간)이 소요됩니다.</span>
                 </div>
                 
@@ -881,15 +881,15 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                         onClick={() => setSelectedParentRoleForSecondary(pRole)}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 ${
                           isSelected
-                            ? 'bg-indigo-900/80 border-indigo-400 text-white shadow-md'
-                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-white'
+                            ? 'bg-indigo-100 border-indigo-400 text-[#2b3648] shadow-md'
+                            : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
                         }`}
                       >
                         <span>{pRole} 계열</span>
                         {isParentUnlocked ? (
-                          <span className="text-[9px] bg-emerald-950 text-emerald-300 px-1.5 py-0.2 rounded border border-emerald-700">해금됨</span>
+                          <span className="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.2 rounded border border-emerald-700">해금됨</span>
                         ) : (
-                          <span className="text-[9px] bg-amber-950 text-amber-400 px-1.5 py-0.2 rounded border border-amber-800 flex items-center gap-0.5">
+                          <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.2 rounded border border-amber-300 flex items-center gap-0.5">
                             <Lock size={8} /> {prof}/100
                           </span>
                         )}
@@ -906,16 +906,16 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
 
                   if (!isParentUnlocked) {
                     return (
-                      <div className="p-6 bg-[#070b16]/80 border border-amber-900/50 rounded-2xl text-center space-y-3">
-                        <div className="w-12 h-12 rounded-full bg-amber-950/80 border border-amber-700 flex items-center justify-center mx-auto text-amber-400">
+                      <div className="p-6 bg-[#eef1f6] border border-amber-300 rounded-2xl text-center space-y-3">
+                        <div className="w-12 h-12 rounded-full bg-amber-100 border border-amber-700 flex items-center justify-center mx-auto text-amber-700">
                           <Lock size={24} />
                         </div>
-                        <h5 className="font-bold text-white text-base">
+                        <h5 className="font-bold text-[#2b3648] text-base">
                           {selectedParentRoleForSecondary} 1차 숙련도 100 달성 필요
                         </h5>
-                        <p className="text-xs text-slate-400 max-w-md mx-auto">
+                        <p className="text-xs text-[#5b6a82] max-w-md mx-auto">
                           2차 세부 전투역할은 상위 1차 역할의 기초가 완전히 확립(숙련도 100)되어야만 훈련을 개시할 수 있습니다.
-                          (현재 숙련도: <span className="text-amber-400 font-bold">{parentProf}/100</span>)
+                          (현재 숙련도: <span className="text-amber-700 font-bold">{parentProf}/100</span>)
                         </p>
                         <button
                           onClick={() => setActiveTab('primary')}
@@ -936,32 +936,32 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                         const isAssigned = (memberEntity as any).secondaryBattleRole === secRole;
 
                         return (
-                          <div key={secRole} className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3 sm:p-4 hover:border-amber-200/15 transition-all">
+                          <div key={secRole} className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 sm:p-4 hover:border-[#c3cdda] transition-all">
                             
                             {/* 카드 상단 */}
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-sm sm:text-base text-white">{info.title}</span>
+                                  <span className="font-bold text-sm sm:text-base text-[#2b3648]">{info.title}</span>
                                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${info.badgeBg}`}>
                                     {info.effects.join(' · ')}
                                   </span>
                                   {isUnlocked ? (
-                                    <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                    <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                       <CheckCircle size={10} /> 마스터 (100/100)
                                     </span>
                                   ) : (
-                                    <span className="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                    <span className="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                       훈련 중 ({currentProf}/100)
                                     </span>
                                   )}
                                   {isAssigned && (
-                                    <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700 px-2 py-0.5 rounded-full font-bold">
+                                    <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-700 px-2 py-0.5 rounded-full font-bold">
                                       ★ 현재 장착 중
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-slate-400 mt-1">{info.desc}</p>
+                                <p className="text-[11px] text-[#5b6a82] mt-1">{info.desc}</p>
                               </div>
 
                               {/* 장착 버튼 */}
@@ -971,7 +971,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                   disabled={isAssigned}
                                   className={`self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                                     isAssigned
-                                      ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
+                                      ? 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
                                       : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-900/30 active:scale-95'
                                   }`}
                                 >
@@ -987,12 +987,12 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                             {/* 숙련도 바 */}
                             <div className="my-2.5">
                               <div className="flex justify-between text-[11px] font-bold mb-1">
-                                <span className="text-slate-400">2차 특화 숙련도</span>
-                                <span className={isUnlocked ? 'text-emerald-400' : 'text-indigo-400'}>
+                                <span className="text-[#5b6a82]">2차 특화 숙련도</span>
+                                <span className={isUnlocked ? 'text-emerald-700' : 'text-indigo-700'}>
                                   {currentProf} / 100 ({Math.min(100, currentProf)}%)
                                 </span>
                               </div>
-                              <div className="w-full h-2.5 bg-[#0c1324] border border-white/10 rounded-full overflow-hidden p-0.5">
+                              <div className="w-full h-2.5 bg-white border border-[#c3cdda] rounded-full overflow-hidden p-0.5">
                                 <div
                                   className={`h-full rounded-full transition-all duration-500 ${
                                     isUnlocked
@@ -1008,10 +1008,10 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                             {!isUnlocked ? (
                               <div className="mt-3">
                                 <div className="flex items-center justify-between mb-1.5">
-                                  <span className="text-[10px] font-bold text-slate-400 uppercase">2차 특화 훈련 과정</span>
-                                  <span className="text-[10px] text-amber-400 font-mono">
+                                  <span className="text-[10px] font-bold text-[#5b6a82] uppercase">2차 특화 훈련 과정</span>
+                                  <span className="text-[10px] text-amber-700 font-mono">
                                     {hasCurrentMemberTrainedToday ? (
-                                      <span className="text-red-400 font-bold">오늘 훈련 완료 (하루 1회 제한)</span>
+                                      <span className="text-red-700 font-bold">오늘 훈련 완료 (하루 1회 제한)</span>
                                     ) : (
                                       '시설 레벨에 따라 해금 (하루 1회)'
                                     )}
@@ -1031,21 +1031,21 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                         disabled={!isUsable}
                                         className={`flex flex-col justify-between min-h-[90px] p-2.5 rounded-xl border text-left transition-all ${
                                           hasCurrentMemberTrainedToday
-                                            ? 'bg-[#070b16]/90 border-white/10 opacity-50 cursor-not-allowed'
+                                            ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50 cursor-not-allowed'
                                             : !isFacilityUnlocked
-                                            ? 'bg-[#070b16]/90 border-white/10 opacity-60 cursor-not-allowed'
+                                            ? 'bg-[#eef1f6] border-[#c3cdda] opacity-60 cursor-not-allowed'
                                             : canAfford
                                             ? `bg-gradient-to-br ${opt.color} hover:brightness-125 cursor-pointer shadow-sm active:scale-[0.98]`
-                                            : 'bg-[#0c1324]/60 border-white/10 opacity-60 cursor-not-allowed'
+                                            : 'bg-white border-[#c3cdda] opacity-60 cursor-not-allowed'
                                         }`}
                                       >
                                         <div>
-                                          <div className="font-bold text-xs text-white flex items-center justify-between gap-1">
+                                          <div className="font-bold text-xs text-[#2b3648] flex items-center justify-between gap-1">
                                             <span className="truncate">{opt.name}</span>
                                             {isFacilityUnlocked ? (
-                                              <span className="text-[10px] text-amber-300 font-mono shrink-0 font-bold">+{gainValue}</span>
+                                              <span className="text-[10px] text-amber-700 font-mono shrink-0 font-bold">+{gainValue}</span>
                                             ) : (
-                                              <span className="text-[9px] bg-[#16203a] text-amber-400 border border-amber-800/50 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
+                                              <span className="text-[9px] bg-[#e3e8ef] text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
                                                 <Lock size={9} /> Lv.{opt.reqLevel}
                                               </span>
                                             )}
@@ -1053,24 +1053,24 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                         </div>
                                         
                                         {isFacilityUnlocked ? (
-                                          <div className="mt-2 pt-2 border-t border-white/10 text-[10px] space-y-0.5 font-mono">
-                                            <div className={currentGold >= opt.goldCost ? 'text-amber-300' : 'text-red-400 font-bold'}>
+                                          <div className="mt-2 pt-2 border-t border-[#c3cdda] text-[10px] space-y-0.5 font-mono">
+                                            <div className={currentGold >= opt.goldCost ? 'text-amber-700' : 'text-red-700 font-bold'}>
                                               💰 {opt.goldCost.toLocaleString()}G
                                             </div>
                                             <div className="flex items-center gap-2">
-                                              <span className={currentFood >= opt.foodCost ? 'text-emerald-400' : 'text-red-400 font-bold'}>
+                                              <span className={currentFood >= opt.foodCost ? 'text-emerald-700' : 'text-red-700 font-bold'}>
                                                 🌾 {opt.foodCost}
                                               </span>
                                               {opt.manaCost > 0 && (
-                                                <span className={currentManaCrystal >= opt.manaCost ? 'text-purple-400' : 'text-red-400 font-bold'}>
+                                                <span className={currentManaCrystal >= opt.manaCost ? 'text-purple-700' : 'text-red-700 font-bold'}>
                                                   💎 {opt.manaCost}
                                                 </span>
                                               )}
                                             </div>
                                           </div>
                                         ) : (
-                                          <div className="mt-2 pt-2 border-t border-white/10 text-[9px] text-slate-500 font-medium flex items-center gap-1">
-                                            <Lock size={10} className="text-amber-500 shrink-0" />
+                                          <div className="mt-2 pt-2 border-t border-[#c3cdda] text-[9px] text-[#6b7a90] font-medium flex items-center gap-1">
+                                            <Lock size={10} className="text-amber-700 shrink-0" />
                                             <span>시설 Lv.{opt.reqLevel} 필요</span>
                                           </div>
                                         )}
@@ -1080,8 +1080,8 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
                                 </div>
                               </div>
                             ) : (
-                              <div className="mt-2 p-2 bg-indigo-950/30 border border-indigo-900/40 rounded-xl text-xs text-indigo-300/90 flex items-center gap-2">
-                                <Award size={16} className="text-indigo-400 shrink-0" />
+                              <div className="mt-2 p-2 bg-indigo-100 border border-indigo-300 rounded-xl text-xs text-indigo-700 flex items-center gap-2">
+                                <Award size={16} className="text-indigo-700 shrink-0" />
                                 <span>2차 세부 역할 숙련도가 100에 도달하여 마스터되었습니다. 전술 모달에서도 상시 지정 가능합니다.</span>
                               </div>
                             )}
@@ -1101,13 +1101,13 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
         </div>
 
         {/* 푸터 */}
-        <div className="p-3 sm:p-4 border-t border-white/10 bg-[#0c1324]/90 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs shrink-0">
-          <div className="text-[11px] text-slate-400 space-y-0.5">
-            <div className="flex items-center gap-1.5 text-amber-300 font-medium">
-              <Sparkles size={14} className="text-amber-400 shrink-0" />
+        <div className="p-3 sm:p-4 border-t border-[#c3cdda] bg-white flex flex-col sm:flex-row justify-between items-center gap-2 text-xs shrink-0">
+          <div className="text-[11px] text-[#5b6a82] space-y-0.5">
+            <div className="flex items-center gap-1.5 text-amber-700 font-medium">
+              <Sparkles size={14} className="text-amber-700 shrink-0" />
               <span>1차 역할 숙련도 100 달성 시 2차 세부 역할 훈련이 해금되며, 전술 모달에서도 즉시 지정할 수 있습니다.</span>
             </div>
-            <div className="text-[10px] text-slate-500 pl-5">
+            <div className="text-[10px] text-[#6b7a90] pl-5">
               ※ 모든 역할(딜러, 탱커, 서포터) 숙련도 100 달성 시 [올라운더] 역할이 해금됩니다.
             </div>
           </div>

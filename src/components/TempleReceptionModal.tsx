@@ -65,18 +65,18 @@ const getVisitorCategoryMeta = (visitor: TempleVisitor): VisitorCategoryMeta => 
     const action = visitor.intendedAction;
 
     if (action === 'Hostile' || action === 'PotentiallyHostile' || reason.includes('약탈') || reason.includes('오만') || reason.includes('허명') || reason.includes('심판')) {
-        return { category: 'hostile', tagLabel: '무력 심판 대상', tagColor: 'bg-red-950 text-red-300 border-red-700' };
+        return { category: 'hostile', tagLabel: '무력 심판 대상', tagColor: 'bg-red-100 text-red-700 border-red-700' };
     }
     if (reason.includes('위엄') || reason.includes('가르침') || reason.includes('한계') || reason.includes('결투') || reason.includes('시험')) {
-        return { category: 'duel', tagLabel: '사자의 위엄 대련 희망', tagColor: 'bg-amber-950 text-amber-300 border-amber-700' };
+        return { category: 'duel', tagLabel: '사자의 위엄 대련 희망', tagColor: 'bg-amber-100 text-amber-700 border-amber-700' };
     }
     if (reason.includes('마수') || reason.includes('토벌') || reason.includes('소탕') || reason.includes('퇴치') || reason.includes('구원')) {
-        return { category: 'monster', tagLabel: '마수 토벌 탄원', tagColor: 'bg-purple-950 text-purple-300 border-purple-700' };
+        return { category: 'monster', tagLabel: '마수 토벌 탄원', tagColor: 'bg-purple-100 text-purple-700 border-purple-700' };
     }
     if (reason.includes('구호') || reason.includes('지원') || reason.includes('마정석') || reason.includes('기금') || reason.includes('재건')) {
-        return { category: 'resource', tagLabel: '성전 자원 지원 탄원', tagColor: 'bg-cyan-950 text-cyan-300 border-cyan-700' };
+        return { category: 'resource', tagLabel: '성전 자원 지원 탄원', tagColor: 'bg-cyan-100 text-cyan-700 border-cyan-700' };
     }
-    return { category: 'faith', tagLabel: '성전 귀의 희망', tagColor: 'bg-emerald-950 text-emerald-300 border-emerald-700' };
+    return { category: 'faith', tagLabel: '성전 귀의 희망', tagColor: 'bg-emerald-100 text-emerald-700 border-emerald-700' };
 };
 
 const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose, onUpdateCharacter, onAction, onBattle }) => {
@@ -748,12 +748,12 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             {/* 결투 방식 선택 모달 (모바일 최적화) */}
             {showBattleOptions && activeVisitor && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in zoom-in-95">
-                    <div className="bg-[#0c1324] border border-red-500 rounded-3xl w-full max-w-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="p-4 sm:p-6 bg-red-950/30 border-b border-red-900/50 flex justify-between items-center">
-                            <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                                <Sword className="text-red-400" size={20}/> 결투 방식 선택
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-xl  overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-6 bg-red-950/30  border-red-900/50 flex justify-between items-center">
+                            <h3 className="text-lg sm:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2">
+                                <Sword className="text-red-700" size={20}/> 결투 방식 선택
                             </h3>
-                            <button onClick={() => setShowBattleOptions(false)} className="text-slate-400 hover:text-white p-1">
+                            <button onClick={() => setShowBattleOptions(false)} className="text-[#5b6a82] hover:text-[#2b3648] p-1">
                                 <X size={20}/>
                             </button>
                         </div>
@@ -762,18 +762,18 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                 {/* 사자 직접 친정 결투 */}
                                 <button 
                                     onClick={handleDirectBattleExecution}
-                                    className="p-4 sm:p-5 bg-[#16203a] hover:bg-red-950/40 border border-amber-200/15 hover:border-red-500 rounded-2xl text-left transition-all group"
+                                    className="p-4 sm:p-5 bg-[#e3e8ef] hover:bg-red-100 border border-[#c3cdda] hover:border-red-500 rounded-2xl text-left transition-all group"
                                 >
                                     <div className="flex items-center gap-3 mb-2">
-                                        <div className="p-2.5 bg-red-950/60 rounded-xl text-red-400 group-hover:scale-110 transition-transform">
+                                        <div className="p-2.5 bg-red-100 rounded-xl text-red-700 group-hover:scale-110 transition-transform">
                                             <Crown size={22}/>
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-white text-base">사자 직접 권능 결투</h4>
-                                            <span className="text-[11px] text-red-300 font-bold">승리 시 즉시 포로 처분 모달로 직행</span>
+                                            <h4 className="font-bold text-[#2b3648] text-base">사자 직접 권능 결투</h4>
+                                            <span className="text-[11px] text-red-700 font-bold">승리 시 즉시 포로 처분 모달로 직행</span>
                                         </div>
                                     </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed pl-1">
+                                    <p className="text-xs text-[#5b6a82] leading-relaxed pl-1">
                                         플레이어가 신의 사자로서 직접 나서 적을 제압합니다. 승리 시 동료 영입, 자비 베풀기(과거 인연 등록), 성전 처단을 자유롭게 결정할 수 있습니다.
                                     </p>
                                 </button>
@@ -781,25 +781,25 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                 {/* 실전 전장 진입 */}
                                 <button 
                                     onClick={handleFullBattleField}
-                                    className="p-4 sm:p-5 bg-[#16203a] hover:bg-slate-700/60 border border-amber-200/15 hover:border-indigo-500 rounded-2xl text-left transition-all group"
+                                    className="p-4 sm:p-5 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] hover:border-indigo-500 rounded-2xl text-left transition-all group"
                                 >
                                     <div className="flex items-center gap-3 mb-2">
-                                        <div className="p-2.5 bg-indigo-950/60 rounded-xl text-indigo-400 group-hover:scale-110 transition-transform">
+                                        <div className="p-2.5 bg-indigo-100 rounded-xl text-indigo-700 group-hover:scale-110 transition-transform">
                                             <Sword size={22}/>
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-white text-base">전체 화면 실전 전투 진입</h4>
-                                            <span className="text-[11px] text-indigo-300 font-bold">수동 전장 인터페이스 실행</span>
+                                            <h4 className="font-bold text-[#2b3648] text-base">전체 화면 실전 전투 진입</h4>
+                                            <span className="text-[11px] text-indigo-700 font-bold">수동 전장 인터페이스 실행</span>
                                         </div>
                                     </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed pl-1">
+                                    <p className="text-xs text-[#5b6a82] leading-relaxed pl-1">
                                         전체 화면 전투 시스템으로 진입하여 스킬과 전술을 직접 구사하며 결투를 벌입니다.
                                     </p>
                                 </button>
 
                                 {/* 성전 인원 파견 */}
-                                <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-indigo-900/50 flex flex-col">
-                                    <h4 className="font-bold text-indigo-300 text-sm sm:text-base flex items-center gap-2 mb-3">
+                                <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-indigo-300 flex flex-col">
+                                    <h4 className="font-bold text-indigo-700 text-sm sm:text-base flex items-center gap-2 mb-3">
                                         <Users size={18}/> 성전 수호 인원 파견 결투
                                     </h4>
                                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
@@ -813,23 +813,23 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                                     onClick={() => handleStaffDispatch(s.entity)}
                                                     className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${
                                                         isDefeated 
-                                                            ? 'opacity-40 border-white/10 grayscale cursor-not-allowed bg-[#0c1324]' 
-                                                            : 'bg-[#0c1324] border-white/10 hover:border-indigo-500 active:scale-98'
+                                                            ? 'opacity-40 border-[#c3cdda] grayscale cursor-not-allowed bg-white' 
+                                                            : 'bg-white border-[#c3cdda] hover:border-indigo-500 active:scale-98'
                                                     }`}
                                                 >
                                                     <div className="min-w-0">
-                                                        <div className="text-xs sm:text-sm font-bold text-slate-200 truncate">{s.entity.name}</div>
-                                                        <div className="text-[10px] text-slate-400">{s.role} • 레벨 {s.entity.level}</div>
+                                                        <div className="text-xs sm:text-sm font-bold text-[#2b3648] truncate">{s.entity.name}</div>
+                                                        <div className="text-[10px] text-[#5b6a82]">{s.role} • 레벨 {s.entity.level}</div>
                                                     </div>
                                                     <div className="text-right">
-                                                        <div className="text-xs text-indigo-400 font-bold">승률 {winRate}%</div>
-                                                        {isDefeated && <span className="text-[9px] text-red-400 font-bold block">부상 중</span>}
+                                                        <div className="text-xs text-indigo-700 font-bold">승률 {winRate}%</div>
+                                                        {isDefeated && <span className="text-[9px] text-red-700 font-bold block">부상 중</span>}
                                                     </div>
                                                 </button>
                                             );
                                         })}
                                         {assignedStaff.length === 0 && (
-                                            <p className="text-center py-4 text-xs text-slate-500 italic">배치된 성전 인원이 없습니다.</p>
+                                            <p className="text-center py-4 text-xs text-[#6b7a90] italic">배치된 성전 인원이 없습니다.</p>
                                         )}
                                     </div>
                                 </div>
@@ -837,8 +837,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                         </div>
                         {isSimulating && (
                             <div className="absolute inset-0 bg-black/75 flex flex-col items-center justify-center z-30">
-                                <Loader2 size={44} className="animate-spin text-red-500 mb-3"/>
-                                <p className="text-white font-bold tracking-widest text-sm">신의 권능으로 결투 진행 중...</p>
+                                <Loader2 size={44} className="animate-spin text-red-700 mb-3"/>
+                                <p className="text-[#2b3648] font-bold tracking-widest text-sm">신의 권능으로 결투 진행 중...</p>
                             </div>
                         )}
                     </div>
@@ -848,12 +848,12 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             {/* [포로 처분 모달] 결투 승리 후 처분 결정 (모바일 최적화) */}
             {capturedVisitor && (
                 <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in fade-in">
-                    <div className="bg-[#0c1324] border border-amber-500/80 rounded-3xl w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-6 sm:p-8 text-center max-h-[90vh] overflow-y-auto custom-scrollbar">
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#16203a] border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
-                            <Skull size={36} className="text-red-400" />
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-md  p-6 sm:p-8 text-center max-h-[90vh] overflow-y-auto custom-scrollbar">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#e3e8ef] border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
+                            <Skull size={36} className="text-red-700" />
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">{capturedVisitor.name} 제압 완료</h3>
-                        <p className="text-xs sm:text-sm text-slate-400 mb-6">
+                        <h3 className="text-xl sm:text-2xl font-bold text-[#2b3648] mb-1">{capturedVisitor.name} 제압 완료</h3>
+                        <p className="text-xs sm:text-sm text-[#5b6a82] mb-6">
                             신의 권능 앞에 무릎을 꿇은 방문객입니다. 처분을 결정하십시오.
                         </p>
                         
@@ -877,14 +877,14 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                             {/* 3. 성전의 이름으로 처단 */}
                             <button 
                                 onClick={() => handleVisitorResolution('execute')}
-                                className="w-full py-3.5 px-4 bg-red-800 hover:bg-red-700 text-white rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 text-xs sm:text-sm"
+                                className="w-full py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 text-xs sm:text-sm"
                             >
                                 <Flame size={18}/> 성전의 이름으로 처단
                             </button>
 
                             <button 
                                 onClick={() => setCapturedVisitor(null)} 
-                                className="py-2.5 text-slate-400 hover:text-white text-xs transition-colors"
+                                className="py-2.5 text-[#5b6a82] hover:text-[#2b3648] text-xs transition-colors"
                             >
                                 잠시 고민하기 (닫기)
                             </button>
@@ -894,22 +894,22 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
             )}
 
             {/* 메인 접견실 컨테이너 (모바일 최적화) */}
-            <div className="bg-[#0c1324] border border-indigo-500/80 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-3xl shadow-[0_0_100px_rgba(99,102,241,0.2)] flex flex-col overflow-hidden relative">
+            <div className="bg-white border border-indigo-400 w-full max-w-5xl h-[92vh] sm:h-[88vh] rounded-3xl shadow-[0_0_100px_rgba(99,102,241,0.2)] flex flex-col overflow-hidden relative">
                 
                 {/* 상단 헤더 */}
-                <div className="p-4 sm:p-5 border-b border-indigo-900/50 bg-indigo-950/30 flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-5 border-b border-indigo-300 bg-indigo-100 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 sm:p-2.5 bg-indigo-900/50 rounded-2xl text-indigo-400">
+                        <div className="p-2 sm:p-2.5 bg-indigo-100 rounded-2xl text-indigo-700">
                             <Users size={24} className="sm:w-7 sm:h-7" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-wide">성전 접견실</h2>
-                            <p className="text-[11px] sm:text-xs text-slate-400">성전의 위엄을 듣고 찾아온 각 대륙의 방문객들을 맞이하십시오.</p>
+                            <h2 className="text-lg sm:text-2xl font-bold text-[#2b3648] tracking-wide">성전 접견실</h2>
+                            <p className="text-[11px] sm:text-xs text-[#5b6a82]">성전의 위엄을 듣고 찾아온 각 대륙의 방문객들을 맞이하십시오.</p>
                         </div>
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"
+                        className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"
                         aria-label="닫기"
                     >
                         <X size={22} />
@@ -917,13 +917,13 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                 </div>
 
                 {/* 모바일 화면 탭 전환기 */}
-                <div className="md:hidden flex border-b border-white/10 bg-[#070b16] shrink-0">
+                <div className="md:hidden flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
                     <button
                         onClick={() => setMobileTab('list')}
                         className={`flex-1 py-3 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                             mobileTab === 'list' 
-                                ? 'text-indigo-400 border-indigo-500 bg-indigo-950/20' 
-                                : 'text-slate-400 border-transparent'
+                                ? 'text-indigo-700 border-indigo-500 bg-indigo-100' 
+                                : 'text-[#5b6a82] border-transparent'
                         }`}
                     >
                         <Users size={14}/> 방문객 명단 ({visitors.length})
@@ -933,8 +933,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                         disabled={!activeVisitor}
                         className={`flex-1 py-3 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                             mobileTab === 'detail' 
-                                ? 'text-indigo-400 border-indigo-500 bg-indigo-950/20' 
-                                : activeVisitor ? 'text-slate-400 border-transparent' : 'text-slate-600 border-transparent opacity-50'
+                                ? 'text-indigo-700 border-indigo-500 bg-indigo-100' 
+                                : activeVisitor ? 'text-[#5b6a82] border-transparent' : 'text-[#8d99ab] border-transparent opacity-50'
                         }`}
                     >
                         <ScrollText size={14}/> 접견 및 대화
@@ -945,18 +945,18 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                 <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
                     
                     {/* 좌측: 방문객 목록 패널 (모바일에서는 탭 선택 시만 표시) */}
-                    <div className={`w-full md:w-80 border-r border-white/10 bg-[#070b16]/40 flex flex-col shrink-0 ${
+                    <div className={`w-full md:w-80 border-r border-[#c3cdda] bg-[#eef1f6] flex flex-col shrink-0 ${
                         mobileTab === 'list' ? 'flex flex-1' : 'hidden md:flex'
                     }`}>
-                        <div className="p-3 sm:p-4 border-b border-white/10 flex justify-between items-center bg-black/20">
-                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                        <div className="p-3 sm:p-4 border-b border-[#c3cdda] flex justify-between items-center bg-[#eef1f6]">
+                            <h3 className="text-xs font-bold text-[#5b6a82] uppercase tracking-widest">
                                 방문객 명단 ({visitors.length})
                             </h3>
                             <button 
                                 onClick={handleGenerateVisitors} 
                                 disabled={isGenerating || lastRefresh === currentMonth} 
                                 className={`text-[11px] font-bold flex items-center gap-1 transition-all ${
-                                    lastRefresh === currentMonth ? 'text-slate-600 cursor-not-allowed' : 'text-indigo-400 hover:text-white'
+                                    lastRefresh === currentMonth ? 'text-[#8d99ab] cursor-not-allowed' : 'text-indigo-700 hover:text-[#2b3648]'
                                 }`}
                             >
                                 <RefreshCw size={13} className={`${isGenerating ? 'animate-spin' : ''}`}/> 
@@ -968,8 +968,8 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-2 sm:p-3 space-y-2">
                             {isGenerating ? (
                                 <div className="py-20 flex flex-col items-center justify-center gap-3">
-                                    <Loader2 className="animate-spin text-indigo-500" size={26}/>
-                                    <p className="text-xs text-slate-400">성전 인맥을 동원해 방문객을 맞이하는 중...</p>
+                                    <Loader2 className="animate-spin text-indigo-700" size={26}/>
+                                    <p className="text-xs text-[#5b6a82]">성전 인맥을 동원해 방문객을 맞이하는 중...</p>
                                 </div>
                             ) : visitors.map(v => {
                                 const vMeta = getVisitorCategoryMeta(v);
@@ -984,11 +984,11 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                         }}
                                         className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center gap-3 ${
                                             isSelected 
-                                                ? 'bg-indigo-900/40 border-indigo-500 shadow-lg' 
-                                                : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/15'
+                                                ? 'bg-indigo-100 border-indigo-500 shadow-lg' 
+                                                : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
                                         }`}
                                     >
-                                        <div className="w-12 h-12 rounded-2xl bg-[#16203a] border border-amber-200/15 flex items-center justify-center shrink-0 relative overflow-hidden">
+                                        <div className="w-12 h-12 rounded-2xl bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center shrink-0 relative overflow-hidden">
                                             {v.visualUrl ? (
                                                 <img src={v.visualUrl} alt={v.name} className="w-full h-full object-cover" />
                                             ) : (
@@ -1001,10 +1001,10 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-center mb-0.5">
-                                                <span className="text-sm font-bold text-slate-200 truncate">{v.name}</span>
-                                                {v.isMet && <CheckCircle size={12} className="text-green-400 shrink-0"/>}
+                                                <span className="text-sm font-bold text-[#2b3648] truncate">{v.name}</span>
+                                                {v.isMet && <CheckCircle size={12} className="text-green-700 shrink-0"/>}
                                             </div>
-                                            <div className="text-[10px] text-slate-400 truncate mb-1">
+                                            <div className="text-[10px] text-[#5b6a82] truncate mb-1">
                                                 {v.nation} • 레벨 {v.level}
                                             </div>
                                             <div className="flex items-center gap-1">
@@ -1018,46 +1018,46 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                             })}
 
                             {visitors.length === 0 && !isGenerating && (
-                                <div className="py-20 text-center text-slate-500">
+                                <div className="py-20 text-center text-[#6b7a90]">
                                     <Search size={32} className="mx-auto mb-2 opacity-30"/>
                                     <p className="text-xs">방문객 명단이 비어 있습니다.</p>
-                                    <p className="text-[10px] text-slate-600 mt-1">상단의 명단 갱신 버튼을 눌러주십시오.</p>
+                                    <p className="text-[10px] text-[#8d99ab] mt-1">상단의 명단 갱신 버튼을 눌러주십시오.</p>
                                 </div>
                             )}
                         </div>
 
                         {/* 하단 성전 대기 인원 정보 */}
-                        <div className="p-3 bg-[#0c1324]/60 border-t border-white/10 space-y-1.5 shrink-0">
-                             <h4 className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
-                                <ShieldCheck size={12} className="text-indigo-400"/> 성전 대기 인원 ({assignedStaff.length}명)
+                        <div className="p-3 bg-white border-t border-[#c3cdda] space-y-1.5 shrink-0">
+                             <h4 className="text-[10px] font-bold text-[#5b6a82] uppercase flex items-center gap-1">
+                                <ShieldCheck size={12} className="text-indigo-700"/> 성전 대기 인원 ({assignedStaff.length}명)
                              </h4>
                              <div className="space-y-1">
                                  {assignedStaff.slice(0, 2).map(s => (
-                                     <div key={s.entity.id} className="flex items-center justify-between p-1.5 rounded-lg border border-white/10 bg-[#070b16] text-[10px] text-slate-300">
+                                     <div key={s.entity.id} className="flex items-center justify-between p-1.5 rounded-lg border border-[#c3cdda] bg-[#eef1f6] text-[10px] text-[#3d4b61]">
                                          <span className="truncate">{s.entity.name}</span>
-                                         <span className="text-indigo-400 font-bold shrink-0">{s.role}</span>
+                                         <span className="text-indigo-700 font-bold shrink-0">{s.role}</span>
                                      </div>
                                  ))}
                                  {assignedStaff.length > 2 && (
-                                     <p className="text-[9px] text-slate-500 text-center">외 {assignedStaff.length - 2}명 대기 중</p>
+                                     <p className="text-[9px] text-[#6b7a90] text-center">외 {assignedStaff.length - 2}명 대기 중</p>
                                  )}
                              </div>
                         </div>
                     </div>
 
                     {/* 우측: 방문객 상세 정보 및 대화/상호작용 패널 */}
-                    <div className={`flex-1 flex flex-col bg-[#0c1324] relative ${
+                    <div className={`flex-1 flex flex-col bg-white relative ${
                         mobileTab === 'detail' ? 'flex flex-1' : 'hidden md:flex'
                     }`}>
                         {activeVisitor ? (
                             <div className="flex-1 flex flex-col h-full animate-in slide-in-from-right-3 duration-200">
                                 
                                 {/* 방문객 헤더 정보 (모바일 최적화) */}
-                                <div className="p-4 sm:p-6 bg-[#070b16]/60 border-b border-white/10 shrink-0">
+                                <div className="p-4 sm:p-6 bg-[#eef1f6] border-b border-[#c3cdda] shrink-0">
                                     <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                                         <div className="flex items-start gap-3 w-full sm:w-auto">
                                             {/* 아바타 이미지 */}
-                                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#16203a] border-2 border-indigo-500/50 overflow-hidden shrink-0 shadow-lg">
+                                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#e3e8ef] border-2 border-indigo-400 overflow-hidden shrink-0 shadow-lg">
                                                 {activeVisitor.visualUrl ? (
                                                     <img src={activeVisitor.visualUrl} alt={activeVisitor.name} className="w-full h-full object-cover" />
                                                 ) : (
@@ -1068,38 +1068,38 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                             {/* 이름 및 핵심 뱃지 */}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <h3 className="text-xl sm:text-2xl font-bold text-white tracking-wide truncate">
+                                                    <h3 className="text-xl sm:text-2xl font-bold text-[#2b3648] tracking-wide truncate">
                                                         {activeVisitor.name}
                                                     </h3>
                                                     <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                                                        activeVisitor.intendedAction === 'Hostile' ? 'bg-red-950 text-red-300 border-red-700' : 
-                                                        activeVisitor.intendedAction === 'Peaceful' ? 'bg-green-950 text-green-300 border-green-700' : 
-                                                        'bg-yellow-950 text-yellow-300 border-yellow-700'
+                                                        activeVisitor.intendedAction === 'Hostile' ? 'bg-red-100 text-red-700 border-red-700' : 
+                                                        activeVisitor.intendedAction === 'Peaceful' ? 'bg-green-100 text-green-700 border-green-700' : 
+                                                        'bg-yellow-100 text-yellow-700 border-yellow-700'
                                                     }`}>
                                                         {DISPOSITION_LABELS[activeVisitor.intendedAction]}
                                                     </span>
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-300">
+                                                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-[#3d4b61]">
                                                     <span className="flex items-center gap-1 font-medium">
-                                                        <Globe size={13} className="text-indigo-400" /> {activeVisitor.nation}
+                                                        <Globe size={13} className="text-indigo-700" /> {activeVisitor.nation}
                                                     </span>
-                                                    <span className="text-slate-600">|</span>
+                                                    <span className="text-[#8d99ab]">|</span>
                                                     <span>{activeVisitor.age}</span>
-                                                    <span className="text-slate-600">|</span>
+                                                    <span className="text-[#8d99ab]">|</span>
                                                     <span>{activeVisitor.gender}</span>
                                                 </div>
 
                                                 {/* 방문 목적 메시지 */}
-                                                <div className="text-xs text-slate-300 mt-2 bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10 italic flex items-start gap-2">
-                                                    <ScrollText size={14} className="text-amber-400 shrink-0 mt-0.5"/>
+                                                <div className="text-xs text-[#3d4b61] mt-2 bg-white p-2.5 rounded-xl border border-[#c3cdda] italic flex items-start gap-2">
+                                                    <ScrollText size={14} className="text-amber-700 shrink-0 mt-0.5"/>
                                                     <span>"{activeVisitor.visitReason}"</span>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* 액션 버튼 그룹 (방문 목적에 따른 동적 분기) */}
-                                        <div className="w-full sm:w-auto flex flex-wrap sm:flex-col gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
+                                        <div className="w-full sm:w-auto flex flex-wrap sm:flex-col gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#c3cdda]">
                                             
                                             {/* [액션 1] 마수 토벌 탄원인 경우 */}
                                             {activeCategoryMeta?.category === 'monster' && (
@@ -1146,7 +1146,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                                     </button>
                                                     <button 
                                                         onClick={handleBestowBlessing}
-                                                        className="flex-1 sm:flex-none px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-emerald-100 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow active:scale-95"
+                                                        className="flex-1 sm:flex-none px-4 py-2 bg-emerald-100 hover:bg-emerald-700 text-emerald-700 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow active:scale-95"
                                                     >
                                                         <Sparkles size={14}/> 성전의 축복 하사 (과거 인연)
                                                     </button>
@@ -1159,33 +1159,33 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4">
                                         
                                         {/* 클래스 해방 정도 */}
-                                        <div className="bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10">
-                                            <span className="text-[9px] text-slate-400 font-bold block mb-0.5">클래스 해방</span>
-                                            <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
+                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#5b6a82] font-bold block mb-0.5">클래스 해방</span>
+                                            <span className="text-xs font-bold text-amber-700 flex items-center gap-1">
                                                 <Award size={13}/> {CLASS_TIER_LABELS[activeVisitor.classTier] || '라스트 클래스'}
                                             </span>
                                         </div>
 
                                         {/* 전투 계열 */}
-                                        <div className="bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10">
-                                            <span className="text-[9px] text-slate-400 font-bold block mb-0.5">전투 계열</span>
-                                            <span className="text-xs font-bold text-indigo-300 flex items-center gap-1 truncate">
+                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#5b6a82] font-bold block mb-0.5">전투 계열</span>
+                                            <span className="text-xs font-bold text-indigo-700 flex items-center gap-1 truncate">
                                                 <Sword size={13}/> {activeVisitor.combatStyle || '대검사'}
                                             </span>
                                         </div>
 
                                         {/* 신력 계통 */}
-                                        <div className="bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10">
-                                            <span className="text-[9px] text-slate-400 font-bold block mb-0.5">신력 계통</span>
-                                            <span className="text-xs font-bold text-pink-400 flex items-center gap-1 truncate">
+                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#5b6a82] font-bold block mb-0.5">신력 계통</span>
+                                            <span className="text-xs font-bold text-pink-700 flex items-center gap-1 truncate">
                                                 <Zap size={13}/> {activeVisitor.shinryokuType || '무속성'}
                                             </span>
                                         </div>
 
                                         {/* 클래스 명 */}
-                                        <div className="bg-[#0c1324]/90 p-2.5 rounded-xl border border-white/10">
-                                            <span className="text-[9px] text-slate-400 font-bold block mb-0.5">클래스 명</span>
-                                            <span className="text-xs font-bold text-cyan-300 flex items-center gap-1 truncate">
+                                        <div className="bg-white p-2.5 rounded-xl border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#5b6a82] font-bold block mb-0.5">클래스 명</span>
+                                            <span className="text-xs font-bold text-cyan-700 flex items-center gap-1 truncate">
                                                 <Briefcase size={13}/> {activeVisitor.classType || '성기사'}
                                             </span>
                                         </div>
@@ -1193,21 +1193,21 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
 
                                     {/* 스탯 요약 줄 */}
                                     <div className="grid grid-cols-4 gap-2 mt-2">
-                                        <div className="bg-[#070b16]/70 p-2 rounded-lg text-center border border-white/10">
-                                            <span className="text-[9px] text-slate-500 block">레벨</span>
-                                            <span className="text-xs font-bold text-slate-200">레벨 {activeVisitor.level}</span>
+                                        <div className="bg-[#eef1f6] p-2 rounded-lg text-center border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#6b7a90] block">레벨</span>
+                                            <span className="text-xs font-bold text-[#2b3648]">레벨 {activeVisitor.level}</span>
                                         </div>
-                                        <div className="bg-[#070b16]/70 p-2 rounded-lg text-center border border-white/10">
-                                            <span className="text-[9px] text-slate-500 block">호감도</span>
-                                            <span className="text-xs font-bold text-pink-400">{activeVisitor.affection}</span>
+                                        <div className="bg-[#eef1f6] p-2 rounded-lg text-center border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#6b7a90] block">호감도</span>
+                                            <span className="text-xs font-bold text-pink-700">{activeVisitor.affection}</span>
                                         </div>
-                                        <div className="bg-[#070b16]/70 p-2 rounded-lg text-center border border-white/10">
-                                            <span className="text-[9px] text-slate-500 block">체력</span>
-                                            <span className="text-xs font-bold text-green-400">{activeVisitor.stats.hp?.toLocaleString()}</span>
+                                        <div className="bg-[#eef1f6] p-2 rounded-lg text-center border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#6b7a90] block">체력</span>
+                                            <span className="text-xs font-bold text-green-700">{activeVisitor.stats.hp?.toLocaleString()}</span>
                                         </div>
-                                        <div className="bg-[#070b16]/70 p-2 rounded-lg text-center border border-white/10">
-                                            <span className="text-[9px] text-slate-500 block">공격력</span>
-                                            <span className="text-xs font-bold text-amber-300">{Math.max(activeVisitor.stats.str, activeVisitor.stats.int)}</span>
+                                        <div className="bg-[#eef1f6] p-2 rounded-lg text-center border border-[#c3cdda]">
+                                            <span className="text-[9px] text-[#6b7a90] block">공격력</span>
+                                            <span className="text-xs font-bold text-amber-700">{Math.max(activeVisitor.stats.str, activeVisitor.stats.int)}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1215,7 +1215,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                 {/* 대화 채팅 영역 */}
                                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
                                     {(activeVisitor.templeChatHistory || []).length === 0 ? (
-                                        <div className="h-full flex flex-col items-center justify-center text-slate-500 space-y-2 opacity-60">
+                                        <div className="h-full flex flex-col items-center justify-center text-[#6b7a90] space-y-2 opacity-60">
                                             <MessageCircle size={44} />
                                             <p className="text-sm font-bold">방문객에게 말을 건네어 접견을 시작하십시오.</p>
                                             <p className="text-[11px] text-center max-w-sm">
@@ -1228,11 +1228,11 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                                 <div className={`max-w-[85%] sm:max-w-[75%] p-3.5 rounded-2xl text-xs sm:text-sm shadow-md leading-relaxed ${
                                                     msg.role === 'user' 
                                                         ? 'bg-indigo-600 text-white rounded-tr-none' 
-                                                        : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'
+                                                        : 'bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded-tl-none'
                                                 }`}>
                                                     {msg.text}
                                                 </div>
-                                                <span className="text-[10px] text-slate-500 mt-1 px-1 font-bold">
+                                                <span className="text-[10px] text-[#6b7a90] mt-1 px-1 font-bold">
                                                     {msg.role === 'user' ? activeMessenger?.name || character.name : activeVisitor.name}
                                                 </span>
                                             </div>
@@ -1242,7 +1242,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                 </div>
 
                                 {/* 하단 대화 입력창 */}
-                                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 shrink-0">
+                                <div className="p-3 sm:p-4 bg-[#eef1f6] border-t border-[#c3cdda] shrink-0">
                                     <div className="relative max-w-3xl mx-auto">
                                         <input 
                                             type="text" 
@@ -1250,7 +1250,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                             onChange={(e) => setChatInput(e.target.value)}
                                             onKeyDown={(e) => e.key === 'Enter' && handleChat()}
                                             disabled={isChatting}
-                                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-full py-3 pl-5 pr-14 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition-all shadow-inner"
+                                            className="w-full bg-white border border-[#c3cdda] rounded-full py-3 pl-5 pr-14 text-xs sm:text-sm text-[#2b3648] focus:outline-none focus:border-indigo-500 transition-all shadow-inner"
                                             placeholder={isChatting ? "방문객의 반응을 살피는 중..." : "신의 사자로서 방문객에게 대화를 건네십시오..."}
                                         />
                                         <button 
@@ -1265,11 +1265,11 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 flex flex-col items-center justify-center text-slate-600 space-y-3 p-4">
+                            <div className="flex-1 flex flex-col items-center justify-center text-[#8d99ab] space-y-3 p-4">
                                 <UserCheck size={64} className="opacity-20"/>
                                 <div className="text-center space-y-1">
-                                    <p className="text-base font-bold text-slate-400">성전 접견실에 오신 것을 환영합니다</p>
-                                    <p className="text-xs text-slate-500">좌측 명단에서 방문객을 선택하여 접견을 시작하십시오.</p>
+                                    <p className="text-base font-bold text-[#5b6a82]">성전 접견실에 오신 것을 환영합니다</p>
+                                    <p className="text-xs text-[#6b7a90]">좌측 명단에서 방문객을 선택하여 접견을 시작하십시오.</p>
                                 </div>
                             </div>
                         )}

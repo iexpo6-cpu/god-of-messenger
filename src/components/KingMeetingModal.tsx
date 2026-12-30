@@ -502,23 +502,23 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
     if (!canEnter) {
         return (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-md rounded-2xl p-8 text-center shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
-                    <Lock size={64} className="mx-auto text-slate-500 mb-6" />
-                    <h2 className="text-2xl font-bold text-white mb-4">접근 권한 부족</h2>
-                    <p className="text-slate-400 mb-8 leading-relaxed">
-                        국왕을 알현하기 위해서는 최소 <span className="text-amber-400 font-bold">명성</span>이나 <span className="text-blue-400 font-bold">공적</span>이 <span className="text-white font-bold">10,000</span> 이상이어야 합니다.
+                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md rounded-2xl p-8 text-center ">
+                    <Lock size={64} className="mx-auto text-[#6b7a90] mb-6" />
+                    <h2 className="text-2xl font-bold text-[#2b3648] mb-4">접근 권한 부족</h2>
+                    <p className="text-[#5b6a82] mb-8 leading-relaxed">
+                        국왕을 알현하기 위해서는 최소 <span className="text-amber-700 font-bold">명성</span>이나 <span className="text-blue-700 font-bold">공적</span>이 <span className="text-[#2b3648] font-bold">10,000</span> 이상이어야 합니다.
                     </p>
                     <div className="flex flex-col gap-3 mb-8">
                         <div className="flex justify-between text-sm">
-                            <span className="text-slate-500">현재 명성</span>
-                            <span className={reputation >= 10000 ? "text-green-400" : "text-red-400"}>{reputation.toLocaleString()} / 10,000</span>
+                            <span className="text-[#6b7a90]">현재 명성</span>
+                            <span className={reputation >= 10000 ? "text-green-700" : "text-red-700"}>{reputation.toLocaleString()} / 10,000</span>
                         </div>
                         <div className="flex justify-between text-sm">
-                            <span className="text-slate-500">현재 공적</span>
-                            <span className={merit >= 10000 ? "text-green-400" : "text-red-400"}>{merit.toLocaleString()} / 10,000</span>
+                            <span className="text-[#6b7a90]">현재 공적</span>
+                            <span className={merit >= 10000 ? "text-green-700" : "text-red-700"}>{merit.toLocaleString()} / 10,000</span>
                         </div>
                     </div>
-                    <button onClick={onClose} className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-white rounded-xl font-bold transition-all">돌아가기</button>
+                    <button onClick={onClose} className="w-full py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl font-bold transition-all">돌아가기</button>
                 </div>
             </div>
         );
@@ -526,40 +526,40 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-            <div className="bg-[#0c1324] border border-amber-500/30 w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-xl md:rounded-3xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-xl md:rounded-3xl flex flex-col overflow-hidden ">
                 
                 {/* Header */}
-                <div className="p-4 md:p-6 bg-gradient-to-r from-amber-900/20 to-[#0c1324] border-b border-amber-500/20 flex justify-between items-center shrink-0">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 md:p-6     border-amber-500/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3 md:gap-4">
-                        <div className="p-2 md:p-3 bg-amber-500/10 rounded-xl md:rounded-2xl border border-amber-500/30">
-                            <Crown size={24} className="text-amber-400 md:w-8 md:h-8" />
+                        <div className="p-2 md:p-3 bg-amber-100 rounded-xl md:rounded-2xl border border-amber-400">
+                            <Crown size={24} className="text-amber-700 md:w-8 md:h-8" />
                         </div>
                         <div>
-                            <h2 className="text-lg md:text-2xl font-bold text-white font-cinzel tracking-tight">{nation} 국왕 알현</h2>
-                            <p className="text-amber-500/70 text-[10px] md:text-xs font-bold">Royal Audience Hall - {leaderInfo.name} {leaderInfo.title}</p>
+                            <h2 className="text-lg md:text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-tight">{nation} 국왕 알현</h2>
+                            <p className="text-white [text-shadow:0_1px_0_#173a66] text-[10px] md:text-xs font-bold">Royal Audience Hall - {leaderInfo.name} {leaderInfo.title}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 md:gap-4">
-                        <div className="bg-[#16203a]/50 border border-amber-200/15 px-3 py-1.5 md:px-4 md:py-2 rounded-xl flex items-center gap-2 md:gap-3">
-                            <Heart size={16} className="text-rose-500 fill-rose-500 md:w-[18px] md:h-[18px]" />
+                        <div className="bg-[#e3e8ef] border border-[#c3cdda] px-3 py-1.5 md:px-4 md:py-2 rounded-xl flex items-center gap-2 md:gap-3">
+                            <Heart size={16} className="text-rose-700 fill-rose-500 md:w-[18px] md:h-[18px]" />
                             <div className="flex flex-col">
-                                <span className="text-[8px] md:text-[10px] text-slate-500 font-bold uppercase">Favorability</span>
-                                <span className="text-xs md:text-base text-white font-bold">{favorability} / 1000</span>
+                                <span className="text-[8px] md:text-[10px] text-white [text-shadow:0_1px_0_#173a66] font-bold uppercase">Favorability</span>
+                                <span className="text-xs md:text-base text-white [text-shadow:0_1px_0_#173a66] font-bold">{favorability} / 1000</span>
                             </div>
                         </div>
-                        <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white">
-                            <ChevronRight size={20} className="md:w-6 md:h-6" />
+                        <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                            <ChevronRight size={20} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer" />
                         </button>
                     </div>
                 </div>
 
                 {/* Navigation */}
-                <div className="flex border-b border-white/10 bg-[#070b16]/50 shrink-0 overflow-x-auto no-scrollbar">
+                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0 overflow-x-auto no-scrollbar">
                     {(['Main', 'Request', 'Benefits', 'Treasury', 'Personnel'] as const).map(tab => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`flex-1 min-w-[80px] py-3 md:py-4 text-xs md:text-sm font-bold transition-all border-b-2 whitespace-nowrap ${activeTab === tab ? 'text-amber-400 border-amber-500 bg-amber-500/5' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
+                            className={`flex-1 min-w-[80px] py-3 md:py-4 text-xs md:text-sm font-bold transition-all border-b-2 whitespace-nowrap ${activeTab === tab ? 'text-amber-700 border-amber-500 bg-amber-100' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}
                         >
                             {tab === 'Main' ? '알현실' : tab === 'Request' ? '국왕의 의뢰' : tab === 'Benefits' ? '우대 혜택' : tab === 'Treasury' ? '왕실 보물고' : '왕실 인물'}
                         </button>
@@ -570,38 +570,38 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                 <div className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
                     {activeTab === 'Main' && (
                         <div className="space-y-6 md:space-y-8 animate-in slide-in-from-bottom-4">
-                            <div className="bg-[#16203a]/30 border border-amber-200/15 p-4 md:p-8 rounded-2xl md:rounded-3xl text-center relative overflow-hidden group">
+                            <div className="bg-[#e3e8ef] border border-[#c3cdda] p-4 md:p-8 rounded-2xl md:rounded-3xl text-center relative overflow-hidden group">
                                 <div className="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <Crown size={48} className="mx-auto text-amber-500/20 mb-3 md:mb-4 md:w-16 md:h-16" />
-                                <h3 className="text-lg md:text-xl font-bold text-white mb-2">{leaderInfo.name} {leaderInfo.title}</h3>
-                                <p className="text-slate-400 text-xs md:text-sm leading-relaxed max-w-lg mx-auto mb-6 md:mb-8 italic">
+                                <Crown size={48} className="mx-auto text-amber-700 mb-3 md:mb-4 md:w-16 md:h-16" />
+                                <h3 className="text-lg md:text-xl font-bold text-[#2b3648] mb-2">{leaderInfo.name} {leaderInfo.title}</h3>
+                                <p className="text-[#5b6a82] text-xs md:text-sm leading-relaxed max-w-lg mx-auto mb-6 md:mb-8 italic">
                                     "{leaderInfo.desc}"
                                 </p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                                     <button 
                                         onClick={handleShowGoodwill}
-                                        className="p-4 md:p-6 bg-[#16203a]/50 hover:bg-amber-900/20 border border-amber-200/15 hover:border-amber-500/50 rounded-xl md:rounded-2xl transition-all text-left group"
+                                        className="p-4 md:p-6 bg-[#e3e8ef] hover:bg-amber-100 border border-[#c3cdda] hover:border-amber-400 rounded-xl md:rounded-2xl transition-all text-left group"
                                     >
                                         <div className="flex justify-between items-start mb-3 md:mb-4">
-                                            <div className="p-2 md:p-3 bg-amber-500/10 rounded-lg md:rounded-xl text-amber-400 group-hover:scale-110 transition-transform">
+                                            <div className="p-2 md:p-3 bg-amber-100 rounded-lg md:rounded-xl text-amber-700 group-hover:scale-110 transition-transform">
                                                 <Sparkles size={20} className="md:w-6 md:h-6" />
                                             </div>
-                                            <span className="text-[10px] md:text-xs font-bold text-amber-500">-1,000,000 G</span>
+                                            <span className="text-[10px] md:text-xs font-bold text-amber-700">-1,000,000 G</span>
                                         </div>
-                                        <h4 className="text-white font-bold mb-1 text-sm md:text-base">친선 표시</h4>
-                                        <p className="text-[10px] md:text-xs text-slate-500">막대한 기부금을 통해 국왕과의 관계를 개선합니다.</p>
+                                        <h4 className="text-[#2b3648] font-bold mb-1 text-sm md:text-base">친선 표시</h4>
+                                        <p className="text-[10px] md:text-xs text-[#6b7a90]">막대한 기부금을 통해 국왕과의 관계를 개선합니다.</p>
                                     </button>
                                     <button 
                                         onClick={() => setActiveTab('Request')}
-                                        className="p-4 md:p-6 bg-[#16203a]/50 hover:bg-blue-900/20 border border-amber-200/15 hover:border-blue-500/50 rounded-xl md:rounded-2xl transition-all text-left group"
+                                        className="p-4 md:p-6 bg-[#e3e8ef] hover:bg-blue-100 border border-[#c3cdda] hover:border-blue-400 rounded-xl md:rounded-2xl transition-all text-left group"
                                     >
                                         <div className="flex justify-between items-start mb-3 md:mb-4">
-                                            <div className="p-2 md:p-3 bg-blue-500/10 rounded-lg md:rounded-xl text-blue-400 group-hover:scale-110 transition-transform">
+                                            <div className="p-2 md:p-3 bg-blue-100 rounded-lg md:rounded-xl text-blue-700 group-hover:scale-110 transition-transform">
                                                 <ScrollText size={20} className="md:w-6 md:h-6" />
                                             </div>
                                         </div>
-                                        <h4 className="text-white font-bold mb-1 text-sm md:text-base">의뢰 확인</h4>
-                                        <p className="text-[10px] md:text-xs text-slate-500">국왕이 직접 하사하는 특별한 임무를 확인합니다.</p>
+                                        <h4 className="text-[#2b3648] font-bold mb-1 text-sm md:text-base">의뢰 확인</h4>
+                                        <p className="text-[10px] md:text-xs text-[#6b7a90]">국왕이 직접 하사하는 특별한 임무를 확인합니다.</p>
                                     </button>
                                     {kingEscortQuest && (
                                         <button 
@@ -615,24 +615,24 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                                                 <span className="text-[10px] md:text-xs font-bold text-white">목적지: {kingEscortQuest.destination?.city}</span>
                                             </div>
                                             <h4 className="text-white font-bold mb-1 text-sm md:text-base">국왕 호위 호송 시작</h4>
-                                            <p className="text-[10px] md:text-xs text-white/80">국왕 폐하를 모시고 목적지까지 안전하게 호송을 시작합니다.</p>
+                                            <p className="text-[10px] md:text-xs text-[#2b3648]">국왕 폐하를 모시고 목적지까지 안전하게 호송을 시작합니다.</p>
                                         </button>
                                     )}
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-                                <div className="bg-[#16203a]/30 p-3 md:p-4 rounded-xl md:rounded-2xl border border-amber-200/15 text-center flex md:block items-center justify-between md:justify-center">
-                                    <div className="text-[10px] md:text-xs text-slate-500 font-bold mb-0 md:mb-1 uppercase">Current Status</div>
-                                    <div className="text-amber-400 font-bold text-sm md:text-base">{favorability >= 500 ? "왕실의 동반자" : favorability >= 200 ? "신뢰받는 영웅" : "왕실의 귀빈"}</div>
+                                <div className="bg-[#e3e8ef] p-3 md:p-4 rounded-xl md:rounded-2xl border border-[#c3cdda] text-center flex md:block items-center justify-between md:justify-center">
+                                    <div className="text-[10px] md:text-xs text-[#6b7a90] font-bold mb-0 md:mb-1 uppercase">Current Status</div>
+                                    <div className="text-amber-700 font-bold text-sm md:text-base">{favorability >= 500 ? "왕실의 동반자" : favorability >= 200 ? "신뢰받는 영웅" : "왕실의 귀빈"}</div>
                                 </div>
-                                <div className="bg-[#16203a]/30 p-3 md:p-4 rounded-xl md:rounded-2xl border border-amber-200/15 text-center flex md:block items-center justify-between md:justify-center">
-                                    <div className="text-[10px] md:text-xs text-slate-500 font-bold mb-0 md:mb-1 uppercase">Active Buff</div>
-                                    <div className="text-blue-400 font-bold text-sm md:text-base">국가 가호 (Lv.{Math.floor(favorability/100)})</div>
+                                <div className="bg-[#e3e8ef] p-3 md:p-4 rounded-xl md:rounded-2xl border border-[#c3cdda] text-center flex md:block items-center justify-between md:justify-center">
+                                    <div className="text-[10px] md:text-xs text-[#6b7a90] font-bold mb-0 md:mb-1 uppercase">Active Buff</div>
+                                    <div className="text-blue-700 font-bold text-sm md:text-base">국가 가호 (Lv.{Math.floor(favorability/100)})</div>
                                 </div>
-                                <div className="bg-[#16203a]/30 p-3 md:p-4 rounded-xl md:rounded-2xl border border-amber-200/15 text-center flex md:block items-center justify-between md:justify-center">
-                                    <div className="text-[10px] md:text-xs text-slate-500 font-bold mb-0 md:mb-1 uppercase">Authority</div>
-                                    <div className="text-green-400 font-bold text-sm md:text-base">{favorability >= 800 ? "군단 지휘권" : "자유 통행"}</div>
+                                <div className="bg-[#e3e8ef] p-3 md:p-4 rounded-xl md:rounded-2xl border border-[#c3cdda] text-center flex md:block items-center justify-between md:justify-center">
+                                    <div className="text-[10px] md:text-xs text-[#6b7a90] font-bold mb-0 md:mb-1 uppercase">Authority</div>
+                                    <div className="text-green-700 font-bold text-sm md:text-base">{favorability >= 800 ? "군단 지휘권" : "자유 통행"}</div>
                                 </div>
                             </div>
                         </div>
@@ -642,36 +642,36 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                         <div className="space-y-4 animate-in slide-in-from-bottom-4">
                             <div className="flex justify-between items-center mb-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="p-3 bg-blue-500/20 rounded-xl text-blue-400 border border-blue-500/30">
+                                    <div className="p-3 bg-blue-100 rounded-xl text-blue-700 border border-blue-400">
                                         <Shield size={24} />
                                     </div>
                                     <div>
-                                        <h4 className="text-white font-bold">국왕의 특별 의뢰</h4>
-                                        <p className="text-xs text-blue-200/60">호감도가 높을수록 더 위험하지만 보상이 막대한 의뢰가 주어집니다.</p>
+                                        <h4 className="text-[#2b3648] font-bold">국왕의 특별 의뢰</h4>
+                                        <p className="text-xs text-blue-700">호감도가 높을수록 더 위험하지만 보상이 막대한 의뢰가 주어집니다.</p>
                                     </div>
                                 </div>
                                 <button 
                                     onClick={() => generateQuests(true)}
                                     disabled={!canRefresh}
-                                    className={`p-2 rounded-lg transition-all flex items-center gap-2 text-xs font-bold ${canRefresh ? 'bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white' : 'bg-[#0c1324] text-slate-600 cursor-not-allowed'}`}
+                                    className={`p-2 rounded-lg transition-all flex items-center gap-2 text-xs font-bold ${canRefresh ? 'bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-white' : 'bg-white text-[#8d99ab] cursor-not-allowed'}`}
                                 >
                                     <RefreshCw size={14} /> 갱신 {!canRefresh && `(${currentYear}년 갱신 완료)`}
                                 </button>
                             </div>
 
                             {availableQuests.map((req, idx) => (
-                                <div key={idx} className={`p-6 rounded-2xl border transition-all flex justify-between items-center ${favorability >= req.minFavor ? 'bg-[#16203a]/50 border-amber-200/15 hover:border-amber-500/50' : 'bg-[#0c1324]/50 border-white/10 opacity-60'}`}>
+                                <div key={idx} className={`p-6 rounded-2xl border transition-all flex justify-between items-center ${favorability >= req.minFavor ? 'bg-[#e3e8ef] border-[#c3cdda] hover:border-amber-400' : 'bg-white border-[#c3cdda] opacity-60'}`}>
                                     <div className="flex items-center gap-4">
-                                        <div className={`p-3 rounded-xl ${favorability >= req.minFavor ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-700 text-slate-500'}`}>
+                                        <div className={`p-3 rounded-xl ${favorability >= req.minFavor ? 'bg-amber-100 text-amber-700' : 'bg-[#e3e8ef] text-[#6b7a90]'}`}>
                                             {favorability >= req.minFavor ? <Star size={20} /> : <Lock size={20} />}
                                         </div>
                                         <div>
-                                            <h5 className="text-white font-bold flex items-center gap-2">
+                                            <h5 className="text-[#2b3648] font-bold flex items-center gap-2">
                                                 {req.title}
-                                                <span className="text-[10px] text-amber-500">{req.difficulty}</span>
+                                                <span className="text-[10px] text-amber-700">{req.difficulty}</span>
                                             </h5>
-                                            <p className="text-xs text-slate-400 mb-1">{req.goal}</p>
-                                            <p className="text-[10px] text-green-400 font-bold">보상: {req.reward}</p>
+                                            <p className="text-xs text-[#5b6a82] mb-1">{req.goal}</p>
+                                            <p className="text-[10px] text-green-700 font-bold">보상: {req.reward}</p>
                                         </div>
                                     </div>
                                     {favorability >= req.minFavor ? (
@@ -682,7 +682,7 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                                             의뢰 수락
                                         </button>
                                     ) : (
-                                        <div className="text-[10px] text-red-400 font-bold bg-red-900/20 px-3 py-1 rounded-full border border-red-900/30">호감도 {req.minFavor} 필요</div>
+                                        <div className="text-[10px] text-red-700 font-bold bg-red-100 px-3 py-1 rounded-full border border-red-300">호감도 {req.minFavor} 필요</div>
                                     )}
                                 </div>
                             ))}
@@ -691,25 +691,25 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
 
                     {activeTab === 'Treasury' && (
                         <div className="space-y-8 animate-in slide-in-from-bottom-4">
-                            <div className="bg-gradient-to-br from-amber-900/40 to-[#0c1324] border border-amber-500/30 p-10 rounded-3xl text-center">
-                                <Coins size={64} className="mx-auto text-amber-400 mb-6 animate-bounce" />
-                                <h3 className="text-2xl font-bold text-white mb-4 font-cinzel tracking-widest">왕실 보물고 (Royal Treasury)</h3>
-                                <p className="text-slate-400 text-sm mb-8 max-w-md mx-auto">
+                            <div className="bg-gradient-to-br from-amber-50 to-[#eef1f6] border border-amber-400 p-10 rounded-3xl text-center">
+                                <Coins size={64} className="mx-auto text-amber-700 mb-6 animate-bounce" />
+                                <h3 className="text-2xl font-bold text-[#2b3648] mb-4 font-cinzel tracking-widest">왕실 보물고 (Royal Treasury)</h3>
+                                <p className="text-[#5b6a82] text-sm mb-8 max-w-md mx-auto">
                                     수백 년간 축적된 국가의 보물들이 잠들어 있습니다. 국왕의 허락을 받은 자만이 보물고의 문을 열 수 있습니다.
                                 </p>
                                 <button 
                                     onClick={handleTreasuryGacha}
                                     disabled={!canTreasury || favorability < 500}
-                                    className={`px-10 py-5 rounded-2xl font-bold text-lg transition-all flex items-center gap-3 mx-auto ${canTreasury && favorability >= 500 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-[0_0_30px_rgba(245,158,11,0.4)]' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
+                                    className={`px-10 py-5 rounded-2xl font-bold text-lg transition-all flex items-center gap-3 mx-auto ${canTreasury && favorability >= 500 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-[0_0_30px_rgba(245,158,11,0.4)]' : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'}`}
                                 >
                                     <Gift size={24} />
                                     전설 아이템 보물창고 확인 (5,000,000 G)
                                 </button>
                                 {!canTreasury && (
-                                    <p className="mt-4 text-amber-500 text-xs font-bold">올해 보물고 방문을 완료했습니다. ({currentYear}년)</p>
+                                    <p className="mt-4 text-amber-700 text-xs font-bold">올해 보물고 방문을 완료했습니다. ({currentYear}년)</p>
                                 )}
                                 {canTreasury && favorability < 500 && (
-                                    <p className="mt-4 text-red-400 text-xs font-bold">호감도 500 이상 필요 (현재: {favorability})</p>
+                                    <p className="mt-4 text-red-700 text-xs font-bold">호감도 500 이상 필요 (현재: {favorability})</p>
                                 )}
                             </div>
                         </div>
@@ -717,18 +717,18 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
 
                     {activeTab === 'Personnel' && (
                         <div className="space-y-6 animate-in slide-in-from-bottom-4">
-                            <div className="bg-[#16203a]/30 border border-amber-200/15 p-6 rounded-2xl flex items-center gap-4">
-                                <UserPlus size={24} className="text-blue-400" />
+                            <div className="bg-[#e3e8ef] border border-[#c3cdda] p-6 rounded-2xl flex items-center gap-4">
+                                <UserPlus size={24} className="text-blue-700" />
                                 <div>
-                                    <h4 className="text-white font-bold">왕실 인물 소개</h4>
-                                    <p className="text-xs text-slate-500">왕족이나 전설적인 기사들과 인연을 맺을 수 있습니다.</p>
+                                    <h4 className="text-[#2b3648] font-bold">왕실 인물 소개</h4>
+                                    <p className="text-xs text-[#6b7a90]">왕족이나 전설적인 기사들과 인연을 맺을 수 있습니다.</p>
                                 </div>
                             </div>
                             
                             <div className="grid grid-cols-1 gap-6">
-                                <div className="bg-[#16203a]/50 border border-amber-200/15 p-8 rounded-3xl">
-                                    <h4 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                                        <History size={24} className="text-blue-400" />
+                                <div className="bg-[#e3e8ef] border border-[#c3cdda] p-8 rounded-3xl">
+                                    <h4 className="text-xl font-bold text-[#2b3648] mb-6 flex items-center gap-2">
+                                        <History size={24} className="text-blue-700" />
                                         소개받을 인물 선택
                                     </h4>
                                     
@@ -737,14 +737,14 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                                             <button
                                                 key={idx}
                                                 onClick={() => setSelectedPersonIndex(idx)}
-                                                className={`p-4 rounded-2xl border transition-all text-left flex items-center gap-4 ${selectedPersonIndex === idx ? 'bg-blue-500/20 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)]' : 'bg-[#0c1324]/50 border-white/10 hover:border-amber-200/15'}`}
+                                                className={`p-4 rounded-2xl border transition-all text-left flex items-center gap-4 ${selectedPersonIndex === idx ? 'bg-blue-100 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)]' : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'}`}
                                             >
-                                                <div className={`p-3 rounded-xl ${person.type === 'Knight' ? 'bg-[#16203a] text-slate-400' : 'bg-amber-500/10 text-amber-400'}`}>
+                                                <div className={`p-3 rounded-xl ${person.type === 'Knight' ? 'bg-[#e3e8ef] text-[#5b6a82]' : 'bg-amber-100 text-amber-700'}`}>
                                                     {person.type === 'Knight' ? <Shield size={20} /> : <Crown size={20} />}
                                                 </div>
                                                 <div>
-                                                    <div className="text-white font-bold text-sm">{person.name}</div>
-                                                    <div className="text-[10px] text-slate-500">{person.desc} (Lv.{person.level})</div>
+                                                    <div className="text-[#2b3648] font-bold text-sm">{person.name}</div>
+                                                    <div className="text-[10px] text-[#6b7a90]">{person.desc} (Lv.{person.level})</div>
                                                 </div>
                                             </button>
                                         ))}
@@ -753,15 +753,15 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                                     <button 
                                         onClick={handleIntroducePersonnel}
                                         disabled={!canPersonnel || favorability < 800 || selectedPersonIndex === null}
-                                        className={`w-full py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 ${canPersonnel && favorability >= 800 && selectedPersonIndex !== null ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
+                                        className={`w-full py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 ${canPersonnel && favorability >= 800 && selectedPersonIndex !== null ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed'}`}
                                     >
                                         <UserPlus size={20} />
                                         선택한 인물 소개받기 (연 1회)
                                     </button>
                                     
                                     <div className="mt-4 flex justify-between items-center px-2">
-                                        <div className="text-xs font-bold text-blue-400">호감도 800 필요</div>
-                                        {!canPersonnel && <div className="text-xs font-bold text-amber-500">{currentYear}년 소개 완료</div>}
+                                        <div className="text-xs font-bold text-blue-700">호감도 800 필요</div>
+                                        {!canPersonnel && <div className="text-xs font-bold text-amber-700">{currentYear}년 소개 완료</div>}
                                     </div>
                                 </div>
                             </div>
@@ -774,17 +774,17 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                                 const isUnlocked = getBenefitLevel() >= benefit.level;
                                 const Icon = benefit.icon;
                                 return (
-                                    <div key={idx} className={`p-6 rounded-2xl border transition-all ${isUnlocked ? 'bg-gradient-to-br from-amber-900/20 to-[#16203a]/50 border-amber-500/30 shadow-lg shadow-amber-500/5' : 'bg-[#0c1324]/50 border-white/10 opacity-50'}`}>
+                                    <div key={idx} className={`p-6 rounded-2xl border transition-all ${isUnlocked ? 'bg-gradient-to-br from-amber-50 to-[#eef1f6] border-amber-400 shadow-lg shadow-amber-500/5' : 'bg-white border-[#c3cdda] opacity-50'}`}>
                                         <div className="flex justify-between items-start mb-4">
-                                            <div className={`p-3 rounded-xl ${isUnlocked ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-500'}`}>
+                                            <div className={`p-3 rounded-xl ${isUnlocked ? 'bg-amber-100 text-amber-700' : 'bg-[#e3e8ef] text-[#6b7a90]'}`}>
                                                 <Icon size={24} />
                                             </div>
-                                            {!isUnlocked && <Lock size={16} className="text-slate-600" />}
+                                            {!isUnlocked && <Lock size={16} className="text-[#8d99ab]" />}
                                         </div>
-                                        <h4 className={`font-bold mb-1 ${isUnlocked ? 'text-white' : 'text-slate-500'}`}>{benefit.title}</h4>
-                                        <p className="text-xs text-slate-500 leading-relaxed">{benefit.desc}</p>
+                                        <h4 className={`font-bold mb-1 ${isUnlocked ? 'text-[#2b3648]' : 'text-[#6b7a90]'}`}>{benefit.title}</h4>
+                                        <p className="text-xs text-[#6b7a90] leading-relaxed">{benefit.desc}</p>
                                         {!isUnlocked && (
-                                            <div className="mt-4 h-1 bg-[#16203a] rounded-full overflow-hidden">
+                                            <div className="mt-4 h-1 bg-[#e3e8ef] rounded-full overflow-hidden">
                                                 <div 
                                                     className="h-full bg-amber-500" 
                                                     style={{ width: `${Math.min(100, (favorability / [50, 200, 500, 800][benefit.level-1]) * 100)}%` }} 
@@ -799,18 +799,18 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
                 </div>
 
                 {/* Footer */}
-                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
                     <div className="flex gap-6">
-                        <div className="flex items-center gap-2 text-slate-500">
+                        <div className="flex items-center gap-2 text-[#6b7a90]">
                             <Users size={12} />
-                            <span>Reputation: <span className="text-white">{reputation.toLocaleString()}</span></span>
+                            <span>Reputation: <span className="text-[#2b3648]">{reputation.toLocaleString()}</span></span>
                         </div>
-                        <div className="flex items-center gap-2 text-slate-500">
-                            <Medal size={12} className="text-blue-400" />
-                            <span>Merit: <span className="text-white">{merit.toLocaleString()}</span></span>
+                        <div className="flex items-center gap-2 text-[#6b7a90]">
+                            <Medal size={12} className="text-blue-700" />
+                            <span>Merit: <span className="text-[#2b3648]">{merit.toLocaleString()}</span></span>
                         </div>
                     </div>
-                    <div className="text-amber-500/50">Royal Palace of {nation} - {leaderInfo.name}</div>
+                    <div className="text-amber-700">Royal Palace of {nation} - {leaderInfo.name}</div>
                 </div>
             </div>
         </div>

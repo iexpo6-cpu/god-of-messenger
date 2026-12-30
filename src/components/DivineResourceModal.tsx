@@ -202,121 +202,121 @@ const DivineResourceModal: React.FC<Props> = ({ character, templeCity, onClose, 
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
-            <div className="bg-[#0c1324] border border-amber-500 w-full max-w-lg rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col overflow-hidden relative">
-                <div className="p-6 border-b border-amber-900/50 bg-amber-950/20 flex justify-between items-center shrink-0">
+            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-lg rounded-3xl  flex flex-col overflow-hidden relative">
+                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6  border-amber-900/50 bg-amber-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <Sparkles size={24} className="text-amber-400 mr-2 animate-pulse" />
-                        <h2 className="text-xl font-bold text-white font-cinzel">성전 자원 관리</h2>
+                        <Sparkles size={24} className="text-amber-700 mr-2 animate-pulse" />
+                        <h2 className="text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">성전 자원 관리</h2>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={20} /></button>
+                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"><X size={20} /></button>
                 </div>
 
                 <div className="p-6 overflow-y-auto custom-scrollbar space-y-6">
                     {production.isBlessed && (
-                        <div className="bg-indigo-900/40 border border-indigo-500 p-4 rounded-2xl flex items-center gap-3 animate-pulse">
-                            <Sparkles size={24} className="text-indigo-400"/>
+                        <div className="bg-indigo-100 border border-indigo-500 p-4 rounded-2xl flex items-center gap-3 animate-pulse">
+                            <Sparkles size={24} className="text-indigo-700"/>
                             <div>
-                                <p className="text-sm font-bold text-white">성전 축복 활성화 중</p>
-                                <p className="text-[10px] text-indigo-300">의식의 효과로 이번 생산량이 50% 증가합니다.</p>
+                                <p className="text-sm font-bold text-[#2b3648]">성전 축복 활성화 중</p>
+                                <p className="text-[10px] text-indigo-700">의식의 효과로 이번 생산량이 50% 증가합니다.</p>
                             </div>
                         </div>
                     )}
 
-                    <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
-                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center">
+                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-4">
+                        <h3 className="text-xs font-bold text-[#6b7a90] uppercase tracking-widest flex items-center">
                             <TrendingUp size={14} className="mr-2"/> 이번 달 예상 기대치 ({currentMonth})
                         </h3>
                         
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 text-center relative overflow-hidden">
-                                <div className="absolute top-1 right-1 opacity-20"><Sun size={24} className="text-amber-500"/></div>
-                                <Heart size={20} className="text-pink-500 mx-auto mb-1"/>
-                                <span className="text-[10px] text-slate-500 block">신앙심 증가</span>
-                                <span className="text-xl font-bold text-white">+{production.faith}</span>
-                                <span className="text-[8px] text-amber-500 font-bold block">제단 보너스 {production.altarMult}배</span>
+                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] text-center relative overflow-hidden">
+                                <div className="absolute top-1 right-1 opacity-20"><Sun size={24} className="text-amber-700"/></div>
+                                <Heart size={20} className="text-pink-700 mx-auto mb-1"/>
+                                <span className="text-[10px] text-[#6b7a90] block">신앙심 증가</span>
+                                <span className="text-xl font-bold text-[#2b3648]">+{production.faith}</span>
+                                <span className="text-[8px] text-amber-700 font-bold block">제단 보너스 {production.altarMult}배</span>
                             </div>
-                            <div className="bg-[#0c1324] p-4 rounded-xl border border-white/10 text-center relative overflow-hidden">
-                                <div className="absolute top-1 right-1 opacity-20"><FlaskConical size={24} className="text-purple-500"/></div>
-                                <Package size={20} className="text-amber-500 mx-auto mb-1"/>
-                                <span className="text-[10px] text-slate-500 block">{materialInfo.name.replace('의 ','')} 확률</span>
-                                <span className="text-xl font-bold text-amber-400">{production.chance.toFixed(1)}%</span>
-                                <span className="text-[8px] text-purple-400 font-bold block">성공 시 수량 {production.labQty}개</span>
+                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] text-center relative overflow-hidden">
+                                <div className="absolute top-1 right-1 opacity-20"><FlaskConical size={24} className="text-purple-700"/></div>
+                                <Package size={20} className="text-amber-700 mx-auto mb-1"/>
+                                <span className="text-[10px] text-[#6b7a90] block">{materialInfo.name.replace('의 ','')} 확률</span>
+                                <span className="text-xl font-bold text-amber-700">{production.chance.toFixed(1)}%</span>
+                                <span className="text-[8px] text-purple-700 font-bold block">성공 시 수량 {production.labQty}개</span>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3">
-                            <div className="bg-[#0c1324] p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
-                                <div className="flex items-center text-xs font-bold text-indigo-300">
-                                    <Gem size={14} className="mr-2 text-indigo-400"/> {templeElement} 조각 정제
+                            <div className="bg-white p-3 rounded-xl border border-indigo-300 flex justify-between items-center">
+                                <div className="flex items-center text-xs font-bold text-indigo-700">
+                                    <Gem size={14} className="mr-2 text-indigo-700"/> {templeElement} 조각 정제
                                 </div>
                                 <div className="text-right">
-                                    <span className="text-sm font-mono font-bold text-indigo-400">+{production.shardGain}</span>
-                                    {production.shardSource && <p className="text-[8px] text-slate-500 mt-0.5">from: {production.shardSource}</p>}
+                                    <span className="text-sm font-mono font-bold text-indigo-700">+{production.shardGain}</span>
+                                    {production.shardSource && <p className="text-[8px] text-[#6b7a90] mt-0.5">from: {production.shardSource}</p>}
                                 </div>
                             </div>
-                            <div className="bg-[#0c1324] p-3 rounded-xl border border-indigo-900/50 flex justify-between items-center">
-                                <div className="flex items-center text-xs font-bold text-indigo-300">
+                            <div className="bg-white p-3 rounded-xl border border-indigo-300 flex justify-between items-center">
+                                <div className="flex items-center text-xs font-bold text-indigo-700">
                                     <Star size={14} className="mr-2 fill-indigo-500/20"/> 태초의 빛 추출 확률
                                 </div>
-                                <span className="text-sm font-mono font-bold text-indigo-400">{production.primordialChance.toFixed(3)}%</span>
+                                <span className="text-sm font-mono font-bold text-indigo-700">{production.primordialChance.toFixed(3)}%</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="space-y-3">
-                        <h4 className="text-xs font-bold text-slate-400 uppercase px-1">배치 인원 기여도</h4>
+                        <h4 className="text-xs font-bold text-[#5b6a82] uppercase px-1">배치 인원 기여도</h4>
                         {production.details.length > 0 ? (
                             production.details.map((d, i) => (
-                                <div key={i} className="flex justify-between items-center p-3 bg-[#070b16]/50 rounded-xl border border-white/10 text-xs">
+                                <div key={i} className="flex justify-between items-center p-3 bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-xs">
                                     <div className="flex items-center gap-2">
-                                        <span className="bg-indigo-900/30 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-800 text-[9px] font-bold">{d.role}</span>
-                                        <span className="text-slate-200 font-bold">{d.name}</span>
+                                        <span className="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-300 text-[9px] font-bold">{d.role}</span>
+                                        <span className="text-[#2b3648] font-bold">{d.name}</span>
                                     </div>
-                                    <div className="flex gap-4 text-slate-500 font-mono">
+                                    <div className="flex gap-4 text-[#6b7a90] font-mono">
                                         {d.ctrl !== undefined ? (
-                                            <span className="text-indigo-400/70">CTRL:{d.ctrl}</span>
+                                            <span className="text-indigo-700">CTRL:{d.ctrl}</span>
                                         ) : (
                                             <>
-                                                <span className="text-pink-400/70">F:+{d.faith}</span>
-                                                <span className="text-amber-400/70">P:{d.chance.toFixed(2)}%</span>
+                                                <span className="text-pink-700">F:+{d.faith}</span>
+                                                <span className="text-amber-700">P:{d.chance.toFixed(2)}%</span>
                                             </>
                                         )}
                                     </div>
                                 </div>
                             ))
                         ) : (
-                            <p className="text-center py-4 text-xs text-slate-600 italic">배치된 전문 인력이 없습니다.</p>
+                            <p className="text-center py-4 text-xs text-[#8d99ab] italic">배치된 전문 인력이 없습니다.</p>
                         )}
                     </div>
 
                     {!isReady ? (
-                        <div className="p-4 bg-blue-900/10 border border-blue-500/30 rounded-2xl flex items-center gap-3">
-                            <Clock size={20} className="text-blue-400 shrink-0"/>
-                            <p className="text-xs text-blue-300 leading-relaxed">
+                        <div className="p-4 bg-blue-100 border border-blue-400 rounded-2xl flex items-center gap-3">
+                            <Clock size={20} className="text-blue-700 shrink-0"/>
+                            <p className="text-xs text-blue-700 leading-relaxed">
                                 이번 달 자원 수령을 완료했습니다.<br/>
                                 <span className="font-bold">다음 수령 가능: {currentDate.split('-')[0]}년 {parseInt(currentDate.split('-')[1]) + 1}월 1일</span>
                             </p>
                         </div>
                     ) : (
-                        <div className="p-4 bg-amber-900/10 border border-amber-500/30 rounded-2xl flex items-center gap-3">
-                            <CheckCircle size={20} className="text-amber-500 shrink-0"/>
-                            <p className="text-xs text-amber-200">
+                        <div className="p-4 bg-amber-100 border border-amber-400 rounded-2xl flex items-center gap-3">
+                            <CheckCircle size={20} className="text-amber-700 shrink-0"/>
+                            <p className="text-xs text-amber-700">
                                 현재 자원 수령이 가능합니다. 수령 시 한 달의 시간이 소모되지는 않으며, 자원만 즉시 정산됩니다.
                             </p>
                         </div>
                     )}
                 </div>
 
-                <div className="p-6 bg-[#070b16] border-t border-white/10">
+                <div className="p-6 bg-[#eef1f6] border-t border-[#c3cdda]">
                     <button
                         onClick={handleCollect}
                         disabled={!isReady || production.details.length === 0}
-                        className={`w-full py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isReady && production.details.length > 0 ? 'bg-amber-600 hover:bg-amber-500 text-white transform hover:scale-[1.02] active:scale-95' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
+                        className={`w-full py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${isReady && production.details.length > 0 ? 'bg-amber-600 hover:bg-amber-500 text-white transform hover:scale-[1.02] active:scale-95' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#8d99ab] cursor-not-allowed border border-[#c3cdda]'}`}
                     >
                         <Flame size={18}/>
                         <span>이번 달 자원 수령하기</span>
                     </button>
-                    {production.details.length === 0 && <p className="text-[10px] text-red-500 text-center mt-2 font-bold">인력을 먼저 배치해야 자원이 생산됩니다.</p>}
+                    {production.details.length === 0 && <p className="text-[10px] text-red-700 text-center mt-2 font-bold">인력을 먼저 배치해야 자원이 생산됩니다.</p>}
                 </div>
             </div>
         </div>

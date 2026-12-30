@@ -22,12 +22,12 @@ interface Props {
 }
 
 const STATUS_STYLE: Record<DiplomaticStatus, { color: string, bg: string, border: string, icon: any }> = {
-    [DiplomaticStatus.ALLIANCE]: { color: 'text-green-400', bg: 'bg-green-950/20', border: 'border-green-500/50', icon: ShieldCheck },
-    [DiplomaticStatus.NEUTRAL]: { color: 'text-blue-400', bg: 'bg-blue-950/20', border: 'border-blue-500/50', icon: Globe },
-    [DiplomaticStatus.HOSTILE]: { color: 'text-orange-400', bg: 'bg-orange-950/20', border: 'border-orange-500/50', icon: AlertTriangle },
-    [DiplomaticStatus.WAR]: { color: 'text-red-500', bg: 'bg-red-950/30', border: 'border-red-600/50', icon: Flame },
-    [DiplomaticStatus.VASSAL_OWNER]: { color: 'text-amber-400', bg: 'bg-amber-950/20', border: 'border-amber-500/50', icon: Crown },
-    [DiplomaticStatus.VASSAL_SUBJECT]: { color: 'text-red-400', bg: 'bg-red-950/20', border: 'border-red-500/50', icon: Skull }
+    [DiplomaticStatus.ALLIANCE]: { color: 'text-green-700', bg: 'bg-green-100', border: 'border-green-400', icon: ShieldCheck },
+    [DiplomaticStatus.NEUTRAL]: { color: 'text-blue-700', bg: 'bg-blue-100', border: 'border-blue-400', icon: Globe },
+    [DiplomaticStatus.HOSTILE]: { color: 'text-orange-700', bg: 'bg-orange-100', border: 'border-orange-400', icon: AlertTriangle },
+    [DiplomaticStatus.WAR]: { color: 'text-red-700', bg: 'bg-red-100', border: 'border-red-400', icon: Flame },
+    [DiplomaticStatus.VASSAL_OWNER]: { color: 'text-amber-700', bg: 'bg-amber-100', border: 'border-amber-400', icon: Crown },
+    [DiplomaticStatus.VASSAL_SUBJECT]: { color: 'text-red-700', bg: 'bg-red-100', border: 'border-red-400', icon: Skull }
 };
 
 const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdateCharacter, onBattle }) => {
@@ -71,11 +71,11 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
 
     const getNationTypeIcon = (nation: string) => {
         const info = NATION_INFO[nation];
-        if (!info) return <Globe size={14} className="text-slate-400"/>;
-        if (info.rulerRace === 'Elf') return <Trees size={14} className="text-emerald-500"/>;
-        if (info.rulerRace === 'Monster' || info.rulerRace === 'Beast') return <PawPrint size={14} className="text-orange-500"/>;
-        if (nation === '네크로디움 제국') return <Ghost size={14} className="text-purple-500"/>;
-        return <Globe size={14} className="text-blue-400"/>;
+        if (!info) return <Globe size={14} className="text-[#5b6a82]"/>;
+        if (info.rulerRace === 'Elf') return <Trees size={14} className="text-emerald-700"/>;
+        if (info.rulerRace === 'Monster' || info.rulerRace === 'Beast') return <PawPrint size={14} className="text-orange-700"/>;
+        if (nation === '네크로디움 제국') return <Ghost size={14} className="text-purple-700"/>;
+        return <Globe size={14} className="text-blue-700"/>;
     };
 
     const handleForceInitDiplomacy = () => {
@@ -281,28 +281,28 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                 />
             )}
 
-            <div className="bg-[#070b16] border-2 border-red-600 w-full max-w-5xl h-[85vh] rounded-[2.5rem] shadow-[0_0_80px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative">
-                <div className="p-6 border-b border-red-900/50 bg-red-950/20 flex justify-between items-center shrink-0 z-10">
+            <div className="bg-[#eef1f6] border-2 border-red-600 w-full max-w-5xl h-[85vh] rounded-[2.5rem] shadow-[0_0_80px_rgba(220,38,38,0.4)] flex flex-col overflow-hidden relative">
+                <div className="p-6 border-b border-red-300 bg-red-100 flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-red-700 rounded-2xl shadow-lg">
                             <TowerControl size={32} className="text-white animate-pulse" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white font-cinzel tracking-widest uppercase">IMPERIAL WAR COMMAND</h2>
-                            <p className="text-xs text-red-500 font-bold">제국 총사령부: 정벌 작전 및 전선 방어 통제실</p>
+                            <h2 className="text-2xl font-bold text-[#2b3648] font-cinzel tracking-widest uppercase">IMPERIAL WAR COMMAND</h2>
+                            <p className="text-xs text-red-700 font-bold">제국 총사령부: 정벌 작전 및 전선 방어 통제실</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1 rounded-full hover:bg-[#16203a] transition-colors"><X size={24} /></button>
+                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-1 rounded-full hover:bg-[#e3e8ef] transition-colors"><X size={24} /></button>
                 </div>
 
-                <div className="flex border-b border-white/10 bg-[#0c1324] shrink-0 overflow-x-auto no-scrollbar">
-                    <button onClick={() => setActiveTab('targets')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === 'targets' ? 'text-red-400 border-red-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
+                <div className="flex border-b border-[#c3cdda] bg-white shrink-0 overflow-x-auto no-scrollbar">
+                    <button onClick={() => setActiveTab('targets')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === 'targets' ? 'text-red-700 border-red-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
                         <Target size={14}/> 정벌 목표 (인간계)
                     </button>
-                    <button onClick={() => setActiveTab('heaven')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === 'heaven' ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
+                    <button onClick={() => setActiveTab('heaven')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === 'heaven' ? 'text-amber-700 border-amber-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
                         <CloudSun size={14}/> 신계 정벌
                     </button>
-                    <button onClick={() => setActiveTab('war')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 relative whitespace-nowrap ${activeTab === 'war' ? 'text-red-400 border-red-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
+                    <button onClick={() => setActiveTab('war')} className={`flex-1 py-4 px-4 text-xs font-bold transition-all border-b-2 flex items-center justify-center gap-2 relative whitespace-nowrap ${activeTab === 'war' ? 'text-red-700 border-red-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
                         <ShieldAlert size={14}/> 전선 상황 
                         {pendingInvasions.length > 0 && <span className="absolute top-3 right-1/4 w-2.5 h-2.5 bg-red-600 rounded-full animate-ping"></span>}
                     </button>
@@ -311,7 +311,7 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                 <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
                     {activeTab === 'targets' ? (
                         <>
-                            <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-red-900/30 flex flex-col shrink-0 bg-black/40 ${selectedNation ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
+                            <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-red-300 flex flex-col shrink-0 bg-[#eef1f6] ${selectedNation ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
                                 {nationList.length > 0 ? (() => {
                                     const originPos = getNationRegionAndPos('임페리얼');
                                     const nodes: StrategicNode[] = [
@@ -375,48 +375,48 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                                 })() : (
                                     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
                                         <AlertTriangle size={48} className="text-red-600/50 animate-pulse" />
-                                        <button onClick={handleForceInitDiplomacy} className="px-6 py-3 bg-red-900/40 hover:bg-red-800 text-red-200 border border-red-700 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                        <button onClick={handleForceInitDiplomacy} className="px-6 py-3 bg-red-100 hover:bg-red-100 text-red-700 border border-red-700 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
                                             <RefreshCw size={14}/> 외교 정보망 활성화
                                         </button>
                                     </div>
                                 )}
                             </div>
-                            <div className="flex-1 p-5 sm:p-8 overflow-y-auto custom-scrollbar bg-[#0c1324] flex flex-col">
+                            <div className="flex-1 p-5 sm:p-8 overflow-y-auto custom-scrollbar bg-white flex flex-col">
                                 {selectedNation ? (
                                     <div className="space-y-8 animate-in slide-in-from-right-4">
                                         <div className={`p-8 rounded-[2.5rem] border ${STATUS_STYLE[diplomacy[selectedNation].status].border} ${STATUS_STYLE[diplomacy[selectedNation].status].bg} relative overflow-hidden`}>
                                             <div className="absolute top-0 right-0 p-10 opacity-5"><Sword size={180} /></div>
                                             <div className="relative z-10">
-                                                <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-red-500 text-red-400 bg-black/40">Target Assessment</span>
+                                                <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-red-500 text-red-700 bg-[#eef1f6]">Target Assessment</span>
                                                 <h3 className="text-4xl font-bold text-white mt-4 flex items-center gap-3">{selectedNation} {getNationTypeIcon(selectedNation)}</h3>
-                                                <div className="mt-8 bg-black/40 p-5 rounded-2xl border border-white/5 backdrop-blur-sm">
-                                                    <p className="text-sm text-slate-200 leading-relaxed italic">"{diplomacy[selectedNation].lastEvent || "제국의 위엄에 눌려 조용히 동태를 살피는 중입니다."}"</p>
+                                                <div className="mt-8 bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] backdrop-blur-sm">
+                                                    <p className="text-sm text-[#2b3648] leading-relaxed italic">"{diplomacy[selectedNation].lastEvent || "제국의 위엄에 눌려 조용히 동태를 살피는 중입니다."}"</p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="bg-[#070b16] p-6 rounded-3xl border border-red-900/30 flex flex-col justify-between">
-                                                <h4 className="font-bold text-red-400 mb-4 flex items-center gap-2"><Sword size={20}/> 정벌 작전</h4>
-                                                <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+                                            <div className="bg-[#eef1f6] p-6 rounded-3xl border border-red-300 flex flex-col justify-between">
+                                                <h4 className="font-bold text-red-700 mb-4 flex items-center gap-2"><Sword size={20}/> 정벌 작전</h4>
+                                                <p className="text-xs text-[#6b7a90] mb-6 leading-relaxed">
                                                     {diplomacy[selectedNation].status === DiplomaticStatus.WAR ? '전선을 돌파하여 수도를 함락시키십시오.' : '해당 국가에 정식으로 전쟁을 선포합니다.'}
                                                 </p>
-                                                <button onClick={() => diplomacy[selectedNation].status === DiplomaticStatus.WAR ? setIsFrontlineOpen(true) : handleDeclareWar(selectedNation)} className="w-full py-4 bg-red-800 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                                                <button onClick={() => diplomacy[selectedNation].status === DiplomaticStatus.WAR ? setIsFrontlineOpen(true) : handleDeclareWar(selectedNation)} className="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2">
                                                     {diplomacy[selectedNation].status === DiplomaticStatus.WAR ? <><Target size={18}/> 전선 상황실</> : <><Flame size={18}/> 선전포고</>}
                                                 </button>
                                             </div>
-                                            <div className="bg-[#070b16] p-6 rounded-3xl border border-amber-900/30 flex flex-col justify-between">
-                                                <h4 className="font-bold text-amber-500 mb-4 flex items-center gap-2"><Crown size={20}/> 회유 및 지배</h4>
-                                                <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+                                            <div className="bg-[#eef1f6] p-6 rounded-3xl border border-amber-300 flex flex-col justify-between">
+                                                <h4 className="font-bold text-amber-700 mb-4 flex items-center gap-2"><Crown size={20}/> 회유 및 지배</h4>
+                                                <p className="text-xs text-[#6b7a90] mb-6 leading-relaxed">
                                                     {diplomacy[selectedNation].status === DiplomaticStatus.VASSAL_OWNER ? '속국으로부터 조공을 수거합니다.' : '압도적인 자금으로 적의 의지를 꺾습니다.'}
                                                 </p>
-                                                <button onClick={() => diplomacy[selectedNation].status === DiplomaticStatus.VASSAL_OWNER ? setIsVassalModalOpen(true) : handleImperialGift(selectedNation)} className="w-full py-4 bg-[#16203a] hover:bg-amber-700 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                                                <button onClick={() => diplomacy[selectedNation].status === DiplomaticStatus.VASSAL_OWNER ? setIsVassalModalOpen(true) : handleImperialGift(selectedNation)} className="w-full py-4 bg-[#e3e8ef] hover:bg-amber-700 text-[#2b3648] font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
                                                     {diplomacy[selectedNation].status === DiplomaticStatus.VASSAL_OWNER ? <><Gavel size={18}/> 수탈 관리</> : <><Gift size={18}/> 제국 회유</>}
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="flex-1 flex flex-col items-center justify-center text-slate-600 opacity-50 gap-4">
+                                    <div className="flex-1 flex flex-col items-center justify-center text-[#8d99ab] opacity-50 gap-4">
                                         <Skull size={80} className="animate-pulse" />
                                         <p className="text-xl font-cinzel">Select Target to Subjugate</p>
                                     </div>
@@ -426,7 +426,7 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                     ) : activeTab === 'heaven' ? (
                         <>
                             {/* Heavenly Targets Strategic Map */}
-                            <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-red-900/30 shrink-0 bg-black/40 flex flex-col ${selectedTemple ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
+                            <div className={`w-full md:w-[54%] border-b md:border-b-0 md:border-r border-red-300 shrink-0 bg-[#eef1f6] flex flex-col ${selectedTemple ? 'h-[260px] md:h-full' : 'flex-1 md:h-full'}`}>
                                 {(() => {
                                     const nodes: StrategicNode[] = [
                                         {
@@ -487,18 +487,18 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                             </div>
 
                             {/* Heavenly Strategy View */}
-                            <div className="flex-1 p-5 sm:p-10 overflow-y-auto custom-scrollbar bg-[#0c1324]/50 flex flex-col items-center justify-center">
+                            <div className="flex-1 p-5 sm:p-10 overflow-y-auto custom-scrollbar bg-white flex flex-col items-center justify-center">
                                 {selectedTemple ? (
                                     <div className="max-w-xl w-full space-y-8 animate-in zoom-in-95">
                                         <div className="text-center space-y-4">
-                                            <div className={`inline-block p-4 rounded-full border mb-2 ${selectedTemple === '신의 거처' ? (isGodDefeated ? 'bg-amber-900/20 border-amber-500/30' : 'bg-red-900/20 border-red-500/30') : 'bg-red-900/20 border-red-500/30'}`}>
-                                                {selectedTemple === '신의 거처' ? (isGodDefeated ? <CheckCircle size={64} className="text-amber-500"/> : <Skull size={64} className="text-red-500 animate-pulse"/>) : <Sword size={64} className="text-red-400"/>}
+                                            <div className={`inline-block p-4 rounded-full border mb-2 ${selectedTemple === '신의 거처' ? (isGodDefeated ? 'bg-amber-100 border-amber-400' : 'bg-red-100 border-red-400') : 'bg-red-100 border-red-400'}`}>
+                                                {selectedTemple === '신의 거처' ? (isGodDefeated ? <CheckCircle size={64} className="text-amber-700"/> : <Skull size={64} className="text-red-700 animate-pulse"/>) : <Sword size={64} className="text-red-700"/>}
                                             </div>
-                                            <h3 className={`text-3xl font-black font-cinzel ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-amber-400' : 'text-white'}`}>
+                                            <h3 className={`text-3xl font-black font-cinzel ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-amber-700' : 'text-[#2b3648]'}`}>
                                                 {selectedTemple}
                                                 {selectedTemple === '신의 거처' && isGodDefeated && " (함락됨)"}
                                             </h3>
-                                            <p className="text-sm text-slate-400 leading-relaxed italic">
+                                            <p className="text-sm text-[#5b6a82] leading-relaxed italic">
                                                 {selectedTemple === '신의 거처' 
                                                     ? (isGodDefeated 
                                                         ? "절대신 엘라는 이미 당신의 권능 앞에 소멸했습니다. 이제 이곳은 당신의 영토입니다."
@@ -508,25 +508,25 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div className="bg-[#070b16] p-5 rounded-3xl border border-red-900/30 text-center">
-                                                <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Invasion Risk</div>
-                                                <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-slate-600' : 'text-red-500'}`}>
+                                            <div className="bg-[#eef1f6] p-5 rounded-3xl border border-red-300 text-center">
+                                                <div className="text-[10px] text-[#6b7a90] uppercase font-bold mb-1">Invasion Risk</div>
+                                                <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-[#8d99ab]' : 'text-red-700'}`}>
                                                     {selectedTemple === '신의 거처' ? (isGodDefeated ? 'NONE' : 'EXTREME') : 'HIGH'}
                                                 </div>
                                             </div>
-                                            <div className="bg-[#070b16] p-5 rounded-3xl border border-amber-900/30 text-center">
-                                                <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Status</div>
-                                                <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-amber-500' : 'text-slate-400'}`}>
+                                            <div className="bg-[#eef1f6] p-5 rounded-3xl border border-amber-300 text-center">
+                                                <div className="text-[10px] text-[#6b7a90] uppercase font-bold mb-1">Status</div>
+                                                <div className={`text-2xl font-mono font-bold ${selectedTemple === '신의 거처' && isGodDefeated ? 'text-amber-700' : 'text-[#5b6a82]'}`}>
                                                     {selectedTemple === '신의 거처' && isGodDefeated ? 'OCCUPIED' : 'ACTIVE'}
                                                 </div>
                                             </div>
                                         </div>
 
                                         {selectedTemple === '신의 거처' && isGodDefeated ? (
-                                            <div className="bg-amber-950/20 border-2 border-amber-500/30 p-6 rounded-3xl text-center animate-in fade-in">
-                                                <Crown size={32} className="text-amber-500 mx-auto mb-2" />
-                                                <p className="text-sm text-amber-200 font-bold">"이미 신좌를 찬탈했습니다."</p>
-                                                <p className="text-[10px] text-slate-500 mt-1">더 이상 이 구역에 대한 침공은 무의미합니다.</p>
+                                            <div className="bg-amber-100 border-2 border-amber-400 p-6 rounded-3xl text-center animate-in fade-in">
+                                                <Crown size={32} className="text-amber-700 mx-auto mb-2" />
+                                                <p className="text-sm text-amber-700 font-bold">"이미 신좌를 찬탈했습니다."</p>
+                                                <p className="text-[10px] text-[#6b7a90] mt-1">더 이상 이 구역에 대한 침공은 무의미합니다.</p>
                                             </div>
                                         ) : (
                                             <button 
@@ -538,9 +538,9 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                                             </button>
                                         )}
 
-                                        <div className="bg-black/40 p-4 rounded-2xl border border-white/5 flex gap-3 items-start text-left">
-                                            <Info size={16} className="text-red-500 shrink-0 mt-0.5" />
-                                            <p className="text-[10px] text-slate-500 leading-relaxed italic">
+                                        <div className="bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda] flex gap-3 items-start text-left">
+                                            <Info size={16} className="text-red-700 shrink-0 mt-0.5" />
+                                            <p className="text-[10px] text-[#6b7a90] leading-relaxed italic">
                                                 {selectedTemple === '신의 거처' && isGodDefeated 
                                                     ? "찬탈된 신계의 중심지입니다. 제국의 위엄도가 극도로 높게 유지됩니다."
                                                     : "성전 침공은 사자의 부하들과 직접 대적하는 행위입니다. 승리 시 해당 성전의 모든 기능을 정지시키고 대원들을 납치할 수 있습니다."}
@@ -548,7 +548,7 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="text-center text-slate-700 opacity-50 space-y-6">
+                                    <div className="text-center text-[#9aa6b8] opacity-50 space-y-6">
                                         <Globe size={100} className="mx-auto animate-spin-slow" />
                                         <div className="space-y-1">
                                             <p className="text-xl font-cinzel font-bold">Select Subjugation Target</p>
@@ -559,33 +559,33 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-[#0c1324] space-y-6">
-                            <h3 className="text-lg font-bold text-red-400 flex items-center gap-2 mb-4"><ShieldAlert size={20}/> 긴급 침공 방어 상황</h3>
+                        <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-white space-y-6">
+                            <h3 className="text-lg font-bold text-red-700 flex items-center gap-2 mb-4"><ShieldAlert size={20}/> 긴급 침공 방어 상황</h3>
                             {pendingInvasions.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-4">
                                     {pendingInvasions.map(nationName => (
-                                        <div key={nationName} className="bg-red-955/20 border border-red-600/50 p-6 rounded-[2.5rem] flex flex-col md:flex-row justify-between items-center gap-6 group hover:border-red-500 transition-all shadow-lg">
+                                        <div key={nationName} className="bg-red-100 border border-red-400 p-6 rounded-[2.5rem] flex flex-col md:flex-row justify-between items-center gap-6 group hover:border-red-500 transition-all shadow-lg">
                                             <div className="flex items-center gap-5">
-                                                <div className="p-4 bg-red-900/40 rounded-2xl border border-red-500 shadow-inner group-hover:scale-105 transition-transform">
-                                                    <Skull size={32} className="text-red-400 animate-pulse"/>
+                                                <div className="p-4 bg-red-100 rounded-2xl border border-red-500 shadow-inner group-hover:scale-105 transition-transform">
+                                                    <Skull size={32} className="text-red-700 animate-pulse"/>
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-xl font-bold text-white flex items-center gap-2">
+                                                    <h4 className="text-xl font-bold text-[#2b3648] flex items-center gap-2">
                                                         {nationName} 역습 부대 출현 
                                                         <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-bold animate-bounce">EMERGENCY</span>
                                                     </h4>
-                                                    <p className="text-xs text-red-300 mt-1 leading-relaxed max-w-md">적군이 제국 영토를 향해 전진 중입니다. 방치 시 전선 점유율이 10% 하락합니다.</p>
+                                                    <p className="text-xs text-red-700 mt-1 leading-relaxed max-w-md">적군이 제국 영토를 향해 전진 중입니다. 방치 시 전선 점유율이 10% 하락합니다.</p>
                                                 </div>
                                             </div>
                                             <div className="flex gap-2 w-full md:w-auto">
-                                                <button onClick={() => handleIgnoreInvasion(nationName)} className="flex-1 md:flex-none px-6 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-all">방치</button>
+                                                <button onClick={() => handleIgnoreInvasion(nationName)} className="flex-1 md:flex-none px-6 py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-bold transition-all">방치</button>
                                                 <button onClick={() => handleDefendInvasion(nationName)} className="flex-1 md:flex-none px-8 py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold shadow-lg shadow-red-900/30 transition-all flex items-center justify-center gap-2 transform hover:scale-105"><Sword size={18}/> 방어전 수행</button>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="py-20 text-center text-slate-700 border-2 border-dashed border-white/10 rounded-[3rem]">
+                                <div className="py-20 text-center text-[#9aa6b8] border-2 border-dashed border-[#c3cdda] rounded-[3rem]">
                                     <ShieldCheck size={64} className="mx-auto mb-4 opacity-10"/>
                                     <p className="text-lg font-bold">전선 이상 없음</p>
                                     <p className="text-xs mt-1">제국의 국경은 현재 평온합니다.</p>
@@ -595,12 +595,12 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
                     )}
                 </div>
 
-                <div className="p-4 bg-[#070b16] border-t border-red-900/50 flex justify-between items-center shrink-0 px-8">
+                <div className="p-4 bg-[#eef1f6] border-t border-red-300 flex justify-between items-center shrink-0 px-8">
                     <div className="flex gap-6 text-xs font-mono">
-                        <div className="flex items-center text-amber-500 bg-red-900/10 px-3 py-1 rounded-full border border-red-900/30"><Coins size={14} className="mr-2"/> 제국 자금: {character.money.toLocaleString()}G</div>
-                        <div className="flex items-center text-red-400 bg-red-900/10 px-3 py-1 rounded-full border border-red-900/30"><Skull size={14} className="mr-2"/> 나의 악명: {character.infamy || 0}</div>
+                        <div className="flex items-center text-amber-700 bg-red-100 px-3 py-1 rounded-full border border-red-300"><Coins size={14} className="mr-2"/> 제국 자금: {character.money.toLocaleString()}G</div>
+                        <div className="flex items-center text-red-700 bg-red-100 px-3 py-1 rounded-full border border-red-300"><Skull size={14} className="mr-2"/> 나의 악명: {character.infamy || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-8 py-2 bg-[#16203a] hover:bg-red-900 text-slate-300 hover:text-white rounded-xl font-bold text-xs border border-amber-200/15 transition-colors">명령 종료</button>
+                    <button onClick={onClose} className="px-8 py-2 bg-[#e3e8ef] hover:bg-red-100 text-[#3d4b61] hover:text-[#2b3648] rounded-xl font-bold text-xs border border-[#c3cdda] transition-colors">명령 종료</button>
                 </div>
             </div>
         </div>

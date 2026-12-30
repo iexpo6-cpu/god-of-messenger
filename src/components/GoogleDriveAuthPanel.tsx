@@ -80,30 +80,30 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
   };
 
   return (
-    <div className="bg-[#070b16]/70 border border-white/10 rounded-2xl p-3 sm:p-4 w-full flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner">
+    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-3 sm:p-4 w-full flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner">
       <div className="flex items-center gap-3 w-full sm:w-auto">
-        <div className={`p-2.5 rounded-xl flex items-center justify-center shrink-0 ${accessToken ? 'bg-indigo-950 text-indigo-400 border border-indigo-800/40' : 'bg-[#16203a] text-slate-400'}`}>
-          <Chrome size={18} className={accessToken ? "animate-pulse text-indigo-400" : ""} />
+        <div className={`p-2.5 rounded-xl flex items-center justify-center shrink-0 ${accessToken ? 'bg-indigo-100 text-indigo-700 border border-indigo-300' : 'bg-[#e3e8ef] text-[#5b6a82]'}`}>
+          <Chrome size={18} className={accessToken ? "animate-pulse text-indigo-700" : ""} />
         </div>
         <div className="min-w-0 text-left flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-black text-slate-100">구글 드라이브 클라우드</span>
+            <span className="text-xs font-black text-[#2b3648]">구글 드라이브 클라우드</span>
             {accessToken ? (
-              <span className="flex items-center gap-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="flex items-center gap-0.5 bg-indigo-100 text-indigo-700 border border-indigo-400 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 <Check size={8} /> 연동됨
               </span>
             ) : (
-              <span className="bg-[#16203a] text-slate-400 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-[#e3e8ef] text-[#5b6a82] text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 오프라인
               </span>
             )}
             {isMobilePwa && (
-              <span className="flex items-center gap-0.5 bg-cyan-950/80 text-cyan-400 border border-cyan-800/40 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="flex items-center gap-0.5 bg-cyan-100 text-cyan-700 border border-cyan-300 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                 <Smartphone size={8} /> 모바일 웹앱 지원
               </span>
             )}
           </div>
-          <p className="text-[10px] text-slate-400 truncate mt-0.5 max-w-[220px] sm:max-w-xs">
+          <p className="text-[10px] text-[#5b6a82] truncate mt-0.5 max-w-[220px] sm:max-w-xs">
             {accessToken && user ? `${user.displayName || '구글 사용자'} (${user.email || '연동 완료'})` : (
               isMobilePwa 
                 ? '모바일 및 웹앱 환경에서 터치 시 구글 연동으로 이동합니다.' 
@@ -118,7 +118,7 @@ export const GoogleDriveAuthPanel: React.FC<Props> = ({ onAuthChange }) => {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-[11px] font-bold bg-[#16203a] hover:bg-slate-700 hover:text-white text-slate-300 border border-amber-200/15 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 rounded-xl text-[11px] font-bold bg-[#e3e8ef] hover:bg-[#e3e8ef] hover:text-white text-[#3d4b61] border border-[#c3cdda] active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <LogOut size={12} />
             <span>연결 해제</span>

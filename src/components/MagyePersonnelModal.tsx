@@ -14,9 +14,9 @@ interface Props {
 }
 
 const MAGYE_ROLES = [
-    { id: 'tormentor', label: '심연 고문관', max: 1, desc: 'CTRL, INT 기반. 매달 공포도(Fear)를 생성합니다.', icon: Skull, color: 'text-purple-400' },
-    { id: 'executioner', label: '공포의 처형인', max: 2, desc: 'STR, AGI 기반. 공포도의 자연 하락을 방어합니다.', icon: Flame, color: 'text-red-500' },
-    { id: 'overseer', label: '노예 감독관', max: 999, desc: 'STR, DEF 기반. 자원 수급 및 칙령 효율을 극대화합니다.', icon: Gavel, color: 'text-amber-500' },
+    { id: 'tormentor', label: '심연 고문관', max: 1, desc: 'CTRL, INT 기반. 매달 공포도(Fear)를 생성합니다.', icon: Skull, color: 'text-purple-700' },
+    { id: 'executioner', label: '공포의 처형인', max: 2, desc: 'STR, AGI 기반. 공포도의 자연 하락을 방어합니다.', icon: Flame, color: 'text-red-700' },
+    { id: 'overseer', label: '노예 감독관', max: 999, desc: 'STR, DEF 기반. 자원 수급 및 칙령 효율을 극대화합니다.', icon: Gavel, color: 'text-amber-700' },
 ];
 
 const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpdateCharacter }) => {
@@ -136,29 +136,29 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
 
             {selectedRole && (
                 <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
-                    <div className="bg-[#0c1324] border border-red-500/80 rounded-3xl p-4 md:p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] animate-in zoom-in-95 flex flex-col max-h-[85vh]">
-                        <div className="flex justify-between items-center mb-3 pb-3 border-b border-white/10">
+                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-4 md:p-6 w-full max-w-md  animate-in zoom-in-95 flex flex-col max-h-[85vh]">
+                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center mb-3 pb-3  ">
                             <div>
-                                <h3 className="font-bold text-red-100 text-base md:text-lg flex items-center gap-2">
+                                <h3 className="font-bold text-white [text-shadow:0_1px_0_#173a66] text-base md:text-lg flex items-center gap-2">
                                     <span>대원 선발:</span>
-                                    <span className="text-red-400">{MAGYE_ROLES.find(r => r.id === selectedRole)?.label}</span>
+                                    <span className="text-white [text-shadow:0_1px_0_#173a66]">{MAGYE_ROLES.find(r => r.id === selectedRole)?.label}</span>
                                 </h3>
-                                <p className="text-xs text-slate-400 mt-0.5">지배지에 배치할 최적의 대원을 선택하십시오.</p>
+                                <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">지배지에 배치할 최적의 대원을 선택하십시오.</p>
                             </div>
-                            <button onClick={() => setSelectedRole(null)} className="p-1 rounded-lg hover:bg-[#16203a] text-slate-400 hover:text-white transition-colors">
+                            <button onClick={() => setSelectedRole(null)} className="p-1 rounded-lg hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648] transition-colors">
                                 <X size={20}/>
                             </button>
                         </div>
 
                         {/* 정렬 드롭다운 */}
-                        <div className="flex justify-between items-center bg-[#070b16] p-2.5 rounded-xl border border-white/10 mb-3">
-                            <span className="text-xs font-bold text-slate-300">보유 대원: {allComps.length}명</span>
+                        <div className="flex justify-between items-center bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda] mb-3">
+                            <span className="text-xs font-bold text-[#3d4b61]">보유 대원: {allComps.length}명</span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-xs text-slate-400">정렬:</span>
+                                <span className="text-xs text-[#5b6a82]">정렬:</span>
                                 <select
                                     value={personnelSort}
                                     onChange={(e) => setPersonnelSort(e.target.value as any)}
-                                    className="bg-[#0c1324] border border-amber-200/15 text-xs text-slate-200 rounded-lg px-2 py-1 outline-none focus:border-red-500"
+                                    className="bg-white border border-[#c3cdda] text-xs text-[#2b3648] rounded-lg px-2 py-1 outline-none focus:border-red-500"
                                 >
                                     <option value="levelDesc">레벨 높은순</option>
                                     <option value="levelAsc">레벨 낮은순</option>
@@ -180,24 +180,24 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                                         onClick={() => handleAssign(c.id)}
                                         className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${
                                             !busy && !c.isDead
-                                                ? 'bg-[#16203a]/90 border-amber-200/15 hover:border-red-500 hover:bg-[#16203a] cursor-pointer shadow-sm active:scale-[0.99]' 
-                                                : 'opacity-35 grayscale cursor-not-allowed border-[#0c1324] bg-[#070b16]/40'
+                                                ? 'bg-[#e3e8ef] border-[#c3cdda] hover:border-red-500 hover:bg-[#e3e8ef] cursor-pointer shadow-sm active:scale-[0.99]' 
+                                                : 'opacity-35 grayscale cursor-not-allowed border-[#c3cdda] bg-[#eef1f6]'
                                         }`}
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             {c.visualUrl ? (
-                                                <img src={c.visualUrl} alt={c.name} className="w-10 h-10 rounded-xl object-cover border border-amber-200/15 shrink-0" />
+                                                <img src={c.visualUrl} alt={c.name} className="w-10 h-10 rounded-xl object-cover border border-[#c3cdda] shrink-0" />
                                             ) : (
-                                                <div className="w-10 h-10 rounded-xl bg-[#070b16] border border-white/10 flex items-center justify-center shrink-0 text-slate-500 text-sm">
+                                                <div className="w-10 h-10 rounded-xl bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0 text-[#6b7a90] text-sm">
                                                     👤
                                                 </div>
                                             )}
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm font-bold text-slate-100 truncate">{c.name}</span>
-                                                    <span className="text-xs font-semibold text-amber-400">Lv.{c.level || 1}</span>
+                                                    <span className="text-sm font-bold text-[#2b3648] truncate">{c.name}</span>
+                                                    <span className="text-xs font-semibold text-amber-700">Lv.{c.level || 1}</span>
                                                 </div>
-                                                <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                                                <div className="text-[11px] text-[#5b6a82] truncate mt-0.5">
                                                     {(c as any).combatClass || c.classType || c.job || '전사'} {c.shinryokuType ? `• ${c.shinryokuType}` : ''}
                                                 </div>
                                             </div>
@@ -205,13 +205,13 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
 
                                         <div className="shrink-0 flex flex-col items-end gap-1 ml-2">
                                             {!busy && !c.isDead ? (
-                                                <span className="text-xs px-2.5 py-1 rounded-md bg-red-800 hover:bg-red-700 text-white font-bold shadow-sm">
+                                                <span className="text-xs px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold shadow-sm">
                                                     선발
                                                 </span>
                                             ) : (
                                                 <>
-                                                    {busy && <span className="text-[10px] bg-red-950 border border-red-800/60 text-red-400 px-1.5 py-0.5 rounded">업무 중</span>}
-                                                    {c.isDead && <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-500 px-1.5 py-0.5 rounded">사망</span>}
+                                                    {busy && <span className="text-[10px] bg-red-100 border border-red-300 text-red-700 px-1.5 py-0.5 rounded">업무 중</span>}
+                                                    {c.isDead && <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#6b7a90] px-1.5 py-0.5 rounded">사망</span>}
                                                 </>
                                             )}
                                         </div>
@@ -219,28 +219,28 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                                 );
                             })}
                             {sortedComps.length === 0 && (
-                                <p className="text-xs text-slate-500 text-center py-8">선발 가능한 대원이 없습니다.</p>
+                                <p className="text-xs text-[#6b7a90] text-center py-8">선발 가능한 대원이 없습니다.</p>
                             )}
                         </div>
-                        <button onClick={() => setSelectedRole(null)} className="w-full mt-4 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors">
+                        <button onClick={() => setSelectedRole(null)} className="w-full mt-4 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold transition-colors">
                             취소
                         </button>
                     </div>
                 </div>
             )}
 
-            <div className="bg-[#070b16] border-2 border-red-600 w-full max-w-3xl h-[82vh] md:h-[80vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden">
-                <div className="p-5 md:p-6 border-b border-red-900/50 bg-red-950/20 flex justify-between items-center shrink-0">
+            <div className="bg-[#eef1f6] border-2 border-red-600 w-full max-w-3xl h-[82vh] md:h-[80vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden">
+                <div className="p-5 md:p-6 border-b border-red-300 bg-red-100 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3.5">
-                        <div className="p-3 bg-red-950 rounded-2xl border border-red-800 shadow-md">
-                            <TowerControl className="text-red-500" size={26}/>
+                        <div className="p-3 bg-red-100 rounded-2xl border border-red-300 shadow-md">
+                            <TowerControl className="text-red-700" size={26}/>
                         </div>
                         <div>
-                            <h2 className="text-lg md:text-xl font-bold text-white font-cinzel tracking-wider">{city} 인사 통제실</h2>
-                            <p className="text-xs text-red-400 mt-0.5">지배의 효율을 높일 핵심 인력을 배치하십시오.</p>
+                            <h2 className="text-lg md:text-xl font-bold text-[#2b3648] font-cinzel tracking-wider">{city} 인사 통제실</h2>
+                            <p className="text-xs text-red-700 mt-0.5">지배의 효율을 높일 핵심 인력을 배치하십시오.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={24}/></button>
+                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"><X size={24}/></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 custom-scrollbar">
@@ -251,21 +251,21 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                         else assignedIdsList = personnel.overseerIds;
 
                         return (
-                            <div key={role.id} className="bg-[#0c1324] p-4 md:p-5 rounded-3xl border border-white/10 space-y-4 shadow-lg">
+                            <div key={role.id} className="bg-white p-4 md:p-5 rounded-3xl border border-[#c3cdda] space-y-4 shadow-lg">
                                 <div className="flex justify-between items-start gap-2">
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`p-3 rounded-2xl bg-black/40 border border-white/5 shrink-0 ${role.color}`}>
+                                        <div className={`p-3 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] shrink-0 ${role.color}`}>
                                             <role.icon size={22}/>
                                         </div>
                                         <div className="min-w-0">
                                             <h4 className={`font-bold text-base md:text-lg ${role.color}`}>{role.label}</h4>
-                                            <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{role.desc}</p>
+                                            <p className="text-xs text-[#5b6a82] mt-0.5 leading-relaxed">{role.desc}</p>
                                         </div>
                                     </div>
                                     {assignedIdsList.length < role.max && (
                                         <button 
                                             onClick={() => setSelectedRole(role.id)}
-                                            className="p-2 bg-red-900/40 text-red-300 rounded-xl border border-red-700/60 hover:bg-red-800 hover:text-white transition-all shrink-0 active:scale-95"
+                                            className="p-2 bg-red-100 text-red-700 rounded-xl border border-red-400 hover:bg-red-100 hover:text-[#2b3648] transition-all shrink-0 active:scale-95"
                                         >
                                             <UserPlus size={20}/>
                                         </button>
@@ -275,21 +275,21 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                                     {assignedIdsList.map(id => {
                                         const comp = allComps.find(c => c.id === id);
                                         return (
-                                            <div key={id} className="flex justify-between items-center p-2.5 bg-black/50 rounded-xl border border-white/5 group shadow-sm">
+                                            <div key={id} className="flex justify-between items-center p-2.5 bg-[#eef1f6] rounded-xl border border-[#c3cdda] group shadow-sm">
                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                     {comp?.visualUrl ? (
-                                                        <img src={comp.visualUrl} alt={comp.name} className="w-8 h-8 rounded-full object-cover border border-amber-200/15 shrink-0" />
+                                                        <img src={comp.visualUrl} alt={comp.name} className="w-8 h-8 rounded-full object-cover border border-[#c3cdda] shrink-0" />
                                                     ) : (
-                                                        <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center text-xs shrink-0">👤</div>
+                                                        <div className="w-8 h-8 rounded-full bg-[#e3e8ef] flex items-center justify-center text-xs shrink-0">👤</div>
                                                     )}
                                                     <div className="min-w-0">
                                                         <div className="text-xs font-bold text-white truncate">{comp?.name}</div>
-                                                        <div className="text-[10px] text-slate-400">Lv.{comp?.level || 1}</div>
+                                                        <div className="text-[10px] text-[#5b6a82]">Lv.{comp?.level || 1}</div>
                                                     </div>
                                                 </div>
                                                 <button 
                                                     onClick={() => handleDismiss(role.id, id)}
-                                                    className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg hover:bg-[#16203a] transition-colors shrink-0"
+                                                    className="p-1.5 text-[#6b7a90] hover:text-red-700 rounded-lg hover:bg-[#e3e8ef] transition-colors shrink-0"
                                                     title="해임"
                                                 >
                                                     <UserMinus size={16}/>
@@ -298,8 +298,8 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                                         );
                                     })}
                                     {assignedIdsList.length === 0 && (
-                                        <div className="col-span-1 md:col-span-2 py-3 text-center bg-[#070b16]/40 rounded-xl border border-dashed border-white/10">
-                                            <p className="text-xs text-slate-500">배치된 인원이 없습니다.</p>
+                                        <div className="col-span-1 md:col-span-2 py-3 text-center bg-[#eef1f6] rounded-xl border border-dashed border-[#c3cdda]">
+                                            <p className="text-xs text-[#6b7a90]">배치된 인원이 없습니다.</p>
                                         </div>
                                     )}
                                 </div>
@@ -308,8 +308,8 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
                     })}
                 </div>
 
-                <div className="p-4 md:p-5 bg-[#070b16] border-t border-purple-900/50 flex justify-end items-center shrink-0">
-                    <button onClick={onClose} className="px-8 py-2.5 bg-red-800 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-lg transition-all active:scale-95">
+                <div className="p-4 md:p-5 bg-[#eef1f6] border-t border-purple-300 flex justify-end items-center shrink-0">
+                    <button onClick={onClose} className="px-8 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-lg transition-all active:scale-95">
                         확인
                     </button>
                 </div>

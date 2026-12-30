@@ -22,7 +22,7 @@ const LABELS: Record<WeaponFxKind, string> = {
 /** 길쭉하게 세울 필요가 없는 종류 */
 const KEEP_ANGLE: WeaponFxKind[] = ['grimoire', 'crossbow', 'knuckle'];
 
-const button = 'px-3 py-2 rounded-lg border text-xs font-bold bg-[#0c1324] border-white/15 text-slate-200 hover:bg-[#16203a]';
+const button = 'px-3 py-2 rounded-lg border text-xs font-bold bg-white border-[#c3cdda] text-[#2b3648] hover:bg-[#e3e8ef]';
 
 const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview, onSave }) => {
     const [source, setSource] = useState<HTMLCanvasElement | null>(null);
@@ -122,9 +122,9 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
     };
 
     return (
-        <div className="pt-3 border-t border-white/10 space-y-3">
+        <div className="pt-3 border-t border-[#c3cdda] space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-slate-200 mr-1">손에 든 {LABELS[kind]} 그림</span>
+                <span className="text-sm font-bold text-[#2b3648] mr-1">손에 든 {LABELS[kind]} 그림</span>
                 <label className="px-3 py-2 rounded-lg border text-xs font-bold cursor-pointer bg-amber-600 border-amber-300 text-slate-950">
                     그림 올리기
                     <input type="file" accept="image/*" className="hidden" onChange={pick} />
@@ -132,14 +132,14 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                 {equippedUrl && <button type="button" className={button} onClick={() => open(() => readImageUrl(equippedUrl))}>장착 무기 그림 사용</button>}
                 {saved && !source && <button type="button" className={button} onClick={() => onSave(undefined)}>원래 그림으로</button>}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5b6a82]">
                 배경이 단색이면 자동으로 지워집니다. 여러 동작을 가로로 늘어놓은 그림은 공격할 때 차례로 넘어갑니다.
             </p>
-            {error && <p className="text-xs text-rose-300 font-bold">{error}</p>}
+            {error && <p className="text-xs text-rose-700 font-bold">{error}</p>}
 
             {shown && (
                 <div
-                    className="rounded-lg border border-white/15 p-3 flex justify-center"
+                    className="rounded-lg border border-[#c3cdda] p-3 flex justify-center"
                     style={{ background: 'repeating-conic-gradient(#2a3247 0% 25%, #1b2133 0% 50%) 0 0 / 20px 20px' }}
                 >
                     <span className="relative inline-block">
@@ -149,7 +149,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                         />
                         {grip && movable && (
                             <span
-                                className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-rose-500 shadow pointer-events-none"
+                                className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-[#c3cdda] bg-rose-500 shadow pointer-events-none"
                                 style={{ left: `${(grip.x / shown.frames) * 100}%`, top: `${grip.y * 100}%` }}
                             />
                         )}
@@ -157,14 +157,14 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                 </div>
             )}
 
-            {shown && movable && <p className="text-xs text-slate-400">빨간 점이 손으로 쥐는 곳입니다. 자동으로 찾은 자리가 어긋나면 손잡이를 눌러 주세요.</p>}
+            {shown && movable && <p className="text-xs text-[#5b6a82]">빨간 점이 손으로 쥐는 곳입니다. 자동으로 찾은 자리가 어긋나면 손잡이를 눌러 주세요.</p>}
 
             {source && (
                 <>
                     <div className="space-y-2">
-                        <p className="text-xs font-bold text-amber-300">원본에서 지울 배경색을 눌러 뽑으세요. 여러 색을 차례로 뽑을 수 있습니다.</p>
+                        <p className="text-xs font-bold text-amber-700">원본에서 지울 배경색을 눌러 뽑으세요. 여러 색을 차례로 뽑을 수 있습니다.</p>
                         <div
-                            className="rounded-lg border border-white/15 p-2 flex justify-center"
+                            className="rounded-lg border border-[#c3cdda] p-2 flex justify-center"
                             style={{ background: 'repeating-conic-gradient(#2a3247 0% 25%, #1b2133 0% 50%) 0 0 / 20px 20px' }}
                         >
                             <img
@@ -173,7 +173,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                                 style={{ width: `min(100%, ${Math.round(224 * source.width / source.height)}px)`, imageRendering: source.height < 160 ? 'pixelated' : 'auto' }}
                             />
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#3d4b61]">
                             {picked.length === 0 && <span>지금은 배경색을 자동으로 고릅니다.</span>}
                             {picked.map((c, i) => (
                                 <button
@@ -181,7 +181,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                                     aria-label={`뽑은 색 ${i + 1} 빼기`}
                                     onClick={() => change({ colors: picked.filter((_, j) => j !== i) })}
                                 >
-                                    <span className="w-5 h-5 rounded border border-white/40" style={{ background: `rgb(${c.join(',')})` }} />
+                                    <span className="w-5 h-5 rounded border border-[#c3cdda]" style={{ background: `rgb(${c.join(',')})` }} />
                                     빼기
                                 </button>
                             ))}
@@ -189,7 +189,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                         </div>
                     </div>
 
-                    <label className="flex items-center gap-3 text-xs font-bold text-slate-300">
+                    <label className="flex items-center gap-3 text-xs font-bold text-[#3d4b61]">
                         배경 지우기 강도
                         <input
                             type="range" min={10} max={120} value={options.tolerance} className="flex-1"
@@ -197,10 +197,10 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                         />
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-2 text-xs font-bold text-slate-300">
+                        <label className="flex items-center gap-2 text-xs font-bold text-[#3d4b61]">
                             칸 수
                             <select
-                                className="bg-[#0c1324] border border-white/15 rounded-lg px-2 py-2 text-slate-200"
+                                className="bg-white border border-[#c3cdda] rounded-lg px-2 py-2 text-[#2b3648]"
                                 value={options.frames}
                                 onChange={e => change({ frames: Number(e.target.value) })}
                             >
@@ -211,7 +211,7 @@ const WeaponArtEditor: React.FC<Props> = ({ kind, saved, equippedUrl, onPreview,
                         <button type="button" className={button} onClick={() => change({ turns: (options.turns + 1) % 4 })}>90도 돌리기</button>
                         <button type="button" className={button} onClick={() => change({ flip: !options.flip })}>좌우 뒤집기</button>
                     </div>
-                    <p className="text-xs text-slate-400">칼끝·총구가 위를 향해야 동작이 자연스럽습니다.</p>
+                    <p className="text-xs text-[#5b6a82]">칼끝·총구가 위를 향해야 동작이 자연스럽습니다.</p>
                     <div className="flex gap-2">
                         <button
                             type="button" disabled={!result}

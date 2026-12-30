@@ -13,11 +13,11 @@ const Toggle: React.FC<{ on: boolean; onChange: (v: boolean) => void; onLabel?: 
     offLabel = '끄기',
     disabled,
 }) => (
-    <div className={`flex bg-[#0c1324] rounded-lg p-0.5 border border-white/10 shrink-0 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
-        <button type="button" onClick={() => onChange(true)} className={`px-3 py-1 text-[10px] font-bold rounded ${on ? 'bg-amber-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}>
+    <div className={`flex bg-white rounded-lg p-0.5 border border-[#c3cdda] shrink-0 ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
+        <button type="button" onClick={() => onChange(true)} className={`px-3 py-1 text-[10px] font-bold rounded ${on ? 'bg-amber-600 text-white' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}>
             {onLabel}
         </button>
-        <button type="button" onClick={() => onChange(false)} className={`px-3 py-1 text-[10px] font-bold rounded ${!on ? 'bg-[#16203a] text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}>
+        <button type="button" onClick={() => onChange(false)} className={`px-3 py-1 text-[10px] font-bold rounded ${!on ? 'bg-[#e3e8ef] text-amber-700' : 'text-[#6b7a90] hover:text-[#3d4b61]'}`}>
             {offLabel}
         </button>
     </div>
@@ -28,15 +28,15 @@ const SceneSettingsPanel: React.FC = () => {
     useEffect(() => subscribeScenePrefs(setPrefs), []);
 
     return (
-        <div className="p-2.5 bg-[#070b16] border border-white/10 rounded-xl space-y-2 pt-2">
+        <div className="p-2.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl space-y-2 pt-2">
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg border shrink-0 ${prefs.enabled ? 'bg-amber-950/60 border-amber-500/30 text-amber-400' : 'bg-[#0c1324] border-amber-200/15 text-slate-500'}`}>
+                    <div className={`p-1.5 rounded-lg border shrink-0 ${prefs.enabled ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-white border-[#c3cdda] text-[#6b7a90]'}`}>
                         <Clapperboard size={15} />
                     </div>
                     <div className="min-w-0">
-                        <span className="text-xs font-bold text-slate-200 block truncate">이야기 장면 연출</span>
-                        <span className="text-[10px] text-slate-400 block truncate">
+                        <span className="text-xs font-bold text-[#2b3648] block truncate">이야기 장면 연출</span>
+                        <span className="text-[10px] text-[#5b6a82] block truncate">
                             {prefs.enabled ? '사건마다 인물이 등장하는 장면을 보여 줍니다' : '장면 없이 결과만 보여 줍니다'}
                         </span>
                     </div>
@@ -44,12 +44,12 @@ const SceneSettingsPanel: React.FC = () => {
                 <Toggle on={prefs.enabled} onChange={v => setScenePrefs({ enabled: v })} />
             </div>
 
-            <div className={`space-y-1.5 pl-2 border-l-2 border-white/10 ${prefs.enabled ? '' : 'opacity-40'}`}>
+            <div className={`space-y-1.5 pl-2 border-l-2 border-[#c3cdda] ${prefs.enabled ? '' : 'opacity-40'}`}>
                 {(Object.keys(SCENE_CATEGORY_LABEL) as SceneCategory[]).map(cat => (
                     <div key={cat} className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <span className="text-[11px] font-bold text-slate-300 block truncate">{SCENE_CATEGORY_LABEL[cat].label}</span>
-                            <span className="text-[9px] text-slate-500 block truncate">{SCENE_CATEGORY_LABEL[cat].desc}</span>
+                            <span className="text-[11px] font-bold text-[#3d4b61] block truncate">{SCENE_CATEGORY_LABEL[cat].label}</span>
+                            <span className="text-[9px] text-[#6b7a90] block truncate">{SCENE_CATEGORY_LABEL[cat].desc}</span>
                         </div>
                         <Toggle
                             on={prefs.categories[cat] !== false}
@@ -62,12 +62,12 @@ const SceneSettingsPanel: React.FC = () => {
                 ))}
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <span className="text-[11px] font-bold text-slate-300 block truncate">빠른 진행</span>
-                        <span className="text-[9px] text-slate-500 block truncate">인물이 바로 등장하고 대사가 자동으로 넘어갑니다</span>
+                        <span className="text-[11px] font-bold text-[#3d4b61] block truncate">빠른 진행</span>
+                        <span className="text-[9px] text-[#6b7a90] block truncate">인물이 바로 등장하고 대사가 자동으로 넘어갑니다</span>
                     </div>
                     <Toggle on={prefs.fast} onChange={v => setScenePrefs({ fast: v })} disabled={!prefs.enabled} />
                 </div>
-                <p className="text-[9px] text-slate-500">
+                <p className="text-[9px] text-[#6b7a90]">
                     결혼·탄생·죽음·항복 같은 큰 사건은 종류별 숨김과 상관없이 보여 주고, 가문 연대기의 '추억 앨범'에 남습니다.
                 </p>
             </div>

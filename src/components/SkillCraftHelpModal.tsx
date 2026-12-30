@@ -31,10 +31,10 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.NONE,
     name: '기본 (미해방)',
-    badgeColor: 'bg-[#16203a] text-slate-300 border-amber-200/15',
-    borderColor: 'border-amber-200/15',
-    bgColor: 'bg-[#0c1324]/60',
-    textColor: 'text-slate-300',
+    badgeColor: 'bg-[#e3e8ef] text-[#3d4b61] border-[#c3cdda]',
+    borderColor: 'border-[#c3cdda]',
+    bgColor: 'bg-white',
+    textColor: 'text-[#3d4b61]',
     unlockLevel: 10,
     maxSkillsText: '최대 2개',
     milestones: [
@@ -51,10 +51,10 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.FIRST,
     name: '퍼스트 클래스',
-    badgeColor: 'bg-amber-950/80 text-amber-300 border-amber-800/60',
-    borderColor: 'border-amber-700/50',
-    bgColor: 'bg-amber-950/20',
-    textColor: 'text-amber-300',
+    badgeColor: 'bg-amber-100 text-amber-700 border-amber-300',
+    borderColor: 'border-amber-400',
+    bgColor: 'bg-amber-100',
+    textColor: 'text-amber-700',
     unlockLevel: 30,
     maxSkillsText: '최대 4개',
     milestones: [
@@ -73,10 +73,10 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.SECOND,
     name: '세컨드 클래스',
-    badgeColor: 'bg-cyan-950/80 text-cyan-300 border-cyan-800/60',
-    borderColor: 'border-cyan-700/50',
-    bgColor: 'bg-cyan-950/20',
-    textColor: 'text-cyan-300',
+    badgeColor: 'bg-cyan-100 text-cyan-700 border-cyan-300',
+    borderColor: 'border-cyan-400',
+    bgColor: 'bg-cyan-100',
+    textColor: 'text-cyan-700',
     unlockLevel: 100,
     maxSkillsText: '최대 5개',
     milestones: [
@@ -96,10 +96,10 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.LAST,
     name: '라스트 클래스',
-    badgeColor: 'bg-purple-950/80 text-purple-300 border-purple-800/60',
-    borderColor: 'border-purple-700/50',
-    bgColor: 'bg-purple-950/20',
-    textColor: 'text-purple-300',
+    badgeColor: 'bg-purple-100 text-purple-700 border-purple-300',
+    borderColor: 'border-purple-400',
+    bgColor: 'bg-purple-100',
+    textColor: 'text-purple-700',
     unlockLevel: 300,
     maxSkillsText: '최대 7개',
     milestones: [
@@ -121,10 +121,10 @@ const TIER_CRAFT_DATA: TierCraftInfo[] = [
   {
     tier: ClassTier.FINAL,
     name: '파이널 클래스',
-    badgeColor: 'bg-rose-950/80 text-rose-300 border-rose-800/60',
-    borderColor: 'border-rose-700/50',
-    bgColor: 'bg-rose-950/20',
-    textColor: 'text-rose-300',
+    badgeColor: 'bg-rose-100 text-rose-700 border-rose-300',
+    borderColor: 'border-rose-400',
+    bgColor: 'bg-rose-100',
+    textColor: 'text-rose-700',
     unlockLevel: 1000,
     maxSkillsText: '무제한 지속 확장',
     milestones: [
@@ -166,19 +166,19 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
     >
       <div
         id="skill-craft-help-modal"
-        className="bg-[#0c1324] border border-amber-500/40 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col  overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
         {/* 모달 상단 헤더 */}
-        <div className="p-4 sm:p-5 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex items-center justify-between shrink-0">
+        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5       flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700 shrink-0">
               <BookOpen size={20} />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-1.5">
+              <h3 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-1.5">
                 클래스별 스킬 제작 한도 안내
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">
                 각 클래스 단계와 캐릭터 레벨에 따른 스킬 제작 슬롯 규정
               </p>
             </div>
@@ -187,7 +187,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
             type="button"
             id="btn-close-skill-craft-help"
             onClick={onClose}
-            className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#16203a]/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
             aria-label="닫기"
           >
             <X size={20} />
@@ -195,27 +195,27 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
         </div>
 
         {/* 현재 내 캐릭터 현황 바 */}
-        <div className="px-4 py-2.5 bg-[#070b16]/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="text-slate-400">현재 캐릭터 레벨:</span>
-            <span className="font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/40 font-mono">
+        <div className="px-4 py-2.5 bg-[#eef1f6] border-b border-[#c3cdda] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-[#3d4b61]">
+            <span className="text-[#5b6a82]">현재 캐릭터 레벨:</span>
+            <span className="font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-300 font-mono">
               Lv.{currentLevel}
             </span>
           </div>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#5b6a82]">
             각 클래스 시련을 완료하고 요구 레벨을 달성하면 슬롯이 열립니다
           </span>
         </div>
 
         {/* 탭 필터 (모바일 터치 친화적 가로 스크롤) */}
-        <div className="p-2.5 bg-[#070b16]/40 border-b border-white/10 flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
+        <div className="p-2.5 bg-[#eef1f6] border-b border-[#c3cdda] flex gap-1.5 overflow-x-auto custom-scrollbar shrink-0">
           <button
             type="button"
             onClick={() => setSelectedTier('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
               selectedTier === 'ALL'
                 ? 'bg-amber-600 text-white shadow-md'
-                : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
+                : 'bg-[#e3e8ef] text-[#5b6a82] hover:bg-[#e3e8ef] hover:text-[#2b3648]'
             }`}
           >
             전체 보기
@@ -228,7 +228,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
                 selectedTier === item.tier
                   ? `${item.badgeColor} ring-1 ring-amber-400`
-                  : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
+                  : 'bg-[#e3e8ef] text-[#5b6a82] hover:bg-[#e3e8ef] hover:text-[#2b3648]'
               }`}
             >
               {item.name}
@@ -251,12 +251,12 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                     <span className={`text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-md border ${tierInfo.badgeColor}`}>
                       {tierInfo.name}
                     </span>
-                    <span className="text-xs text-slate-400">
-                      최소 개방: <strong className="text-slate-200">Lv.{tierInfo.unlockLevel}</strong>
+                    <span className="text-xs text-[#5b6a82]">
+                      최소 개방: <strong className="text-[#2b3648]">Lv.{tierInfo.unlockLevel}</strong>
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800/50">
+                    <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
                       {tierInfo.maxSkillsText}
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
 
                 {/* 슬롯 해금 마일스톤 */}
                 <div>
-                  <span className="text-[11px] font-bold text-slate-400 mb-1.5 block">
+                  <span className="text-[11px] font-bold text-[#5b6a82] mb-1.5 block">
                     레벨별 스킬 슬롯 개방 단계:
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -275,14 +275,14 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                           key={m.slot}
                           className={`px-2 py-1.5 rounded-lg border text-xs flex items-center justify-between ${
                             reached
-                              ? 'bg-emerald-950/50 border-emerald-700/50 text-emerald-300'
-                              : 'bg-[#070b16]/70 border-white/10 text-slate-400'
+                              ? 'bg-emerald-100 border-emerald-400 text-emerald-700'
+                              : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82]'
                           }`}
                         >
                           <span className="font-mono font-bold text-[11px]">
                             {m.slot}번째 슬롯
                           </span>
-                          <span className={`font-mono text-[11px] font-bold ${reached ? 'text-emerald-400' : 'text-slate-400'}`}>
+                          <span className={`font-mono text-[11px] font-bold ${reached ? 'text-emerald-700' : 'text-[#5b6a82]'}`}>
                             Lv.{m.level}
                           </span>
                         </div>
@@ -290,39 +290,39 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
                     })}
                   </div>
                   {tierInfo.tier === ClassTier.FINAL && (
-                    <p className="text-[11px] text-rose-300/90 mt-1.5 leading-relaxed">
+                    <p className="text-[11px] text-rose-700 mt-1.5 leading-relaxed">
                       ※ Lv.1600 이후에도 200레벨마다 슬롯이 지속적으로 1개씩 추가 해방됩니다 (Lv.1800, Lv.2000 ...)
                     </p>
                   )}
                 </div>
 
                 {/* 제한 및 한도 세부 사항 그리드 */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#070b16]/70 p-2.5 rounded-lg border border-white/10 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda] text-center">
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-0.5">패시브 제한</span>
-                    <span className="text-xs font-bold text-slate-200">{tierInfo.passiveLimitText}</span>
+                    <span className="text-[10px] text-[#5b6a82] block mb-0.5">패시브 제한</span>
+                    <span className="text-xs font-bold text-[#2b3648]">{tierInfo.passiveLimitText}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-0.5">버프 복합 효과</span>
-                    <span className="text-xs font-bold text-slate-200">{tierInfo.buffLimitText}</span>
+                    <span className="text-[10px] text-[#5b6a82] block mb-0.5">버프 복합 효과</span>
+                    <span className="text-xs font-bold text-[#2b3648]">{tierInfo.buffLimitText}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-0.5">최대 위력 배율</span>
-                    <span className="text-xs font-bold text-amber-400 font-mono">{tierInfo.maxPowerRatioText}</span>
+                    <span className="text-[10px] text-[#5b6a82] block mb-0.5">최대 위력 배율</span>
+                    <span className="text-xs font-bold text-amber-700 font-mono">{tierInfo.maxPowerRatioText}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-0.5">레벨업 MP감소</span>
-                    <span className="text-xs font-bold text-blue-400 font-mono">{tierInfo.mpReductionText}</span>
+                    <span className="text-[10px] text-[#5b6a82] block mb-0.5">레벨업 MP감소</span>
+                    <span className="text-xs font-bold text-blue-700 font-mono">{tierInfo.mpReductionText}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block mb-0.5">타속성 조각 비용</span>
-                    <span className="text-xs font-bold text-cyan-400 font-mono">{tierInfo.shardCostText}</span>
+                    <span className="text-[10px] text-[#5b6a82] block mb-0.5">타속성 조각 비용</span>
+                    <span className="text-xs font-bold text-cyan-700 font-mono">{tierInfo.shardCostText}</span>
                   </div>
                 </div>
 
                 {/* 설명 노트 */}
                 {tierInfo.note && (
-                  <p className="text-[11px] text-slate-400 leading-relaxed bg-[#070b16]/40 px-2.5 py-1.5 rounded border border-white/10">
+                  <p className="text-[11px] text-[#5b6a82] leading-relaxed bg-[#eef1f6] px-2.5 py-1.5 rounded border border-[#c3cdda]">
                     💡 {tierInfo.note}
                   </p>
                 )}
@@ -331,91 +331,91 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
           })}
 
           {/* 상태이상 및 버프/디버프 지속시간 규정 안내 */}
-          <div className="bg-[#070b16]/80 border border-purple-800/60 rounded-xl p-3.5 space-y-2 text-xs">
-            <h4 className="font-bold text-purple-300 flex items-center gap-1.5 text-xs">
-              <Skull size={14} className="text-purple-400" />
+          <div className="bg-[#eef1f6] border border-purple-300 rounded-xl p-3.5 space-y-2 text-xs">
+            <h4 className="font-bold text-purple-700 flex items-center gap-1.5 text-xs">
+              <Skull size={14} className="text-purple-700" />
               <span>버프 / 디버프 및 상태이상 지속 턴 규정</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-purple-900/50 space-y-1">
-                <div className="font-bold text-purple-300 border-b border-purple-900/50 pb-1">
+              <div className="bg-white p-2.5 rounded-lg border border-purple-300 space-y-1">
+                <div className="font-bold text-purple-700 border-b border-purple-300 pb-1">
                   버프 및 디버프 전용 스킬 (티어별)
                 </div>
-                <ul className="space-y-0.5 text-slate-300">
-                  <li>• 퍼스트 클래스: <strong className="text-amber-400">3턴</strong></li>
-                  <li>• 세컨드 클래스: <strong className="text-cyan-400">4턴</strong></li>
-                  <li>• 라스트 클래스: <strong className="text-purple-400">5턴</strong></li>
-                  <li>• 파이널 클래스: <strong className="text-rose-400">6턴 (최대)</strong></li>
+                <ul className="space-y-0.5 text-[#3d4b61]">
+                  <li>• 퍼스트 클래스: <strong className="text-amber-700">3턴</strong></li>
+                  <li>• 세컨드 클래스: <strong className="text-cyan-700">4턴</strong></li>
+                  <li>• 라스트 클래스: <strong className="text-purple-700">5턴</strong></li>
+                  <li>• 파이널 클래스: <strong className="text-rose-700">6턴 (최대)</strong></li>
                 </ul>
               </div>
 
-              <div className="bg-[#0c1324]/80 p-2.5 rounded-lg border border-indigo-900/50 space-y-1">
-                <div className="font-bold text-indigo-300 border-b border-indigo-900/50 pb-1">
+              <div className="bg-white p-2.5 rounded-lg border border-indigo-300 space-y-1">
+                <div className="font-bold text-indigo-700 border-b border-indigo-300 pb-1">
                   공격 스킬 부가 상태이상
                 </div>
-                <ul className="space-y-0.5 text-slate-300">
-                  <li>• 1차~3차 공격 스킬: <strong className="text-indigo-300">2~3턴</strong></li>
-                  <li>• 파이널 클래스 공격 스킬: <strong className="text-rose-400">3~4턴</strong></li>
-                  <li className="text-[10px] text-slate-400 pt-0.5">※ 제어계 상태이상(빙결, 속박, 감전 등)은 1턴 감소 적용</li>
+                <ul className="space-y-0.5 text-[#3d4b61]">
+                  <li>• 1차~3차 공격 스킬: <strong className="text-indigo-700">2~3턴</strong></li>
+                  <li>• 파이널 클래스 공격 스킬: <strong className="text-rose-700">3~4턴</strong></li>
+                  <li className="text-[10px] text-[#5b6a82] pt-0.5">※ 제어계 상태이상(빙결, 속박, 감전 등)은 1턴 감소 적용</li>
                 </ul>
               </div>
             </div>
           </div>
 
           {/* 인연 스킬 및 전투계열 부가 설명 */}
-          <div className="bg-[#070b16]/60 border border-white/10 rounded-xl p-3.5 space-y-2 text-xs">
-            <h4 className="font-bold text-slate-300 flex items-center gap-1.5 text-xs">
-              <Sparkles size={14} className="text-pink-400" />
+          <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3.5 space-y-2 text-xs">
+            <h4 className="font-bold text-[#3d4b61] flex items-center gap-1.5 text-xs">
+              <Sparkles size={14} className="text-pink-700" />
               <span>특수 스킬 제작 규칙</span>
             </h4>
-            <ul className="space-y-1.5 text-slate-400 text-[11px] leading-relaxed">
+            <ul className="space-y-1.5 text-[#5b6a82] text-[11px] leading-relaxed">
               <li className="flex items-start gap-1.5">
-                <span className="text-pink-400 font-bold">•</span>
+                <span className="text-pink-700 font-bold">•</span>
                 <span>
-                  <strong className="text-slate-200">인연 스킬:</strong> 인연 스킬북에서 동료와 호감도 90 이상 및 인연 기간을 달성하여 최대 1개(배우자는 최대 2개) 제작 가능합니다.
+                  <strong className="text-[#2b3648]">인연 스킬:</strong> 인연 스킬북에서 동료와 호감도 90 이상 및 인연 기간을 달성하여 최대 1개(배우자는 최대 2개) 제작 가능합니다.
                 </span>
               </li>
               <li className="flex items-start gap-1.5">
-                <span className="text-amber-400 font-bold">•</span>
+                <span className="text-amber-700 font-bold">•</span>
                 <span>
-                  <strong className="text-slate-200">전투계열 스킬:</strong> 전투계열 훈련 및 장착을 통해 즉시 고유 스킬과 패시브가 부여되며, 스킬북 제작 슬롯을 소모하지 않습니다.
+                  <strong className="text-[#2b3648]">전투계열 스킬:</strong> 전투계열 훈련 및 장착을 통해 즉시 고유 스킬과 패시브가 부여되며, 스킬북 제작 슬롯을 소모하지 않습니다.
                 </span>
               </li>
             </ul>
           </div>
 
           {/* 파이널 클래스 레벨별 비율 상향 및 악용 방지 규정 안내 */}
-          <div className="bg-gradient-to-br from-rose-950/40 via-[#0c1324]/80 to-[#070b16]/90 border border-rose-700/50 rounded-xl p-3.5 space-y-2.5 text-xs">
-            <h4 className="font-bold text-rose-300 flex items-center gap-1.5 text-xs">
-              <Shield size={14} className="text-rose-400" />
+          <div className="bg-gradient-to-br from-rose-50 via-white to-[#eef1f6] border border-rose-400 rounded-xl p-3.5 space-y-2.5 text-xs">
+            <h4 className="font-bold text-rose-700 flex items-center gap-1.5 text-xs">
+              <Shield size={14} className="text-rose-700" />
               <span>파이널 클래스 성장 비율 및 슬롯 규정</span>
             </h4>
-            <div className="space-y-2 text-[11px] text-slate-300 leading-relaxed">
-              <div className="bg-[#070b16]/70 p-2.5 rounded-lg border border-rose-900/40 space-y-1">
-                <div className="font-bold text-rose-200 flex items-center gap-1">
-                  <CheckCircle2 size={12} className="text-rose-400" />
+            <div className="space-y-2 text-[11px] text-[#3d4b61] leading-relaxed">
+              <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-rose-300 space-y-1">
+                <div className="font-bold text-rose-700 flex items-center gap-1">
+                  <CheckCircle2 size={12} className="text-rose-700" />
                   <span>1000레벨 단위 비율 상향</span>
                 </div>
-                <p className="text-slate-400">
+                <p className="text-[#5b6a82]">
                   파이널 클래스 해금(1000레벨) 이후 1000레벨이 증가할 때마다(2000레벨, 3000레벨 등) 새로 제작하는 스킬의 최대 비율 상한(공격 위력, 버프 수치, 패시브 수치)이 단계별로 차근차근 확장됩니다.
                 </p>
-                <ul className="list-disc list-inside text-slate-300 space-y-0.5 pl-1">
+                <ul className="list-disc list-inside text-[#3d4b61] space-y-0.5 pl-1">
                   <li>공격 스킬: 단일 위력 +1000%, 광역 위력 +500%씩 상향</li>
                   <li>버프 스킬: 기본 상한 및 합산 상한 +10%씩 상향</li>
                   <li>패시브 스킬: 스탯 계열 +3%, 전투 계열 +2%씩 상향</li>
-                  <li><strong className="text-rose-400">디버프 절대 상한선:</strong> 디버프 스킬은 레벨이 아무리 높아져도 영구적으로 <strong className="text-rose-300">최대 90%</strong>를 초과할 수 없습니다.</li>
+                  <li><strong className="text-rose-700">디버프 절대 상한선:</strong> 디버프 스킬은 레벨이 아무리 높아져도 영구적으로 <strong className="text-rose-700">최대 90%</strong>를 초과할 수 없습니다.</li>
                 </ul>
               </div>
 
-              <div className="bg-[#070b16]/70 p-2.5 rounded-lg border border-amber-900/40 space-y-1">
-                <div className="font-bold text-amber-200 flex items-center gap-1">
-                  <AlertCircle size={12} className="text-amber-400" />
+              <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-amber-300 space-y-1">
+                <div className="font-bold text-amber-700 flex items-center gap-1">
+                  <AlertCircle size={12} className="text-amber-700" />
                   <span>악용 방지 슬롯 규정 (6번째 스킬 슬롯부터 적용)</span>
                 </div>
-                <p className="text-slate-400">
+                <p className="text-[#5b6a82]">
                   1000레벨 구간에서 제작한 초기 5개 스킬을 스킬 잊기로 삭제한 뒤 고레벨에서 높은 비율로 다시 제작하는 악용을 방지하기 위해:
                 </p>
-                <ul className="list-disc list-inside text-amber-300/90 space-y-0.5 pl-1">
+                <ul className="list-disc list-inside text-amber-700 space-y-0.5 pl-1">
                   <li>1~5번째 슬롯 스킬: 영구적으로 1000레벨 기본 비율만 적용</li>
                   <li>6번째 이후 슬롯 스킬: 캐릭터 레벨 기준 2000레벨 이상 도달 시부터 단계별 상향 비율 적용 가능</li>
                 </ul>
@@ -425,7 +425,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
         </div>
 
         {/* 모바일 최적화 하단 확인 버튼 */}
-        <div className="p-3 sm:p-4 border-t border-white/10 bg-[#070b16] flex justify-end shrink-0">
+        <div className="p-3 sm:p-4 border-t border-[#c3cdda] bg-[#eef1f6] flex justify-end shrink-0">
           <button
             type="button"
             id="btn-confirm-skill-craft-help"
