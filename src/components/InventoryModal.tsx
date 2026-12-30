@@ -474,7 +474,7 @@ export const InventoryModal: React.FC<Props> = memo(({
           width: `${size.width}px`,
           height: `${size.height}px`
         }}
-        className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
+        data-ui="window" className={`bg-gradient-to-b from-[#0f1830] to-[#070b16] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden pointer-events-auto select-none relative ${
           isMobile ? 'rounded-2xl border border-amber-200/25' : 'border border-amber-200/25 rounded-3xl'
         }`}
       >
@@ -510,7 +510,7 @@ export const InventoryModal: React.FC<Props> = memo(({
             </div>
             {/* [모바일 최적화] 한눈에 들어오는 큼직한 닫기(X) 액션 버튼 */}
             <button
-              onClick={onClose}
+              data-ui="btn" onClick={onClose}
               className="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-black/40 hover:bg-black/60 text-slate-200 hover:text-white font-black rounded-full transition-all active:scale-90 shrink-0 flex items-center gap-1 cursor-pointer border border-white/15 hover:border-amber-300/60"
               aria-label="가방 닫기"
               title="가방 닫기"
@@ -536,7 +536,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                   key={m.key}
                   type="button"
                   onClick={() => onChangeModal(m.key as any)}
-                  className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-black border transition-all flex items-center gap-1 shrink-0 ${
+                  data-ui={isActive ? 'btn-gold' : 'btn'} className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-black border transition-all flex items-center gap-1 shrink-0 ${
                     isActive
                       ? 'bg-gradient-to-b from-amber-200 to-amber-400 text-slate-950 border-amber-100 shadow-[0_0_14px_rgba(251,191,36,.3)]'
                       : 'bg-white/[.03] border-white/10 text-slate-400 hover:text-slate-100 hover:bg-white/[.07]'
@@ -645,7 +645,7 @@ export const InventoryModal: React.FC<Props> = memo(({
           {/* Tabs */}
           <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 shrink-0">
             <button
-              onClick={() => setActiveTab('all')}
+              data-ui={activeTab === 'all' ? 'btn-gold' : 'btn'} onClick={() => setActiveTab('all')}
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'all'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
@@ -655,7 +655,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               전체 ({character.inventory.length})
             </button>
             <button
-              onClick={() => setActiveTab('equip')}
+              data-ui={activeTab === 'equip' ? 'btn-gold' : 'btn'} onClick={() => setActiveTab('equip')}
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'equip'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
@@ -665,7 +665,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               장비
             </button>
             <button
-              onClick={() => setActiveTab('consumable')}
+              data-ui={activeTab === 'consumable' ? 'btn-gold' : 'btn'} onClick={() => setActiveTab('consumable')}
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'consumable'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
@@ -675,7 +675,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               소비
             </button>
             <button
-              onClick={() => setActiveTab('etc')}
+              data-ui={activeTab === 'etc' ? 'btn-gold' : 'btn'} onClick={() => setActiveTab('etc')}
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border shrink-0 ${
                 activeTab === 'etc'
                   ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60 shadow-sm'
@@ -685,7 +685,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               기타
             </button>
             <button
-              onClick={() => setActiveTab('favorite')}
+              data-ui={activeTab === 'favorite' ? 'btn-gold' : 'btn'} onClick={() => setActiveTab('favorite')}
               className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded-lg sm:rounded-xl transition-all border flex items-center gap-1 shrink-0 ${
                 activeTab === 'favorite'
                   ? 'bg-amber-950/80 text-amber-300 border-amber-500/60 shadow-sm'
@@ -784,7 +784,7 @@ export const InventoryModal: React.FC<Props> = memo(({
             </div>
 
             <button
-              onClick={handleAutoSellClick}
+              data-ui="btn-gold" onClick={handleAutoSellClick}
               className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-slate-950 font-black rounded-lg shadow transition-all flex items-center justify-center gap-1 text-[9.5px] sm:text-[11px] shrink-0 ml-auto md:ml-0"
             >
               <Coins size={10} /> 조건 자동 판매
@@ -823,7 +823,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                         e.stopPropagation();
                         setSelectedItemInfo({ item, indices, count });
                       }}
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded border relative p-1 transition-all flex items-center justify-center cursor-pointer select-none group/slot ${rarityStyle} ${
+                      data-ui={isSelected ? 'slot-on' : 'slot'} className={`w-12 h-12 sm:w-14 sm:h-14 rounded border relative p-1 transition-all flex items-center justify-center cursor-pointer select-none group/slot ${rarityStyle} ${
                         isSelected 
                           ? 'ring-2 ring-emerald-400 border-emerald-400 scale-[1.03] bg-[#0c1324] shadow-[0_0_12px_rgba(52,211,153,0.4)]' 
                           : 'hover:border-slate-400 hover:scale-[1.01]'
@@ -872,7 +872,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                   rendered.push(
                     <div 
                       key={`empty-${slotIdx}`}
-                      className="w-12 h-12 sm:w-14 sm:h-14 rounded border border-white/10 bg-[#070b16]/70 hover:bg-[#0c1324]/20 transition-colors flex items-center justify-center text-slate-800/40 font-mono text-[9px] select-none"
+                      data-ui="slot" className="w-12 h-12 sm:w-14 sm:h-14 rounded border border-white/10 bg-[#070b16]/70 hover:bg-[#0c1324]/20 transition-colors flex items-center justify-center text-slate-800/40 font-mono text-[9px] select-none"
                     >
                       {slotIdx + 1}
                     </div>
