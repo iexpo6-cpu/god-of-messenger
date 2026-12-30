@@ -7,11 +7,11 @@ import type { LpcAppearance, LpcBodyType, LpcPartSelection } from '../types';
 export type LpcSlot =
     | 'body' | 'head' | 'race' | 'face' | 'hair' | 'beard'
     | 'torso' | 'armor' | 'hands' | 'legs' | 'feet'
-    | 'head_gear' | 'cape' | 'accessory' | 'weapon' | 'shield';
+    | 'head_gear' | 'cape' | 'accessory' | 'weapon' | 'shield' | 'etc';
 
 export interface LpcLayer {
     zPos: number;
-    files: Partial<Record<LpcBodyType, Record<string, string>>>; // 체형 -> (색 이름 -> 상대 경로)
+    files: Partial<Record<LpcBodyType, Record<string, string>>>; // 체형 -> (색 이름 -> "atlas/....webp#열,행,총열,총행")
 }
 
 export interface LpcPart {
@@ -24,6 +24,8 @@ export interface LpcPart {
     tintable: boolean;
     material: string | null;
     credits: string[];
+    /** 나중에 더해진 파츠. 직접 고를 수만 있고 NPC 무작위 조합에는 쓰지 않는다 */
+    extra?: boolean;
 }
 
 export interface LpcCredit {
@@ -47,7 +49,7 @@ export interface LpcManifest {
 export const LPC_SLOTS: { slot: LpcSlot; label: string; optional: boolean; multi?: boolean }[] = [
     { slot: 'head', label: '얼굴형', optional: false },
     { slot: 'hair', label: '헤어', optional: true },
-    { slot: 'face', label: '눈썹', optional: true },
+    { slot: 'face', label: '눈·표정', optional: true },
     { slot: 'beard', label: '수염', optional: true },
     { slot: 'race', label: '종족 특징', optional: true, multi: true },
     { slot: 'torso', label: '상의', optional: true },
@@ -60,7 +62,24 @@ export const LPC_SLOTS: { slot: LpcSlot; label: string; optional: boolean; multi
     { slot: 'accessory', label: '장신구', optional: true },
     { slot: 'weapon', label: '무기', optional: true },
     { slot: 'shield', label: '방패', optional: true },
+    { slot: 'etc', label: '기타', optional: true },
 ];
+
+export const LPC_BODY_TYPES: { id: LpcBodyType; label: string }[] = [
+    { id: 'male', label: '남성형' },
+    { id: 'female', label: '여성형' },
+    { id: 'muscular', label: '근육형' },
+    { id: 'teen', label: '청소년' },
+    { id: 'pregnant', label: '임신부' },
+    { id: 'child', label: '어린이' },
+];
+
+/** 그림 주소의 "#열,행,총열,총행" 을 푼다 */
+export const parseLpcCell = (url: string) => {
+    const [src, frag = '0,0,1,1'] = url.split('#');
+    const [col, row, cols, rows] = frag.split(',').map(Number);
+    return { src, col, row, cols, rows };
+};
 
 export const MAX_RACE_PARTS = 4;
 
@@ -112,13 +131,20 @@ export const getLpcPartVariants = (part: LpcPart, bodyType: LpcBodyType): string
     return files ? Object.keys(files) : [];
 };
 
-/** 미리보기 썸네일용: 첫 번째 레이어의 파일 경로 */
-export const getLpcPartThumbnailUrl = (part: LpcPart, bodyType: LpcBodyType, variant?: string): string | null => {
+/** 미리보기 썸네일용: 맨 위 겹의 아래쪽 정지 자세만 보이는 배경 모양 (48px 칸) */
+export const getLpcPartThumbnailStyle = (part: LpcPart, bodyType: LpcBodyType, variant?: string) => {
     const layer = [...part.layers].sort((a, b) => b.zPos - a.zPos).find(l => l.files[bodyType]);
     const files = layer?.files[bodyType];
     if (!files) return null;
     const rel = (variant && files[variant]) || files.default || Object.values(files)[0];
-    return rel ? getLpcAssetUrl(rel) : null;
+    if (!rel) return null;
+    const { src, col, row, cols, rows } = parseLpcCell(rel);
+    return {
+        backgroundImage: `url(${getLpcAssetUrl(src)})`,
+        backgroundSize: `${cols * 144}px ${rows * 192}px`,
+        backgroundPosition: `-${col * 144 + 48}px -${row * 192}px`,
+        imageRendering: 'pixelated' as const
+    };
 };
 
 /** 피부색을 입히는 파츠인가 */
@@ -142,13 +168,13 @@ const pickFirst = (manifest: LpcManifest, slot: LpcSlot, bodyType: LpcBodyType, 
         const hit = list.find(p => p.id === id);
         if (hit) return hit;
     }
-    return list[0];
+    return list.find(p => !p.extra) || list[0];
 };
 
 /** 성별에 맞는 기본 외형 (몸 + 사람 얼굴 + 헤어 + 상의 + 하의 + 신발) */
 export const createDefaultLpcAppearance = (manifest: LpcManifest, gender?: string): LpcAppearance => {
     const g = (gender || '').trim();
-    const bodyType: LpcBodyType = g === '여성' || g === 'female' || g === '여' ? 'female' : 'male';
+    const bodyType: LpcBodyType = LPC_BODY_TYPES.some(b => b.id === g) ? (g as LpcBodyType) : g === '여성' || g === '여' ? 'female' : 'male';
     const parts: LpcPartSelection[] = [];
     const add = (slot: LpcSlot, preferred: string[], color?: string) => {
         const p = pickFirst(manifest, slot, bodyType, preferred);
@@ -157,7 +183,7 @@ export const createDefaultLpcAppearance = (manifest: LpcManifest, gender?: strin
         parts.push({ partId: p.id, variant: variants.includes('default') ? undefined : variants[0], color: p.tintable ? color : undefined });
     };
     add('body', ['body']);
-    add('head', [bodyType === 'female' ? 'heads_human_female' : 'heads_human_male']);
+    add('head', bodyType === 'child' ? ['heads_human_child'] : [bodyType === 'male' || bodyType === 'muscular' ? 'heads_human_male' : 'heads_human_female']);
     add('hair', bodyType === 'female' ? ['hair_long', 'hair_ponytail', 'hair_bob'] : ['hair_plain', 'hair_messy1', 'hair_parted']);
     add('torso', bodyType === 'female' ? ['torso_clothes_blouse_longsleeve', 'torso_clothes_longsleeve'] : ['torso_clothes_longsleeve', 'torso_clothes_shortsleeve'], '#3b5b8c');
     add('legs', ['legs_pants', 'legs_formal', 'legs_hose'], '#4a3a2c');
@@ -239,8 +265,10 @@ export const createRandomLpcAppearance = (
         parts.push({ partId: part.id, variant, color });
     };
 
+    const baseParts = (slot: LpcSlot) => listLpcParts(manifest, slot, bodyType).filter(p => !p.extra);
+
     const pickFromSlot = (slot: LpcSlot, filter?: (p: LpcPart) => boolean): LpcPart | undefined => {
-        const list = listLpcParts(manifest, slot, bodyType);
+        const list = baseParts(slot);
         const filtered = filter ? list.filter(filter) : list;
         return pick(filtered.length > 0 ? filtered : list);
     };
@@ -249,7 +277,7 @@ export const createRandomLpcAppearance = (
     addPart(pickFromSlot('body'));
 
     // 2. 얼굴형 (종족·연령대 반영)
-    const headList = listLpcParts(manifest, 'head', bodyType);
+    const headList = baseParts('head');
     let pickedHead: LpcPart | undefined;
     if (isBeast && rng() < 0.45) {
         pickedHead = pick(headList.filter(p => /wolf|rabbit|boar|minotaur/.test(p.id)));
@@ -271,7 +299,7 @@ export const createRandomLpcAppearance = (
     }
 
     // 4. 종족 특징 파츠 (최대 2개)
-    const raceList = listLpcParts(manifest, 'race', bodyType);
+    const raceList = baseParts('race');
     if (isElf) {
         addPart(pick(raceList.filter(p => /elven|ears_long|ears_medium/.test(p.id))));
         if (rng() < 0.2) addPart(pick(raceList.filter(p => /wings_pixie/.test(p.id))));

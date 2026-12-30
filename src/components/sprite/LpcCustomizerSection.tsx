@@ -4,11 +4,12 @@ import type { Item, LpcAppearance, LpcBodyType, LpcPartSelection } from '../../t
 import { LPC_EQUIP_SLOTS } from '../../services/lpcEquipmentService';
 import {
     createDefaultLpcAppearance,
-    getLpcPartThumbnailUrl,
+    getLpcPartThumbnailStyle,
     getLpcPartVariants,
     getLpcPart,
     HAIR_COLOR_PRESETS,
     listLpcParts,
+    LPC_BODY_TYPES,
     loadLpcManifest,
     LPC_SLOTS,
     LpcManifest,
@@ -101,7 +102,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
         if (next === bodyType) return;
         // 새 체형을 지원하지 않는 파츠는 빼고, 필수 파츠(몸·얼굴형)는 기본값으로 채운다
         const kept = appearance.parts.filter(p => getLpcPart(p.partId)?.bodyTypes.includes(next));
-        const defaults = createDefaultLpcAppearance(manifest, next === 'female' ? '여성' : '남성');
+        const defaults = createDefaultLpcAppearance(manifest, next);
         const ensure = (slot: LpcSlot) => {
             if (!kept.some(p => getLpcPart(p.partId)?.slot === slot)) {
                 const d = defaults.parts.find(p => getLpcPart(p.partId)?.slot === slot);
@@ -114,13 +115,19 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
     };
 
     const selectPart = (partId: string | null) => {
-        const others = appearance.parts.filter(p => getLpcPart(p.partId)?.slot !== activeSlot);
         if (!partId) {
-            update({ parts: others });
+            update({ parts: appearance.parts.filter(p => getLpcPart(p.partId)?.slot !== activeSlot) });
             return;
         }
         const part = getLpcPart(partId);
         if (!part) return;
+        // 같은 칸이라도 종류(안경·코, 옷·소매 장식 등)가 다르면 함께 입는다
+        const sameType = selectionsInSlot.filter(p => getLpcPart(p.partId)?.lpcType === part.lpcType);
+        const others = appearance.parts.filter(p => !sameType.includes(p));
+        if (!slotDef.multi && slotDef.optional && sameType.some(p => p.partId === partId)) {
+            update({ parts: others });
+            return;
+        }
         if (slotDef.multi) {
             const exists = selectionsInSlot.some(p => p.partId === partId);
             if (exists) {
@@ -130,7 +137,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
             if (selectionsInSlot.length >= MAX_RACE_PARTS) return;
         }
         const variants = getLpcPartVariants(part, bodyType);
-        const prev = selectionsInSlot[0];
+        const prev = sameType[0] || selectionsInSlot[0];
         const sel: LpcPartSelection = {
             partId,
             variant: variants.includes('default') ? undefined : (prev?.variant && variants.includes(prev.variant) ? prev.variant : variants[0]),
@@ -150,9 +157,9 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                     <SpriteSheetPreview url={buildLpcSpriteUrl('', appearance)} size={96} />
                 )}
                 <div className="flex-1 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px]">
+                    <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
                         <span className="text-slate-300 font-bold w-12 shrink-0">체형</span>
-                        {(['male', 'female'] as LpcBodyType[]).map(bt => (
+                        {LPC_BODY_TYPES.map(({ id: bt, label }) => (
                             <button
                                 key={bt}
                                 type="button"
@@ -161,7 +168,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                                     bodyType === bt ? 'bg-purple-600 border-purple-400 text-white' : 'bg-[#070b16] border-amber-200/15 text-slate-300'
                                 }`}
                             >
-                                {bt === 'male' ? '남성형' : '여성형'}
+                                {label}
                             </button>
                         ))}
                     </div>
@@ -282,7 +289,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                 )}
                 {slotParts.map(part => {
                     const active = selectionsInSlot.some(p => p.partId === part.id);
-                    const thumb = getLpcPartThumbnailUrl(part, bodyType, selectionsInSlot.find(p => p.partId === part.id)?.variant);
+                    const thumb = getLpcPartThumbnailStyle(part, bodyType, selectionsInSlot.find(p => p.partId === part.id)?.variant);
                     return (
                         <button
                             key={part.id}
@@ -295,16 +302,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                         >
                             <div
                                 className="w-12 h-12 rounded bg-[#070b16]/70"
-                                style={
-                                    thumb
-                                        ? {
-                                              backgroundImage: `url(${thumb})`,
-                                              backgroundSize: '144px 192px',
-                                              backgroundPosition: '-48px 0px',
-                                              imageRendering: 'pixelated'
-                                          }
-                                        : undefined
-                                }
+                                style={thumb || undefined}
                             />
                             <span className="text-[9px] font-bold text-slate-300 truncate w-full text-center">{part.name}</span>
                         </button>

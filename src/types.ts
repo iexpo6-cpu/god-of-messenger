@@ -1205,7 +1205,7 @@ export interface BestiaryEntry {
     defeatedCount: number;
 }
 /** LPC 파츠 조합 외형 */
-export type LpcBodyType = 'male' | 'female';
+export type LpcBodyType = 'male' | 'female' | 'muscular' | 'teen' | 'pregnant' | 'child';
 
 export interface LpcPartSelection {
   partId: string; // assets/lpc/manifest.json 의 parts[].id

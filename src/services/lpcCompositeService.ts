@@ -7,7 +7,7 @@
  *   공통 로더를 거치지 않는 곳은 # 앞의 대체 스프라이트(기존 103장 중 하나)를 보여 준다.
  */
 import type { LpcAppearance } from '../types';
-import { getLpcAssetUrl, getLpcPart, getLpcPartTint, loadLpcManifest, LpcManifest } from './lpcPartsService';
+import { getLpcAssetUrl, getLpcPart, getLpcPartTint, LPC_BODY_TYPES, loadLpcManifest, LpcManifest, parseLpcCell } from './lpcPartsService';
 import { tintImageData } from './spriteRecolorService';
 import { getStageArt } from '../utils/stageCanvasKit';
 import type { CustomPose } from './poseImport';
@@ -35,7 +35,7 @@ const hashString = (str: string): string => {
 };
 
 const normalizeAppearance = (a: LpcAppearance): LpcAppearance => ({
-    bodyType: a.bodyType === 'female' ? 'female' : 'male',
+    bodyType: LPC_BODY_TYPES.some(b => b.id === a.bodyType) ? a.bodyType : 'male',
     skinColor: a.skinColor?.toLowerCase(),
     hairColor: a.hairColor?.toLowerCase(),
     parts: (a.parts || [])
@@ -98,7 +98,8 @@ export const composeLpcFromParsed = async (parsed: ParsedLpcSpriteUrl): Promise<
 // 파츠 PNG 캐시
 const layerImageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
-const loadLayerImage = (url: string): Promise<HTMLImageElement | null> => {
+const loadLayerImage = (cellUrl: string): Promise<HTMLImageElement | null> => {
+    const url = cellUrl.split('#')[0]; // 한 장에 여러 색이 묶여 있어 파일 단위로 읽는다
     let p = layerImageCache.get(url);
     if (!p) {
         p = new Promise(resolve => {
@@ -164,12 +165,13 @@ export const composeLpcAppearance = async (appearance: LpcAppearance): Promise<s
     layers.forEach((layer, i) => {
         const img = images[i];
         if (!img) return;
+        const { col, row } = parseLpcCell(layer.rel);
         if (!layer.tint || !sctx) {
-            ctx.drawImage(img, 0, 0, width, height);
+            ctx.drawImage(img, col * width, row * height, width, height, 0, 0, width, height);
             return;
         }
         sctx.clearRect(0, 0, width, height);
-        sctx.drawImage(img, 0, 0, width, height);
+        sctx.drawImage(img, col * width, row * height, width, height, 0, 0, width, height);
         const data = sctx.getImageData(0, 0, width, height);
         tintImageData(data, layer.tint);
         sctx.putImageData(data, 0, 0);
@@ -203,19 +205,21 @@ export const composeLpcAppearance = async (appearance: LpcAppearance): Promise<s
     return out.toDataURL('image/png');
 };
 
-// 공격·피격 동작 띠: 파츠 옆의 .act.png(112x56 칸 8개)를 걷기 그림과 같은 순서로 겹친다
+// 동작 띠: 파츠 옆의 .act.webp(한 줄에 베기·피격·찌르기·쏘기 각 112x56 칸 4개)를 걷기 그림과 같은 순서로 겹친다
 let actionIndex: Promise<Record<string, string>> | null = null;
 const loadActionIndex = () =>
     (actionIndex ??= fetch(getLpcAssetUrl('actions.json'))
         .then(r => (r.ok ? r.json() : {}))
         .catch(() => ({})));
 
-const composeActionStrip = async (layers: ResolvedLayer[], index: Record<string, string>, flag: 's' | 'h'): Promise<string | undefined> => {
+const ACTION_ORDER = ['s', 'h', 't', 'b'] as const;
+
+const composeActionStrip = async (layers: ResolvedLayer[], index: Record<string, string>, flag: typeof ACTION_ORDER[number]): Promise<string | undefined> => {
     const has = (l: ResolvedLayer) => !!index[l.rel]?.includes(flag);
     // 몸에 걸친 파츠가 하나라도 빠지면 사라져 보이므로 만들지 않는다 (전투에서는 그림을 기울인다)
     if (layers.some(l => !l.optional && !has(l))) return undefined;
     const usable = layers.filter(has);
-    const images = await Promise.all(usable.map(l => loadLayerImage(l.url.replace(/\.png$/, '.act.png'))));
+    const images = await Promise.all(usable.map(l => loadLayerImage(l.url.split('#')[0].replace(/\.webp$/, '.act.webp'))));
     const out = document.createElement('canvas');
     out.width = 448;
     out.height = 56;
@@ -225,12 +229,13 @@ const composeActionStrip = async (layers: ResolvedLayer[], index: Record<string,
     const octx = out.getContext('2d');
     const sctx = scratch.getContext('2d', { willReadFrequently: true });
     if (!octx || !sctx) return undefined;
-    const from = flag === 's' ? 0 : 448;
+    const from = ACTION_ORDER.indexOf(flag) * 448;
     usable.forEach((layer, i) => {
         const img = images[i];
         if (!img) return;
         sctx.clearRect(0, 0, 448, 56);
-        sctx.drawImage(img, from, 0, 448, 56, 0, 0, 448, 56);
+        const { col, row, cols } = parseLpcCell(layer.rel);
+        sctx.drawImage(img, from, (row * cols + col) * 56, 448, 56, 0, 0, 448, 56);
         if (layer.tint) {
             const data = sctx.getImageData(0, 0, 448, 56);
             tintImageData(data, layer.tint);
@@ -257,10 +262,15 @@ export const getLpcActionPose = (url: string | undefined): CustomPose | undefine
         if (!appearance) return;
         const layers = resolveLayers(normalizeAppearance(appearance));
         if (layers.length === 0) return;
-        [pose.attack, pose.hurt] = await Promise.all([composeActionStrip(layers, index, 's'), composeActionStrip(layers, index, 'h')]);
+        const [slash, hurt, thrust, shoot] = await Promise.all(ACTION_ORDER.map(f => composeActionStrip(layers, index, f)));
+        pose.attack = slash;
+        pose.hurt = hurt;
+        // 창과 활은 찌르고 쏘는 동작을 따로 쓴다
+        if (thrust || shoot) pose.kinds = { ...(thrust ? { thrust } : {}), ...(shoot ? { bow: shoot } : {}) };
         // 첫 공격에서 바로 보이도록 미리 읽어 둔다
         if (pose.attack) getStageArt(pose.attack);
         if (pose.hurt) getStageArt(pose.hurt);
+        Object.values(pose.kinds || {}).forEach(u => u && getStageArt(u));
     })().catch(() => actionPoses.delete(parsed.hash));
     return pose;
 };
