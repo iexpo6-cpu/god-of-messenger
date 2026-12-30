@@ -1,3 +1,4 @@
+import type { WeaponFxKind } from './weaponFxService';
 /**
  * 사용자가 올린 동작 그림(가로 4칸, 또는 4칸×2줄)을 전투에서 쓰는 띠로 바꾼다.
  * 배경(왼쪽 위 색)을 지우고, 걷기 그림에 키·발 위치·머리 위치를 맞춘다.
@@ -8,7 +9,7 @@ export const POSE_KINDS = ['thrust', 'slash', 'swing', 'smash', 'bow', 'gun'] as
 export type PoseKind = typeof POSE_KINDS[number];
 export const POSE_KIND_LABELS: Record<PoseKind, string> = { thrust: '찌르기', slash: '베기', swing: '휘두르기', smash: '내려찍기', bow: '활쏘기', gun: '총쏘기' };
 
-export interface CustomPose { attack?: string; hurt?: string; /** 무기 없이 원거리 기술(마법)을 쓸 때의 시전 띠 */ cast?: string; /** 무기 종류별 공격 동작 띠. 없는 종류는 attack을 쓴다 */ kinds?: Partial<Record<PoseKind, string>> }
+export interface CustomPose { attack?: string; hurt?: string; /** 무기 없이 원거리 기술(마법)을 쓸 때의 시전 띠 */ cast?: string; /** 무기 종류별 공격 동작 띠. 없는 종류는 attack을 쓴다 */ kinds?: Partial<Record<PoseKind, string>>; /** 무기 하나마다 올린 띠 (무기까지 그려진 그림) */ weapons?: Partial<Record<WeaponFxKind, string>>; /** 띠마다 칸 수. 키는 attack·hurt·무기 종류. 없으면 4 */ frames?: Partial<Record<string, number>> }
 
 export const POSE_CELL_W = 384;
 export const POSE_CELL_H = 192;
@@ -66,7 +67,7 @@ const headCenter = (ctx: CanvasRenderingContext2D, box: Box) => {
     return head.x + head.w / 2;
 };
 
-export const convertPoseSheet = async (sourceUrl: string, rows: number, walkSheet: HTMLImageElement, cols = 4): Promise<string[]> => {
+export const convertPoseSheet = async (sourceUrl: string, rows: number, walkSheet: HTMLImageElement, cols = 4, count?: number): Promise<string[]> => {
     const img = await loadImage(sourceUrl);
     const shrink = Math.min(1, 1600 / img.width);
     const src = makeCanvas(Math.round(img.width * shrink), Math.round(img.height * shrink));
@@ -89,12 +90,14 @@ export const convertPoseSheet = async (sourceUrl: string, rows: number, walkShee
     const boxes: Box[] = [];
     const cw = Math.floor(src.width / cols);
     const ch = Math.floor(src.height / rows);
+    // count 를 주면 격자의 앞에서부터 count 칸만 읽어 한 줄 띠로 만든다
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
+            if (count && r * cols + c >= count) continue;
             // 생성 그림 오른쪽 아래의 반짝임 표시는 잘라 낸다
             const last = r === rows - 1 && c === cols - 1;
             const box = solidBox(sctx, { x: c * cw, y: r * ch, w: last ? Math.floor(cw * 0.84) : cw, h: ch });
-            if (!box || box.h < ch * 0.2) throw new Error(`${r * 4 + c + 1}번째 칸에서 인물을 찾지 못했습니다. 배경이 한 가지 색인지, ${rows === 1 ? '가로 4칸' : `4칸×${rows}줄`}인지 확인해 주세요.`);
+            if (!box || box.h < ch * 0.2) throw new Error(`${r * cols + c + 1}번째 칸에서 인물을 찾지 못했습니다. 배경이 한 가지 색인지, ${rows === 1 ? `가로 ${cols}칸` : `${cols}칸×${rows}줄`}인지 확인해 주세요.`);
             boxes.push(box);
         }
     }
@@ -102,12 +105,13 @@ export const convertPoseSheet = async (sourceUrl: string, rows: number, walkShee
     // 첫 칸(준비 자세)의 키를 걷기 그림 키에 맞춘다
     const scale = side.h / boxes[0].h;
     const strips: string[] = [];
-    for (let r = 0; r < rows; r++) {
-        const out = makeCanvas(POSE_CELL_W * cols, POSE_CELL_H);
+    const perStrip = count || cols;
+    for (let r = 0; r < (count ? 1 : rows); r++) {
+        const out = makeCanvas(POSE_CELL_W * perStrip, POSE_CELL_H);
         const octx = out.getContext('2d')!;
         octx.imageSmoothingQuality = 'high';
-        for (let c = 0; c < cols; c++) {
-            const b = boxes[r * 4 + c];
+        for (let c = 0; c < perStrip; c++) {
+            const b = boxes[r * cols + c];
             const w = b.w * scale;
             const h = b.h * scale;
             const x = c * POSE_CELL_W + POSE_CELL_W / 2 + headOffset - (headCenter(sctx, b) - b.x) * scale;
@@ -159,3 +163,40 @@ export const POSE_PROMPTS = [
     { id: 'attack', label: '공격만', text: `${COMMON} An attack animation strip with exactly 4 poses in one horizontal row: ${ATTACK}. ${TAIL}` },
     { id: 'hurt', label: '피격만', text: `${COMMON} A getting-hit animation strip with exactly 4 poses in one horizontal row: ${HURT}. ${TAIL}` }
 ];
+
+/** 칸 수에 맞는 격자. 한 줄이 너무 길면 생성 도구가 칸을 지키지 못해 나눠 그린다 */
+export const poseGridOf = (n: number) => {
+    const cols = n <= 4 ? n : n <= 6 || n === 9 ? 3 : 4;
+    return { cols, rows: Math.ceil(n / cols) };
+};
+
+const gridText = (n: number) => {
+    const { cols, rows } = poseGridOf(n);
+    const empty = cols * rows - n;
+    return rows === 1
+        ? `exactly ${n} poses of equal cells in one horizontal row`
+        : `exactly ${n} poses in a strict grid of ${cols} columns and ${rows} rows of equal cells, read left to right then top to bottom${empty ? ` (leave the last ${empty} cell(s) empty)` : ''}`;
+};
+
+const SIDE = 'All poses seen from the side facing RIGHT, same size, feet on the same baseline, not touching each other. Background one flat solid pure magenta (#FF00FF), no shadow, no floor, no effects, no text, no numbers, no border.';
+
+export const attackPrompt = (n: number) => `${COMMON} A smooth attack animation with ${gridText(n)}: ready stance, wind-up with the right arm pulled back, lunging strike with the arm fully extended, follow-through, with in-between poses to fill all ${n}. The hands are empty, no weapon. ${SIDE}`;
+export const hurtPrompt = (n: number) => `${COMMON} A smooth getting-hit animation with ${gridText(n)}: flinch, head and body knocked backward, stumbling, kneeling exhausted, with in-between poses to fill all ${n}. The hands are empty, no weapon. ${SIDE}`;
+
+/** 무기마다 한 장씩 올리는 동작 (너클은 맨손이라 공격 그림을 쓴다) */
+export const WEAPON_POSES: { kind: WeaponFxKind; label: string; act: string }[] = [
+    { kind: 'sword', label: '검', act: 'a sword held in one hand: raise it behind the shoulder, diagonal downward slash, recover' },
+    { kind: 'spear', label: '창', act: 'a long spear held in both hands: pull back, lunging thrust with both arms extended, recover' },
+    { kind: 'axe', label: '도끼', act: 'a battle axe: heave it overhead, chop straight down with the whole body, recover' },
+    { kind: 'blunt', label: '둔기', act: 'a heavy mace: swing it back, smash downward, recover' },
+    { kind: 'bow', label: '활', act: 'a bow: nock the arrow, draw the string to the cheek, release, lower the bow' },
+    { kind: 'crossbow', label: '석궁', act: 'a crossbow held in both hands: raise, aim, fire with a small recoil, lower' },
+    { kind: 'thrown', label: '투척', act: 'a throwing knife: pull the arm far back, whip it forward and let the knife go, follow through' },
+    { kind: 'firearm', label: '총', act: 'a gun held in both hands: aim with arms extended, fire with the arms kicking up, recover' },
+    { kind: 'heavy', label: '중화기', act: 'a heavy cannon braced at the hip: plant the feet, fire with a strong backward recoil, recover' },
+    { kind: 'staff', label: '지팡이', act: 'a magic staff: raise it, gather power at its tip, thrust it forward to cast, recover' },
+    { kind: 'energy', label: '에너지', act: 'a glowing energy blade or gauntlet: charge it, release a forward strike, recover' },
+    { kind: 'grimoire', label: '마도서', act: 'an open spellbook: hold it open, read while the free hand gathers power, thrust the free hand forward, recover' }
+];
+
+export const weaponPrompt = (kind: WeaponFxKind, n: number) => `${COMMON} A smooth attack animation with ${gridText(n)}, the character using ${WEAPON_POSES.find(w => w.kind === kind)!.act}, with in-between poses to fill all ${n}. The same weapon is drawn in the hands in every pose. ${SIDE}`;

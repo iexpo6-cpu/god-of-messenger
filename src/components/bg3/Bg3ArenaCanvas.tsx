@@ -5359,7 +5359,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + 14 - size * 0.97, size, size);
                         ctx.restore();
                         delete swingMapRef.current[u.id]; // 몬스터 그림은 제 무기를 들고 있다
-                    } else if (armed) {
+                    } else if (armed && !pose?.custom) {
                         // 무기까지 그려 둔 인물. 옆모습만 있어 위아래로는 마지막으로 본 좌우를 따른다
                         const faceL = pose ? pose.flip : face.left;
                         const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
@@ -5389,6 +5389,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         hold(() => drawRestWeapon(ctx, restKind, weaponGradeOf(entity), entity?.customWeaponArt?.[restKind], restHandOf(ux - sz / 2, drawY - sz * 0.78, sz, faceL), sz, faceL, now));
                     }
                     // 동작 그림이 있으면 그 칸의 손에 쥐여 그리고, 없으면 몸 옆에서 휘두른다
+                    if (pose?.ownWeapon) delete swingMapRef.current[u.id]; // 올린 그림에 무기가 있다
                     const step = pose?.step;
                     const hand = swing && poseArt && step !== undefined ? handOf(poseArt, pose!.url, pose!.frame, pose!.count, step, pose!.kind) : null;
                     if (swing && hand) {
@@ -5407,7 +5408,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     } else if (swing?.inHand) {
                         // 동작이 끝났다. 맞아서 끊긴 동안은 잠시 감춘다
                         if (!pose) delete swingMapRef.current[u.id];
-                    } else if (swing) {
+                    } else if (swing && !pose?.ownWeapon) {
                         hold(() => {
                             const ends = {} as { hand: { x: number; y: number }; tip: { x: number; y: number } };
                             if (!drawHeldWeapon(ctx, swing, ux, drawY - sz * 0.3, now, ends)) { delete swingMapRef.current[u.id]; return; }

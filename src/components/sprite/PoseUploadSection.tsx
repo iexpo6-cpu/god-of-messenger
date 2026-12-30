@@ -5,7 +5,7 @@ import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
 import { getMonsterArt, monsterFrameOf, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
-import { buildPoseReference, convertPoseSheet, CustomPose, POSE_KINDS, POSE_KIND_LABELS, POSE_PROMPTS } from '../../services/poseImport';
+import { attackPrompt, buildPoseReference, convertPoseSheet, CustomPose, hurtPrompt, poseGridOf, POSE_KINDS, POSE_KIND_LABELS, WEAPON_POSES, weaponPrompt } from '../../services/poseImport';
 
 interface Props {
     name: string;
@@ -15,14 +15,10 @@ interface Props {
     onChange: (pose: CustomPose | undefined, what: string) => void;
 }
 
-type Kind = 'both' | 'attack' | 'hurt' | 'six';
+/** 올리는 칸: 공격, 피격, 무기 하나 */
+type Kind = 'attack' | 'hurt' | (typeof WEAPON_POSES)[number]['kind'];
 
-const UPLOADS: { kind: Kind; label: string }[] = [
-    { kind: 'six', label: '무기별 6동작 한 장 (4칸×6줄)' },
-    { kind: 'both', label: '공격+피격 한 장 (4칸×2줄)' },
-    { kind: 'attack', label: '공격 (가로 4칸)' },
-    { kind: 'hurt', label: '피격 (가로 4칸)' }
-];
+const COUNTS = Array.from({ length: 13 }, (_, i) => i + 4);
 
 /** 몬스터 외형은 3×4 걷기 그림이 없어, 동작 띠로 같은 모양을 만들어 크기 기준·참고 그림으로 쓴다 */
 const monsterWalkSheet = async (url: string): Promise<HTMLImageElement | null> => {
@@ -58,6 +54,9 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState('');
+    const [count, setCount] = useState(4);
+    /** 올리고 볼 대상 */
+    const [slot, setSlot] = useState<Kind>('attack');
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     // 왼쪽은 공격, 오른쪽은 피격을 되풀이해 보여 준다
@@ -73,7 +72,7 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                 const monsterUrl = monsterLookSheetUrl(spriteUrl);
                 const monster = monsterUrl ? getMonsterArt(monsterUrl, 96) : null;
                 [
-                    poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false }, undefined, shown),
+                    poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false, ...(slot !== 'attack' && slot !== 'hurt' ? { weapon: slot } : {}) }, undefined, shown),
                     poseFrameOf(spriteUrl, t, undefined, { start: 200, angle: Math.PI }, shown)
                 ].forEach((p, i) => {
                     const art = p && getStageArt(p.url);
@@ -106,7 +105,10 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
         };
         raf = requestAnimationFrame(loop);
         return () => cancelAnimationFrame(raf);
-    }, [spriteUrl, pose]);
+    }, [spriteUrl, pose, slot]);
+
+    const slotLabel = (k: Kind) => (k === 'attack' ? '공격' : k === 'hurt' ? '피격' : WEAPON_POSES.find(w => w.kind === k)!.label);
+    const uploadedOf = (k: Kind) => (k === 'attack' || k === 'hurt' ? pose?.[k] : pose?.weapons?.[k]);
 
     const upload = async (kind: Kind, file?: File) => {
         if (!file) return;
@@ -115,12 +117,12 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
         try {
             const walk = await loadWalk(spriteUrl);
             if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
-            const strips = await convertPoseSheet(await readFileAsDataUrl(file), kind === 'six' ? 6 : kind === 'both' ? 2 : 1, walk);
-            const next: CustomPose = { ...pose };
-            if (kind === 'six') next.kinds = Object.fromEntries(POSE_KINDS.map((k, i) => [k, strips[i]]));
-            else if (kind === 'both') [next.attack, next.hurt] = strips;
-            else next[kind] = strips[0];
-            onChange(next, kind === 'six' ? '무기별 공격' : kind === 'both' ? '공격·피격' : kind === 'attack' ? '공격' : '피격');
+            const { cols, rows } = poseGridOf(count);
+            const [strip] = await convertPoseSheet(await readFileAsDataUrl(file), rows, walk, cols, count);
+            const next: CustomPose = { ...pose, frames: { ...pose?.frames, [kind]: count } };
+            if (kind === 'attack' || kind === 'hurt') next[kind] = strip;
+            else next.weapons = { ...pose?.weapons, [kind]: strip };
+            onChange(next, slotLabel(kind));
         } catch (err: any) {
             setError(err?.message || '동작 그림을 바꾸지 못했습니다.');
         } finally {
@@ -164,24 +166,33 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                 </div>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-                {UPLOADS.map(u => (
-                    <label key={u.kind} className={`px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5 ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
-                        <Upload size={12} /> {u.label}
-                        <input
-                            type="file"
-                            accept="image/png,image/webp,image/jpeg"
-                            className="hidden"
-                            onChange={e => { upload(u.kind, e.target.files?.[0]); e.target.value = ''; }}
-                        />
-                    </label>
+            <div className="flex items-center gap-1.5 flex-wrap">
+                {(['attack', 'hurt', ...WEAPON_POSES.map(w => w.kind)] as Kind[]).map(k => (
+                    <button key={k} type="button" onClick={() => setSlot(k)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${slot === k ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
+                        {slotLabel(k)}{uploadedOf(k) ? ` ✓${pose?.frames?.[k] || 4}` : ''}
+                    </button>
                 ))}
-                {(pose?.attack || pose?.hurt || pose?.kinds) && (
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+                <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    칸 수
+                    <select value={count} onChange={e => setCount(Number(e.target.value))} className="bg-[#0c1324] border border-amber-200/25 rounded-lg px-2 py-1 text-white">
+                        {COUNTS.map(n => <option key={n} value={n}>{n}칸</option>)}
+                    </select>
+                </label>
+                <label className={`px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5 ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <Upload size={12} /> {slotLabel(slot)} 그림 올리기 ({poseGridOf(count).cols}칸×{poseGridOf(count).rows}줄)
+                    <input type="file" accept="image/png,image/webp,image/jpeg" className="hidden"
+                        onChange={e => { upload(slot, e.target.files?.[0]); e.target.value = ''; }} />
+                </label>
+                {(pose?.attack || pose?.hurt || pose?.kinds || pose?.weapons) && (
                     <button type="button" onClick={() => onChange(undefined, '')} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-slate-300 text-xs font-bold flex items-center gap-1">
                         <Trash2 size={12} /> 동작 그림 지우기
                     </button>
                 )}
             </div>
+            {slot !== 'attack' && slot !== 'hurt' && <p className="text-[11px] text-slate-400">무기 그림은 손에 무기까지 그려서 올립니다. 올린 무기는 게임 무기를 덧그리지 않습니다.</p>}
             {pose?.kinds && (
                 <p className="text-[11px] text-emerald-300 font-bold">
                     무기별 동작 적용됨: {POSE_KINDS.filter(k => pose.kinds?.[k]).map(k => POSE_KIND_LABELS[k]).join(' · ')} (그 외 무기는 위의 공격 그림)
@@ -197,7 +208,11 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                         <Download size={12} /> 참고 그림 저장
                     </button>
                 </div>
-                {POSE_PROMPTS.map(p => (
+                {[{
+                    id: `${slot}_${count}`,
+                    label: `${slotLabel(slot)} · ${count}칸`,
+                    text: slot === 'attack' ? attackPrompt(count) : slot === 'hurt' ? hurtPrompt(count) : weaponPrompt(slot, count)
+                }].map(p => (
                     <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
                             <span className="text-xs font-bold text-amber-200">{p.label}</span>

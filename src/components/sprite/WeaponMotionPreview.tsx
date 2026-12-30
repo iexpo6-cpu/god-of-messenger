@@ -93,7 +93,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
             const walkFrame = motion === 'walk' ? [0, 1, 2, 1][Math.floor(now / 180) % 4] : 1;
             const armed = armedArtOf(url, kind);
 
-            if (armed) {
+            if (armed && !pose?.custom) {
                 const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
                     : motion === 'walk' ? { kind: 'walk' as const, step: Math.floor(now / 120) } : { kind: 'idle' as const };
                 drawArmed(ctx, armed as HTMLImageElement, state, x, top, SIZE, pose ? pose.flip : false);
@@ -119,7 +119,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
                 if (!lpcHasWeapon(url)) drawRestWeapon(ctx, kind, grade, art, restHandOf(x - SIZE / 2, top, SIZE, false), SIZE, false, now);
                 return;
             }
-            if (!attack || pose.step === undefined || lpcAttackHasWeapon(url)) return;
+            if (!attack || pose.step === undefined || pose.ownWeapon || lpcAttackHasWeapon(url)) return;
             const swing: WeaponSwing = { kind, grade, art, start, angle: 0 };
             const hand = poseArt ? handOf(poseArt, pose.url, pose.frame, pose.count, pose.step, pose.kind) : null;
             if (hand) {
@@ -154,7 +154,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
                             <button key={m.id} type="button" className={chip(motion === m.id)} onClick={() => setMotion(m.id)}>{m.label}</button>
                         ))}
                     </div>
-                    {!uploaded && <div className="flex flex-wrap gap-1">
+                    {(!uploaded || !!customPose?.weapons) && <div className="flex flex-wrap gap-1">
                         {WEAPONS.map(w => (
                             <button key={w.type} type="button" className={chip(weapon === w.type)} onClick={() => setWeapon(w.type)}>
                                 {w.label}{equipped === w.type ? ' ●' : ''}

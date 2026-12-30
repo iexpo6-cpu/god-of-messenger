@@ -77,7 +77,7 @@ const hurtPose = (start: number, angle: number, now: number): Pose => {
     };
 };
 
-export interface PoseFrame {
+export interface PoseFrame { /** 유저가 올린 그림 */ custom?: boolean; /** 무기까지 그려진 그림이라 게임 무기를 얹지 않는다 */ ownWeapon?: boolean;
     url: string;
     frame: number;
     count: number;
@@ -116,10 +116,15 @@ export const poseFrameOf = (
     const name = spriteUrl && !spriteUrl.startsWith('data:') && !spriteUrl.includes('#') ? spriteUrl.match(/\/([^\/?]+)\.png/)?.[1] : undefined;
     const base = name && POSE_SHEETS.has(name) ? `/assets/visuals/motion_${name}.webp` : undefined;
     const pick = (own: string | undefined, first: number, step: number, flip: boolean): PoseFrame | null =>
-        own ? { url: own, frame: step, count: 4, flip } : base ? { url: base, frame: first + step, count: 8, flip } : null;
+        own ? { url: own, frame: step, count: 4, flip, custom: true } : base ? { url: base, frame: first + step, count: 8, flip } : null;
+    /** 올린 띠는 칸 수가 4~16. 4칸이면 원래 박자를 그대로 쓴다 */
+    const spread = (frame: PoseFrame | null, key: string, t: number): PoseFrame | null => {
+        const n = frame?.custom ? custom?.frames?.[key] || 4 : 4;
+        return frame && n !== 4 ? { ...frame, count: n, frame: Math.min(n - 1, Math.floor(t * n)) } : frame;
+    };
     const h = hurt ? (now - hurt.start) / HURT_MS : -1;
     // 맞는 쪽은 때린 사람을 보고 있다
-    if (h >= 0 && h < 1) return pick(custom?.hurt, 4, h < 0.25 ? 0 : h < 0.65 ? 1 : 2, Math.cos(hurt!.angle) > 0);
+    if (h >= 0 && h < 1) return spread(pick(custom?.hurt, 4, h < 0.25 ? 0 : h < 0.65 ? 1 : 2, Math.cos(hurt!.angle) > 0), 'hurt', h);
     const a = attack ? (now - attack.start) / (attack.ms || ATTACK_MS) : -1;
     if (a >= 0 && a < 1) {
         const step = attackStep(a, attack!.style);
@@ -133,7 +138,14 @@ export const poseFrameOf = (
             ? (() => { const n = Math.max(1, attack!.castFrames || 4); return { url: cast, frame: Math.min(n - 1, Math.floor(a * n)), count: n, flip: flipCast }; })()
             : pick(own || (attack!.ranged && (!attack!.weapon || attack!.weapon === 'grimoire' || attack!.weapon === 'staff') && custom?.cast) || custom?.attack || kindUrl, 0, step, flipCast);
         const usedKind = !cast && kind && (own || (!custom?.attack && kindUrl)) ? kind : undefined;
-        return frame && { ...frame, step, kind: usedKind, progress: a };
+        // 이 무기 전용으로 올린 띠가 가장 먼저. 무기까지 그려져 있다
+        const weaponStrip = attack!.weapon ? custom?.weapons?.[attack!.weapon] : undefined;
+        if (weaponStrip) {
+            const drawn: PoseFrame = { url: weaponStrip, frame: step, count: 4, flip: flipCast, custom: true, ownWeapon: true };
+            return { ...spread(drawn, attack!.weapon!, a)!, step, progress: a };
+        }
+        const sized = cast || !custom?.attack || frame?.url !== custom.attack ? frame : spread(frame, 'attack', a);
+        return sized && { ...sized, step, kind: usedKind, progress: a };
     }
     return null;
 };
