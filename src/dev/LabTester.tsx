@@ -11,6 +11,8 @@ import { CompanionStatusModal } from '../components/CompanionStatusModal';
 import ResidentQuickCard from '../components/base/ResidentQuickCard';
 import { createArtificialHuman, makeEmptyArtificialForm } from '../services/artificialHumanService';
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
+import SpriteTransmutePanel from '../components/SpriteTransmutePanel';
+import { ARMED_SPRITES } from '../data/armedSprites';
 
 /**
  * 스킬 커스텀 개조실 점검용 (?tester=lab&level=5)
@@ -60,11 +62,32 @@ const makeFake = (): Character => ({
     ],
 } as any as Character);
 
+// ?tester=lab&view=sprite : 스프라이트 변경 화면. 주인공(도트) + 무기를 그려 넣은 인물 + LPC 인물을 바꿔 가며 본다
+const LPC_PARTS = [['body'], ['heads_human_male'], ['hair_plain'], ['torso_clothes_longsleeve', '#3b5b8c'], ['legs_pants', '#4a3a2c'], ['feet_boots_basic', '#3a2a20']];
+const makeSpriteFake = (): Character => {
+    const base: any = makeFake();
+    const weapon = (weaponType: string, name: string) => ({ weapon: { id: `tester_${weaponType}`, name, weaponType } });
+    const companion = (id: string, name: string, extra: Record<string, unknown>) => ({ ...base, id, name, companions: [], inactiveCompanions: [], level: 20, ...extra });
+    return {
+        ...base,
+        rpgSpriteKey: 'europe_male',
+        equipment: weapon('Sword', '시험 검'),
+        companions: [
+            companion('tester_armed', '무기 그림 인물', { rpgSpriteKey: Object.keys(ARMED_SPRITES)[0], equipment: weapon('Spear', '시험 창') }),
+            companion('tester_lpc', 'LPC 인물', {
+                rpgSpriteKey: undefined, equipment: weapon('Axe', '시험 도끼'),
+                lpcAppearance: { bodyType: 'male', skinColor: '#f9d5ba', hairColor: '#7c4526', parts: LPC_PARTS.map(([partId, color]) => ({ partId, color })) }
+            })
+        ],
+        inactiveCompanions: []
+    } as Character;
+};
+
 export default function LabTester() {
     const q = new URLSearchParams(window.location.search);
     const level = Number(q.get('level') || 5);
     const slot = q.get('slot');
-    const [character, setCharacter] = useState<Character | null>(slot === null ? makeFake() : null);
+    const [character, setCharacter] = useState<Character | null>(slot === null ? (q.get('view') === 'sprite' ? makeSpriteFake() : makeFake()) : null);
     const [note, setNote] = useState('');
     const [open, setOpen] = useState(true);
     const [statusName, setStatusName] = useState<string | null>(null);
@@ -85,6 +108,17 @@ export default function LabTester() {
             }
         })();
     }, [slot]);
+
+    if (q.get('view') === 'sprite') {
+        return (
+            <div className="w-screen h-screen overflow-y-auto bg-[#05080f] text-white p-3">
+                <div className="max-w-5xl mx-auto space-y-3">
+                    <div className="text-sm text-slate-300">개조실 · 스프라이트 변경 시험 (저장되지 않음) {note}</div>
+                    {character && <SpriteTransmutePanel character={character} onUpdateCharacter={(c, msg) => { setCharacter(c); setNote(msg || ''); }} />}
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="w-screen h-screen bg-slate-900 text-white p-4">
