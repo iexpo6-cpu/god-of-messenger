@@ -122,6 +122,8 @@ const SAMPLE_FILES: Partial<Record<BattleSound, string[]>> = {
     gun: ['gun_a', 'gun_b'],
     magic: ['magic']
 };
+/** 녹음 소리의 최대 크기 (효과음 음량 100 기준) */
+const SAMPLE_PEAK = 0.3;
 /** 긴 파일은 여기서 잦아들게 끊는다 (초) */
 const SAMPLE_MAX = 1.2;
 interface Sample { buffer: AudioBuffer; start: number; gain: number }
@@ -145,7 +147,7 @@ const loadSamples = (ctx: AudioContext) => {
                 // 파일마다 다른 크기를 맞추고, 앞의 빈 구간은 건너뛰어 누르자마자 들리게 한다
                 let first = 0;
                 while (first < data.length && Math.abs(data[first]) < peak * 0.08) first++;
-                samples[name] = { buffer, start: Math.max(0, first / buffer.sampleRate - 0.01), gain: peak > 0 ? Math.min(3, 0.85 / peak) : 1 };
+                samples[name] = { buffer, start: Math.max(0, first / buffer.sampleRate - 0.01), gain: peak > 0 ? Math.min(1.5, SAMPLE_PEAK / peak) : 1 };
             })
             .catch(() => {});
     }
