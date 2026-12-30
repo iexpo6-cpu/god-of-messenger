@@ -13,6 +13,7 @@ import { createArtificialHuman, makeEmptyArtificialForm } from '../services/arti
 import FacilityInteriorCanvas from '../components/FacilityInteriorCanvas';
 import SpriteTransmutePanel from '../components/SpriteTransmutePanel';
 import { ARMED_SPRITES } from '../data/armedSprites';
+import MessengerViewer, { MESSENGERS } from './MessengerViewer';
 
 /**
  * 스킬 커스텀 개조실 점검용 (?tester=lab&level=5)
@@ -72,6 +73,8 @@ const makeSpriteFake = (): Character => {
         ...base,
         rpgSpriteKey: 'europe_male',
         equipment: weapon('Sword', '시험 검'),
+        // 몬스터 외형은 신의 사자 13명만 열어 둔다
+        bestiary: Object.fromEntries(MESSENGERS.map(([, name]) => [name, { defeatedCount: 100 }])),
         companions: [
             companion('tester_armed', '무기 그림 인물', { rpgSpriteKey: Object.keys(ARMED_SPRITES)[0], equipment: weapon('Spear', '시험 창') }),
             companion('tester_lpc', 'LPC 인물', {
@@ -108,6 +111,8 @@ export default function LabTester() {
             }
         })();
     }, [slot]);
+
+    if (q.get('view') === 'messengers') return <MessengerViewer />;
 
     if (q.get('view') === 'sprite') {
         return (

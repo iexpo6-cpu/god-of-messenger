@@ -19,6 +19,7 @@ import PoseUploadSection from './sprite/PoseUploadSection';
 import WeaponMotionPreview from './sprite/WeaponMotionPreview';
 import type { CustomPose } from '../services/poseImport';
 import { getMonsterInfo } from '../monsterfield';
+import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import { MONSTER_LOOK, monsterSheetUrl } from '../services/monsterSheets';
 
 interface Props {
@@ -148,7 +149,8 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     const monsterLooks = Object.entries(character.bestiary || {})
         .filter(([, entry]) => (entry?.defeatedCount || 0) >= 100)
         .map(([name, entry]) => {
-            const sheet = monsterSheetUrl(getMonsterInfo(name).visualUrl);
+            // 신화 보스(신의 사자 등)는 몬스터 목록에 없거나 이름이 겹치므로 보스 자료의 그림을 먼저 쓴다
+            const sheet = monsterSheetUrl((SEASONAL_BOSSES as any)[name]?.visualUrl || getMonsterInfo(name).visualUrl);
             const id = sheet?.match(/([^/]+)\.webp$/)?.[1];
             return id ? { name, id, sheet: sheet!, count: entry!.defeatedCount } : null;
         })
