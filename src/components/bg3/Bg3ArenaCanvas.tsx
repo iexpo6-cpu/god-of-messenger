@@ -1616,29 +1616,33 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ? localStorage.getItem('game_auto_caster_cutin_mode') || 'last_and_final'
                         : 'last_and_final';
 
-                // 파이널 클래스 사자 전용 동영상 재생 (MESSENGER_VIDEOS)
-                if (skill && skill.tier === ClassTier.FINAL) {
+                // 이펙트 영상: 개조실에 등록한 영상이 먼저, 없으면 파이널 클래스 사자 전용 영상
+                let video: { url: string; duration: number } | undefined;
+                const ownVideo = skill?.videoUrl?.trim();
+                if (ownVideo) {
+                    // 영상 파일은 끝날 때 닫힌다(길어도 20초). 유튜브는 끝을 알 수 없어 4.5초
+                    video = { url: ownVideo, duration: /youtu\.?be/.test(ownVideo) ? 4500 : 20000 };
+                } else if (skill && skill.tier === ClassTier.FINAL) {
                     const job = (srcEntity.job || '') as JobType;
                     const gender = String(srcEntity.gender || '').toLowerCase().includes('여') ? 'female' : 'male';
                     const videoMap = (MESSENGER_VIDEOS as any)[job];
                     const vDur = (MESSENGER_VIDEO_DURATIONS as any)[job];
-                    if (videoMap && vDur) {
-                        const vUrl = gender === 'female' ? videoMap.female : videoMap.male;
-                        if (vUrl) {
-                            setActiveVideo({ url: vUrl, duration: vDur });
-                            // 동영상이 끝나거나 건너뛸 때까지 기술을 멈춰 둔다
-                            const endAt = performance.now() + vDur;
-                            await waitMs(200);
-                            while (mountedRef.current && videoOnRef.current && performance.now() < endAt) await waitMs(80);
-                            if (mountedRef.current) setActiveVideo(null);
-                            now = performance.now();
-                        }
-                    }
+                    const vUrl = videoMap && vDur ? (gender === 'female' ? videoMap.female : videoMap.male) : undefined;
+                    if (vUrl) video = { url: vUrl, duration: vDur };
+                }
+                if (video) {
+                    setActiveVideo(video);
+                    // 동영상이 끝나거나 건너뛸 때까지 기술을 멈춰 둔다
+                    const endAt = performance.now() + video.duration;
+                    await waitMs(200);
+                    while (mountedRef.current && videoOnRef.current && performance.now() < endAt) await waitMs(80);
+                    if (mountedRef.current) setActiveVideo(null);
+                    now = performance.now();
                 }
 
                 // 컷신 일러스트 결정 (스킬 전용 일러스트 우선 -> 라스트/파이널/인연 자동 시전자 컷인)
                 let illustrationUrl: string | undefined = undefined;
-                if (skill && isCutinTier && autoCutinMode !== 'off') {
+                if (skill && !video && isCutinTier && autoCutinMode !== 'off') {
                     if (skill.illustrationUrl) {
                         illustrationUrl = skill.illustrationUrl;
                     } else if (
@@ -1787,6 +1791,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     vfxScale: (skill as any)?.vfxScale,
                     frameAnimation,
                     foe: caster.team === 'enemy',
+                    // 영상을 본 뒤에는 기술 이름 띠를 띄우지 않는다
+                    quiet: !!video,
                     frameDelayMs,
                     targetScreenPos,
                     // 시전자 손·가슴 높이 (시전자 위 / 날아감 / 뻗음 방식에서 쓴다)
@@ -6119,17 +6125,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
             {/* 보스 입장 / 파이널 클래스 사자 전용 동영상 컷신 오버레이 */}
             {activeVideo && (
                 <div className="fixed inset-0 z-[400] bg-black flex items-center justify-center">
-                    {/* 시네마 띠 + 은은한 금빛 배경 */}
-                    <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,.10),transparent_65%)]" />
-                    <div className="absolute top-0 left-0 right-0 h-[7%] bg-black z-10 border-b border-amber-200/20" />
-                    <div className="absolute bottom-0 left-0 right-0 h-[7%] bg-black z-10 border-t border-amber-200/20 flex items-center justify-center">
-                        <span className="text-[10px] sm:text-xs font-black tracking-[.4em] text-amber-200/60">CUTSCENE</span>
-                    </div>
-                    <div className="relative w-full max-w-6xl aspect-video bg-black overflow-hidden shadow-[0_0_80px_rgba(251,191,36,.15)]">
-                        {/* 모서리 금장 */}
-                        {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map(c => (
-                            <div key={c} className={`absolute ${c} w-8 h-8 border-amber-300/70 z-20 pointer-events-none`} />
-                        ))}
+                    <div className="relative w-full h-full overflow-hidden">
                         {activeVideo.url?.includes('youtube.com') || activeVideo.url?.includes('youtu.be') ? (
                             <CutsceneYouTube url={activeVideo.url} />
                         ) : (
@@ -6138,15 +6134,16 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 autoPlay
                                 className="w-full h-full object-contain"
                                 onEnded={() => setActiveVideo(null)}
+                                onError={() => setActiveVideo(null)}
                             />
                         )}
                         <button
                             type="button"
                             onClick={() => setActiveVideo(null)}
-                            className="absolute bottom-4 right-4 z-50 flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/60 hover:bg-black/85 border border-amber-200/30 hover:border-amber-300/70 text-amber-100 text-xs font-black tracking-widest backdrop-blur-sm"
+                            className="absolute bottom-4 right-4 z-50 px-3 py-1 rounded-full bg-black/40 hover:bg-black/80 text-white/60 hover:text-white text-[11px] font-bold"
                             title="영상 건너뛰기"
                         >
-                            SKIP ▶▶
+                            건너뛰기
                         </button>
                     </div>
                 </div>

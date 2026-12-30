@@ -30,7 +30,9 @@ const makeEnemies = (count: number, level: number): Enemy[] =>
 
 const makeCharacter = (): Character => {
     const base = INITIAL_CHARACTER as Character;
-    const skills = fxSkills.length > 0 ? fxSkills : kit.length > 0 ? kit : base.skills;
+    // &video=1 → 모든 기술에 이펙트 영상을 단다 (영상 재생 화면 확인용)
+    const picked = fxSkills.length > 0 ? fxSkills : kit.length > 0 ? kit : base.skills;
+    const skills = bossQuery.get('video') ? picked.map(k => ({ ...k, videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' })) : picked;
     // 보스 시험에서는 버틸 수 있게 능력치를 올린다
     const stats: any = new URLSearchParams(window.location.search).get('boss')
         ? { ...base.stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 }
