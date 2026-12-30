@@ -556,16 +556,14 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                 />
             )}
 
-            {/* 몬스터 외형은 제 동작 그림이 있어 따로 올리지 않는다 */}
-            {!appliedUrl.startsWith(MONSTER_LOOK) && (
-                <PoseUploadSection
-                    key={targetId}
-                    name={targetEntity.name}
-                    spriteUrl={appliedUrl}
-                    pose={targetEntity.customPose}
-                    onChange={handlePoseChange}
-                />
-            )}
+            {/* 몬스터 외형은 제 동작이 기본으로 보이고, 올린 그림이 있으면 그것을 쓴다 */}
+            <PoseUploadSection
+                key={targetId}
+                name={targetEntity.name}
+                spriteUrl={appliedUrl}
+                pose={targetEntity.customPose}
+                onChange={handlePoseChange}
+            />
 
             {/* 색상 변경 (공식 시트에만 적용, 업로드한 스프라이트는 제외) */}
             {mode === 'official' && !uploadedDataUrl && (

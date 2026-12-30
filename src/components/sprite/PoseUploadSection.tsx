@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Trash2, Upload } from 'lucide-react';
 import { loadRpgSpriteImage, readFileAsDataUrl } from '../../services/rpgSpriteManifest';
 import { ATTACK_MS, HURT_MS, poseFrameOf } from '../../services/unitMotion';
+import { getMonsterArt, monsterFrameOf, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
 import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose } from '../../services/lpcCompositeService';
 import { buildPoseReference, convertPoseSheet, CustomPose, POSE_KINDS, POSE_KIND_LABELS, POSE_PROMPTS } from '../../services/poseImport';
@@ -23,6 +24,36 @@ const UPLOADS: { kind: Kind; label: string }[] = [
     { kind: 'hurt', label: '피격 (가로 4칸)' }
 ];
 
+/** 몬스터 외형은 3×4 걷기 그림이 없어, 동작 띠로 같은 모양을 만들어 크기 기준·참고 그림으로 쓴다 */
+const monsterWalkSheet = async (url: string): Promise<HTMLImageElement | null> => {
+    const strip = new Image();
+    strip.src = `${((import.meta as any).env?.BASE_URL || '/').replace(/\/$/, '')}${url}`;
+    await strip.decode();
+    const cell = strip.naturalHeight;
+    const c = document.createElement('canvas');
+    c.width = cell * 3;
+    c.height = cell * 4;
+    const ctx = c.getContext('2d')!;
+    for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 3; col++) {
+            ctx.save();
+            ctx.translate((col + (row === 1 ? 1 : 0)) * cell, row * cell);
+            if (row === 1) ctx.scale(-1, 1);
+            ctx.drawImage(strip, col * cell, 0, cell, cell, 0, 0, cell, cell);
+            ctx.restore();
+        }
+    }
+    const img = new Image();
+    img.src = c.toDataURL('image/png');
+    await img.decode();
+    return img;
+};
+
+const loadWalk = (spriteUrl: string) => {
+    const monster = monsterLookSheetUrl(spriteUrl);
+    return monster ? monsterWalkSheet(monster) : loadRpgSpriteImage(spriteUrl);
+};
+
 const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange }) => {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -39,6 +70,8 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                 ctx.imageSmoothingEnabled = false;
                 const t = now % 1400;
                 const shown: CustomPose = { ...getLpcActionPose(spriteUrl), ...pose };
+                const monsterUrl = monsterLookSheetUrl(spriteUrl);
+                const monster = monsterUrl ? getMonsterArt(monsterUrl, 96) : null;
                 [
                     poseFrameOf(spriteUrl, t, { start: 200, angle: 0, ranged: false }, undefined, shown),
                     poseFrameOf(spriteUrl, t, undefined, { start: 200, angle: Math.PI }, shown)
@@ -52,7 +85,18 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                         if (p.flip) ctx.scale(-1, 1);
                         ctx.drawImage(art, p.frame * pw, 0, pw, art.height, -96, 12, 192, 96);
                         ctx.restore();
-                    } else {
+                    } else if (monster) {
+                        // 올린 그림이 없으면 몬스터의 공격·피격 동작을 보여 준다
+                        const move = i === 0
+                            ? monsterFrameOf(t, { start: 200, angle: 0, ranged: false }, undefined, undefined, false)
+                            : monsterFrameOf(t, undefined, { start: 200, angle: Math.PI }, undefined, false);
+                        const fw = monster.width / MONSTER_SHEET_FRAMES;
+                        ctx.save();
+                        ctx.translate(x, 0);
+                        if (move?.flip) ctx.scale(-1, 1);
+                        ctx.drawImage(monster, (move?.frame ?? 0) * fw, 0, fw, monster.height, -56, 6, 112, 112);
+                        ctx.restore();
+                    } else if (!monsterUrl) {
                         const walk = getStageArt(spriteUrl);
                         if (walk) ctx.drawImage(walk, walk.width / 3, walk.height / 2, walk.width / 3, walk.height / 4, x - 48, 12, 96, 96);
                     }
@@ -69,7 +113,7 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
         setError('');
         setBusy(true);
         try {
-            const walk = await loadRpgSpriteImage(spriteUrl);
+            const walk = await loadWalk(spriteUrl);
             if (!walk) throw new Error('지금 쓰는 스프라이트를 읽지 못했습니다.');
             const strips = await convertPoseSheet(await readFileAsDataUrl(file), kind === 'six' ? 6 : kind === 'both' ? 2 : 1, walk);
             const next: CustomPose = { ...pose };
@@ -95,7 +139,7 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
     };
 
     const saveReference = async () => {
-        const walk = await loadRpgSpriteImage(spriteUrl);
+        const walk = await loadWalk(spriteUrl);
         if (!walk) return;
         const a = document.createElement('a');
         a.href = buildPoseReference(walk);

@@ -5171,7 +5171,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const monUrl = isDissolving ? undefined : u.team === 'ally' ? monsterLookSheetUrl(u.spriteUrl) : !enemySheetUrl ? monsterSheetUrl(u.visualUrl) : undefined;
                 // 그려질 크기 (아래 그리기와 같은 식): 클수록 외곽선을 가늘게 만든다
                 const artSize = u.team === 'enemy' ? bossSize || Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u)) : (u.isPlayer ? 62 : 54) * 1.3;
-                const monArt = monUrl ? getMonsterArt(monUrl, artSize) : null;
+                // 몬스터 외형이라도 올려 둔 동작 그림이 있으면 그 동안은 그 그림을 쓴다
+                const monArt = monUrl && !(u.team === 'ally' && poseArt) ? getMonsterArt(monUrl, artSize) : null;
                 // 보스 전용 띠가 받아졌으면 몬스터 띠 대신 쓴다. 신화 보스는 쓰러지는 동작도 있다
                 const bossSheet = u.team === 'enemy' && u.isBoss && !enemySheetUrl ? bossFormSheetOf(u.visualUrl, u.bossPhase) || bossSheetOf(u.visualUrl) : undefined;
                 // 띠는 오른쪽을 보는 그림이라, 가장 가까운 상대가 왼쪽에 있으면 뒤집는다
@@ -5366,8 +5367,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                                 : { kind: 'idle' as const };
                         drawWithDash(ctx, ux, drawY + 14, () => drawArmed(ctx, tint(armed), state, ux, drawY - sz * 0.78, sz, faceL), dashUnitRef.current === u.id);
                         delete swingMapRef.current[u.id];
-                    } else if (sheet && pose && poseArt) {
-                        drawPose(sz);
+                    } else if (pose && poseArt && (sheet || monsterLookSheetUrl(u.spriteUrl))) {
+                        drawPose(sheet ? sz : sz * 1.3);
                     } else if (sheet) {
                         const fw = sheet.width / 3;
                         const fh = sheet.height / 4;
