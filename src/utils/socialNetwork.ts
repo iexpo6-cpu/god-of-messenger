@@ -250,7 +250,7 @@ export const updateSocialNetworkGrowth = (network: SimpleStudent[], days: number
                         updated.finalClassName = chosenClassName;
                         updated.finalClassDescription = `${shinryoku} 계통의 궁극 클래스 도달`;
                     }
-                    updated.skills = generateNpcSkills(updated.level, updated.shinryokuType, nextTier);
+                    updated.skills = generateNpcSkills(updated.level, updated.shinryokuType, nextTier, updated.combatStyle);
 
                     growthLogs.push(`[소식] 옛 인연 [${updated.name}]이(가) 스스로 ${shinryoku}의 신력을 각성하고 ${nextTier} 클래스 '${chosenClassName}'(으)로 승급했다는 소문이 들려옵니다! (전투력: ${cp.toLocaleString()})`);
                     break; // 승급 성공했으므로 루프 중지

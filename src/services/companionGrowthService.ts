@@ -6,6 +6,7 @@ import { checkAndApplyMonsterAutoSkills } from './monsterGrowth';
 import { getBuffBaseCap, getDebuffBaseCap } from '../utils/skillScalingHelper';
 import { getTierBuffScale, getTierAttackScale } from './skillBuffScaleService';
 import { isPassiveSkill, getReducedMpCostOnLevelUp } from './skillMpService';
+import { styleSkillName } from './styleSkillNames';
 
 const SHINRYOKU_TO_CONSTANT_KEY: Record<string, string> = {
     '태양': '태양계',
@@ -83,331 +84,6 @@ const getDebuffStatCap = (tier: ClassTier, target: SkillTarget) => {
  * 신력계통 및 클래스명, 스킬 유형, 티어에 부합하는 자연스럽고 다채로운 스킬 이름을 생성합니다.
  * 캐릭터 이름을 시드로 사용하여 캐릭터마다 고유한 느낌을 줍니다.
  */
-const generateThematicSkillName = (
-    shinryoku: string,
-    className: string,
-    skillType: SkillType,
-    tier: ClassTier,
-    targetType: SkillTarget,
-    seed: number,
-    companionName: string = '',
-    combatStyle: string = ''
-): string => {
-    // 이름 기반 시드 강화 (캐릭터마다 고유한 난수 패턴 생성)
-    const nameSeed = companionName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const finalSeed = Math.abs(seed + nameSeed);
-
-    // 정화 처리
-    const cleanStyle = (combatStyle || '').replace(/\s*\(.*?\)/g, '').trim();
-    const cleanClass = (className || '').replace(/\s*\(.*?\)/g, '').trim();
-
-    // 클래스 계열별 특화 아키타입 정의 (검사, 마법사, 로그/거너, 몽크, 힐러)
-    const isKnightArchetype = /(기사|전사|가디언|수호|검|솔저|팔라딘|용병)/.test(cleanClass) || /(검사|창술사|광전사|기사|쌍검사|창기사|마창사|도끼전사|파괴전사|소드마스터|워로드|팔라딘|버서커|글래디에이터|다크나이트|그랜드마스터|드래곤나이트|크루세이더)/.test(cleanStyle);
-    const isMageArchetype = /(마법|마술|술사|소서러|위저드|메이지|연금|학자)/.test(cleanClass) || /(마법사|원소술사|흑마법사|환술사|정령술사|아크메이지|네크로맨서|서머너|대마법사|리치|현자)/.test(cleanStyle);
-    const isRogueArchetype = /(도적|암살|어쌔신|레인저|헌터|궁수|사냥|그림자)/.test(cleanClass) || /(궁수|도적|거너|저격수|마검사|암살자|무법자|트랩퍼|신궁|어쌔신|데스나이트|아처마스터|쉐도우워кер|스나이퍼)/.test(cleanStyle);
-    const isMonkArchetype = /(무도|격투|권사|투사|버서커|수사|몽크)/.test(cleanClass) || /(권투사|격투가|권투가|스트라이커|무도가|몽크|챔피언|무신)/.test(cleanStyle);
-    const isHealerArchetype = /(성직|사제|프리스트|클레릭|드루이드|성녀|치유)/.test(cleanClass) || /(에너자이저|지원가|음유시인|버퍼|사제|프리스트|바드|세인트|비숍)/.test(cleanStyle);
-
-    let archetype = 'knight'; // 기본값
-    if (isHealerArchetype) archetype = 'healer';
-    else if (isMageArchetype) archetype = 'mage';
-    else if (isRogueArchetype) archetype = 'rogue';
-    else if (isMonkArchetype) archetype = 'monk';
-    else if (isKnightArchetype) archetype = 'knight';
-
-    // 100% 한글/판타지 어울리는 고품격 스킬 액션 풀 (어색한 직업명 노출 없이 자연스러움 유도)
-    const actionPools: Record<string, Record<string, string[]>> = {
-        knight: {
-            [SkillType.PHYSICAL]: targetType === 'aoe' 
-                ? [
-                    '윌윈드 블레이드', '그랜드 슬램', '사이클론 스매시', '소드 댄스', '스핀 테일', '어스퀘이크 대시', 
-                    '블레이드 스톰', '피닉스 다이브', '그랜드 분쇄격', '크레센트 슬래시', '볼텍스 슬래시',
-                    '기간틱 기가 슬래시', '용의 비상격', '패왕십일참', '무쌍난무 소드', '그랜드 크로스 슬라이스', 
-                    '발도술·일섬폭풍', '천공의 단죄격', '어스 분쇄진', '멸정무쌍격', '크로니클 저지먼트', 
-                    '헤븐즈 게이트 오프너', '카오스 보텍스 클레이브', '템페스트 슬래셔', '신황지멸 격참'
-                  ]
-                : [
-                    '루인 스트라이크', '피어싱 드라이브', '소드 브레이커', '사일런트 슬래시', '샤프 쓰러스트', 
-                    '파워 소드 블로우', '가디언 크래시', '임팩트 배시', '더블 슬래시', '체인 스트라이크', 
-                    '피어싱 스피어', '소드 오라', '브레이크 스매시', '블레이드 시어',
-                    '신속 발도 일참', '성검 베기', '영혼 격살격', '포스 차지 스피어', '인피니티 러시', 
-                    '아킬레스 랜스', '하트 쓰러스트', '크리티컬 데스 피어싱', '심연의 나락참', '천무일신 베기', 
-                    '크루세이더 임팩트', '배니싱 잽', '얼티밋 프레셔', '사신의 사선', '뇌광 번개찌르기'
-                  ],
-            [SkillType.MAGIC]: targetType === 'aoe'
-                ? [
-                    '블레이드 레인', '메테오 스트라이크', '엘리멘탈 버스트', '소드 필드', '루인 드라이브', '스톰 스트라이크',
-                    '디바인 블레이드 레인', '에테르 노바 스매시', '마검 결계진', '천상 심판검', '성황의 검기 폭풍', 
-                    '성역 정화진', '홀리 랜스 가든', '신벌의 무검 소나기', '아포칼립스 클레이브'
-                  ]
-                : [
-                    '루인 마검격', '일루전 슬래시', '에테르 블레이드', '성검의 광채', '엘리멘탈 소드', '플레임 버스터', '아이스 브레이크',
-                    '에테르 싱귤래리티 참', '신비 마검살', '룬 각인격', '빛의 정화 찌르기', '플레임 소울 스매시', 
-                    '루나틱 슬래시', '다크 세이버', '소울 오라 드라이브', '비전 일도양단'
-                  ],
-            [SkillType.BUFF]: targetType === 'aoe'
-                ? [
-                    '전열의 함성', '승리의 찬가', '영역 전개', '성스러운 결계', '총군 가호', '신의 은총', 
-                    '전투의 외침', '성역의 축복', '광휘의 장막', '전장의 노래', '고결한 희생',
-                    '성기사단의 절대오라', '철옹성의 연대 전선', '용기의 불꽃 진호', '발할라의 영광', 
-                    '제국의 절대방벽', '빛의 구원 결계', '성황의 황금 군령', '불굴 전열 가호'
-                  ]
-                : [
-                    '수호의 결의', '철벽의 방벽', '불굴의 투지', '철혈의 맹세', '기사의 영예', '수호의 장막', '방어 태세',
-                    '명예로운 기사의 결속', '수호 천사의 성흔', '절대 생존 가호', '아다만티움 장갑', 
-                    '패왕의 가호', '절대 위엄', '불요불굴의 서약', '명예의 성배 오라'
-                  ],
-            [SkillType.DEBUFF]: targetType === 'aoe'
-                ? [
-                    '대붕괴진', '저주의 안개', '절망의 장막', '침묵의 파동', '혼돈의 영역', '공포의 포효', 
-                    '광역속박', '파멸의 장막', '황폐화', '죽음의 무도',
-                    '심연의 공포 진각', '위압의 기세 폭풍', '지옥 불꽃 구름', '암연의 심박 쇠약', 
-                    '절망의 절대 올가미', '공포의 대포효 진동', '대지 혼란 교란진'
-                  ]
-                : [
-                    '아머 브레이크', '소드 디스암', '도발의 갈망', '위압의 기세', '스매시 스턴', '테러 파동', '페인 임팩트',
-                    '골격 분쇄격', '맹독 무기 오염', '실명 유도', '무장 파괴 일격', '중력 쇠약 배시', 
-                    '고통 극대화 찌르기', '의지 상실의 낙인'
-                  ],
-            [SkillType.PASSIVE]: [
-                '마스터리', '불굴의 의지', '단단한 피부', '소드 디펜스', '강화 단련', '투쟁 본능', 
-                '체력 증진', '기사의 긍지', '철갑 장갑',
-                '거인의 피', '검신일체', '금강 장갑 연마', '강철의 정신', '절대 방어 감각', 
-                '불사신의 피', '왕의 수호 오라', '역전의 기품', '심연의 원동력'
-            ]
-        },
-        mage: {
-            [SkillType.PHYSICAL]: [
-                '스태프 강타', '에테르 휩', '마력 폭사', '비전 타격', '지팡이 휘두르기',
-                '마도 지팡이 강격', '룬 문자 격타', '공간 왜곡 타격', '에테르 쇼크웨이브', '차원 파쇄권'
-            ],
-            [SkillType.MAGIC]: targetType === 'aoe'
-                ? [
-                    '인페르노', '아이스버그', '메테오 스트라이크', '체인 썬더', '아포칼립스', '블리자드', 
-                    '피닉스 스톰', '카오스 버스트', '어스퀘이크 마기', '스타라이트 샤워', '에테르 레이저',
-                    '심연의 초신성 폭발', '프로스트 에이펙스 노바', '블랙홀 싱귤래리티', '천지 창조의 광휘', 
-                    '홍련의 대종말', '절대영도 블리자드', '스타 더스트 붕괴진', '번개 폭풍 소나기', '코스믹 노바 메테오'
-                  ]
-                : [
-                    '파이어볼', '아이스 볼트', '라이트닝 볼트', '비전 마탄', '에테르 스트림', '윈드 커터', 
-                    '다크 시어', '어스 핀', '마도 광선', '체인 라이트닝', '마력 화살', '블래스트 버스트',
-                    '카타스트로피 스피어', '마력 응축포', '에테르 스파이럴 레이', '암연의 어둠살', 
-                    '절대 비전 창', '화염 폭결포', '아이스 크리스탈 니들', '영혼 분해 마비탄'
-                  ],
-            [SkillType.BUFF]: targetType === 'aoe'
-                ? [
-                    '영역 전개', '성스러운 장막', '마력 증폭의 진', '에테르의 결계',
-                    '비전 차원 진각 오라', '시공간 가속 영역', '절대 마력 주파수 조율', '대마법사의 현풍 쉴드'
-                  ]
-                : [
-                    '마나 쉴드', '엠플리파이 마력', '에테르 가호', '비전 조율', '스펠 레지스트', 
-                    '엘리멘탈 실드', '마인드 포커스', '지혜의 축복',
-                    '초월적 지능 증폭', '룬 문자 수호진', '비전 오버로드', '마나 순환 가속', '에테르 리플렉트 배리어'
-                  ],
-            [SkillType.DEBUFF]: targetType === 'aoe'
-                ? [
-                    '대붕괴진', '저주의 안개', '절망의 장막', '침묵의 파동', '혼돈의 영역', '공포의 포효', '광역속박',
-                    '비전 결계 봉인진', '원소 폭주 가스 안개', '시공 정체 지대', '중력 역전 붕괴진'
-                  ]
-                : [
-                    '마나 번', '그림자 저주', '엘리멘탈 위크니스', '사일런스 도메인', '그라비티 홀', 
-                    '슬로우 필드', '멘탈 붕괴', '스펠 브레이커',
-                    '마나 역류 저주', '감각 소멸 안개', '비전 무기 폭발', '정신 박탈 일격'
-                  ],
-            [SkillType.PASSIVE]: [
-                '마도 회로', '에테르 호흡', '주문 영창 단축', '현자의 혜안', '원소 친화력', 
-                '비전 통찰', '마력 충전', '정신 통일',
-                '무한 마나핵', '심연의 혜안', '진리 탐구자', '룬 문자 완벽 통제', '에테르 공명 체질', '이중 주문 영창'
-            ]
-        },
-        rogue: {
-            [SkillType.PHYSICAL]: targetType === 'aoe'
-                ? [
-                    '애로우 샤워', '스프레드 파이어', '멀티플 샷', '그림자 난무', '블레이드 소나기', 
-                    '트릭 밤', '크레센트 킥', '폭풍 소나기',
-                    '팬텀 스카이 애로우', '폭발성 화살 소나기', '폭풍 연격 난무', '칼날 부메랑 가시안개'
-                  ]
-                : [
-                    '헤드샷 스나이프', '퀵 드로우', '팬텀 스트라이크', '섀도우 스탭', '페이탈 커터', 
-                    '샤프 슛', '더블 트랩', '비수 찌르기', '윈드 런', '포이즌 바이트', '치명적 표적', '래피드 파이어',
-                    '치명적 암습 찌르기', '혈관 뚫기 사격', '일격 필살', '그림자 살수 찌르기', '바람 가르기 사격'
-                  ],
-            [SkillType.MAGIC]: targetType === 'aoe'
-                ? [
-                    '다크니스 밤', '원소 빗줄기', '독가스 대폭발', '소멸 사격', '스톰 플레어',
-                    '다크 헤븐즈 멸살사격', '맹독 원소 폭풍', '공허 소멸 광역폭격'
-                  ]
-                : [
-                    '다크니스 인챈트', '원소 마키', '독 가스 분출', '소멸 사격', '비전 샷', '플레임 불릿', '칠 블래스트',
-                    '독가스 속사탄', '암연의 침묵 스나이핑', '원소 폭발 탄환'
-                  ],
-            [SkillType.BUFF]: targetType === 'aoe'
-                ? [
-                    '스피릿 아우라', '바람의 장막', '사격 대형', '은밀한 이동',
-                    '살수들의 고속 행진곡', '질풍 사격 절대 진형', '신출귀몰 안개오라'
-                  ]
-                : [
-                    '택티컬 리로드', '포커스 에임', '윈드 러너', '섀도우 클록', '이베이전 가이드', 
-                    '알러트 스탠스', '헌터스 아이', '스텔스 모드',
-                    '급소 포착 조준', '비정상 신체 자극', '극한 전율 가동', '어둠 속 추적 본능'
-                  ],
-            [SkillType.DEBUFF]: targetType === 'aoe'
-                ? [
-                    '독가스 장막', '연막탄 구름', '그림자 올가미', '표적 표출',
-                    '죽음의 마비 독가스 지대', '그림자 포획 족쇄진', '섬광 연막탄 난사'
-                  ]
-                : [
-                    '트랩 바인드', '스모크 스크린', '아킬레스 컷', '포이즌 낙인', '위크 포인트 폭로', 
-                    '블라인드 도발', '사일런트 나이프',
-                    '대동맥 신경절 차단', '시야 장쇄 차단', '감각 마비 가시'
-                  ],
-            [SkillType.PASSIVE]: [
-                '급소 통찰', '그림자 보법', '신속한 사격술', '야생 본능', '함정 숙련', '표적 포착', '추격자', '바람의 가호',
-                '치명적 독극물 전문가', '암살의 가계부', '그림자의 영혼 동조', '약점 침투 정밀 본능'
-            ]
-        },
-        monk: {
-            [SkillType.PHYSICAL]: targetType === 'aoe'
-                ? [
-                    '선풍각', '지진 파동', '백열권', '용권풍', '소성충격', '광역 크래시', '충격파 진각', '사자후',
-                    '대지 파괴 기공파', '무천 선풍 대난무', '진각 폭풍 쇄격', '금강야차 광역 강타'
-                  ]
-                : [
-                    '어퍼컷 브레이커', '바이퍼 엘보', '스트레이트 블로우', '철산고', '피닉스 러시', 
-                    '타이거 피스트', '니크래시', '원투 스트라이크', '열풍권', '폭렬권', '맹호 격파',
-                    '천하무쌍 정수리 내려치기', '비룡 무천각', '뇌전 기공포', '심장 무력 권격'
-                  ],
-            [SkillType.MAGIC]: targetType === 'aoe'
-                ? [
-                    '키 플로 스톰', '정신 충격 오라', '아우라 블래스터',
-                    '투기 방출 대폭사', '천상의 아우라 크로니클', '정신 파쇄 기공격'
-                  ]
-                : [
-                    '키 파동포', '오라 블래스트', '뇌신권', '명상격', '불꽃 장막권', '혼령 타격',
-                    '진공 기공탄', '명문 혈도 파괴 장벽', '에테르 영혼 권격'
-                  ],
-            [SkillType.BUFF]: targetType === 'aoe'
-                ? [
-                    '기합 제창', '투기의 해방', '금강 장막',
-                    '투사들의 불멸 대함성', '만물의 생기 순환 장막', '무천의 수호 절대장벽'
-                  ]
-                : [
-                    '기 에너지 순환', '정신 통일', '인내의 육체', '금강권', '투기 조율', 
-                    '철포삼', '동체 시력 극대화', '신체 각성',
-                    '단전 영기 개방', '무적의 육신 강림', '초인적 순발력'
-                  ],
-            [SkillType.DEBUFF]: targetType === 'aoe'
-                ? [
-                    '지진 무력화', '투기 압박', '혈도 봉쇄 오라',
-                    '대공동 투기 감압 진역', '신경 신경 쇠약장격'
-                  ]
-                : [
-                    '혈도 타격', '관절 속박', '충격 스턴', '기 절삭', '위압적 투기', '균형 붕괴',
-                    '경락 파괴 점혈격', '중력 제어 압박 수인', '골막 파열 장벽'
-                  ],
-            [SkillType.PASSIVE]: [
-                '신체 개조', '기감 통찰', '백전노장', '외공 연마', '금강불괴', '불굴의 투지', '철신공', '호신의 경지',
-                '반탄신공', '심안 통찰', '영기 단전 활성', '절대 유체 보법'
-            ]
-        },
-        healer: {
-            [SkillType.PHYSICAL]: [
-                '해머 스매시', '디바인 저지먼트', '징벌의 철퇴', '빛의 일격', '성직의 타격',
-                '성스러운 크러시 Hammer', '정화의 격쇄 장막', '빛의 정결 철퇴격'
-            ],
-            [SkillType.MAGIC]: targetType === 'aoe'
-                ? [
-                    '헤븐스 저지먼트', '정화의 불꽃', '디바인 버스트', '광휘의 파도', '천상의 폭발', 
-                    '홀리 노바', '성스러운 섬멸',
-                    '아크 엔젤 샤이닝 레인', '성광정화 카타클리즘', '세라핌 디바인 버스터'
-                  ]
-                : [
-                    '홀리 라이트', '디바인 스트라이크', '세라핌 볼트', '엔젤릭 빔', '레이 오브 라이트', '성광탄', '어스름 정화', '퇴마격', '샤이닝 레지스', '신성한 창',
-                    '디바인 스페셜 레이', '성직자의 파동 정화선', '신의 가호 창'
-                  ],
-            [SkillType.BUFF]: targetType === 'aoe'
-                ? [
-                    '신의 가호', '구원의 성역', '치유의 찬가', '영생의 오라', '성스러운 장막',
-                    '대천사의 은빛 날개 오라', '절대 면역 불멸 축복', '에테르 성흔 재생장막'
-                  ]
-                : [
-                    '세크리드 힐', '디바인 아머', '엔젤릭 로드', '홀리 블레싱', '그레이스 오브 라인', 
-                    '치유의 찬가', '리제너레이션', '프로텍션 실드', '구원의 손길', '성흔의 기도',
-                    '신의 절대 호위 축복', '영생의 성수 축복', '고결한 은총의 성인식'
-                  ],
-            [SkillType.DEBUFF]: targetType === 'aoe'
-                ? [
-                    '사악함의 무도', '성스러운 속박 파동', '회개의 오라',
-                    '참회의 절대 실명 폭풍', '이단 단죄의 징벌장막'
-                  ]
-                : [
-                    '성스러운 침묵', '빛의 낙인', '사악함 속박', '참회의 눈물', '성광 실명', '마력의 속박', '신성한 심판',
-                    '에테르 낙인 격살', '이단 낙인 낙인', '속죄의 참회 고해성사'
-                  ],
-            [SkillType.PASSIVE]: [
-                '신성한 호흡', '치유 극대화', '정신 수양', '천상의 가호', '구원자의 사명', '은총 조화', '기도 숙련', '자애로운 마음',
-                '빛의 인도자 감각', '신앙의 절대 방패', '대천사의 동정심', '성스러운 혈통 활성화'
-            ]
-        }
-    };
-
-    // 신력계통에 따른 환상적인 판타지 접두어
-    const elemPrefixes: Record<string, string[]> = {
-        '태양': ['솔라', '태양의', '헬리오스', '여명의', '작열', '크로노스', '솔라리스', '황금 태양의', '빛살', '눈부신'],
-        '화염': ['플레임', '블레이즈', '인페르노', '홍련의', '불꽃', '불멸의 화염', '화산의', '작열하는', '마그마', '파이로'],
-        '광휘': ['홀리', '세인트', '디바인', '광휘의', '천상의', '미카엘의', '오로라', '눈부신 광채의', '백색 광휘', '아크엔젤'],
-        '월광': ['루나', '섀도우', '달빛의', '은월의', '창월', '셀레네', '월하의', '은빛 서린', '차가운 달의', '신비한 월광'],
-        '전격': ['라이트닝', '볼트', '템페스트', '뇌전의', '스파크', '천벌의 번개', '플래시', '전율의 전격', '뇌신의', '번개'],
-        '지령': ['가이아', '어스', '대지의', '스톤', '크리스탈', '대지의 고동', '굳건한 지령의', '산맥의', '보석의', '대리석'],
-        '질풍': ['윈드', '게일', '폭풍의', '질풍의', '에어로', '폭풍우', '바람의 폭풍', '신비한 하늬바람', '태풍의', '비상하는'],
-        '빙결': ['프로스트', '아이스', '빙결의', '서리', '글레이시아', '절대영도의', '영겁의 서리', '블리자드', '차가운', '동토의'],
-        '해수': ['아쿠아', '웨이브', '푸른 바다의', '격류의', '마린', '포세이돈의', '심해의', '용오름', '파도의', '격동하는 수류'],
-        '강철': ['아이언', '스틸', '강철의', '메탈', '티타늄', '합금의', '철갑 장갑', '단단한 강철성', '철혈의', '황동의'],
-        '암연': ['다크', '새도우', '어둠의', '심연의', '공허의', '명계의', '칠흑 같은', '타락한', '사신의', '카이저 어둠'],
-        '초화': ['그린', '리프', '대자연의', '가시나무', '스피릿', '생명의', '엘프의 오라', '요정의 숨결', '푸른 잎사귀', '가시덩굴'],
-        '무': ['진', '원초의', '앱솔루트', '무상', '태초의', '진정한 무의', '무공의', '극의에 달한', '신화적', '무아지경의']
-    };
-
-    // 티어별 수식어 (이름에 격조를 한층 더함)
-    let tierPrefix = '';
-    if (tier === ClassTier.FINAL) {
-        const grandPrefixes = ['초월·', '마스터·', '그랜드·', '얼티밋 ', '앱솔루트'];
-        tierPrefix = grandPrefixes[finalSeed % grandPrefixes.length];
-    } else if (tier === ClassTier.LAST) {
-        const lastPrefixes = ['하이퍼·', '에이펙스·', '비기·', '오의·', '진·'];
-        tierPrefix = lastPrefixes[finalSeed % lastPrefixes.length];
-    } else if (tier === ClassTier.SECOND) {
-        const midPrefixes = ['상급·', '강화된·', '세컨드 ', '어드밴스드 '];
-        tierPrefix = midPrefixes[finalSeed % midPrefixes.length];
-    } else if (tier === ClassTier.FIRST) {
-        tierPrefix = '';
-    }
-
-    const elemList = elemPrefixes[shinryoku] || ['신비의'];
-    const elemPref = elemList[finalSeed % elemList.length];
-
-    const pool = actionPools[archetype] || actionPools.knight;
-    const actions = pool[skillType] || pool[SkillType.PHYSICAL] || ['에테르 슬래시'];
-    const action = actions[finalSeed % actions.length];
-
-    // 다채로운 패턴 결합 규칙 적용
-    const pattern = finalSeed % 3;
-    let finalSkillName = "";
-    if (pattern === 0) {
-        finalSkillName = `${tierPrefix}${elemPref} ${action}`;
-    } else if (pattern === 1) {
-        finalSkillName = `${tierPrefix}${action}`;
-    } else {
-        finalSkillName = `${elemPref} ${action}`;
-        if (tierPrefix) {
-            finalSkillName = `${tierPrefix}${finalSkillName}`;
-        }
-    }
-
-    // 이중 공백 및 문자열 불순물 정화 후 리턴
-    return finalSkillName.replace(/\s+/g, ' ').trim();
-};
-
 /**
  * 동료 영입 시 신력 계보에 걸맞은 클래스명을 리턴하는 헬퍼 함수
  */
@@ -798,16 +474,10 @@ export const createCompanionSkill = (
         ...options
     });
 
-    const skillName = generateThematicSkillName(
-        shinryoku,
-        classType,
-        skillType,
-        tier,
-        targetType,
-        lvl + seedOffset,
-        companion.name,
-        companion.combatStyle || ''
-    );
+    // seedOffset 은 (이름 값 + 습득 순번). 단계 안에서의 순번으로 바꿔 쓴다
+    const nameHash = companion.name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    const tierStart = tier === ClassTier.FINAL ? 19 : tier === ClassTier.LAST ? 14 : tier === ClassTier.SECOND ? 7 : tier === ClassTier.FIRST ? 3 : 1;
+    const skillName = styleSkillName(companion.combatStyle, tier, skillType, targetType === 'aoe', seedOffset - nameHash - tierStart, nameHash);
 
     let description = '';
     if (skillType === SkillType.PHYSICAL || skillType === SkillType.MAGIC) {
@@ -1138,7 +808,7 @@ export const checkTimeEngineCompanionClassLiberation = (companion: any): { updat
                 fullyUpdated = processAutomaticGrowth(fullyUpdated);
             } else {
                 if (fullyUpdated.shinryokuType) {
-                    fullyUpdated.skills = generateNpcSkills(fullyUpdated.level, fullyUpdated.shinryokuType, nextTier);
+                    fullyUpdated.skills = generateNpcSkills(fullyUpdated.level, fullyUpdated.shinryokuType, nextTier, fullyUpdated.combatStyle);
                 }
             }
 
@@ -1164,7 +834,7 @@ export const checkTimeEngineCompanionClassLiberation = (companion: any): { updat
 /**
  * 동료의 자동 성장(스탯 분배, 클래스 해방, 스킬 자동 습득)을 처리합니다.
  * - 일반 동료(!isCustom): 
- *   - 클래스 해방은 자동으로 진행되지 않음 (수동/이벤트 해방에 따름).
+ *   - 클래스 각성은 여기서 하지 않고, 하루 한 번 시간 엔진(checkTimeEngineCompanionClassLiberation)이 판정함.
  *   - 해방된 클래스 단계(미해방, 퍼스트, 세컨드, 라스트, 파이널) 상태에 부합하는 레벨별 스킬만 자동 습득.
  * - 커스텀 동료(isCustom): growthSettings 설정에 맞춰 유저가 지정한 방식으로 수행.
  */
@@ -1490,7 +1160,7 @@ export const upgradeNpcSkillsOnGrowth = (entity: any, prevLevel?: number): boole
         entity.classTier && entity.classTier !== ClassTier.NONE &&
         entity.shinryokuType &&
         !['미개방', '무속성', '없음', 'None', '일반', '무'].includes(entity.shinryokuType)) {
-        entity.skills = generateNpcSkills(currentLvl, entity.shinryokuType, entity.classTier);
+        entity.skills = generateNpcSkills(currentLvl, entity.shinryokuType, entity.classTier, entity.combatStyle);
         anySkillUpgraded = true;
     }
 

@@ -130,7 +130,7 @@ export const ensureNpcSkills = (npc: SimpleStudent | Companion): Skill[] => {
         npc.shinryokuType = shinryoku;
     }
 
-    const generated = generateNpcSkills(level, shinryoku, classTier);
+    const generated = generateNpcSkills(level, shinryoku, classTier, npc.combatStyle);
     if (generated && generated.length > 0) {
         npc.skills = [...generated];
     } else {
@@ -612,7 +612,7 @@ export const generateNpcEscortParty = (
             let escortSkills: Skill[] = (comp as any).skills ? [...(comp as any).skills] : [];
             if (escortSkills.length === 0) {
                 const sType = normalizeShinryokuType(comp.shinryokuType) || '화염계';
-                escortSkills = generateNpcSkills(compLevel, sType, subTier);
+                escortSkills = generateNpcSkills(compLevel, sType, subTier, (comp as any).combatStyle);
                 (comp as any).skills = escortSkills;
             }
 

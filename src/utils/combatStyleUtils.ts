@@ -94,7 +94,10 @@ export const assignRandomCombatStyle = (companion: any, forceAssign: boolean = f
 
     // 레벨 30 이하인 캐릭터는 전투 계열을 가지지 않음
     if (companion.level <= 30) {
-        companion.combatStyle = undefined;
+        // 훈련소에서 배운 계열(해금 목록에 있는 것)은 지우지 않는다
+        if (!(companion.combatStyle && companion.unlockedCombatStyles?.includes(companion.combatStyle))) {
+            companion.combatStyle = undefined;
+        }
         if (!companion.weaponMastery) companion.weaponMastery = {};
         return companion;
     }

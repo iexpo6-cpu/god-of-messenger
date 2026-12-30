@@ -2,6 +2,7 @@
  * 신화·마계 옵션 설명, 유대 보너스, AI 없이 쓰는 로컬 스킬·옵션·능력치 생성, 속성 추출.
  * utils.ts에서 그대로 옮긴 코드다. 기존 import 경로(utils)는 utils.ts가 다시 내보내서 그대로 쓸 수 있다.
  */
+import { styleSkillName } from '../services/styleSkillNames';
 import { MythicOptionType, MagyeOptionType, Character, Companion, RelationType, ClassTier, SkillType, ItemRarity, Stats, Skill } from '../types';
 import { areSiblings, isHalfSibling } from '../services/siblingService';
 import { RARITY_VALUE_RANGE, OPTION_TEMPLATES } from '../itemPools';
@@ -295,7 +296,7 @@ export const generateLocalBaseStats = (category: string, subType: string, rarity
 /**
  * [NEW] NPC를 위한 자동 스킬 생성 헬퍼
  */
-export const generateNpcSkills = (level: number, element: string, tier: ClassTier): Skill[] => {
+export const generateNpcSkills = (level: number, element: string, tier: ClassTier, combatStyle?: string): Skill[] => {
     const skills: Skill[] = [];
     const pool = [...(ENEMY_SKILL_POOL[element] || []), ...(ENEMY_SKILL_POOL['일반'] || [])];
     
@@ -305,12 +306,16 @@ export const generateNpcSkills = (level: number, element: string, tier: ClassTie
     if (tier === ClassTier.LAST) skillCount = 3;
     if (tier === ClassTier.FINAL) skillCount = 4;
 
+    const rotation = Math.floor(Math.random() * 1000);
     for (let i = 0; i < skillCount; i++) {
         const template = pool[Math.floor(Math.random() * pool.length)];
         if (!template) continue;
 
         skills.push({
-            name: template.name || "비기",
+            // 전투 계열이 있는 인물은 계열·단계에 맞는 이름을 쓴다
+            name: combatStyle
+                ? styleSkillName(combatStyle, tier, template.type || SkillType.PHYSICAL, template.targetType === 'aoe', i, rotation)
+                : template.name || "비기",
             description: template.description || "강력한 공격",
             type: template.type || SkillType.PHYSICAL,
             tier: tier,

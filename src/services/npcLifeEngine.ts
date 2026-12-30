@@ -363,7 +363,7 @@ export const processNpcLifeEvents = (character: Character, days: number): { upda
     // --- 4. 라이벌의 돌발 성장 및 아이템 획득 (Rival Anomaly) ---
     network.forEach(npc => {
         if (npc.isRival && !npc.isPurged) {
-            if (Math.random() < 0.00001) { // 5% 확률로 돌발 성장
+            if (Math.random() < 0.05) { // 하루 5% 확률로 돌발 성장
                 const prevRivalLv = npc.level;
                 const levelGain = Math.floor(Math.random() * 5) + 5;
                 npc.level += levelGain;

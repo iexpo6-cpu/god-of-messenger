@@ -28,7 +28,6 @@ import { getCombatTrainingEfficiencyBonus, getUnifiedCombatTrainingData, syncUni
 import { getReducedMpCostOnLevelUp } from './skillMpService';
 import { sanitizeCharacterStudentJobsWithLogs } from './npcJobSanitizer';
 import { checkTitleUnlocks, TITLES } from '../titles';
-import { checkTimeEngineCompanionClassLiberation } from './companionGrowthService';
 import { generateInstantDungeonBoss } from '../data/instantDungeonBoss';
 import { generateInstantDungeonMonster } from '../data/instantDungeonMonster';
 import { resolveIncidentConflicts, registerAmbush } from './incidentQueue';
@@ -527,25 +526,6 @@ export function processMidnightMilestone(
         console.error('Title unlock check error:', e);
     }
 
-    // 1-8. 동료 잠재력/클래스 해방 각성 체크
-    try {
-        if (charCopy.companions) {
-            charCopy.companions = charCopy.companions.map(comp => {
-                const libRes = checkTimeEngineCompanionClassLiberation(comp);
-                if (libRes.evolved && libRes.log) logs.push(libRes.log);
-                return libRes.updated;
-            });
-        }
-        if (charCopy.inactiveCompanions) {
-            charCopy.inactiveCompanions = charCopy.inactiveCompanions.map(comp => {
-                const libRes = checkTimeEngineCompanionClassLiberation(comp);
-                if (libRes.evolved && libRes.log) logs.push(libRes.log);
-                return libRes.updated;
-            });
-        }
-    } catch (e) {
-        console.error('Companion class liberation error:', e);
-    }
 
     // 1-9. 매월 1일 월간 결산 (암시장 갱신, 인스턴트 던전 생성, 마계 세금)
     try {
