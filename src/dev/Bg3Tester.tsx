@@ -35,14 +35,19 @@ const makeCharacter = (): Character => {
     const stats: any = new URLSearchParams(window.location.search).get('boss')
         ? { ...base.stats, str: 400, agi: 2000, vit: 3000, def: 800, hp: 90000, maxHp: 90000 }
         : base.stats;
-    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: bossQuery.get('time') || '14:00', rpgSpriteKey: look[0], equipment: armed(base, 0), skills, stats } as Character;
+    return { ...base, id: 'bg3_tester', name: '테스터', currentTime: bossQuery.get('time') || '14:00', rpgSpriteKey: lpcWeapons.length ? undefined : look[0], ...lpcLook, equipment: armed(base, 0), skills, stats } as Character;
 };
 
 // ?tester=bg3&look=npc_soldier_asia,npc_civil_smith → 첫 번째는 주인공, 나머지는 동료 외형
 // &weapons=Spear,Sword → 같은 순서로 장착할 무기 종류
 const query = new URLSearchParams(window.location.search);
-const look = (query.get('look') || '').split(',').filter(Boolean);
-const weapons = (query.get('weapons') || '').split(',').filter(Boolean);
+// &lpc=Sword,Spear,Staff → LPC 파츠 캐릭터가 그 무기를 들고 나온다 (첫 번째가 주인공)
+const lpcWeapons = (query.get('lpc') || '').split(',').filter(Boolean);
+const look = lpcWeapons.length ? lpcWeapons.map(w => `lpc_${w}`) : (query.get('look') || '').split(',').filter(Boolean);
+const weapons = lpcWeapons.length ? lpcWeapons : (query.get('weapons') || '').split(',').filter(Boolean);
+const lpcLook = lpcWeapons.length
+    ? { lpcAppearance: { bodyType: 'male' as const, skinColor: '#f9d5ba', hairColor: '#7c4526', parts: [['body'], ['heads_human_male'], ['hair_plain'], ['torso_clothes_longsleeve', '#3b5b8c'], ['legs_pants', '#4a3a2c'], ['feet_boots_basic', '#3a2a20']].map(([partId, color]) => ({ partId, color })) } }
+    : {};
 function armed(base: any, i: number) {
     return weapons[i] ? { ...base.equipment, weapon: { id: `tester_weapon_${i}`, name: weapons[i], weaponType: weapons[i] } } : base.equipment;
 }
@@ -82,7 +87,7 @@ const tacticOf = (i: number) => {
     return { tacticsMovement: tacticsMovement || undefined, tacticsTarget: tacticsTarget || undefined, currentTactics: currentTactics || undefined, tacticsSkillFocus: tacticsSkillFocus || undefined };
 };
 const allies = look.slice(1).map((key, i) => ({
-    ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: key, companions: [],
+    ...(INITIAL_CHARACTER as any), id: `tester_ally_${i}`, name: key.replace(/^npc_/, ''), rpgSpriteKey: lpcWeapons.length ? undefined : key, ...lpcLook, companions: [],
     equipment: armed(INITIAL_CHARACTER, i + 1),
     ...tacticOf(i),
     ...(kit.length ? { skills: kit } : {}),
