@@ -7,6 +7,8 @@ import { getBuffBaseCap, getDebuffBaseCap } from '../utils/skillScalingHelper';
 import { getTierBuffScale, getTierAttackScale } from './skillBuffScaleService';
 import { isPassiveSkill, getReducedMpCostOnLevelUp } from './skillMpService';
 import { styleSkillName } from './styleSkillNames';
+import { AUTO_ENHANCE_CHANCE, canAutoEnhance, countEnhances, enhanceAutoSkill } from './autoSkillEnhance';
+import { getFinalSkillSlotsUsage } from './finalClassLevelScalingService';
 
 const SHINRYOKU_TO_CONSTANT_KEY: Record<string, string> = {
     '태양': '태양계',
@@ -1098,7 +1100,12 @@ export const processAutomaticGrowth = (companion: Companion): Companion => {
             return updatedCompanion.level >= m.lvl && milestoneTierRank <= currentTierRank;
         });
 
+        // 강화로 써 버린 차례는 적어 두어, 다음에 다시 새 스킬이 생기지 않게 한다
+        const enhancedMilestones = new Set<string>(updatedCompanion.growthSettings?.enhancedMilestones || []);
+
         eligibleMilestones.forEach(m => {
+            const milestoneKey = `${m.tier}:${m.lvl}`;
+            if (enhancedMilestones.has(milestoneKey)) return;
             const generatedSkill = createCompanionSkill(
                 updatedCompanion,
                 m.lvl,
@@ -1115,8 +1122,25 @@ export const processAutomaticGrowth = (companion: Companion): Companion => {
 
             if (!hasSameName && !hasMilestoneSkill) {
                 // 일반 동료의 경우, 이미 다른 스킬이 꽉 차있거나 수동으로 스킬이 있는 경우는 생성하지 않음 (유저 요청 3-1 반영)
-                if (!isCustom && updatedCompanion.skills && updatedCompanion.skills.length >= eligibleMilestones.indexOf(m) + 1) {
+                if (!isCustom && updatedCompanion.skills && updatedCompanion.skills.length + countEnhances(updatedCompanion.skills) >= eligibleMilestones.indexOf(m) + 1) {
                     // 이미 충분한 수의 스킬이 있다면 (수동으로 추가된 것으로 간주) 생성하지 않음
+                    return;
+                }
+
+                // 일정 확률로 새 스킬 대신 같은 단계의 기존 스킬을 강화
+                const sameTier = canAutoEnhance(m.tier) ? (updatedCompanion.skills || []).filter(s => s.tier === m.tier) : [];
+                if (sameTier.length > 0 && Math.random() < AUTO_ENHANCE_CHANCE) {
+                    const target = sameTier[Math.floor(Math.random() * sameTier.length)];
+                    let finalSlot: number | undefined;
+                    if (m.tier === ClassTier.FINAL) {
+                        const { usedSlots } = getFinalSkillSlotsUsage(updatedCompanion.skills || []);
+                        finalSlot = 1;
+                        while (usedSlots.has(finalSlot)) finalSlot++;
+                    }
+                    updatedCompanion.skills = (updatedCompanion.skills || []).map(s => s === target ? enhanceAutoSkill(s, m.tier, finalSlot) : s);
+                    enhancedMilestones.add(milestoneKey);
+                    updatedCompanion.growthSettings = { ...updatedCompanion.growthSettings, enhancedMilestones: [...enhancedMilestones] } as any;
+                    changed = true;
                     return;
                 }
 

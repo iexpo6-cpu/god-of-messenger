@@ -1459,6 +1459,8 @@ export interface Companion {
             ctrl: number;
         };
         preferredSkillType?: 'physical' | 'magic' | 'buff' | 'debuff' | 'passive';
+        /** 새 스킬 대신 강화로 쓴 습득 차례 ("단계:레벨") */
+        enhancedMilestones?: string[];
         lastProcessed?: { level: number, statPoints: number, classTier?: ClassTier };
     };
 }

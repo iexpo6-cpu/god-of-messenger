@@ -3,6 +3,7 @@
  * utils.ts에서 그대로 옮긴 코드다. 기존 import 경로(utils)는 utils.ts가 다시 내보내서 그대로 쓸 수 있다.
  */
 import { styleSkillName } from '../services/styleSkillNames';
+import { AUTO_ENHANCE_CHANCE, canAutoEnhance, enhanceAutoSkill } from '../services/autoSkillEnhance';
 import { MythicOptionType, MagyeOptionType, Character, Companion, RelationType, ClassTier, SkillType, ItemRarity, Stats, Skill } from '../types';
 import { areSiblings, isHalfSibling } from '../services/siblingService';
 import { RARITY_VALUE_RANGE, OPTION_TEMPLATES } from '../itemPools';
@@ -310,6 +311,13 @@ export const generateNpcSkills = (level: number, element: string, tier: ClassTie
     for (let i = 0; i < skillCount; i++) {
         const template = pool[Math.floor(Math.random() * pool.length)];
         if (!template) continue;
+
+        // 일정 확률로 새 스킬 대신 앞서 익힌 스킬을 강화
+        if (skills.length > 0 && canAutoEnhance(tier) && Math.random() < AUTO_ENHANCE_CHANCE) {
+            const at = Math.floor(Math.random() * skills.length);
+            skills[at] = enhanceAutoSkill(skills[at], tier, i + 1);
+            continue;
+        }
 
         skills.push({
             // 전투 계열이 있는 인물은 계열·단계에 맞는 이름을 쓴다
