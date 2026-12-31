@@ -198,7 +198,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
     };
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
             <TheaterFirst request={oracleScene} onDone={() => setOracleScene(null)} />
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             

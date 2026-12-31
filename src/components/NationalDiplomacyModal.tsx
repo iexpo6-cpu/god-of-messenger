@@ -249,7 +249,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
     };
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 
@@ -282,7 +282,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
             )}
 
             {showEnvoySelector && (
-                <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 p-4 animate-in zoom-in-95">
+                <div className="game-overlay fixed inset-0 z-[130] flex items-center justify-center bg-black/90 p-4 animate-in zoom-in-95">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-md  overflow-hidden flex flex-col max-h-[80vh]">
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6 bg-indigo-950/20  border-indigo-900/50 flex justify-between items-center">
                             <h3 className="text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2"><UserCheck className="text-white [text-shadow:0_1px_0_#173a66]"/> 휴전 사절단 편성</h3>
@@ -317,7 +317,7 @@ const NationalDiplomacyModal: React.FC<Props> = ({ character, onClose, onUpdateC
                             </div>
                         </div>
                         {isProcessing && (
-                            <div className="absolute inset-0 bg-[#eef1f6] z-20 flex flex-col items-center justify-center">
+                            <div className="game-page absolute inset-0 bg-[#eef1f6] z-20 flex flex-col items-center justify-center">
                                 <Loader2 size={48} className="animate-spin text-indigo-700 mb-4"/>
                                 <p className="text-white font-bold animate-pulse">협상 진행 중...</p>
                             </div>

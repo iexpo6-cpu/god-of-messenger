@@ -1925,7 +1925,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
     const currentSlottedCompanionIds = teamSlots.map(s => s.companionId).filter(Boolean) as string[];
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-1.5 sm:p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-1.5 sm:p-4 animate-in fade-in zoom-in-95">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
@@ -2516,7 +2516,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                             {/* Companion Picker Modal Overlay when Slot is clicked (Mobile Optimized) */}
                             {activeSlotPickerIndex !== null && (
-                                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+                                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
                                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md max-h-[85vh] rounded-2xl  flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
                                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-3.5    flex justify-between items-center">
                                             <div>
@@ -3200,7 +3200,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                              {/* Emergency Support Modal (Mobile Optimized) */}
                             {supportingMission && (
-                                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+                                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
                                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md rounded-2xl  p-4 space-y-4 animate-in fade-in zoom-in-95">
                                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center   pb-2">
                                             <h3 className="text-sm font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-1.5">
@@ -3254,7 +3254,7 @@ const DispatchModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                             {/* External Mission Guidance Modal (Mobile Optimized) */}
                             {selectedExternalNotice && (
-                                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
+                                <div className="game-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
                                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl  p-4 sm:p-5 space-y-4 animate-in fade-in zoom-in-95">
                                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center   pb-3">
                                             <h3 className="text-xs sm:text-sm font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-1.5">

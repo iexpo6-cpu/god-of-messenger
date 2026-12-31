@@ -736,7 +736,7 @@ export const CompanionModal: React.FC<Props> = ({
       
       {/* Dismiss Confirmation Modal */}
       {dismissConfirmIdx !== null && (
-        <div className="fixed inset-0 z-[200] pointer-events-auto flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="game-overlay fixed inset-0 z-[200] pointer-events-auto flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-white border border-red-400 rounded-2xl p-6 max-w-[340px] w-full shadow-2xl animate-in zoom-in duration-200">
             <div className="flex items-center gap-3 text-red-700 mb-3">
               <AlertCircle size={24} />
@@ -1966,7 +1966,7 @@ export const CompanionModal: React.FC<Props> = ({
         const displayVisualUrl2 = getVisualUrlByJob(comp2.job, comp2.gender, comp2.visualUrl || comp2.monsterData?.visualUrl || defaultVisualUrl2);
 
         return (
-          <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="game-overlay fixed inset-0 z-[210] flex items-center justify-center bg-black/95 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
             <div className="bg-[#eef1f6] border border-amber-400 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
               
               {/* Header */}

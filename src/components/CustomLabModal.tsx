@@ -1239,7 +1239,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
   }, [character.equipment, character.inventory, transmuteEquipCategory, transmuteEquipSearch, transmuteEquipSort]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-5xl h-[92vh] max-h-[900px] flex flex-col  overflow-hidden text-slate-100">
         
         {/* Modal Header */}
@@ -2678,7 +2678,7 @@ export const CustomLabModal: React.FC<CustomLabModalProps> = ({
       {/* Result Overlay Popup */}
       {resultOverlay.show && resultOverlay.data && (
         <TheaterFirst request={resultOverlay.data.theater}>
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-in fade-in">
           <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-sm w-full p-5 text-center space-y-4 ">
             <div className="w-12 h-12 rounded-full bg-pink-100 border border-pink-400 flex items-center justify-center mx-auto text-pink-700">
               <Sparkles size={24} />

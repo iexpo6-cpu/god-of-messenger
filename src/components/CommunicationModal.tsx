@@ -52,7 +52,7 @@ const CommunicationModal: React.FC<Props> = ({ isOpen, onClose, character, onOpe
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 md:p-4 font-sans animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 md:p-4 font-sans animate-in fade-in">
             <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-xl rounded-[2rem] md:rounded-[2.5rem]  ${isUnlocked ? '' : ''}  flex flex-col relative overflow-hidden max-h-[95vh]`}>
                 
                 {/* Visual Backdrop */}

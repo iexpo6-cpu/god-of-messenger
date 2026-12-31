@@ -131,11 +131,11 @@ const MagyePersonnelModal: React.FC<Props> = ({ character, city, onClose, onUpda
     });
 
     return (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             {selectedRole && (
-                <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
+                <div className="game-overlay fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-4 md:p-6 w-full max-w-md  animate-in zoom-in-95 flex flex-col max-h-[85vh]">
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-center mb-3 pb-3  ">
                             <div>

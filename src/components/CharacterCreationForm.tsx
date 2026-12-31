@@ -36,6 +36,7 @@ interface Props {
 }
 
 import { CHARACTER_PRESETS } from '../appearance';
+import { GAME_PANEL } from './common/gameWindow';
 
 const RACES = ["인간","엘프","수인","마인"];
 
@@ -353,8 +354,8 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
   };
 
   // ── 화면 ──────────────────────────────────────────────
-  const inputCls = 'w-full bg-slate-950/70 border border-white/10 rounded-xl px-3.5 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/15 focus:outline-none transition-colors';
-  const labelCls = 'block text-[11px] font-bold text-slate-400 mb-1.5';
+  const inputCls = 'w-full bg-[#e3e8ef] border border-[#c3cdda] rounded-xl px-3.5 py-3 text-sm text-[#2b3648] placeholder:text-[#8d99ab] focus:border-amber-400 focus:ring-2 focus:ring-amber-300/15 focus:outline-none transition-colors';
+  const labelCls = 'block text-[11px] font-bold text-[#5b6a82] mb-1.5';
   const selectedStyle = currentOption.tier === 'University' && formData.combatStyle
       ? Object.values(COMBAT_STYLE_CONFIG).find(c => c.style === formData.combatStyle)
       : undefined;
@@ -367,16 +368,16 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
   const StepHead = ({ n, title, desc, right }: { n: number; title: string; desc?: string; right?: React.ReactNode }) => (
       <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-start gap-3 min-w-0">
-              <span className="w-8 h-8 shrink-0 rounded-full border border-amber-300/50 bg-amber-500/10 text-amber-200 font-cinzel font-black flex items-center justify-center text-sm">{n}</span>
+              <span className="w-8 h-8 shrink-0 rounded-full border border-amber-400 bg-amber-100 text-amber-700 font-cinzel font-black flex items-center justify-center text-sm">{n}</span>
               <div className="min-w-0">
-                  <h3 className="text-lg font-extrabold text-white leading-tight">{title}</h3>
-                  {desc && <p className="text-[11.5px] text-slate-400 mt-0.5">{desc}</p>}
+                  <h3 className="text-lg font-extrabold text-[#2b3648] leading-tight">{title}</h3>
+                  {desc && <p className="text-[11.5px] text-[#5b6a82] mt-0.5">{desc}</p>}
               </div>
           </div>
           {right}
       </div>
   );
-  const sectionCls = 'rounded-2xl border border-white/10 bg-slate-950/55 backdrop-blur-sm p-4 sm:p-6';
+  const sectionCls = `${GAME_PANEL} !bg-[#f7f8fa] p-4 sm:p-6`;
 
   return (
     <div className="relative min-h-[100dvh] w-full bg-slate-950 font-sans text-slate-200 overflow-hidden">
@@ -388,10 +389,10 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                 const img = e.currentTarget as HTMLImageElement;
                 if (!img.src.includes('shingye_god_abode')) img.src = 'assets/visuals/backgrounds/shingye/shingye_god_abode.jpg';
             }}
-            className="fixed inset-0 w-full h-full object-cover scale-110 blur-[6px] opacity-35 pointer-events-none"
+            className="fixed inset-0 w-full h-full object-cover pointer-events-none"
             draggable={false}
         />
-        <div className="fixed inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/85 to-slate-950 pointer-events-none" />
+        <div className="fixed inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/25 to-slate-950/45 pointer-events-none" />
 
         <div className="relative z-10 flex flex-col h-[100dvh]">
             {/* 머리 */}
@@ -408,7 +409,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
 
                 {/* 왼쪽: 지금 만든 캐릭터 미리보기 카드 */}
                 <aside className="lg:w-[300px] shrink-0 lg:sticky lg:top-0 self-start w-full">
-                    <div className="rounded-3xl border border-amber-200/20 bg-gradient-to-b from-slate-900/90 to-slate-950/90 shadow-[0_20px_60px_rgba(0,0,0,.5)] overflow-hidden">
+                    <div className="rounded-3xl border border-[#c3cdda] bg-gradient-to-b from-slate-50 to-slate-50 shadow-[0_20px_60px_rgba(0,0,0,.5)] overflow-hidden">
                         <div className="relative h-72 bg-slate-900">
                             {formData.visualUrl ? (
                                 <img src={formData.visualUrl} alt="초상화" className="w-full h-full object-cover object-top" referrerPolicy="no-referrer" />
@@ -440,19 +441,19 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                 ['도시', selectedCity || '—'],
                             ].map(([k, v]) => (
                                 <div key={k} className="min-w-0">
-                                    <dt className="text-[10px] text-slate-500 font-bold">{k}</dt>
-                                    <dd className="text-slate-100 font-bold truncate">{v}</dd>
+                                    <dt className="text-[10px] text-[#6b7a90] font-bold">{k}</dt>
+                                    <dd className="text-[#2b3648] font-bold truncate">{v}</dd>
                                 </div>
                             ))}
                             <div className="col-span-2 min-w-0">
-                                <dt className="text-[10px] text-slate-500 font-bold">전투 계열</dt>
-                                <dd className="text-slate-100 font-bold truncate">
-                                    {currentOption.tier !== 'University' ? '학교에서 정해요' : selectedStyle ? selectedStyle.label : <span className="text-amber-300/80">아직 고르지 않음</span>}
+                                <dt className="text-[10px] text-[#6b7a90] font-bold">전투 계열</dt>
+                                <dd className="text-[#2b3648] font-bold truncate">
+                                    {currentOption.tier !== 'University' ? '학교에서 정해요' : selectedStyle ? selectedStyle.label : <span className="text-amber-700">아직 고르지 않음</span>}
                                 </dd>
                             </div>
                             <div className="col-span-2 min-w-0">
-                                <dt className="text-[10px] text-slate-500 font-bold">성격</dt>
-                                <dd className="text-slate-100 font-bold truncate">{formData.personality}</dd>
+                                <dt className="text-[10px] text-[#6b7a90] font-bold">성격</dt>
+                                <dd className="text-[#2b3648] font-bold truncate">{formData.personality}</dd>
                             </div>
                         </dl>
                     </div>
@@ -476,7 +477,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {['남성', '여성', '기타'].map(g => (
                                         <button key={g} type="button" onClick={() => setFormData({ ...formData, gender: g })}
-                                            className={`py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${formData.gender === g ? 'bg-amber-500/20 border-amber-300/70 text-amber-100' : 'bg-slate-950/60 border-white/10 text-slate-400 hover:text-slate-200'}`}>
+                                            className={`py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${formData.gender === g ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'}`}>
                                             {g}
                                         </button>
                                     ))}
@@ -487,7 +488,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                 <div className="grid grid-cols-4 gap-1.5">
                                     {RACES.map(r => (
                                         <button key={r} type="button" onClick={() => setFormData({ ...formData, race: r })}
-                                            className={`py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${formData.race === r ? 'bg-amber-500/20 border-amber-300/70 text-amber-100' : 'bg-slate-950/60 border-white/10 text-slate-400 hover:text-slate-200'}`}>
+                                            className={`py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${formData.race === r ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'}`}>
                                             {r}
                                         </button>
                                     ))}
@@ -509,7 +510,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     )}
                                 </select>
                                 {formData.race !== '인간' && (
-                                    <p className="text-[10.5px] text-amber-300/70 mt-1">{formData.race} 종족은 전용 국가에서 시작해요.</p>
+                                    <p className="text-[10.5px] text-amber-700 mt-1">{formData.race} 종족은 전용 국가에서 시작해요.</p>
                                 )}
                             </div>
                             <div>
@@ -523,7 +524,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                         >
                                             {availableCities.map(city => <option key={city} value={city}>{city}</option>)}
                                         </select>
-                                        <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-300/70 pointer-events-none"/>
+                                        <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-700 pointer-events-none"/>
                                     </div>
                                 ) : (
                                     <input
@@ -552,23 +553,23 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                         onClick={() => setSelectedOptionId(option.id)}
                                         className={`relative p-3.5 rounded-2xl border text-left transition-all duration-200 flex flex-col cursor-pointer ${
                                             isSelected
-                                            ? 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-amber-300/70 shadow-[0_0_20px_rgba(251,191,36,.15)]'
-                                            : 'bg-slate-950/50 border-white/10 hover:border-white/25'
+                                            ? 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,.15)]'
+                                            : 'bg-[#e3e8ef] border-[#c3cdda] hover:border-[#c3cdda]'
                                         }`}
                                     >
                                         <div className="flex justify-between items-start mb-2">
-                                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-amber-300 text-slate-950' : 'bg-white/5 text-slate-400'}`}>
+                                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-amber-300 text-slate-950' : 'bg-white text-[#5b6a82]'}`}>
                                                 <Icon size={17} />
                                             </div>
-                                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-amber-300/20 text-amber-100' : 'bg-white/5 text-slate-400'}`}>
+                                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-amber-300/20 text-amber-700' : 'bg-white text-[#5b6a82]'}`}>
                                                 Lv.{option.level}
                                             </span>
                                         </div>
-                                        <h4 className={`font-extrabold text-sm leading-tight ${isSelected ? 'text-amber-100' : 'text-slate-200'}`}>
+                                        <h4 className={`font-extrabold text-sm leading-tight ${isSelected ? 'text-amber-700' : 'text-[#2b3648]'}`}>
                                             {option.label}
                                         </h4>
-                                        <span className="text-[11px] text-slate-400 font-bold mt-0.5">{option.subLabel}</span>
-                                        <p className="text-[11px] text-slate-500 leading-relaxed mt-2">
+                                        <span className="text-[11px] text-[#5b6a82] font-bold mt-0.5">{option.subLabel}</span>
+                                        <p className="text-[11px] text-[#6b7a90] leading-relaxed mt-2">
                                             {option.desc}
                                         </p>
                                     </button>
@@ -580,7 +581,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                             <div className="flex flex-wrap gap-1.5">
                                 {currentOption.ages.map(age => (
                                     <button key={age} type="button" onClick={() => setFormData({ ...formData, age })}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${(formData.age || currentOption.ages[0]) === age ? 'bg-amber-500/20 border-amber-300/70 text-amber-100' : 'bg-slate-950/60 border-white/10 text-slate-400 hover:text-slate-200'}`}>
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${(formData.age || currentOption.ages[0]) === age ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'}`}>
                                         {age}
                                     </button>
                                 ))}
@@ -596,7 +597,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     n={3}
                                     title="전투 계열"
                                     desc="주로 싸우는 방식을 골라요."
-                                    right={<span className="hidden sm:inline text-[10.5px] text-amber-200 font-bold bg-amber-500/10 border border-amber-300/30 px-2 py-1 rounded-full shrink-0">특화 무기 공격력 +10% · 숙련도 Lv.10으로 시작</span>}
+                                    right={<span className="hidden sm:inline text-[10.5px] text-amber-700 font-bold bg-amber-100 border border-amber-400 px-2 py-1 rounded-full shrink-0">특화 무기 공격력 +10% · 숙련도 Lv.10으로 시작</span>}
                                 />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                                     {Object.values(COMBAT_STYLE_CONFIG).filter(cfg => cfg.tier === 1).map((cfg) => {
@@ -609,21 +610,21 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                                 onClick={() => setFormData({ ...formData, combatStyle: cfg.style })}
                                                 className={`relative p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                                                     isSelected
-                                                    ? 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-amber-300/70'
-                                                    : 'bg-slate-950/50 border-white/10 hover:border-white/25'
+                                                    ? 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-amber-400'
+                                                    : 'bg-[#e3e8ef] border-[#c3cdda] hover:border-[#c3cdda]'
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className={`p-2 rounded-xl shrink-0 ${isSelected ? 'bg-amber-300 text-slate-950' : 'bg-white/5 text-slate-400'}`}>
+                                                    <div className={`p-2 rounded-xl shrink-0 ${isSelected ? 'bg-amber-300 text-slate-950' : 'bg-white text-[#5b6a82]'}`}>
                                                         <IconComponent size={17} />
                                                     </div>
                                                     <div className="min-w-0 flex-1">
-                                                        <h4 className={`font-extrabold text-sm ${isSelected ? cfg.color : 'text-slate-200'}`}>{cfg.label}</h4>
-                                                        <span className="text-[10.5px] text-amber-200/80">{cfg.specialtyText}</span>
+                                                        <h4 className={`font-extrabold text-sm ${isSelected ? cfg.color : 'text-[#2b3648]'}`}>{cfg.label}</h4>
+                                                        <span className="text-[10.5px] text-amber-700">{cfg.specialtyText}</span>
                                                     </div>
-                                                    {isSelected && <CheckCircle size={16} className="text-amber-300 shrink-0" />}
+                                                    {isSelected && <CheckCircle size={16} className="text-amber-700 shrink-0" />}
                                                 </div>
-                                                <p className="text-[11px] text-slate-400 leading-relaxed mt-2">{cfg.description}</p>
+                                                <p className="text-[11px] text-[#5b6a82] leading-relaxed mt-2">{cfg.description}</p>
                                             </button>
                                         );
                                     })}
@@ -632,9 +633,9 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                         ) : (
                             <>
                                 <StepHead n={3} title="전투 계열" desc="학생은 학교에서 기초 수련을 하며 성장해요." />
-                                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                                    <GraduationCap size={20} className="text-amber-300 shrink-0" />
-                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                <div className="flex items-center gap-3 rounded-xl border border-[#c3cdda] bg-white p-3">
+                                    <GraduationCap size={20} className="text-amber-700 shrink-0" />
+                                    <p className="text-xs text-[#5b6a82] leading-relaxed">
                                         졸업한 뒤나 학교 활동을 통해 전투 계열을 자유롭게 고르고 해방할 수 있어요.
                                     </p>
                                 </div>
@@ -652,7 +653,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                 <button
                                     type="button"
                                     onClick={() => setIsCustomVisual(!isCustomVisual)}
-                                    className={`text-[11px] px-3 py-1.5 rounded-full border font-bold transition-all shrink-0 cursor-pointer ${isCustomVisual ? 'bg-amber-500/20 border-amber-300/60 text-amber-100' : 'bg-slate-950/60 border-white/10 text-slate-400 hover:text-slate-200'}`}
+                                    className={`text-[11px] px-3 py-1.5 rounded-full border font-bold transition-all shrink-0 cursor-pointer ${isCustomVisual ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'}`}
                                 >
                                     {isCustomVisual ? '기본 초상화에서 고르기' : '내 그림 쓰기'}
                                 </button>
@@ -660,11 +661,11 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                         />
                         {isCustomVisual ? (
                             <div className="flex gap-4 items-start">
-                                <div className="w-24 h-32 bg-slate-950 rounded-xl border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                                <div className="w-24 h-32 bg-[#e3e8ef] rounded-xl border border-[#c3cdda] overflow-hidden shrink-0 flex items-center justify-center">
                                     {customVisualUrl ? (
                                         <img src={customVisualUrl} alt="미리보기" className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={() => setCustomVisualUrl('')} />
                                     ) : (
-                                        <UserIcon size={32} className="text-slate-700" />
+                                        <UserIcon size={32} className="text-[#9aa6b8]" />
                                     )}
                                 </div>
                                 <div className="flex-1 space-y-3 min-w-0">
@@ -678,7 +679,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                             setFormData({ ...formData, visualUrl: e.target.value });
                                         }}
                                     />
-                                    <label className="cursor-pointer w-full rounded-xl border-2 border-dashed border-amber-300/30 bg-amber-500/[.05] hover:bg-amber-500/[.1] py-3 flex items-center justify-center gap-2 text-sm font-bold text-amber-100 transition-colors">
+                                    <label className="cursor-pointer w-full rounded-xl border-2 border-dashed border-amber-400 bg-amber-100 hover:bg-amber-100 py-3 flex items-center justify-center gap-2 text-sm font-bold text-amber-700 transition-colors">
                                         <input
                                             type="file"
                                             className="hidden"
@@ -688,7 +689,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                         />
                                         {isUploading ? <><Loader2 size={15} className="animate-spin" /> 올리는 중...</> : '이미지 파일 올리기'}
                                     </label>
-                                    <p className="text-[10.5px] text-slate-500 leading-relaxed">
+                                    <p className="text-[10.5px] text-[#6b7a90] leading-relaxed">
                                         투명 배경(PNG)을 권장해요. 10MB 이하, 올리면 자동으로 크기를 줄입니다.
                                     </p>
                                 </div>
@@ -705,7 +706,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                             className={`relative aspect-[3/4] rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                                                 sel
                                                 ? 'border-amber-300 shadow-[0_0_14px_rgba(251,191,36,.45)]'
-                                                : 'border-transparent opacity-70 hover:opacity-100 hover:border-white/30'
+                                                : 'border-transparent opacity-70 hover:opacity-100 hover:border-[#c3cdda]'
                                             }`}
                                             title={preset.label}
                                         >
@@ -729,12 +730,12 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                             title="필드 캐릭터"
                             desc="도시·던전을 걸어 다닐 도트 캐릭터예요. 지역과 상관없이 고를 수 있어요."
                             right={spriteMode === 'official' ? (
-                                <button type="button" onClick={() => setShowAllSpriteGenders(v => !v)} className="text-[11px] text-slate-400 hover:text-amber-200 underline shrink-0 cursor-pointer">
+                                <button type="button" onClick={() => setShowAllSpriteGenders(v => !v)} className="text-[11px] text-[#5b6a82] hover:text-amber-700 underline shrink-0 cursor-pointer">
                                     {showAllSpriteGenders ? '내 성별만' : `전체 ${RPG_SPRITE_CATALOG.length}종`}
                                 </button>
                             ) : undefined}
                         />
-                        <div className="inline-flex p-1 rounded-xl bg-slate-950/70 border border-white/10 mb-3">
+                        <div className="inline-flex p-1 rounded-xl bg-[#e3e8ef] border border-[#c3cdda] mb-3">
                             {[
                                 { id: 'official' as const, label: '기본 캐릭터' },
                                 { id: 'lpc' as const, label: '파츠 조합 (LPC)' }
@@ -744,7 +745,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     type="button"
                                     onClick={() => setSpriteMode(opt.id)}
                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                        spriteMode === opt.id ? 'bg-amber-300 text-slate-950' : 'text-slate-400 hover:text-slate-200'
+                                        spriteMode === opt.id ? 'bg-amber-300 text-slate-950' : 'text-[#5b6a82] hover:text-[#2b3648]'
                                     }`}
                                 >
                                     {opt.label}
@@ -752,8 +753,8 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                             ))}
                         </div>
                         {spriteMode === 'lpc' ? (
-                            <div className="p-3 bg-slate-950/70 border border-white/10 rounded-xl">
-                                <LpcCustomizerSection onDark
+                            <div className="p-3 bg-[#e3e8ef] border border-[#c3cdda] rounded-xl">
+                                <LpcCustomizerSection
                                     appearance={lpcAppearance}
                                     onChange={setLpcAppearance}
                                     gender={formData.gender}
@@ -767,11 +768,11 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                     onClick={() => setFormData({ ...formData, rpgSpriteKey: '' })}
                                     className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                                         !formData.rpgSpriteKey
-                                            ? 'bg-amber-500/15 border-amber-300/70 text-amber-100'
-                                            : 'bg-slate-950/60 border-white/10 text-slate-400 hover:border-white/25'
+                                            ? 'bg-amber-100 border-amber-400 text-amber-700'
+                                            : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda]'
                                     }`}
                                 >
-                                    <div className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-xl">🎲</div>
+                                    <div className="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-xl">🎲</div>
                                     <span className="text-[10px] font-bold text-center leading-tight">무작위</span>
                                 </button>
                                 {RPG_SPRITE_CATALOG.filter(
@@ -785,12 +786,12 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                             onClick={() => setFormData({ ...formData, rpgSpriteKey: item.key })}
                                             className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                                                 selected
-                                                    ? 'bg-amber-500/15 border-amber-300/70 text-amber-100'
-                                                    : 'bg-slate-950/60 border-white/10 text-slate-300 hover:border-white/25'
+                                                    ? 'bg-amber-100 border-amber-400 text-amber-700'
+                                                    : 'bg-[#e3e8ef] border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
                                             }`}
                                         >
                                             <div
-                                                className="w-12 h-12 rounded-lg bg-white/5 shrink-0"
+                                                className="w-12 h-12 rounded-lg bg-white shrink-0"
                                                 style={{
                                                     backgroundImage: `url(${getRpgSpriteUrlByKey(item.key)})`,
                                                     backgroundPosition: '-48px 0px',
@@ -800,7 +801,7 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
                                                 }}
                                             />
                                             <span className="text-[10px] font-bold text-center leading-tight truncate w-full">{item.label}</span>
-                                            <span className="text-[9px] text-slate-500">{item.tag}</span>
+                                            <span className="text-[9px] text-[#6b7a90]">{item.tag}</span>
                                         </button>
                                     );
                                 })}
@@ -836,12 +837,12 @@ const CharacterCreationForm: React.FC<Props> = ({ onSubmit, isLoading }) => {
             </div>
 
             {/* 아래 고정 줄: 요약 + 시작 */}
-            <div className="shrink-0 border-t border-amber-200/15 bg-slate-950/90 backdrop-blur px-4 sm:px-8 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+            <div className="shrink-0 border-t border-[#c3cdda] bg-[#e3e8ef] backdrop-blur px-4 sm:px-8 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-                    <div className="min-w-0 text-[12px] text-slate-400 truncate">
-                        <span className="text-white font-bold">{formData.name || '이름 없음'}</span>
+                    <div className="min-w-0 text-[12px] text-[#5b6a82] truncate">
+                        <span className="text-[#2b3648] font-bold">{formData.name || '이름 없음'}</span>
                         <span className="hidden sm:inline"> · {formData.age || currentOption.ages[0]} · {formData.race} · {finalNationLabel} {selectedCity}</span>
-                        {!selectedCity && <span className="text-amber-300"> · 시작 도시를 정해 주세요</span>}
+                        {!selectedCity && <span className="text-amber-700"> · 시작 도시를 정해 주세요</span>}
                     </div>
                     <button
                         onClick={handleSubmit}

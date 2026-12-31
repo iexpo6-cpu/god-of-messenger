@@ -407,7 +407,7 @@ const MagyeDominionModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
     
 return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); }} />}
             {isPersonnelOpen && <MagyePersonnelModal character={character} city={city} onClose={() => { setIsPersonnelOpen(false); if (singleTabOnly) onClose(); }} onUpdateCharacter={onUpdateCharacter} />}
             {isBeastModalOpen && <MagyeBeastManagementModal character={character} city={city} onClose={() => { setIsBeastModalOpen(false); if (singleTabOnly) onClose(); }} onUpdateCharacter={onUpdateCharacter} />}

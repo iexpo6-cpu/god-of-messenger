@@ -62,7 +62,7 @@ export const AppearanceChoiceModal: React.FC<AppearanceChoiceModalProps> = ({
   const IconComponent = themeAccent.icon;
 
   return (
-    <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
         className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-xl bg-[#cfd9e6]  ${themeAccent.border} ${themeAccent.glow} rounded-3xl  flex flex-col max-h-[90vh] overflow-hidden text-slate-100`}
         onClick={e => e.stopPropagation()}

@@ -1871,7 +1871,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans">
       {isBlacksmithModalOpen && (
           <BlacksmithModal 
               character={character} 
@@ -2433,7 +2433,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
 
                                                     {/* ANIMATION OVERLAY */}
                                                     {isEnhancing && (
-                                                        <div className="absolute inset-0 z-30 bg-[#eef1f6] backdrop-blur-sm flex flex-col items-center justify-center p-4 rounded-2xl animate-in fade-in duration-200">
+                                                        <div className="game-page absolute inset-0 z-30 bg-[#eef1f6] backdrop-blur-sm flex flex-col items-center justify-center p-4 rounded-2xl animate-in fade-in duration-200">
                                                             <div className="relative mb-3">
                                                                 <div className="absolute -inset-4 rounded-full bg-purple-100 animate-ping" />
                                                                 <div className="w-16 h-16 rounded-full bg-purple-100 border-2 border-purple-400 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)]">
@@ -2646,7 +2646,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-5 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="game-page absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-purple-100 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-2xl shadow-purple-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -2786,7 +2786,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-4 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="game-page absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-purple-100 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-2xl shadow-purple-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -2926,7 +2926,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-5 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="game-page absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-amber-100 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 via-orange-600 to-yellow-500 flex items-center justify-center shadow-2xl shadow-amber-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>
@@ -3056,7 +3056,7 @@ const WorkshopModal: React.FC<Props> = ({ character, instanceId, onClose, onUpda
                                         return (
                                             <div className="space-y-4 relative">
                                                 {isRefining && (
-                                                    <div className="absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
+                                                    <div className="game-page absolute inset-0 bg-[#eef1f6] backdrop-blur-md z-40 flex flex-col items-center justify-center p-6 text-center rounded-2xl animate-in fade-in duration-300">
                                                         <div className="relative mb-6">
                                                             <div className="absolute -inset-4 rounded-full bg-amber-100 animate-ping"></div>
                                                             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 via-orange-600 to-yellow-500 flex items-center justify-center shadow-2xl shadow-amber-500/50 animate-spin" style={{ animationDuration: '2.5s' }}>

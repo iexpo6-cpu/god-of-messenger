@@ -37,7 +37,7 @@ const FrontlineModal: React.FC<Props> = ({ character, targetNation, onClose, onA
     const isColonelPlus = (MILITARY_RANK_ORDER.indexOf(playerRank) >= MILITARY_RANK_ORDER.indexOf(MilitaryRank.COL)) || MAGYE_LEADERS.includes(character.job);
 
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300">
+        <div className="game-overlay fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300">
             {isVassalModalOpen && (
                 <VassalManagementModal 
                     character={character}

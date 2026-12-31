@@ -635,7 +635,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
     const enlistmentCandidates = getEnlistmentCandidates();
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
             {resultData && <ActionResultResultModal data={resultData} onClose={handleModalClose} onContinue={confirmAction ? () => { confirmAction(); } : undefined} />}
             {viewedRecruit && <MilitaryRecruitModal character={character} recruit={viewedRecruit} onClose={() => setViewedRecruit(null)} onUpdateCharacter={onUpdateCharacter} />}
             {isFacilityOpen && <MilitaryFacilityModal character={character} onClose={() => setIsFacilityOpen(false)} onUpdateCharacter={onUpdateCharacter} effectiveCommander={commander!} />}
@@ -666,7 +666,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
 
             {/* 작전 브리핑 팝업 */}
             {selectedMission && (
-                <div className="fixed inset-0 z-[110] overflow-y-auto bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+                <div className="game-overlay fixed inset-0 z-[110] overflow-y-auto bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
                     <div className="min-h-full flex items-center justify-center">
                         <div className="w-full max-w-md animate-in zoom-in-95 duration-200">
                             <MissionDossier
@@ -1044,7 +1044,7 @@ const MilitaryModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter,
                                                     </div>
 
                                                     {!can.isEligible && (
-                                                        <div className="absolute inset-0 bg-[#eef1f6] flex flex-col items-center justify-center backdrop-blur-[1px] z-10">
+                                                        <div className="game-page absolute inset-0 bg-[#eef1f6] flex flex-col items-center justify-center backdrop-blur-[1px] z-10">
                                                             <Lock size={18} className="text-rose-700 mb-1"/>
                                                             <span className="text-[11px] text-[#1d2c44] font-bold">입대 요건 미달</span>
                                                         </div>

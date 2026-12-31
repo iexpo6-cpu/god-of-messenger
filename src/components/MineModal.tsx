@@ -557,7 +557,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
     if (instance?.underConstruction) {
         const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, instance.constructionCompletionDate, instance.constructionCompletionTime);
         return (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans">
+            <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans">
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -609,7 +609,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
     }
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans">
+        <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans">
             <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -936,7 +936,7 @@ const MineModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdateCh
                     </AnimatePresence>
 
                     {isMining && (
-                        <div className="absolute inset-0 z-10 bg-[#eef1f6] backdrop-blur-sm flex flex-col items-center justify-center">
+                        <div className="game-page absolute inset-0 z-10 bg-[#eef1f6] backdrop-blur-sm flex flex-col items-center justify-center">
                             <motion.div 
                                 animate={{ rotate: [0, -20, 0] }}
                                 transition={{ repeat: Infinity, duration: 0.5 }}

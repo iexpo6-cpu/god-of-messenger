@@ -223,7 +223,7 @@ const HuntMapModal: React.FC<Props> = ({ isOpen, onClose, character, onEnterFiel
     };
 
     return (
-        <div id="hunt-map-modal-backdrop" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
+        <div id="hunt-map-modal-backdrop" className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
             {/* 메인 팝업 컨테이너 */}
             <div 
                 id="hunt-map-modal-card"

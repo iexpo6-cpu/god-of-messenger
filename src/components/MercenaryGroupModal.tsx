@@ -467,7 +467,7 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     const metrics = calculateDispatchMetrics();
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
             {/* [ADDED] Training Modal */}

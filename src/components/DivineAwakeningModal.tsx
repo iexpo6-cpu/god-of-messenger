@@ -226,7 +226,7 @@ const DivineAwakeningModal: React.FC<Props> = ({ character, onClose, onUpdateCha
     const TargetIcon = selectedTarget ? (ELEMENT_ICONS[selectedTarget.shinryoku] || Users) : Users;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in">
             {theater && <TheaterFirst request={theater} onDone={() => setTheater(null)} />}
             {resultData && !theater && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             {pendingVisualModal && (

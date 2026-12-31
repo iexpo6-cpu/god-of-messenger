@@ -741,13 +741,13 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
     const activeCategoryMeta = activeVisitor ? getVisitorCategoryMeta(activeVisitor) : null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             {/* 결투 방식 선택 모달 (모바일 최적화) */}
             {showBattleOptions && activeVisitor && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in zoom-in-95">
+                <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in zoom-in-95">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-xl  overflow-hidden flex flex-col max-h-[90vh]">
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-6 bg-red-950/30  border-red-900/50 flex justify-between items-center">
                             <h3 className="text-lg sm:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-2">
@@ -847,7 +847,7 @@ const TempleReceptionModal: React.FC<Props> = ({ character, templeCity, onClose,
 
             {/* [포로 처분 모달] 결투 승리 후 처분 결정 (모바일 최적화) */}
             {capturedVisitor && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-3 sm:p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-md  p-6 sm:p-8 text-center max-h-[90vh] overflow-y-auto custom-scrollbar">
                         <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#e3e8ef] border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
                             <Skull size={36} className="text-red-700" />

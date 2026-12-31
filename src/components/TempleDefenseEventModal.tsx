@@ -106,7 +106,7 @@ const TempleDefenseEventModal: React.FC<Props> = ({ character, event, onClose, o
     };
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 

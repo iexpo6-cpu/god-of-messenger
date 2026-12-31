@@ -790,7 +790,7 @@ const ClubModal: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
             {/* Chat & Social Interaction Modal */}
             {chatMember && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-4xl h-[85vh] md:h-[75vh]  flex flex-col md:flex-row overflow-hidden animate-in zoom-in-95">
                         {/* Left Pane: Profile and Interactions */}
                         <div className="w-full md:w-2/5 border-b md:border-b-0 md:border-r border-indigo-300 bg-[#eef1f6] p-5 flex flex-col justify-between overflow-y-auto custom-scrollbar">

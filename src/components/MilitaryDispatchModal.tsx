@@ -215,7 +215,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
     const activeMilitaryDispatches = character.base?.dispatched?.filter(d => d.id.startsWith('mil_disp_')) || [];
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4 animate-in fade-in">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 

@@ -65,6 +65,7 @@ const BagTester: React.FC = () => {
                     </div>
                 </div>
             )}
+            {(view as string) === 'win' && <img src="maps/district/abyssalon_general_shop.webp" alt="" className="absolute inset-0 w-full h-full object-cover" />}
             {(view as string) === 'win' && (
                 <WinGuard><React.Suspense fallback={null}>
                     <Win {...({ character, isOpen: true, onClose: noop, onCancel: noop, onConfirm: noop, onUpdateCharacter: setCharacter, title: '확인', items: [], logs: [], message: '이 창의 모양을 확인합니다.', quests: [], mails: [], messages: [], inventory: character.inventory } as any)} />

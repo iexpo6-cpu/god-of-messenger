@@ -51,7 +51,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#070b16]/85 backdrop-blur-sm animate-fadeIn">
+    <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#070b16]/85 backdrop-blur-sm animate-fadeIn">
       <div 
         className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm bg-[#cfd9e6]   rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
         onClick={(e) => e.stopPropagation()}

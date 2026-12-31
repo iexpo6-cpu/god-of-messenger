@@ -18,7 +18,7 @@ export const RerollOptionPoolModal: React.FC<Props> = ({ isOpen, onClose, item }
   const currentRange = RARITY_VALUE_RANGE[currentRarity] || { min: 1, max: 5 };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] relative w-full max-w-lg bg-[#cfd9e6]   rounded-2xl  shadow-purple-950/50 flex flex-col max-h-[90vh] overflow-hidden">
         {/* 모달 상단 헤더 */}
         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between p-4 sm:p-5   ">

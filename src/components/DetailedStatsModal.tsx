@@ -566,7 +566,7 @@ const DetailedStatsModal: React.FC<Props> = ({ stats, bonusStats, equipment, sta
   };
 
    return (
-     <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans pointer-events-auto">
+     <div className="game-overlay fixed inset-0 z-[180] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans pointer-events-auto">
       {showElementalModal && (
         <ElementalStatsModal 
           name={name}

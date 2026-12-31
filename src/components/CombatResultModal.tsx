@@ -223,7 +223,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
 
     return (
         <>
-            <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/90 p-3 sm:p-4 overflow-y-auto">
+            <div className="game-overlay fixed inset-0 z-[999] flex items-center justify-center bg-black/90 p-3 sm:p-4 overflow-y-auto">
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -1002,7 +1002,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 p-4 overflow-y-auto"
+                        className="game-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 p-4 overflow-y-auto"
                     >
                         <div className="absolute inset-0" onClick={() => setSelectedItem(null)} />
                         <motion.div
@@ -1305,7 +1305,7 @@ export const CombatResultModal: React.FC<CombatResultModalProps> = ({ data, onCl
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-black/90 p-0 sm:p-4 overflow-y-auto"
+                            className="game-overlay fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-black/90 p-0 sm:p-4 overflow-y-auto"
                         >
                             {/* Dark translucent backdrop hit area to close */}
                             <div className="absolute inset-0" onClick={() => setSelectedParticipantId(null)} />

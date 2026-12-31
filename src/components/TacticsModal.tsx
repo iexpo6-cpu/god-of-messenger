@@ -488,7 +488,7 @@ const TacticsModal: React.FC<TacticsModalProps> = memo(({ character, onUpdateCha
   const tacticalOptions = ["공격 집중", "방어 유지", "힐/지원 집중", "스킬 제한", "스킬 위주", "자유 행동"];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
       <div className="bg-gradient-to-b from-white to-[#eef1f6] border border-[#c3cdda] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden relative">
         {/* Toast Banner */}
         {toast && (

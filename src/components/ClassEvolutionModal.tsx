@@ -237,7 +237,7 @@ const ClassEvolutionModal: React.FC<Props> = ({ tier, initialName = '', initialD
   );
 
   return (
-    <div className="fixed inset-0 z-[250] flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-md sm:p-4 animate-in fade-in duration-300">
+    <div className="game-overlay fixed inset-0 z-[250] flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-md sm:p-4 animate-in fade-in duration-300">
       {upScene && <TheaterFirst request={upScene} onDone={() => { setUpScene(null); onSubmit(name, desc, selectedType); }} />}
       {actionResult && (
         <ActionResultModal

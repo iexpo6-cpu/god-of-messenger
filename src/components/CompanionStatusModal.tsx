@@ -442,7 +442,7 @@ export const CompanionStatusModal: React.FC<Props> = ({ character, companion, pl
   }, [chatHistory, activeTab]);
 
   if (!companion || !companion.stats) {
-      return createPortal(<div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 font-sans text-[#5b6a82]">데이터 로딩 중...</div>, document.body);
+      return createPortal(<div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 font-sans text-[#5b6a82]">데이터 로딩 중...</div>, document.body);
   }
   
   const { finalStats, baseTotal, buffBonus, equipPercentBonus, mountBonus, combatStyleBonus } = calculateFinalStats(companion);
@@ -1452,11 +1452,11 @@ const handleRenameSubmit = () => {
 const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
   return createPortal(
-    <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+    <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
         
         {resultData && (
              <TheaterFirst request={resultData.theater}>
-             <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/80 p-4">
+             <div className="game-overlay fixed inset-0 z-[210] flex items-center justify-center bg-black/80 p-4">
                 <div className={`w-full max-w-sm bg-white border-2 rounded-xl shadow-2xl overflow-hidden ${resultData.type === 'success' || resultData.type === 'levelup' ? 'border-green-500' : 'border-red-500'}`}>
                     <div className="p-6 text-center">
                         <h3 className={`text-2xl font-bold mb-2 ${resultData.type === 'success' || resultData.type === 'levelup' ? 'text-green-700' : 'text-red-700'}`}>{resultData.title}</h3>
@@ -1478,7 +1478,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
         {/* [NEW] 개명 모달 오버레이 */}
         {showRenameModal && (
-            <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
+            <div className="game-overlay fixed inset-0 z-[210] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
                 <div className="bg-white border border-amber-400 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
                     <div className="text-center mb-6">
                         <Edit size={40} className="mx-auto text-amber-700 mb-2"/>
@@ -1506,7 +1506,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
         {zoomedImg && (
             <div 
-                className="fixed inset-0 z-[220] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
+                className="game-overlay fixed inset-0 z-[220] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
                 onClick={() => setZoomedImg(null)}
             >
                 <div className="relative max-w-4xl max-h-full">
@@ -1523,7 +1523,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         )}
 
         {showJobPersuasion && (
-            <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
+            <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
                 <div className="bg-white border border-indigo-500 rounded-xl p-6 w-full max-w-sm shadow-2xl">
                     <div className="text-center mb-6">
                         <Briefcase size={40} className="mx-auto text-indigo-700 mb-2"/>
@@ -1579,7 +1579,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         )}
         
         {showBreakUpConfirm && (
-            <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
+            <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
                 <div className="bg-white border border-[#c3cdda] rounded-xl p-6 w-full max-w-sm text-center shadow-2xl">
                     <HeartCrack size={48} className="mx-auto text-[#6b7a90] mb-4"/>
                     <h3 className="text-xl font-bold text-[#2b3648] mb-2">이별하시겠습니까?</h3>
@@ -1599,7 +1599,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             const estChance = Math.min(100, 50 + Math.max(0, companion.affection - 70));
 
             return (
-                <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
                     <div className="bg-white border border-pink-500 rounded-xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl">
                         <Heart size={44} className="mx-auto text-pink-700 mb-3 animate-pulse"/>
                         <h3 className="text-lg sm:text-xl font-bold text-[#2b3648] mb-1.5">고백하시겠습니까?</h3>
@@ -1647,7 +1647,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             estChance = Math.max(20, Math.min(95, estChance));
 
             return (
-                <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
                     <div className="bg-white border border-indigo-400 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-indigo-950/50">
                         <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-100 border border-indigo-400 flex items-center justify-center text-indigo-700">
                             <Handshake size={32} className="animate-pulse" />
@@ -1710,7 +1710,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             const siblingTitle = isSister ? '의자매' : '의형제';
 
             return (
-                <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
                     <div className="bg-white border border-rose-300 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-rose-950/40">
                         <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-100 border border-rose-400 flex items-center justify-center text-rose-700">
                             <LogOut size={28} />
@@ -4004,7 +4004,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
             {/* [NEW] 선물 수량 지정 모달 */}
             {giftModalData && (
-                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
                     <div className="bg-[#eef1f6] border border-[#c3cdda] w-full max-w-sm rounded-2xl p-5 flex flex-col shadow-2xl gap-4">
                         <div className="flex items-center justify-between border-b border-[#c3cdda] pb-3">
                             <div className="flex items-center gap-2">
@@ -4109,7 +4109,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
             {/* [NEW] 주인공(플레이어) 전환 확인 모달 */}
             {showSwitchPlayerModal && (
-                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white border border-amber-400 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4 text-left">
                         <div className="flex items-center space-x-2 text-amber-700 font-bold text-lg border-b border-[#c3cdda] pb-3">
                             <Crown size={22} className="text-amber-700 shrink-0" />

@@ -762,7 +762,7 @@ const MercenaryGuildModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     const rankStyle = RANK_COLORS[currentRank] || RANK_COLORS[MercenaryRank.F];
 
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 md:p-6 animate-in fade-in duration-200">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 

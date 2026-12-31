@@ -209,7 +209,7 @@ const DashboardModal: React.FC<Props> = ({
   const playerMessengerVisual = getVisualUrlByJob(character.job, character.gender, character.visualUrl);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-0 md:p-4 font-sans animate-in fade-in duration-300">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-0 md:p-4 font-sans animate-in fade-in duration-300">
       
       {showDetailedStats && (
           <DetailedStatsModal 
@@ -231,7 +231,7 @@ const DashboardModal: React.FC<Props> = ({
       {/* [NEW] Image Zoom Overlay */}
       {zoomedImg && (
           <div 
-              className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
+              className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
               onClick={() => setZoomedImg(null)}
           >
               <div className="relative max-w-4xl max-h-full">

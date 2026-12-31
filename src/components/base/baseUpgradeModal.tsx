@@ -36,7 +36,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
         if (instance?.underConstruction) {
             const rem = getConstructionRemainingTime(character.currentDate, character.currentTime, instance.constructionCompletionDate, instance.constructionCompletionTime);
             return (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-sm rounded-xl    p-6 text-center">
                         <Hammer className="mx-auto text-amber-700 mb-3 animate-bounce" size={36} />
                         <h3 className="text-lg font-bold text-[#2b3648] mb-2">{facilityName} 공사 진행 중</h3>
@@ -79,7 +79,7 @@ export function renderBaseUpgradeModal(ctx: RenderBaseUpgradeModalContext) {
             character.money >= goldCost;
 
         return (
-            <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
+            <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
                 <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-sm rounded-xl    p-6">
                     <h3 className="text-lg font-bold text-white mb-2 text-center">{facilityName} 증축 (Lv.{nextLevel})</h3>
                     

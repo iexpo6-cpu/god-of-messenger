@@ -30,7 +30,7 @@ export const StudentDetailModal: React.FC<Props> = ({
     const wis = stats.wis || 10;
 
     return (
-        <div id="student-detail-overlay" className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div id="student-detail-overlay" className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
             <div 
                 id="student-detail-container"
                 className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col  overflow-hidden animate-in fade-in zoom-in-95 duration-150"

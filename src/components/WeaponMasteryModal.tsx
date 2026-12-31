@@ -193,7 +193,7 @@ const WeaponMasteryModal: React.FC<Props> = ({ character, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 font-sans animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-[220] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 font-sans animate-in fade-in duration-200">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-4xl h-[85vh] rounded-2xl    flex flex-col relative overflow-hidden">
         
         {/* Header */}

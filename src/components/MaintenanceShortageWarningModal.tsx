@@ -36,7 +36,7 @@ export const MaintenanceShortageWarningModal: React.FC<Props> = ({
 
     return (
         <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200"
+            className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200"
             onClick={onClose}
         >
             <div 

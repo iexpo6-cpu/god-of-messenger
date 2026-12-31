@@ -76,7 +76,7 @@ export default function ShinryokuInfoModal({ currentType, onClose }: ShinryokuIn
   const elementList = Object.keys(SHINRYOKU_AFFINITY);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-fadeIn">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/80 backdrop-blur-sm animate-fadeIn">
       {/* Container - Mobile-optimized, max height bound, full-width scrolling logic */}
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-xl w-full max-w-2xl h-[90vh] sm:h-[80vh] flex flex-col shadow-2xl overflow-hidden">
         

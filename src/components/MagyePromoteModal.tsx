@@ -122,7 +122,7 @@ const MagyePromoteModal: React.FC<Props> = ({ character, onClose, onUpdateCharac
     };
 
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             {pendingVisualModal && (
                 <AppearanceChoiceModal

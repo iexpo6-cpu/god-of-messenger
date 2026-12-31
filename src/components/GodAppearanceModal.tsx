@@ -37,7 +37,7 @@ export const GodAppearanceModal: React.FC<Props> = ({ target, onSelectChoice, on
     const badgeColor = isDemon ? 'bg-red-100 text-red-700 border-red-400' : 'bg-amber-100 text-amber-700 border-amber-400';
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto">
             <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2 ${accentColor} w-full max-w-xl rounded-2xl sm:rounded-3xl  overflow-hidden my-auto flex flex-col animate-in fade-in zoom-in-95 duration-200`}>
                 
                 {/* 헤더 영역 */}

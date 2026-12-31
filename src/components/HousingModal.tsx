@@ -836,7 +836,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
     const buildableHouseTypes = [HouseType.HOUSE_1F, HouseType.HOUSE_2F, HouseType.VILLA, HouseType.APARTMENT, HouseType.LUXURY];
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/80 backdrop-blur-md">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/80 backdrop-blur-md">
             {stageNode}
             <motion.div 
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -2107,7 +2107,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             {/* 신축 주택 선택 모달 (Build Modal) */}
             <AnimatePresence>
                 {isBuildModalOpen && (
-                    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="game-overlay fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -2235,7 +2235,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     });
 
                     return (
-                        <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+                        <div className="game-overlay fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
@@ -2525,7 +2525,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                     const newCapacity = (newType !== house.type) ? nextTypeConfig.capacity : (house.capacity + baseCapBoost);
 
                     return (
-                        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                        <div className="game-overlay fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}

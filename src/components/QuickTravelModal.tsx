@@ -109,7 +109,7 @@ export const QuickTravelModal: React.FC<QuickTravelModalProps> = ({
 
     return (
         <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+            className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
             onClick={onClose}
         >
             <div 

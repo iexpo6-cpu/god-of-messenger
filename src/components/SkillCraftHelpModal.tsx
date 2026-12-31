@@ -159,7 +159,7 @@ export const SkillCraftHelpModal: React.FC<SkillCraftHelpModalProps> = ({
   return (
     <div
       id="skill-craft-help-modal-backdrop"
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+      className="game-overlay fixed inset-0 z-[300] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

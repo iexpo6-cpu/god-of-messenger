@@ -249,7 +249,7 @@ const MagyeWarModal: React.FC<Props> = ({ character, onClose, onAction, onUpdate
     };
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && (
                 <ActionResultModal 
                     data={resultData} 

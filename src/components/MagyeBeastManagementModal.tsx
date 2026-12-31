@@ -136,7 +136,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
     };
 
     return (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-4xl h-[85vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative">
@@ -355,7 +355,7 @@ const MagyeBeastManagementModal: React.FC<Props> = ({ character, city, onClose, 
                 </div>
 
                 {isProcessing && (
-                    <div className="absolute inset-0 bg-[#eef1f6] z-[180] flex flex-col items-center justify-center">
+                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-[180] flex flex-col items-center justify-center">
                         <Loader2 size={48} className="animate-spin text-red-700 mb-4" />
                         <p className="text-white font-bold tracking-widest animate-pulse">심연의 계약을 갱신 중...</p>
                     </div>

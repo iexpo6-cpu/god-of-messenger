@@ -715,7 +715,7 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
     };
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 xs:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 xs:p-4 animate-in fade-in">
             {stageNode}
             {resultData && !stage && (
                 <ActionResultModal

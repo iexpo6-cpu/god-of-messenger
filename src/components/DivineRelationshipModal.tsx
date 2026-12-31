@@ -146,7 +146,7 @@ const DivineRelationshipModal: React.FC<Props> = ({ character, onClose, onUpdate
     const infamyInfo = getInfamyInfo(infamy);
 
     return (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">
+        <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
             {warTargetId && (

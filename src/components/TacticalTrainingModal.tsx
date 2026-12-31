@@ -460,7 +460,7 @@ export const TacticalTrainingModal: React.FC<TacticalTrainingModalProps> = ({
   const effectiveSecondaryRole = getEffectiveSecondaryBattleRole(memberEntity);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col  overflow-hidden relative text-slate-100 my-auto">
         
         {/* 토스트 알림 */}

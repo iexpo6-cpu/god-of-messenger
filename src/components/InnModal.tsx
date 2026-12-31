@@ -379,14 +379,14 @@ export const InnModal: React.FC<InnModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-[180] flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/90 backdrop-blur-md animate-fadeIn"
+      className="game-overlay fixed inset-0 z-[180] flex items-center justify-center p-2 sm:p-4 bg-[#070b16]/90 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
     >
       {/* 알림 모달 */}
       {modalResult && (
         <div 
           key="inn-modal-result"
-          className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-[#070b16]/80 backdrop-blur-sm"
+          className="game-overlay fixed inset-0 z-[220] flex items-center justify-center p-4 bg-[#070b16]/80 backdrop-blur-sm"
           onClick={e => e.stopPropagation()}
         >
           <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm bg-[#cfd9e6]   rounded-2xl p-5  space-y-4 text-slate-100 animate-in fade-in zoom-in-95 duration-150">

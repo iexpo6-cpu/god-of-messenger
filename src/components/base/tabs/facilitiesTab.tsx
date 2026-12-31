@@ -44,7 +44,7 @@ export function renderFacilitiesTab(ctx: RenderFacilitiesTabContext) {
                                     </h3>
                                 </div>
                                 {assigningInstanceId && (
-                                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+                                    <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
                                         <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-lg p-6 max-w-sm w-full">
                                             <h3 className="font-bold text-amber-700 mb-4">
                                                 담당자 배치 ({FACILITIES_INFO.find(f => f.id === (character.base?.layout?.find(inst => inst.id === assigningInstanceId)?.type))?.name})

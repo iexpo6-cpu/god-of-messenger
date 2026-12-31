@@ -51,7 +51,7 @@ const ClassLiberationPrompt: React.FC<{ character: Character; onOpenPotential: (
     };
 
     return (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4">
+        <div className="game-overlay fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4">
             <div role="dialog" aria-label="클래스 해방 안내" className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm rounded-2xl   bg-[#cfd9e6] shadow-2xl p-5 space-y-3 text-center">
                 <div className="text-3xl">✨</div>
                 <h3 className="text-lg font-black text-amber-700">

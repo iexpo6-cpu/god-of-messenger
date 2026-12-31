@@ -468,7 +468,7 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
     const boostTargets = getPotentialBoostTargets();
 
     return (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[130] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             {isTransferationOpen && activeMessenger?.job && (
                 <TransferationModal character={character} messengerJob={activeMessenger.job} onClose={() => setIsTransferationOpen(false)} onUpdateCharacter={onUpdateCharacter} />

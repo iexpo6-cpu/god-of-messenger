@@ -1151,7 +1151,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
     const currentRankLabel = character.militaryRank || (character.job === JobType.DEMON_GOD ? '마신' : character.job.toString().includes('제너럴') ? '제너럴' : '이등병');
 
     return (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-1.5 sm:p-3 animate-in fade-in duration-300">
+        <div className="game-overlay fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-1.5 sm:p-3 animate-in fade-in duration-300">
             {conqueredNation && (
                 <TheaterScene script={buildTheater(character, { kind: 'conquer', nation: conqueredNation })} onDone={() => setConqueredNation(null)} />
             )}
@@ -1312,7 +1312,7 @@ export const WarTacticsModal: React.FC<WarTacticsModalProps> = ({
 
                     {/* [PHASE 3] 정규 CombatInterface 전투 오버레이! */}
                     {phase === 'battle' && localCombatState && activeCombat && (
-                        <div className="absolute inset-0 z-50 bg-[#eef1f6] flex flex-col animate-in zoom-in-95 duration-200">
+                        <div className="game-page absolute inset-0 z-50 bg-[#eef1f6] flex flex-col animate-in zoom-in-95 duration-200">
                             <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-white to-[#eef1f6] border-b border-rose-300 flex justify-between items-center px-4 shrink-0">
                                 <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
                                     <Sword size={16} className="text-rose-700 animate-pulse" />

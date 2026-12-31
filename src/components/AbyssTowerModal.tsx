@@ -274,7 +274,7 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
     const floorLevel = getAbyssFloorLevel(currentFloor);
 
     return (
-        <div className={embedded ? 'w-full h-full flex-1 flex flex-col animate-in fade-in' : 'fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in'}>
+        <div className={embedded ? 'w-full h-full flex-1 flex flex-col animate-in fade-in' : 'game-overlay fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in'}>
             <div className={embedded ? 'w-full h-full flex-1 bg-gradient-to-b from-white via-red-50 to-black border border-red-400 rounded-2xl overflow-hidden flex flex-col' : 'w-full max-w-4xl bg-gradient-to-b from-white via-red-50 to-black border-2 border-red-400 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(220,38,38,0.3)] overflow-hidden flex flex-col max-h-[92vh]'}>
                 {/* Header */}
                 <div className="p-4 sm:p-5 bg-gradient-to-r from-red-50 via-white to-black border-b border-red-300 flex items-center justify-between">

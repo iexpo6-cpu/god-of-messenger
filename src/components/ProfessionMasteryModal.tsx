@@ -140,7 +140,7 @@ const ProfessionMasteryModalComponent: React.FC<Props> = ({ isOpen, onClose, cha
   const rank = getRankLabel(selectedData.level, selectedProf);
 
   return (
-    <div className="fixed inset-0 bg-black/95 flex items-center justify-center z-[150] p-4 backdrop-blur-md">
+    <div className="game-overlay fixed inset-0 bg-black/95 flex items-center justify-center z-[150] p-4 backdrop-blur-md">
       <motion.div 
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}

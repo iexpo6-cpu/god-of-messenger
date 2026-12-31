@@ -1712,7 +1712,7 @@ const CityMapBoard: React.FC<Props> = ({
                 />
             )}
             {royalCourtDenied && (
-                <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="max-w-md w-full bg-[#e3e8ef] border-2 border-amber-400 rounded-2xl p-5 shadow-2xl space-y-4 text-center">
                         <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700">
                             <Crown size={24} />

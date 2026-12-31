@@ -1081,7 +1081,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 font-sans">
+    <div className="game-overlay fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 font-sans">
       <div className="w-full sm:max-w-2xl max-h-[94dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-[#c3cdda] shadow-[0_30px_80px_rgba(0,0,0,.6)] flex flex-col relative overflow-hidden bg-[#e3e8ef] animate-in fade-in slide-in-from-bottom-4 duration-200">
 
         {/* Header: 시작 화면과 같은 신계 그림을 흐릿하게 깔고 제목 */}
@@ -2008,7 +2008,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmSyncAll && (
-                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                <div className="game-overlay fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
                     <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto border border-indigo-400">
                             <RefreshCw className="text-indigo-700 animate-spin-slow" size={32} />
@@ -2040,7 +2040,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmBackupAll && (
-                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                <div className="game-overlay fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
                     <div className="bg-[#e3e8ef] border border-[#c3cdda] rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto border border-amber-400">
                             <Cloud className="text-amber-700" size={32} />
@@ -2072,7 +2072,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
             )}
 
             {showConfirmClearCloud && (
-                <div className="fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
+                <div className="game-overlay fixed inset-0 bg-black/70 z-[140] flex items-center justify-center backdrop-blur-sm p-6">
                     <div className="bg-[#e3e8ef] border border-rose-400 rounded-3xl p-7 max-w-sm w-full text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200">
                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto border border-red-400">
                             <Trash2 className="text-red-700" size={32} />
@@ -2115,7 +2115,7 @@ const SaveLoadModal: React.FC<Props> = ({ isOpen, mode, onClose, onSelectSlot, c
                 const slotLabel = previewState.slotNum === 0 ? '자동 저장' : `슬롯 ${String(previewState.slotNum).padStart(2, '0')}`;
                 const cloudTime = cloudSlotsInfo[previewState.slotNum] ? new Date(cloudSlotsInfo[previewState.slotNum].timestamp).toLocaleString() : undefined;
                 return (
-                <div className="fixed inset-0 bg-black/70 z-[140] flex items-end sm:items-center justify-center backdrop-blur-sm sm:p-6" onClick={() => setPreviewState(null)}>
+                <div className="game-overlay fixed inset-0 bg-black/70 z-[140] flex items-end sm:items-center justify-center backdrop-blur-sm sm:p-6" onClick={() => setPreviewState(null)}>
                     <div
                         className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-[#e3e8ef] border border-[#c3cdda] rounded-t-3xl sm:rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,.6)] animate-in fade-in slide-in-from-bottom-4 duration-200"
                         onClick={(e) => e.stopPropagation()}

@@ -601,12 +601,12 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
     };
 
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4">
+        <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4">
             {resultData && <ActionResultModal data={resultData} onClose={handleResultClose} onContinue={(window as any).elfExec} />}
             
             {/* 수량 선택 오버레이 */}
             {selectedShopItem && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+                <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-sm  p-5 sm:p-6">
                         <div className="text-center mb-5">
                             <h3 className="text-lg font-bold text-[#2b3648] mb-1">{selectedShopItem.name}</h3>
@@ -663,7 +663,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
 
             {/* 전수 대상 선택 오버레이 */}
             {skillTargetPicker && (
-                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4">
+                <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-5 sm:p-6 w-full max-w-sm ">
                         <div className="text-center mb-5">
                             <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-400">
@@ -728,7 +728,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
 
             {/* 목재 공급 계약 설정 모달 */}
             {isWoodContractModalOpen && (
-                <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+                <div className="game-overlay fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-4 sm:p-6 w-full max-w-md  flex flex-col max-h-[92vh] overflow-y-auto custom-scrollbar">
                         {/* 모달 헤더 */}
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between  border-emerald-900/40 pb-3 mb-4">

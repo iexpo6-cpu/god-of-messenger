@@ -23,7 +23,7 @@ const ConfirmModal: React.FC<Props> = ({ isOpen, title, message, onConfirm, onCl
   const Icon = theme.icon;
 
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
       <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]  w-full max-w-sm rounded-xl  overflow-hidden`}>
         <div className={`bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4  flex justify-between items-center`}>
           <h3 className="font-bold flex items-center text-white [text-shadow:0_1px_0_#173a66]">

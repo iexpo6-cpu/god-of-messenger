@@ -1332,7 +1332,7 @@ const PotentialBreakthroughModal: React.FC<Props> = ({
     const hasTrialCleared = character.hasClearedFinalTrial || character.finalTrialCleared;
 
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
             {stageNode}
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[95vh] sm:max-h-[92vh] flex flex-col  overflow-hidden text-slate-100">
                 {/* Header */}

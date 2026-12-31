@@ -161,7 +161,7 @@ const DivineWarModal: React.FC<Props> = ({ character, targetId, onClose, onUpdat
     }
 
     return (
-        <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">
+        <div className="game-overlay fixed inset-0 z-[170] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-300">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
 
             <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-5xl h-[92vh] sm:h-[85vh] rounded-3xl  shadow-2xl flex flex-col overflow-hidden relative transition-all duration-300 ${isGod ? 'bg-[#cfd9e6] ' : 'bg-[#cfd9e6] '}`}>

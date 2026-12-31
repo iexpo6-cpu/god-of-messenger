@@ -501,7 +501,7 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
 
     if (!canEnter) {
         return (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
                 <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md rounded-2xl p-8 text-center ">
                     <Lock size={64} className="mx-auto text-[#6b7a90] mb-6" />
                     <h2 className="text-2xl font-bold text-[#2b3648] mb-4">접근 권한 부족</h2>
@@ -525,7 +525,7 @@ const KingMeetingModal: React.FC<Props> = ({ character, onClose, onUpdateCharact
     }
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-xl md:rounded-3xl flex flex-col overflow-hidden ">
                 
                 {/* Header */}

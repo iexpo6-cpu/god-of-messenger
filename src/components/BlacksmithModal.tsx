@@ -655,7 +655,7 @@ const BlacksmithModal: React.FC<Props> = ({ character, onClose, onUpdateCharacte
      const selectedSmith = selectedBlacksmithId ? blacksmiths.find(s => s.id === selectedBlacksmithId) : null;
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             

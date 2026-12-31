@@ -34,7 +34,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
 
     if (!targetNpc) {
         return (
-            <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
+            <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
                 <div className="bg-white border border-[#c3cdda] p-6 rounded-xl text-center">
                     <p className="text-[#5b6a82]">데이터를 찾을 수 없습니다.</p>
                     <button onClick={onClose} className="mt-4 px-4 py-2 bg-[#e3e8ef] text-[#2b3648] rounded">닫기</button>
@@ -257,7 +257,7 @@ const RelationResolutionModal: React.FC<Props> = ({ character, targetId, enemy, 
     };
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
             <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2 w-full max-w-lg rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden relative ${isEnemy ? '' : ''}`}>

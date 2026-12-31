@@ -534,7 +534,7 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
     };
 
     return (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-[1200] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
             <div className={`${GAME_PANEL} w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden`}>
                 
                 {/* 상단 헤더 */}

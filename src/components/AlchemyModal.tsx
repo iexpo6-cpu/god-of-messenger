@@ -2508,7 +2508,7 @@ const AlchemyModal: React.FC<Props> = ({ character, instanceId, initialTab, onCl
   const selectedGroup = selectedDismantleGroupIdx !== null ? dismantleGroups[selectedDismantleGroupIdx] : null;
 
   return (
-    <div className="absolute inset-0 bg-[#eef1f6] flex flex-col z-50 animate-in fade-in zoom-in-95">
+    <div className="game-page absolute inset-0 bg-[#eef1f6] flex flex-col z-50 animate-in fade-in zoom-in-95">
         {resultOverlay.show && <ActionResultModal data={resultOverlay.data} onClose={() => setResultOverlay({ show: false, data: null })} />}
         
         {/* Header */}

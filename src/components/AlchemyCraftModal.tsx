@@ -955,7 +955,7 @@ export const AlchemyCraftModal: React.FC<Props> = ({ character, onClose, onUpdat
     }, [selectedAlchemistId]);
 
     return (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[190] p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[190] p-2 sm:p-4 animate-in fade-in">
             {resultData && (
                 <ActionResultModal
                     data={resultData}

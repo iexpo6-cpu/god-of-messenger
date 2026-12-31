@@ -1916,7 +1916,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
   };
 
   return (
-    <div className="absolute inset-0 z-50 bg-[#eef1f6] flex flex-col animate-in fade-in zoom-in-95">
+    <div className="game-page absolute inset-0 z-50 bg-[#eef1f6] flex flex-col animate-in fade-in zoom-in-95">
         {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
         
         {/* 이름 변경 모달 */}
@@ -2354,7 +2354,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         )}
 
         {showCreateSkillModal && skillStageTarget && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+            <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
                 <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-md bg-[#cfd9e6]   rounded-2xl overflow-hidden p-4 sm:p-6  space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
                     <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between   pb-3">
                         <div className="flex items-center gap-2">
@@ -2470,7 +2470,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
         {/* 📖 진화 단계 및 필요 레벨 안내 모달 */}
         {showEvolutionHelp && (
-            <div className="fixed inset-0 z-[230] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+            <div className="game-overlay fixed inset-0 z-[230] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
                 <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col  overflow-hidden">
                     <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4   bg-amber-950/20 flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-2">

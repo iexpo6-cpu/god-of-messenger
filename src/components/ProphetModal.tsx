@@ -168,7 +168,7 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     };
 
     return (
-        <div className="fixed inset-0 bg-[#070b16]/80 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto py-2 sm:py-4">
+        <div className="game-overlay fixed inset-0 bg-[#070b16]/80 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto py-2 sm:py-4">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-4xl h-[95vh] sm:h-[92vh] md:h-[85vh] rounded-2xl md:rounded-3xl overflow-hidden flex flex-col  relative my-auto shrink-0">
                 
                 {/* Header */}
@@ -200,7 +200,7 @@ export const ProphetModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                 {/* Appraisal Result Overly */}
                 {appraisalResult && prophecyDone && (
-                    <div className="absolute inset-0 bg-[#eef1f6] z-50 flex flex-col items-center justify-center p-4 md:p-6 space-y-6 md:space-y-8 animate-fade-in">
+                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-50 flex flex-col items-center justify-center p-4 md:p-6 space-y-6 md:space-y-8 animate-fade-in">
                         <div className="text-center space-y-1 md:space-y-2">
                             <span className="text-[9px] md:text-[10px] font-black tracking-widest text-indigo-700">감정 완료</span>
                             <h4 className="text-xl md:text-2xl font-black text-[#2b3648]">운명의 실타래가 풀렸습니다</h4>

@@ -176,7 +176,7 @@ export const BaseDamageReportModal: React.FC<BaseDamageReportModalProps> = ({
         : { text: '경미한 국소 피해 (MINOR)', color: 'bg-yellow-100 text-yellow-700 border-yellow-600' };
 
     return (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[250] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
             {repairScene && <TheaterFirst request={repairScene} onDone={() => setRepairScene(null)} />}
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  rounded-2xl w-full max-w-3xl  shadow-red-950/90 max-h-[92vh] flex flex-col overflow-hidden">
                 {/* 상단 헤더 */}

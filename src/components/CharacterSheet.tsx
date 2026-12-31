@@ -1106,7 +1106,7 @@ const CharacterSheet: React.FC<Props> = ({
 
       {/* Combat Style Genealogy Fullscreen Modal */}
       {showCombatStyleModal && createPortal(
-        <div className="fixed inset-0 z-[150] flex flex-col bg-[#070b16]/95 backdrop-blur-md text-[#2b3648] animate-fadeIn overflow-y-auto custom-scrollbar">
+        <div className="game-overlay fixed inset-0 z-[150] flex flex-col bg-[#070b16]/95 backdrop-blur-md text-[#2b3648] animate-fadeIn overflow-y-auto custom-scrollbar">
           <div className="sticky top-0 z-20 bg-white backdrop-blur-md border-b border-amber-400 px-6 py-4 flex items-center justify-between shadow-lg">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-amber-100 text-amber-700 rounded-xl border border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
@@ -1178,7 +1178,7 @@ const CharacterSheet: React.FC<Props> = ({
 
       {/* Potential Detail Modal (플레이어 잠재력 확인 모달) */}
       {showPotentialModal && createPortal(
-        <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/85 backdrop-blur-sm text-[#2b3648] animate-fadeIn">
+        <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4 bg-[#070b16]/85 backdrop-blur-sm text-[#2b3648] animate-fadeIn">
           <div className="w-full max-w-md bg-white border border-amber-400 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scrollbar">
             {/* Header */}
             <div className="flex items-center justify-between pb-2.5 border-b border-[#c3cdda]">

@@ -102,7 +102,7 @@ const ActionResultModal: React.FC<Props> = ({ data, onClose, onContinue }) => {
     const Icon = style.icon;
 
     return (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
             <div className={`w-full max-w-sm bg-gradient-to-b ${style.bg} border rounded-2xl overflow-hidden shadow-2xl transition-all scale-100 ${style.border}`}>
                 
                 {/* Header Section */}

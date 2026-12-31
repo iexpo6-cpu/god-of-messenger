@@ -64,7 +64,7 @@ export const checkMarriageConditions = (companion: Companion, currentDate: strin
 
 export const DivorceModal: React.FC<DivorceProps> = ({ companion, onClose, onConfirm }) => {
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    flex flex-col relative overflow-hidden">
                 
                 {/* Header */}
@@ -252,7 +252,7 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
     };
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
             {stageNode}
             {stage ? null : resultData ? (
                 <ActionResultModal 

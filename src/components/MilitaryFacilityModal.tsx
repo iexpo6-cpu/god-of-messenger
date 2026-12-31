@@ -458,7 +458,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
     const allCompsInMilitary = allComps.filter(c => c.job === JobType.SOLDIER && c.nation === nation);
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             {isDispatchOpen && <MilitaryDispatchModal character={character} onClose={() => setIsDispatchOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
             {isSpecialDispatchOpen && <MilitarySpecialDispatchModal character={character} onClose={() => setIsSpecialDispatchOpen(false)} onUpdateCharacter={onUpdateCharacter} />}

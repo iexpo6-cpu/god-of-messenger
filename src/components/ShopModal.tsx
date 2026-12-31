@@ -344,7 +344,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-6xl max-h-[96vh] sm:max-h-[92vh] flex flex-col  overflow-hidden">
         
         {/* Top Navigation Header */}
@@ -575,7 +575,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
                       {/* Locked Reputation Overlay */}
                       {isLocked && (
-                        <div className="absolute inset-0 z-10 bg-[#eef1f6] rounded-xl flex flex-col items-center justify-center p-2 backdrop-blur-[1px]">
+                        <div className="game-page absolute inset-0 z-10 bg-[#eef1f6] rounded-xl flex flex-col items-center justify-center p-2 backdrop-blur-[1px]">
                           <Lock size={20} className="text-red-700 mb-1" />
                           <span className="text-[10px] font-bold text-red-700 text-center">
                             {item.reputationReq?.faction} 평판 {item.reputationReq?.value} 필요
@@ -748,7 +748,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
           const trueMax = Math.max(1, Math.min(stockLimit, maxAffordable, spaceLimit));
 
           return (
-            <div className="fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
+            <div className="game-overlay fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
               <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    p-5 sm:p-6 text-slate-200">
                 
                 <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center gap-3 mb-4 pb-3  ">
@@ -853,7 +853,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
           const trueMax = count;
 
           return (
-            <div className="fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
+            <div className="game-overlay fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
               <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    p-5 sm:p-6 text-slate-200">
                 
                 <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center gap-3 mb-4 pb-3  ">

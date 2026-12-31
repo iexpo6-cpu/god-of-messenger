@@ -663,7 +663,7 @@ export const SparringArenaModal: React.FC<SparringArenaModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans animate-in fade-in">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 font-sans animate-in fade-in">
       {stageNode}
       <div 
         id="sparring-arena-container"

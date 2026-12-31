@@ -149,7 +149,7 @@ const LectureModal: React.FC<Props> = ({ instructorQuest, onComplete, onClose })
     const currentQuestion = QUESTIONS[currentQuestionIndex];
 
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+        <div className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-lg w-full p-6  shadow-amber-500/20">
                 <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center text-amber-700">

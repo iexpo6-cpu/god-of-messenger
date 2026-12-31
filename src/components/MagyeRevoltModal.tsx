@@ -101,7 +101,7 @@ const MagyeRevoltModal: React.FC<Props> = ({ character, revolt, onClose, onBattl
     };
 
     return (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[250] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if (resultData.type !== 'failure') onClose(); }} />}
 
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-2xl rounded-[2.5rem]  flex flex-col overflow-hidden relative">

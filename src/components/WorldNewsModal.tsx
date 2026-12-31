@@ -36,7 +36,7 @@ export const WorldNewsModal: React.FC<WorldNewsModalProps> = ({
   return (
     <div 
       id="world-news-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in font-sans"
+      className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in font-sans"
     >
       <div 
         id="world-news-modal-container"

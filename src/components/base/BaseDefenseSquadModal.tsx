@@ -155,7 +155,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
     }, [allCompanions, searchQuery]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#070b16]/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#070b16]/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
             <div className="relative w-full max-w-4xl bg-gradient-to-b from-white via-white to-[#eef1f6] border border-indigo-400 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95">
                 
                 {/* Modal Header */}
@@ -397,7 +397,7 @@ export const BaseDefenseSquadModal: React.FC<Props> = ({
 
             {/* Sub-Modal: Companion Selection Drawer */}
             {isAssigningModalOpen && (
-                <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 sm:p-4">
+                <div className="game-overlay fixed inset-0 z-60 flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 sm:p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] relative w-full max-w-xl bg-[#cfd9e6]   rounded-2xl  overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95">
                         
                         {/* Drawer Header */}

@@ -555,7 +555,7 @@ export const ProceduralParticleModal: React.FC<ProceduralParticleModalProps> = (
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[300] bg-[#070b16]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div className="game-overlay fixed inset-0 z-[300] bg-[#070b16]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-2xl rounded-2xl bg-[#cfd9e6]   p-4 sm:p-5  space-y-4 my-auto max-h-[95vh] overflow-y-auto custom-scrollbar">
                 {/* Header */}
                 <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between   pb-3">

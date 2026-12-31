@@ -880,7 +880,7 @@ const RegionalManagementModal: React.FC<Props> = ({ character, onClose, onUpdate
     };
 
     return (
-        <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[170] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl w-full max-w-4xl h-[92vh] sm:h-[85vh]  flex flex-col overflow-hidden relative text-slate-200">

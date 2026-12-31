@@ -1435,7 +1435,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
     const flowerInfo = getShinryokuFlowerCount(character);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
             <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] relative bg-[#cfd9e6]   rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col  overflow-hidden text-slate-100`}>
                 <SkillLabGuide open={showGuide} onClose={closeGuide} onGoPerform={() => setActiveTab('perform')} />
 

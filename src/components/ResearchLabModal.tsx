@@ -510,7 +510,7 @@ export const ResearchLabModal: React.FC<Props> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-1 sm:p-4 animate-in fade-in duration-200">
+        <div className="game-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-1 sm:p-4 animate-in fade-in duration-200">
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-5xl h-[94vh] sm:h-[88vh] flex flex-col  overflow-hidden">
                 
                 {/* 1. Header Bar */}
@@ -1358,7 +1358,7 @@ export const ResearchLabModal: React.FC<Props> = ({
                 {/* Skill Forget Confirmation Dialog */}
                 <AnimatePresence>
                     {skillToForget && (
-                        <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                        <div className="game-overlay fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
                             <motion.div 
                                 initial={{ scale: 0.95, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
@@ -1426,7 +1426,7 @@ export const ResearchLabModal: React.FC<Props> = ({
                 />
 
                 {processingProgress > 0 && (
-                    <div className="fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-2 sm:p-4 animate-in fade-in">
+                    <div className="game-overlay fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-2 sm:p-4 animate-in fade-in">
                         <div className="flex w-full max-w-5xl max-h-[96vh] flex-col overflow-hidden rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] shadow-2xl">
                             <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink">
                                 <ResearchLabStage

@@ -242,7 +242,7 @@ export const HeaderShortcuts: React.FC<HeaderShortcutsProps> = ({ unreadMailCoun
 
             {/* Shortcut Customization Modal (Mobile Optimized) */}
             {isConfigOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+                <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
                     <div className="relative w-full max-w-md bg-[#e3e8ef] border border-[#c3cdda] rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
                         {/* Modal Header */}
                         <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#c3cdda]">

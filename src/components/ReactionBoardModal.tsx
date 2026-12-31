@@ -248,7 +248,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
   };
 
   return (
-    <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
+    <div className="game-overlay fixed inset-0 z-[180] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5 animate-in fade-in">
       
       {/* 인터뷰 모달 */}
       {isInterviewModalOpen && activeInterview && (
@@ -262,7 +262,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
       {/* 인터뷰 질문지 생성 로딩 오버레이 */}
       {isGeneratingQuestions && (
-        <div className="fixed inset-0 z-[210] flex flex-col items-center justify-center bg-black/90 backdrop-blur-xl animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[210] flex flex-col items-center justify-center bg-black/90 backdrop-blur-xl animate-in fade-in">
           <div className="relative mb-6">
             <div className="absolute inset-0 bg-amber-500 blur-3xl opacity-25"></div>
             <Loader2 size={56} className="animate-spin text-amber-700 relative z-10" />
@@ -277,7 +277,7 @@ const ReactionBoardModal: React.FC<Props> = ({ character, onClose, onUpdateChara
 
       {/* 인터뷰 요청 목록 오버레이 */}
       {showInterviewList && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
           <div className="bg-gradient-to-b from-white to-[#eef1f6] border border-[#c3cdda] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] rounded-3xl w-full max-w-lg h-[65vh] flex flex-col overflow-hidden">
             <div className="p-5 border-b border-amber-400 bg-amber-100 flex justify-between items-center">
               <div className="flex items-center gap-3">

@@ -7,6 +7,7 @@ import { GameStorage } from '../storage';
 import { User } from 'firebase/auth';
 import { googleSignIn } from '../services/googleDriveService';
 import { BgmVolumeControl } from './common/BgmVolumeControl';
+import { GAME_PANEL } from './common/gameWindow';
 import LegalDocModal, { LegalDocId } from './title/LegalDocModal';
 
 /**
@@ -301,14 +302,15 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
         </div>
 
         {/* 읽기 좋게: 오른쪽으로 갈수록 어둡게, 아래쪽도 살짝 */}
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-slate-950/10 to-slate-950/85" />
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-transparent to-slate-950/30" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-56 pointer-events-none bg-gradient-to-b from-slate-950/75 via-slate-950/40 to-transparent" />
 
         {/* 오른쪽 패널: 로고 + 메뉴 */}
         <div className="relative z-10 min-h-[100dvh] flex justify-end" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-            <div className="w-full sm:w-[440px] lg:w-[480px] min-h-[100dvh] flex flex-col justify-end sm:justify-center px-5 sm:px-10 pt-10 sm:pb-0 bg-gradient-to-t sm:bg-gradient-to-l from-slate-950/90 via-slate-950/60 to-transparent">
+            <div className="w-full sm:w-[440px] lg:w-[480px] min-h-[100dvh] flex flex-col justify-end px-5 sm:px-10 sm:pb-6 pt-10 sm:pb-0">
                 {/* 로고 */}
-                <div className="mb-6 sm:mb-12 text-center sm:text-left" style={{ animation: 'title-logo-in 1.4s ease-out both' }}>
+                <div className="absolute top-6 inset-x-0 sm:inset-x-auto sm:top-8 sm:left-10 text-center sm:text-left drop-shadow-[0_2px_8px_rgba(0,0,0,.95)]" style={{ animation: 'title-logo-in 1.4s ease-out both' }}>
                     {hasLogoImage ? (
                         <img src={TITLE_LOGO} alt="신의 사자" onError={() => setHasLogoImage(false)} className="max-w-[340px] w-full mx-auto sm:mx-0 drop-shadow-[0_6px_24px_rgba(0,0,0,.6)]" draggable={false} />
                     ) : (
@@ -335,7 +337,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                 </div>
 
                 {/* 메뉴 */}
-                <nav className="border-t border-white/10" style={{ animation: 'title-menu-in .9s ease-out .35s both' }}>
+                <nav className={`${GAME_PANEL} w-full max-w-[300px] mx-auto sm:mx-0 sm:ml-auto space-y-1.5 !p-2`} style={{ animation: 'title-menu-in .9s ease-out .35s both' }}>
                     {menu.map(item => {
                         const isFocused = focused === item.id;
                         return (
@@ -344,27 +346,24 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                 onMouseEnter={() => setFocused(item.id)}
                                 onFocus={() => setFocused(item.id)}
                                 onClick={() => activate(item.id)}
-                                className={`group relative w-full text-left px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between transition-colors duration-200 cursor-pointer outline-none ${
-                                    isFocused ? 'bg-gradient-to-r from-amber-500/30 via-amber-500/10 to-transparent' : 'hover:bg-white/5'
+                                className={`group w-full text-left rounded-md border px-3 py-2 flex items-center justify-between cursor-pointer outline-none shadow-[inset_0_1px_0_rgba(255,255,255,.7),0_1px_0_rgba(0,0,0,.2)] active:translate-y-px ${
+                                    isFocused
+                                        ? 'border-[#a4560c] bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400]'
+                                        : 'border-[#8796ab] bg-gradient-to-b from-white to-[#cdd5e0] text-[#3d4b61]'
                                 }`}
                             >
-                                <span className={`absolute left-0 top-0 bottom-0 w-1 transition-all duration-200 ${isFocused ? 'bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,.8)]' : 'bg-transparent'}`} />
                                 <span className="min-w-0">
-                                    <span className={`block text-xl sm:text-[28px] font-extrabold tracking-tight transition-colors ${isFocused ? 'text-white' : 'text-slate-200/90'}`} style={{ textShadow: '0 2px 10px rgba(0,0,0,.6)' }}>
-                                        {item.label}
-                                    </span>
-                                    {item.sub && (
-                                        <span className={`block mt-1 text-sm truncate ${isFocused ? 'text-amber-100/90' : 'text-slate-400'}`}>{item.sub}</span>
-                                    )}
+                                    <span className="block text-base font-black tracking-tight">{item.label}</span>
+                                    {item.sub && <span className="block text-[11px] truncate opacity-75">{item.sub}</span>}
                                 </span>
-                                <ChevronRight size={22} className={`shrink-0 transition-all duration-200 ${isFocused ? 'text-amber-200 translate-x-0 opacity-100' : 'text-slate-500 -translate-x-1 opacity-0'}`} />
+                                <ChevronRight size={18} className={`shrink-0 ${isFocused ? 'opacity-100' : 'opacity-30'}`} />
                             </button>
                         );
                     })}
                 </nav>
 
                 {/* 아래 상태 줄 */}
-                <div className="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-[11px] text-slate-400">
+                <div className="mt-3 self-center sm:self-end rounded-full bg-slate-950/55 px-3 py-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
                     <button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 hover:text-slate-200 cursor-pointer">
                         {isKeySelected ? <CheckCircle size={11} className="text-emerald-400" /> : <AlertCircle size={11} className="text-amber-400" />}
                         AI {isKeySelected ? '연결됨' : '미설정'}
@@ -377,7 +376,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                     <span className="text-slate-600">·</span>
                     <span className="font-cinzel text-slate-500">v1.3</span>
                 </div>
-                <div className="mt-2 flex items-center justify-center sm:justify-start gap-2 text-[11px] text-slate-500">
+                <div className="mt-1 self-center sm:self-end rounded-full bg-slate-950/55 px-3 flex items-center gap-2 text-[11px] text-slate-300">
                     <button onClick={() => setLegalDoc('privacy')} className="hover:text-slate-200 cursor-pointer py-1">개인정보처리방침</button>
                     <span className="text-slate-700">·</span>
                     <button onClick={() => setLegalDoc('terms')} className="hover:text-slate-200 cursor-pointer py-1">이용약관</button>
@@ -391,7 +390,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
 
         {/* 설정 창: 배경음악 · AI(API 키) · 클라우드 계정 */}
         {isSettingsOpen && (
-            <div className="fixed inset-0 z-40 flex items-center justify-center sm:justify-end bg-black/50 backdrop-blur-[2px]" onClick={() => setIsSettingsOpen(false)}>
+            <div className="fixed inset-0 z-40 flex items-center justify-center sm:justify-end bg-black/20" onClick={() => setIsSettingsOpen(false)}>
                 <div
                     className="relative w-[92vw] max-w-[420px] sm:mr-[40px] bg-slate-900/95 border border-amber-200/15 rounded-2xl shadow-2xl p-5 space-y-5 animate-in fade-in slide-in-from-right-4 duration-200"
                     onClick={e => e.stopPropagation()}

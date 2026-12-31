@@ -133,7 +133,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
     };
 
     return (
-        <div className="fixed inset-0 z-[1250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[1250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
             <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-lg rounded-[2.5rem]  flex flex-col overflow-hidden relative">
@@ -193,7 +193,7 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                 </div>
 
                 {isProcessing && (
-                    <div className="absolute inset-0 bg-[#eef1f6] z-20 flex flex-col items-center justify-center">
+                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-20 flex flex-col items-center justify-center">
                         <Loader2 size={48} className="animate-spin text-amber-700 mb-4"/>
                         <p className="text-white font-bold animate-pulse">결과 처리 중...</p>
                     </div>

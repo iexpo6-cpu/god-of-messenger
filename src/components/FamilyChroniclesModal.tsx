@@ -451,7 +451,7 @@ const FamilyChroniclesModal: React.FC<Props> = ({ character, onClose }) => {
   }, [rawTimeline, timelineFilter, searchQuery]);
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 md:p-6 animate-in fade-in duration-300">
+    <div className="game-overlay fixed inset-0 z-[150] flex items-center justify-center bg-[#070b16]/90 backdrop-blur-md p-2 md:p-6 animate-in fade-in duration-300">
       <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-6xl h-full md:h-[92vh] rounded-2xl md:rounded-3xl  flex flex-col overflow-hidden relative">
         
         {/* Subtle Decorative Background */}

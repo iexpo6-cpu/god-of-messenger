@@ -222,7 +222,7 @@ const TempleForeignAffairsModal: React.FC<Props> = ({ character, templeCity, onC
     };
 
     return (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[140] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in-95">
             <TheaterFirst request={crusade} onDone={() => startCrusade.current()} />
             {resultData && (
                 <ActionResultModal 

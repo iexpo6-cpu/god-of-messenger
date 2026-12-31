@@ -257,7 +257,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
         return (
             <div key={role.id} className={`bg-[#eef1f6] p-4 rounded-2xl border transition-all ${isLocked ? 'border-[#c3cdda] opacity-50' : 'border-[#c3cdda]'} space-y-4 relative overflow-hidden`}>
                 {isLocked && (
-                    <div className="absolute inset-0 bg-[#eef1f6] z-10 flex flex-col items-center justify-center backdrop-blur-[1px]">
+                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-10 flex flex-col items-center justify-center backdrop-blur-[1px]">
                         <Lock size={20} className="text-[#8d99ab] mb-1"/>
                         <span className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-tighter">집무실 Lv.{role.minLevel} 필요</span>
                     </div>
@@ -323,7 +323,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
     };
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[110] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             {isResourceModalOpen && (
                 <DivineResourceModal 
@@ -366,7 +366,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                 const displayComps = showOnlyEligible ? eligibleComps : allComps;
 
                 return (
-                    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
+                    <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
                         <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl p-4 md:p-6 w-full max-w-md  animate-in zoom-in-95 flex flex-col max-h-[85vh]">
                             <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-start mb-3 pb-3  ">
                                 <div>

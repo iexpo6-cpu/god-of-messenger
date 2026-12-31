@@ -272,7 +272,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
     };
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => {
                 if (resultData.type === 'failure') {

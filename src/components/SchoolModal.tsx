@@ -1494,7 +1494,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-2 sm:p-4 animate-in fade-in zoom-in-95">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             {trainingVisualData && (
                 <SchoolTrainingVisualModal
@@ -1557,7 +1557,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* [NEW] 시범 전투 모달 */}
             {pendingCombatDemo && (
-                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl max-w-md w-full p-6  shadow-amber-500/20">
                         <div className="flex items-center text-amber-700 mb-4">
                             <Sword size={24} className="mr-2"/>
@@ -1580,7 +1580,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* [NEW] 학생 명단 모달 */}
             {showRoster && (
-                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl max-w-2xl w-full max-h-[80vh] flex flex-col  overflow-hidden">
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6   flex justify-between items-center ">
                             <div className="flex items-center">
@@ -1645,7 +1645,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             
             {/* [NEW] Training Picker Overlay */}
             {showTrainingPicker && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl p-4 sm:p-6 max-w-2xl w-full  relative flex flex-col max-h-[88vh] h-full sm:h-[75vh]">
                         <div className="flex justify-between items-center mb-3 sm:mb-5">
                             <h3 className="text-base sm:text-xl font-bold text-amber-700 flex items-center"><Dumbbell size={22} className="mr-2"/> 월간 특별 훈련</h3>
@@ -1758,7 +1758,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* [NEW] Dormitory Social Activities Modal Overlay */}
             {showSocialModal && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col  overflow-hidden">
                         {/* Header */}
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5       flex justify-between items-center shrink-0">
@@ -2000,7 +2000,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* Student Chat Modal Overlay */}
             {chatStudent && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-lg h-[75vh]  flex flex-col overflow-hidden">
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4  border-cyan-900/50 bg-cyan-950/20 flex justify-between items-center shrink-0">
                             <div className="flex items-center gap-3">
@@ -2058,7 +2058,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             )}
 
             {showOtherClass && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-xl p-6 max-w-2xl w-full  relative flex flex-col h-[70vh]">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold text-indigo-700 flex items-center"><Users size={24} className="mr-2"/> 다른 반 친구들</h3>
@@ -2100,7 +2100,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             )}
  {/* PVP OPPONENT SELECTION OVERLAY */}
             {showPvPList && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-xl p-6 max-w-2xl w-full  relative flex flex-col h-[70vh]">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold text-red-700 flex items-center"><Sword size={24} className="mr-2"/> 대련 상대 선택</h3>
@@ -2178,7 +2178,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             
             {/* GRADUATION OPTIONS OVERLAY */}
             {showGraduationOptions && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-xl p-6 max-md w-full  relative">
                         <h3 className="text-xl font-bold text-amber-700 mb-4 text-center">
                             {school.tier} 과정 수료
@@ -2240,7 +2240,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* Other Modals (Recruit, ViewStudent, Ranking) */}
             {recruitmentTarget && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  rounded-xl p-6 max-sm w-full ">
                         <div className="text-center mb-6">
                             <UserPlus size={48} className="mx-auto text-pink-700 mb-2"/>
@@ -2270,7 +2270,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
             {/* View Student Modal */}
             {/* UI FOR INDIVIDUAL STUDENT DETAIL VIEW (Already in the file, just need to ensure Recruit button is disabled if already recruited) */}
             {viewingStudent && !recruitmentTarget && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-2 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-2 sm:p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl p-4 sm:p-6 max-w-sm w-full  relative max-h-[92vh] overflow-y-auto custom-scrollbar">
                         <button onClick={() => setViewingStudent(null)} className="absolute top-3 right-3 text-[#6b7a90] hover:text-white p-1"><X size={20}/></button>
                         
@@ -2397,7 +2397,7 @@ const SchoolModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, o
 
             {/* Redesigned Full Ranking & Leaderboard Modal */}
             {showRanking && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+                <div className="game-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
                     <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col  overflow-hidden">
                         {/* Header */}
                         <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5       flex justify-between items-center shrink-0">

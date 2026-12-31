@@ -523,7 +523,7 @@ const ChildCareModal: React.FC<Props> = ({ character, child, onClose, onUpdateCh
 
     // Render Logic
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
+        <div className="game-overlay fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={handleResultClose} />}
             
