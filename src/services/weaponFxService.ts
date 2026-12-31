@@ -242,6 +242,9 @@ export interface WeaponSwing {
     inHand?: boolean;
 }
 
+/** 인물 그림에 무기를 그려 넣었으므로 무기 그림은 덧대지 않는다 (효과가 나갈 자리 계산은 그대로) */
+const SHOW_WEAPON_IMAGE: boolean = false;
+
 /** (x, y)는 인물의 몸 가운데. 다 끝났으면 false */
 /** 공격 방향을 향해 캐릭터가 돌아서는 쪽 */
 export const facingOf = (angle: number): 'up' | 'down' | 'left' | 'right' =>
@@ -278,7 +281,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const frame = Math.floor((now - swing.start) / FRAME_MS) % frames;
     // 넓적한 그림을 올려도 화면을 덮지 않게
     const w = Math.min(length * 1.6, length * fw / image.height);
-    const put = (dx: number, dy: number) => ctx.drawImage(image, frame * fw, 0, fw, image.height, dx, dy, w, length);
+    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE) ctx.drawImage(image, frame * fw, 0, fw, image.height, dx, dy, w, length); };
     const punch = Math.sin(moved * Math.PI);
 
     ctx.save();
@@ -427,7 +430,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const w = Math.min(length * 1.6, length * fw / image.height);
     // 올린 그림은 직접 고른 손잡이, 없으면 그림에서 찾은 손잡이를 쥔다
     const grip = swing.art ? swing.art.grip || autoGrip(image, frames, swing.kind) : { x: 0.5, y: 1 - GRIP[swing.kind] };
-    const put = (dx: number, dy: number) => ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length);
+    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE) ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length); };
     // 상대가 위나 아래에 있으면 그쪽으로 기울인다
     const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(swing.angle), Math.abs(Math.cos(swing.angle)))));
 
@@ -454,7 +457,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
         put(-w * grip.x, -length * grip.y);
         ctx.restore();
         // 놓기 전까지 화살을 메기고 뒤로 당긴다
-        if (progress < 0.35) drawNockedArrow(ctx, lerp(4, 15, progress / 0.28));
+        if (SHOW_WEAPON_IMAGE && progress < 0.35) drawNockedArrow(ctx, lerp(4, 15, progress / 0.28));
         tip = at(18, 0, tilt);
     } else {
         // 그림은 날·총구가 위(0)를 향한다. 시계 방향이 +
@@ -514,7 +517,7 @@ export const drawRestWeapon = (
     ctx: CanvasRenderingContext2D, kind: WeaponFxKind, grade: number, art: WeaponArt | undefined,
     hand: { x: number; y: number }, size: number, faceLeft: boolean, now: number
 ) => {
-    if (kind === 'knuckle') return;
+    if (kind === 'knuckle' || !SHOW_WEAPON_IMAGE) return;
     const image = getStageArt(art?.url || heldUrl(kind, grade));
     if (!image) return;
     // 걷기 그림이 작으면 무기도 함께 줄인다
