@@ -50,6 +50,9 @@ class WinGuard extends React.Component<{ children: React.ReactNode }, { error: s
     render() { return this.state.error ? <div id="win-error" style={{ color: '#fff' }}>{this.state.error}</div> : <>{(this as any).props.children}</>; }
 }
 
+const AppHeader = React.lazy(() => import('../components/app/AppHeader'));
+import SceneLoadingFallback from '../components/SceneLoadingFallback';
+
 const BagTester: React.FC = () => {
     const [character, setCharacter] = useState<Character>(() => ({ ...(INITIAL_CHARACTER as Character), name: '테스터', money: 12500, inventory: bag, statPoints: 7, equipment: { weapon: bag[0], body: bag[1], accessory: bag[2] }, companions: mates }) as Character);
     const [view, setView] = useState<GamePanel>(() => (new URLSearchParams(window.location.search).get('view') as GamePanel) || 'inventory');
@@ -65,6 +68,8 @@ const BagTester: React.FC = () => {
                     </div>
                 </div>
             )}
+            {(view as string) === 'load' && <SceneLoadingFallback />}
+            {(view as string) === 'hud' && <React.Suspense fallback={null}><div className="absolute inset-0"><img src="maps/district/abyssalon_general_shop.webp" alt="" className="absolute inset-0 w-full h-full object-cover" /><AppHeader {...({ character, isMobileFunctionsOpen: true, isTopMenuOpen: false, isTopButtonsCollapsed: false, isMobileHeaderCollapsed: true, setIsMobileFunctionsOpen: noop, setIsTopMenuOpen: noop } as any)} /></div></React.Suspense>}
             {(view as string) === 'win' && <img src="maps/district/abyssalon_general_shop.webp" alt="" className="absolute inset-0 w-full h-full object-cover" />}
             {(view as string) === 'win' && (
                 <WinGuard><React.Suspense fallback={null}>

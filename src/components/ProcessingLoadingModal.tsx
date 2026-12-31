@@ -24,7 +24,7 @@ export const ProcessingLoadingModal: React.FC<ProcessingLoadingModalProps> = ({ 
   }
 
   const modalContent = (
-    <div className="fixed inset-0 flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md z-[999999] p-4 animate-fade-in" id="processing-loading-modal">
+    <div className="fixed inset-0 flex items-center justify-center bg-[#060a14]/25 z-[999999] p-4 animate-fade-in" id="processing-loading-modal">
       {/* 커스텀 애니메이션 효과를 위한 인라인 스타일 블록 주입 */}
       <style>{`
         @keyframes slide-shimmer {
@@ -37,26 +37,26 @@ export const ProcessingLoadingModal: React.FC<ProcessingLoadingModalProps> = ({ 
         }
       `}</style>
 
-      <div className="w-full max-w-xs md:max-w-sm bg-[#0c1324] border-2 border-amber-500/30 rounded-2xl p-6 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col items-center justify-center text-center space-y-5">
+      <div className="w-full max-w-xs md:max-w-sm bg-[#f7f8fa] border-2 border-[#2c4a73] rounded-xl shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.55)] p-6 flex flex-col items-center justify-center text-center space-y-5">
         {/* 모바일 터치 피드백을 방해하지 않는 깔끔한 회전 원형 인디케이터 */}
         <div className="relative flex items-center justify-center">
-          <div className="absolute w-16 h-16 rounded-full border-4 border-white/10 border-t-amber-500 animate-spin" />
-          <Loader2 className="w-7 h-7 text-amber-500 animate-pulse relative z-10" />
+          <div className="absolute w-16 h-16 rounded-full border-4 border-[#c3cdda] border-t-amber-500 animate-spin" />
+          <Loader2 className="w-7 h-7 text-amber-700 animate-pulse relative z-10" />
         </div>
 
         {/* 안내 문구 */}
         <div className="space-y-2">
-          <h3 className="text-amber-500 font-bold text-base md:text-lg tracking-wider">
+          <h3 className="text-amber-700 font-bold text-base md:text-lg tracking-wider">
             정보 처리 중
           </h3>
-          <p className="text-slate-300 text-xs md:text-sm leading-relaxed font-semibold break-keep px-1">
+          <p className="text-[#3d4b61] text-xs md:text-sm leading-relaxed font-semibold break-keep px-1">
             {message || "잠시만 기다려 주십시오."}
           </p>
         </div>
 
         {/* 하단에 크고 눈에 잘 띄는 고해상도 로딩 바 구현 */}
         <div className="w-full space-y-2">
-          <div className="w-full bg-[#16203a] h-3 rounded-full overflow-hidden border border-amber-200/15 shadow-inner relative">
+          <div className="w-full bg-[#e3e8ef] h-3 rounded-full overflow-hidden border border-[#c3cdda] shadow-inner relative">
             {percent !== null ? (
               // 실시간 일일 진행 상태를 반영하는 실재 로딩 바
               <div 
@@ -76,7 +76,7 @@ export const ProcessingLoadingModal: React.FC<ProcessingLoadingModalProps> = ({ 
 
           {/* 퍼센트 텍스트 수치 표시 */}
           {percent !== null && (
-            <div className="text-amber-500/90 text-xs font-bold tracking-widest animate-pulse">
+            <div className="text-amber-700 text-xs font-bold tracking-widest animate-pulse">
               {progressText}
             </div>
           )}

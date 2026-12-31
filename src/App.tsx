@@ -4954,9 +4954,9 @@ const handleStartPvpBattle = (enemies: Enemy[], code: string) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -30, scale: 0.95 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] px-5 py-2.5 bg-gradient-to-r from-amber-950/95 via-slate-900/95 to-amber-950/95 border border-amber-500/70 rounded-full shadow-[0_4px_30px_rgba(245,158,11,0.4)] text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-none backdrop-blur-md whitespace-nowrap tracking-wide"
+            className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] px-5 py-2.5 bg-[#f7f8fa] border-2 border-[#2c4a73] rounded-full shadow-[inset_0_0_0_2px_#f4f8fd,0_8px_24px_rgba(0,0,0,.45)] text-[#2b3648] text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-none backdrop-blur-md whitespace-nowrap tracking-wide"
           >
-            <Sun size={17} className="text-amber-400 animate-spin-slow shrink-0" />
+            <Sun size={17} className="text-amber-600 animate-spin-slow shrink-0" />
             <span>{dayChangeToast}</span>
           </motion.div>
         )}
