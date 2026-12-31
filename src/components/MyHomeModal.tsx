@@ -707,7 +707,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
             )}
 
             {birthEvent && (
-                <div className="absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
+                <div className="game-overlay absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
                     <div className="bg-[#0c1324] border-2 border-rose-500 rounded-2xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_40px_rgba(244,63,94,0.4)] text-center animate-bounce-in">
                         <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto mb-3 text-rose-400">
                             <Baby size={36} className="animate-pulse"/>
@@ -740,7 +740,7 @@ const MyHomeModal: React.FC<Props> = ({ character, instanceId, onClose, onUpdate
             )}
 
             {isMatchmakingOpen && (
-                <div className="absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
+                <div className="game-overlay absolute inset-0 z-[170] flex items-center justify-center bg-black/95 p-3 sm:p-4">
                     <div className="bg-[#0c1324] border border-indigo-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh]">
                         <div className="flex justify-between items-center mb-4 sm:mb-6">
                             <h3 className="text-base sm:text-xl font-bold text-white flex items-center gap-2">

@@ -86,7 +86,7 @@ export const CombatPowerDetailModal: React.FC<Props> = ({ entity, onClose }) => 
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm text-slate-100 animate-fadeIn">
+    <div className="game-overlay fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm text-slate-100 animate-fadeIn">
       <div 
         className="w-full max-w-md bg-[#070b16] border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar relative"
         onClick={(e) => e.stopPropagation()}

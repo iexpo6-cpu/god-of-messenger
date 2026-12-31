@@ -1921,7 +1921,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         
         {/* 이름 변경 모달 */}
         {showRenameModal && (
-            <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+            <div className="game-overlay absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
                 <div className="bg-[#0c1324] border border-amber-200/15 rounded-2xl p-5 w-full max-w-xs shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
                         <Edit size={16} className="text-amber-400"/>
@@ -1945,7 +1945,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
 
         {/* 방생 확인 모달 */}
         {showReleaseModal && selectedMonster && (
-            <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+            <div className="game-overlay absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
                 <div className="bg-[#0c1324] border border-rose-500/50 rounded-2xl p-5 w-full max-w-xs shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                     <div className="flex flex-col items-center text-center">
                         <AlertTriangle size={40} className="text-rose-500 mb-2"/>
@@ -1965,7 +1965,7 @@ const MonsterFarmModal: React.FC<Props> = ({ character, instanceId, onClose, onU
         
         {/* 스킬 상세 모달 */}
         {viewingSkill && (
-            <div className="absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+            <div className="game-overlay absolute inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
                 <div className="bg-[#0c1324] border border-indigo-500/60 rounded-2xl p-5 w-full max-w-xs sm:max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 relative overflow-hidden">
                     <div className="flex justify-between items-start border-b border-indigo-900/50 pb-2">
                         <div>

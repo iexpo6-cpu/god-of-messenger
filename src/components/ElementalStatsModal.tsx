@@ -34,7 +34,7 @@ const ElementalStatsModal: React.FC<Props> = ({ name, stats, elementalStats, onC
   const ctrlBonus = Math.min(1.0, stats.ctrl / 10000);
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in pointer-events-auto">
+    <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in pointer-events-auto">
       <div className="bg-[#0c1324] border border-indigo-500 w-full max-w-2xl rounded-3xl shadow-[0_0_50px_rgba(79,70,229,0.3)] flex flex-col overflow-hidden max-h-[85vh]">
         
         {/* Header */}

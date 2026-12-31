@@ -203,7 +203,7 @@ const TournamentSpectate: React.FC<Props> = ({ character, match, tournamentKey, 
     }, [hits, seats]);
 
     return (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/90 p-2 sm:p-4" role="dialog" aria-label="경기 관전">
+        <div className="game-overlay fixed inset-0 z-[180] flex items-center justify-center bg-black/90 p-2 sm:p-4" role="dialog" aria-label="경기 관전">
             <div className="w-full max-w-[1100px] flex flex-col rounded-lg border-[6px] border-[#5b3f22] bg-[#0c1324] overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-2 bg-[#5b3f22] text-[#fbeecf]">
                     <div className="min-w-0 flex-1 text-sm sm:text-base font-black truncate">관전 · {match.label}</div>

@@ -84,7 +84,7 @@ const Bg3TutorialOverlay: React.FC<{ canFlee: boolean; onClose: () => void }> = 
     }, [last, onClose]);
 
     return (
-        <div className="absolute inset-0 z-[120] flex items-center justify-center bg-black/70 p-4">
+        <div className="game-overlay absolute inset-0 z-[120] flex items-center justify-center bg-black/70 p-4">
             <div role="dialog" aria-label="전투 안내" className="w-full max-w-md rounded-2xl border border-amber-400/50 bg-[#0c1324] shadow-2xl p-5 space-y-3">
                 <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
                     <span>첫 전투 안내 {step + 1} / {steps.length}</span>

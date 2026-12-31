@@ -989,7 +989,7 @@ const CharacterSheet: React.FC<Props> = ({
       {/* Zoom Overlay */}
       {zoomedImg && createPortal(
         <div 
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
+          className="game-overlay fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 animate-in fade-in duration-300"
           onClick={() => setZoomedImg(null)}
         >
           <div className="relative max-w-4xl max-h-full" onClick={(e) => e.stopPropagation()}>

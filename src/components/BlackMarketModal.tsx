@@ -35,7 +35,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
 
   if (!blackMarket) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-4">
+      <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-4">
         <div className="w-full max-w-md rounded-lg border border-[#6b5a3c] bg-[#1b1714] p-6 text-center">
           <h3 className="text-xl font-black text-white">골목이 텅 비어 있다</h3>
           <p className="mt-2 mb-5 text-sm text-[#cbbda0]">지금 이 지역에는 열린 특별상점이 없습니다.</p>
@@ -171,7 +171,7 @@ export const BlackMarketModal: React.FC<Props> = ({ character, onClose, onUpdate
   const money = character.money || 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-4">
+    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-4">
       <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
         <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-[220px] shrink overflow-hidden bg-[#0b0d14]">
           <BlackMarketStage

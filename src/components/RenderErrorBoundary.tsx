@@ -32,7 +32,7 @@ export default class RenderErrorBoundary extends React.Component<Props, State> {
         const { error, componentStack } = this.state;
         if (!error) return this.props.children;
         return (
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4">
+            <div className="game-overlay fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4">
                 <div className="w-full max-w-xl rounded-2xl border border-rose-500/50 bg-[#0c1324] p-5 text-slate-200 shadow-2xl">
                     <h3 className="text-base font-black text-rose-300">{this.props.label}을(를) 열다가 오류가 났습니다</h3>
                     <p className="mt-2 text-xs text-slate-400">아래 내용을 개발자에게 알려 주세요. 창을 닫으면 게임은 계속됩니다.</p>

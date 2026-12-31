@@ -1686,7 +1686,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
             {/* 복합 건물 기능 선택 팝업 */}
             {selectedBuildingMenu && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
                     <div className="bg-[#0c1324] border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                         <div className="flex justify-between items-center border-b border-white/10 pb-3">
                             <div>
@@ -1723,7 +1723,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
             {/* NPC 대화 창 */}
             {selectedNpc && (
-                <div className="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
                     <div className="bg-[#0c1324] border-2 border-amber-500/60 rounded-2xl max-w-lg w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                         <div className="flex justify-between items-start">
                             <div>
@@ -1764,7 +1764,7 @@ const TempleRpgCanvas: React.FC<TempleRpgCanvasProps> = ({
 
             {/* 권한 안내 팝업 */}
             {authAlert && (
-                <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
                     <div className="bg-[#0c1324] border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 text-center">
                         <Lock size={34} className="text-rose-400 mx-auto" />
                         <h3 className="text-base font-black text-white">관리 권한 필요</h3>

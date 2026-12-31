@@ -59,7 +59,7 @@ export const ActivityProgressModal: React.FC<ActivityProgressModalProps> = ({
   const hour = Math.min(totalHours, Math.floor(progress * totalHours) + 1);
 
   return createPortal(
-    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/85 p-2 sm:p-4 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
+    <div className="game-overlay fixed inset-0 z-[999999] flex items-center justify-center bg-black/85 p-2 sm:p-4 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
       <div className="flex w-full max-w-5xl max-h-[96vh] flex-col overflow-hidden rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] shadow-2xl">
         <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink">
           {character && <ActivityStage character={character} kind={activityType} title={title} progress={progress} />}

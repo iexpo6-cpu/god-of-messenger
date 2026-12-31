@@ -465,7 +465,7 @@ const MineInteriorPanel: React.FC<MineInteriorPanelProps> = ({
 
             {/* Miner Mastery Modal */}
             {isMasteryManagerOpen && (
-                <div className="absolute inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
+                <div className="game-overlay absolute inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
                     <div className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-2xl overflow-hidden flex flex-col max-h-[80vh]">
                         <div className="p-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                             <span className="text-sm font-black text-white flex items-center gap-2">

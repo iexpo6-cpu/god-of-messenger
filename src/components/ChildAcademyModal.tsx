@@ -307,7 +307,7 @@ export const ChildAcademyModal: React.FC<Props> = ({
     (c.stats as any)?.[key] || (key === 'maxHp' ? 100 : key === 'maxMp' ? 50 : 10);
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
+    <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
       <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
         <div className="relative w-full aspect-[4/3] sm:aspect-video shrink min-h-[190px] overflow-hidden bg-[#2a2430]">
           <ChildAcademyStage

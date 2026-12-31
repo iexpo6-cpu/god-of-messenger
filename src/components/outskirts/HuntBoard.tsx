@@ -24,7 +24,7 @@ export const HuntBoard: React.FC<{
     if (!entry) return null;
     const [low, high] = entry.zone.levelRange;
     return (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-3" onClick={onClose} data-hunt-board>
+        <div className="game-overlay absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-3" onClick={onClose} data-hunt-board>
             <Bg3MetalStyle />
             <div className="bg3-panel w-full max-w-2xl max-h-full flex flex-col p-4 text-slate-200" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between gap-2">

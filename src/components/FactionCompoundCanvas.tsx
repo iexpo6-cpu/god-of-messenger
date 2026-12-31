@@ -1786,7 +1786,7 @@ blinkJump(p, vx, vy, isBlocked);
 
             {/* Locked Notice */}
             {lockedNotice && (
-                <div className="fixed inset-0 z-[100] bg-black/75 flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-[100] bg-black/75 flex items-center justify-center p-4">
                     <div className="max-w-sm w-full bg-[#070b16] border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="text-sm font-black text-amber-300">출입 권한 필요</div>
                         <p className="text-xs text-slate-300 leading-relaxed">{lockedNotice}</p>

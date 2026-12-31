@@ -72,7 +72,7 @@ const WeaponMasteryModal: React.FC<Props> = ({ character, onClose }) => {
       if (isSub) {
           if (type === 'Shield') {
               statDesc = (
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-1 gap-1.5 text-xs">
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-slate-300 font-medium whitespace-nowrap">물리 방어력</span><span className="text-slate-100 font-bold font-mono">+{(mastery.level * 0.5).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-blue-300 font-medium whitespace-nowrap">마법 방어력</span><span className="text-slate-100 font-bold font-mono">+{(mastery.level * 0.5).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-amber-300 font-medium whitespace-nowrap">무기 능력치</span><span className="text-amber-200 font-bold font-mono">+{weaponAmpBonus}%</span></div>
@@ -81,7 +81,7 @@ const WeaponMasteryModal: React.FC<Props> = ({ character, onClose }) => {
               );
           } else if (type === 'Orb') {
               statDesc = (
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-1 gap-1.5 text-xs">
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-blue-300 font-medium whitespace-nowrap">마법 방어력</span><span className="text-slate-100 font-bold font-mono">+{(mastery.level * 0.5).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-yellow-400 font-medium whitespace-nowrap">치명타 확률</span><span className="text-yellow-200 font-bold font-mono">+{(mastery.level * 0.1).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-amber-300 font-medium whitespace-nowrap">무기 능력치</span><span className="text-amber-200 font-bold font-mono">+{weaponAmpBonus}%</span></div>
@@ -90,7 +90,7 @@ const WeaponMasteryModal: React.FC<Props> = ({ character, onClose }) => {
               );
           } else if (type === 'SubSword') {
               statDesc = (
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-1 gap-1.5 text-xs">
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-red-400 font-medium whitespace-nowrap">물리 공격력</span><span className="text-slate-100 font-bold font-mono">+{(mastery.level * 0.5).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-yellow-400 font-medium whitespace-nowrap">치명타 확률</span><span className="text-yellow-200 font-bold font-mono">+{(mastery.level * 0.1).toFixed(1)}%</span></div>
                       <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10"><span className="text-amber-300 font-medium whitespace-nowrap">무기 능력치</span><span className="text-amber-200 font-bold font-mono">+{weaponAmpBonus}%</span></div>
@@ -103,7 +103,7 @@ const WeaponMasteryModal: React.FC<Props> = ({ character, onClose }) => {
           const atkBonus = (mastery.level * 0.5).toFixed(1);
           const critBonus = (mastery.level * 0.1).toFixed(1);
           statDesc = (
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-1 gap-1.5 text-xs">
                   <div className="flex justify-between items-center bg-[#0c1324]/60 p-2 rounded border border-white/10">
                       <span className={isMagic ? "text-purple-400 font-medium whitespace-nowrap" : "text-red-400 font-medium whitespace-nowrap"}>{isMagic ? "마법 공격력" : "물리 공격력"}</span>
                       <span className="text-slate-100 font-bold font-mono">+{atkBonus}%</span>

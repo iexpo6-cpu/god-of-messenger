@@ -238,7 +238,7 @@ export const SkillSelector = memo(({
 
     return (
         <div 
-            className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden"
+            className="game-overlay fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden"
             onClick={onClose}
         >
             <div 

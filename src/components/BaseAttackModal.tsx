@@ -78,7 +78,7 @@ export const BaseAttackModal: React.FC<BaseAttackModalProps> = ({ character, eve
     };
 
     return (
-        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-[200] p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 bg-black/90 flex items-center justify-center z-[200] p-2 sm:p-4 animate-in fade-in">
             <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#8a3a2c] bg-[#1b1714]">
                 <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
                     <BaseRaidStage

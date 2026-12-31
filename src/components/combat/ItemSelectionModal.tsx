@@ -61,7 +61,7 @@ export const ItemSelectionModal = memo(({
     };
 
     return (
-        <div className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+        <div className="game-overlay fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
             <div className="bg3-panel w-full max-w-lg flex flex-col max-h-[90vh] md:max-h-[85vh] animate-in fade-in zoom-in-95 relative">
                 
                 <Bg3MetalStyle />

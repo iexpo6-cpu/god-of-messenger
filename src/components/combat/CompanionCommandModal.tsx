@@ -176,7 +176,7 @@ export const CompanionCommandModal: React.FC<CompanionCommandModalProps> = ({
 
     return (
         <div 
-            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden"
+            className="game-overlay fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden"
             onClick={onClose}
         >
             <div 

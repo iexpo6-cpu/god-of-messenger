@@ -196,7 +196,7 @@ export const ArenaApplyScreen: React.FC<{
 }> = ({ character, arenaKey, title, subtitle, description, canApply = true, onApply, onClose }) => {
     const stage = useMemo(() => ({ key: arenaKey }), [arenaKey]);
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
             <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
                 <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink overflow-hidden bg-[#2a2430]">
                     <ArenaStage character={character} tournament={stage} onArrived={noop} solo />

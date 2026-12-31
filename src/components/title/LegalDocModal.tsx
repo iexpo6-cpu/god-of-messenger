@@ -177,7 +177,7 @@ const LegalDocModal: React.FC<Props> = ({ doc, onClose, onSwitch }) => {
     }, [onClose]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
+        <div className="game-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
             <div
                 className="w-full sm:w-[92vw] sm:max-w-[560px] max-h-[88vh] flex flex-col bg-slate-900/95 border border-amber-200/15 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
                 onClick={e => e.stopPropagation()}

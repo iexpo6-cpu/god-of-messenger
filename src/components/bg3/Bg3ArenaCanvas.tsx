@@ -7375,7 +7375,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             {/* 전체 스킬창 모달 (CombatInterface.tsx의 SkillSelector 100% 연동) */}
             {showSkillBook && activeUnit && (
-                <div className="fixed inset-0 z-[320] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+                <div className="game-overlay fixed inset-0 z-[320] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3">
                     <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-indigo-500/60 bg-[#070b16] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <SkillSelector
                             skills={activeUnit.skills}
@@ -7395,7 +7395,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
             {/* 실제 인벤토리 소모품 사용 모달 (ItemSelectionModal 연동) */}
             {showItemModal && (
-                <div className="fixed inset-0 z-[325] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+                <div className="game-overlay fixed inset-0 z-[325] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3">
                     <ItemSelectionModal
                         items={(character.inventory || []).filter(it => it && (it.type === 'Consumable' || /포션|물약|영약|해독|부활|회복|포획|그물/.test(it.name || '')))}
                         onSelect={(item: any, quantity: number = 1) => {

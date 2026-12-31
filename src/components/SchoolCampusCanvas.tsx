@@ -4068,7 +4068,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {showAttendanceDirect && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-cyan-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-cyan-300">📋 교무실 출석부 (직접 열람)</h3>
@@ -4098,7 +4098,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {showReportDirect && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-amber-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-amber-300">📊 교무실 성적표 (직접 열람)</h3>
@@ -4141,7 +4141,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {activeDivineBook && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-purple-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-purple-300">📖 {activeDivineBook.title}</h3>
@@ -4235,7 +4235,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {activeSubjectRoom && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-sky-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-sky-300">🏫 {activeSubjectRoom.title} 수강</h3>
@@ -4501,7 +4501,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {activityProgress && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-cyan-500/70 p-5 rounded-2xl max-w-sm w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="text-sm font-black text-cyan-300">{activityProgress.title}</div>
                             <p className="text-xs text-slate-300">{activityProgress.subtitle}</p>
@@ -4517,7 +4517,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {activityEventReport && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
                         <div className="bg-[#0c1324] border border-sky-500/70 p-5 rounded-2xl max-w-md w-full space-y-3.5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-base font-black text-sky-300">{activityEventReport.title}</h3>
@@ -4672,7 +4672,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {showClubVisualModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
                         <div className="bg-[#0c1324] border border-emerald-600/70 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-3">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-emerald-300">🎭 {character.clubData?.joinedClub} 동아리실</h3>
@@ -4687,7 +4687,7 @@ blinkJump(p, vx, vy, isBlockedByBuilding);
                 )}
 
                 {activeClubApply && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+                    <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
                         <div className="bg-[#0c1324] border border-emerald-600/70 p-5 rounded-2xl max-w-md w-full space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between border-b border-white/10 pb-2">
                                 <h3 className="text-base font-bold text-emerald-300">🎭 {activeClubApply.title}</h3>

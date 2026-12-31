@@ -317,7 +317,7 @@ const generateBaseStats = (category: string, subType: string, rarity: ItemRarity
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
             {soldScene && <TheaterFirst request={soldScene} onDone={() => setSoldScene(null)} />}
             {resultData && (
                 <ActionResultModal 

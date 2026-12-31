@@ -38,7 +38,7 @@ export const MonsterEvolutionModal: React.FC<MonsterEvolutionModalProps> = ({ pr
 
     return (
         <TheaterFirst request={request}>
-            <div className="fixed inset-0 z-[300] bg-black/85 flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+            <div className="game-overlay fixed inset-0 z-[300] bg-black/85 flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
                 <div className="w-full max-w-3xl max-h-full overflow-y-auto rounded-lg border-2 border-[#6b5a3c] bg-[#1b1714] shadow-2xl sm:flex">
                     <div className="sm:w-1/2 flex items-center justify-center p-5 bg-[#26201a]">
                         {image

@@ -1335,7 +1335,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
             {/* 복합 건물 기능 선택 팝업 */}
             {selectedBuildingMenu && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
                     <div className="bg-zinc-900 border-2 border-red-500/60 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
                         <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
                             <div>
@@ -1365,7 +1365,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
             {/* NPC 대화 창 */}
             {selectedNpc && (
-                <div className="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
                     <div className="bg-zinc-900 border-2 border-red-500/60 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
                         <div className="flex justify-between items-start">
                             <div>
@@ -1406,7 +1406,7 @@ const MagyeDominionCanvas: React.FC<MagyeDominionCanvasProps> = ({
 
             {/* 권한 안내 팝업 */}
             {authAlert && (
-                <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
                     <div className="bg-zinc-900 border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-center">
                         <Lock size={34} className="text-rose-400 mx-auto" />
                         <h3 className="text-base font-black text-white">지배 권한 필요</h3>

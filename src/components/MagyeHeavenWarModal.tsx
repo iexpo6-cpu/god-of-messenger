@@ -64,7 +64,7 @@ const MagyeHeavenWarModal: React.FC<Props> = ({ character, onClose, onUpdateChar
     }
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
+        <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4">
             <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#8a3a2c] bg-[#1b1714]">
                 <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-[180px] shrink overflow-hidden bg-[#2a2430]">
                     <img key={selected} src={picture(selected)} alt={selected} draggable={false} className="absolute inset-0 w-full h-full object-cover animate-in fade-in duration-300" />

@@ -40,7 +40,7 @@ const DevPasswordModal: React.FC<Props> = ({ isOpen, onConfirm, onClose }) => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
+    <div className="game-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 font-sans animate-in fade-in duration-200">
       <div className="bg-[#0c1324] border border-amber-600/50 w-full max-w-sm rounded-xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
         
         {/* Header */}

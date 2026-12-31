@@ -143,7 +143,7 @@ const FavoritesWidget: React.FC<Props> = ({
 
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
             {/* 메인 팝업 카드 */}
             <div 
               className="bg-[#070b16] border border-white/10 rounded-2xl w-full max-w-sm overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[75vh]"
@@ -290,7 +290,7 @@ const FavoritesWidget: React.FC<Props> = ({
       {/* 즐겨찾기 등록/삭제 관리 모달 (모바일 최적화 단일 다이얼로그) */}
       <AnimatePresence>
         {isManageOpen && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-250">
+          <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-in fade-in duration-250">
             <div 
               className="bg-[#070b16] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[85vh]"
               onClick={(e) => e.stopPropagation()}

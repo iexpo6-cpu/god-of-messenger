@@ -747,7 +747,7 @@ const RaceHubCanvas: React.FC<RaceHubCanvasProps> = ({
             )}
 
             {selectedNpc && (
-                <div className="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
+                <div className="game-overlay fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-4">
                     <div className="bg-[#0c1324] border-2 border-amber-200/15 rounded-2xl max-w-lg w-full p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                         <div className="flex justify-between items-start">
                             <div>

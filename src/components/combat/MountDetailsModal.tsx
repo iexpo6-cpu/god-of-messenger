@@ -85,7 +85,7 @@ export const MountDetailsModal = memo(({
     };
 
     return (
-        <div className="fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden">
+        <div className="game-overlay fixed inset-0 bg-[#070b16]/90 z-[100] flex items-center justify-center p-3 md:p-4 overflow-hidden">
             <div className="w-full max-w-md bg-[#0c1324] border border-amber-500/50 rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.2)] flex flex-col max-h-[85vh] relative overflow-hidden">
                 
                 {/* Top Glow bar */}

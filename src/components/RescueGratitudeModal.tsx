@@ -38,7 +38,7 @@ export const RescueGratitudeModal: React.FC<RescueGratitudeModalProps> = ({ resc
     if (!rescued) return null;
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-2 sm:p-4">
+        <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-2 sm:p-4">
             <div className="w-full max-w-5xl max-h-[96vh] flex flex-col overflow-hidden rounded-lg border border-[#6b5a3c] bg-[#1b1714]">
                 <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-[200px] shrink overflow-hidden bg-[#0b0d14]">
                     <RescueStage character={character} person={person} name={rescued.name} skipped={skipped} />

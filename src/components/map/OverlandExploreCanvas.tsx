@@ -1996,7 +1996,7 @@ blinkJump(p, vx, vy, (x, y) => x < CITY_TILE_SIZE * 1.2 || y < CITY_TILE_SIZE * 
                 {encounter.modal}
 
                 {merchantOpen && (
-                    <div className="absolute inset-0 z-40 bg-[#070b16]/75 flex items-center justify-center p-4">
+                    <div className="game-overlay absolute inset-0 z-40 bg-[#070b16]/75 flex items-center justify-center p-4">
                         <div className="w-full max-w-md bg-[#0c1324] border border-emerald-500/40 rounded-2xl p-4 space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
                                 <h4 className="text-sm font-black text-emerald-300 flex items-center gap-2">

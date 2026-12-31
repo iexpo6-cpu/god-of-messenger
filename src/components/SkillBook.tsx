@@ -1962,7 +1962,7 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
   const tabsToDisplay = [...Object.values(ClassTier).filter(tier => TIER_CONFIG[tier]), 'COMBAT_STYLE'];
 
   return (
-    <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div className="game-overlay fixed inset-0 z-[220] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
       <div className={`bg-[#0c1324] w-full max-w-4xl h-[85vh] rounded-3xl border border-amber-200/25 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col md:flex-row overflow-hidden transition-all duration-500 ${showContent ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
         <div className="w-full md:w-64 bg-gradient-to-b from-[#0f1830] to-[#070b16] border-b md:border-b-0 md:border-r border-amber-200/15 flex md:flex-col overflow-x-auto md:overflow-visible shrink-0">
             <div className="p-6 hidden md:block">
@@ -2083,15 +2083,15 @@ const SkillBook: React.FC<Props> = ({ isOpen, onClose, character, playerCharacte
                             {/* 전투 숏컷 설정 바 (최대 10개) */}
                             {onUpdateCharacter && (
                                 <div className="bg-[#070b16]/90 p-2 md:p-3 rounded-xl border border-amber-500/40 shadow-lg">
-                                    <div className="flex items-center justify-between mb-1.5 px-0.5">
-                                        <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center justify-between gap-2 mb-1.5 px-0.5">
+                                        <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                                             <Zap size={14} className="text-amber-400 fill-amber-400 animate-pulse shrink-0" />
                                             <h4 className="text-[11px] md:text-xs font-bold text-slate-100">퀵슬롯</h4>
                                             <span className="text-[9px] text-amber-400 bg-amber-950/80 px-1.5 py-0.2 rounded border border-amber-800/60 font-mono font-bold">
                                                 {(character.skillShortcuts || []).filter(Boolean).length} / 10
                                             </span>
                                         </div>
-                                        <span className="text-[9px] text-slate-400 hidden sm:inline">
+                                        <span className="text-[9px] text-slate-400 hidden sm:inline min-w-0 text-right break-keep">
                                             전투 시 썸네일 클릭으로 바로 실행할 스킬 및 소비 아이템 10개 지정 (원하는 번호에 등록 가능)
                                         </span>
                                     </div>

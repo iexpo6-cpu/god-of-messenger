@@ -133,7 +133,7 @@ export const WarInvasionModal: React.FC<WarInvasionModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
+    <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
       {tacticsNation && (
         <WarTacticsModal
           isOpen

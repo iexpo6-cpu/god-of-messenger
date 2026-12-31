@@ -30,7 +30,7 @@ const STEPS: { no: string; title: string; body: string }[] = [
 const SkillLabGuide: React.FC<Props> = ({ open, onClose, onGoPerform }) => {
     if (!open) return null;
     return (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm" role="dialog" aria-label="스킬 꾸미기 도움말">
+        <div className="game-overlay absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm" role="dialog" aria-label="스킬 꾸미기 도움말">
             <div className="w-full max-w-lg rounded-2xl border border-cyan-400/50 bg-[#0c1324] shadow-[0_0_40px_rgba(6,182,212,.25)] overflow-hidden">
                 <div className="px-4 sm:px-5 py-3 border-b border-cyan-500/30 bg-gradient-to-b from-cyan-500/10 to-transparent">
                     <h3 className="text-base sm:text-lg font-black text-cyan-200">스킬 꾸미기, 처음이라면 3단계</h3>

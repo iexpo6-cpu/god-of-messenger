@@ -859,7 +859,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
   const currentTarget = getTarget();
 
   return (
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 text-slate-200 font-sans">
+      <div className="game-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 text-slate-200 font-sans">
           <div className="bg-[#070b16] border border-red-500/50 w-full max-w-5xl h-[95vh] rounded-2xl shadow-[0_0_100px_rgba(239,68,68,0.15)] flex flex-col relative overflow-hidden">
               
               {/* Header */}
@@ -2712,7 +2712,7 @@ const DevTools: React.FC<Props> = ({ isOpen, onClose, character, onUpdate, onDel
 
               {/* Skill Editor Modal Overlay */}
               {editingSkill && (
-                  <div className="absolute inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
+                  <div className="game-overlay absolute inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
                       <div className="bg-[#16203a] border border-amber-200/25 rounded-lg p-6 w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] custom-scrollbar">
                           <h3 className="text-lg font-bold text-slate-200 mb-4">Edit Skill</h3>
                           <div className="space-y-3">

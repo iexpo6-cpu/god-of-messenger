@@ -269,7 +269,7 @@ export const QuestNoticeModal: React.FC<NoticeProps> = ({ quest, onClose, onAcce
     const tone = getTone(String(quest.rank));
     const { label, headline } = splitTitle(quest);
     return (
-        <div className="font-sans fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="font-sans game-overlay fixed inset-0 z-[85] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
             <div className="relative w-full max-w-lg animate-in zoom-in-95 duration-200">
                 <PaperSkin tone={tone} shadow="drop-shadow(0 18px 30px rgba(0,0,0,.7))" />
                 <Nail large />

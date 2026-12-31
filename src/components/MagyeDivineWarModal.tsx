@@ -26,7 +26,7 @@ const MagyeDivineWarModal: React.FC<Props> = ({ character, event, onBattle }) =>
     if (!seen) return <TheaterScene script={script} onDone={() => setSeen(true)} />;
 
     return (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
+        <div className="game-overlay fixed inset-0 z-[300] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
             <div className="w-full max-w-lg max-h-[94vh] overflow-y-auto rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] text-[#e9dcc0] shadow-2xl">
                 <div className="px-6 pt-6 text-center">
                     <h2 className="text-3xl font-black text-[#ffcf5a]">{isElla ? '신의 강림' : '사자의 심판'}</h2>

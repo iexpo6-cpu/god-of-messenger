@@ -502,7 +502,7 @@ const RaceContractHallCanvas: React.FC<Props> = ({ kind, character, onUpdateChar
             )}
 
             {selected && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
                     <div className="bg-[#0c1324] border border-amber-200/25 rounded-2xl max-w-sm w-full max-h-full overflow-y-auto p-5 space-y-3 shadow-2xl" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center gap-3 min-w-0">
                             {selected.visualUrl && <img src={selected.visualUrl} alt={selected.name} referrerPolicy="no-referrer" className="w-20 h-20 rounded-2xl object-cover border border-white/10 shrink-0" />}

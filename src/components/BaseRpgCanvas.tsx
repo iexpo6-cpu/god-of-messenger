@@ -4035,7 +4035,7 @@ blinkJump(p, vx, vy, (x, y) => mode === 'explore' && isBlocked(mapDataRef.curren
 
             {/* New Facility Picker Modal */}
             {showNewFacilityPicker && (
-                <div className="absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="game-overlay absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="bg-[#070b16] border border-emerald-500/50 rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="px-4 py-3 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                             <div className="text-sm font-black text-emerald-300 flex items-center gap-2">

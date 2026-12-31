@@ -427,7 +427,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
             )}
 
             {panel?.type === 'master' && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPanel(null)}>
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPanel(null)}>
                     <div className="bg-[#0c1324] border border-amber-200/25 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl" onClick={e => e.stopPropagation()}>
                         <div>
                             <h3 className="text-base font-black text-white">{cfg.master.name}</h3>
@@ -449,7 +449,7 @@ const RaceSecretArtHallCanvas: React.FC<Props> = ({ kind, character, onUpdateCha
             )}
 
             {art && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPanel(null)}>
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPanel(null)}>
                     <div className="bg-[#0c1324] border border-amber-200/25 rounded-2xl max-w-sm w-full max-h-full overflow-y-auto p-5 space-y-3 shadow-2xl" onClick={e => e.stopPropagation()}>
                         <div>
                             <h3 className="text-base font-black text-white flex items-center gap-1.5">📜 {art.name}</h3>

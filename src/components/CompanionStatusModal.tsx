@@ -3961,7 +3961,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                 </div>
             )}
             {showReturnToFarmModal && (
-                <div className="absolute inset-0 z-[200] bg-black/95 flex items-center justify-center p-6 animate-in fade-in">
+                <div className="game-overlay absolute inset-0 z-[200] bg-black/95 flex items-center justify-center p-6 animate-in fade-in">
                     <div className="bg-[#0c1324] border border-amber-200/15 rounded-3xl p-8 max-md shadow-2xl text-center">
                         <h3 className={`text-xl font-bold mb-2 flex items-center justify-center ${isGuardian ? 'text-indigo-400' : 'text-amber-500'}`}>
                             {isGuardian ? <Landmark size={24} className="mr-2"/> : <Home size={24} className="mr-2"/>} 

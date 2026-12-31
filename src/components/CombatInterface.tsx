@@ -2949,7 +2949,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             </div>
 
             {isSkillModalOpen && (
-                <div className="absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+                <div className="game-overlay absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
                     <SkillSelector 
                         skills={getEntityAllCombatSkills(player, (!!combatState.trialTier || combatState.type === 'final_trial_battle') ? [] : readyBondSkills.filter(bs => !bs.sourceId))} 
                         currentTier={player.classTier} 
@@ -2986,7 +2986,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
 
           
          {isItemModalOpen && (
-                <div className="absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+                <div className="game-overlay absolute inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
                     <ItemSelectionModal
                         items={player.inventory.filter(item => item.type === "Consumable" && !item.name.includes("차원이동주문서") && !item.name.includes("차원이동 주문서"))}
                         partyMembers={partyMembers}
@@ -3029,7 +3029,7 @@ const CombatInterface: React.FC<Props> = ({ combatState, player, onAction: rawOn
             )}
 
             {selectedMount && (
-                <div className="absolute inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+                <div className="game-overlay absolute inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
                     <MountDetailsModal 
                         mount={selectedMount.mount || selectedMount} 
                         riderShinryokuType={selectedMount.riderShinryokuType} 

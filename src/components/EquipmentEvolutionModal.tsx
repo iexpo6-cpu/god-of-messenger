@@ -27,7 +27,7 @@ export const EquipmentEvolutionModal: React.FC<EquipmentEvolutionModalProps> = (
   const cp = character ? calculateItemCPDelta(prevItem, nextItem, character) : null;
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
+    <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-2 sm:p-4 animate-in fade-in">
       <div className="flex w-full max-w-5xl max-h-[96vh] flex-col overflow-hidden rounded-xl border-2 border-[#6b5a3c] bg-[#1b1714] text-[#e9dcc0] shadow-2xl">
         <div className="relative w-full aspect-[4/3] sm:aspect-video min-h-0 shrink">
           <ForgeStage

@@ -779,7 +779,7 @@ blinkJump(p, vx, vy, isBlocked);
 
                 {/* NPC Interaction Modal */}
                 {selectedNpc && (
-                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-5 z-20 animate-in fade-in">
+                    <div className="game-overlay absolute inset-0 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-5 z-20 animate-in fade-in">
                         <div className="w-full max-w-md bg-[#0c1324] border-2 border-amber-500/70 rounded-2xl p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2.5">

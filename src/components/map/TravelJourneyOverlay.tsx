@@ -274,7 +274,7 @@ export const TravelJourneyOverlay: React.FC<TravelJourneyOverlayProps> = ({
     };
 
     return (
-        <div className="absolute inset-0 z-50 bg-[#070b16]/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="game-overlay absolute inset-0 z-50 bg-[#070b16]/90 backdrop-blur-md flex items-center justify-center p-4">
             <div className="w-full max-w-2xl bg-[#0c1324] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
                 <div className="px-5 py-3.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">

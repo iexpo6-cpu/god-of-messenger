@@ -393,7 +393,7 @@ const SlaveMarketCanvas: React.FC<Props> = ({ character, onUpdateCharacter, onCl
             )}
 
             {selected && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
+                <div className="game-overlay fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
                     <div className="bg-[#0c1324] border border-rose-900/60 rounded-2xl max-w-sm w-full max-h-full overflow-y-auto p-5 space-y-3 shadow-2xl" onClick={e => e.stopPropagation()}>
                         <div className="flex justify-between items-start gap-3">
                             <div className="flex items-center gap-3 min-w-0">

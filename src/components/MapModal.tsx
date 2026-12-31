@@ -1360,7 +1360,7 @@ const MapModal: React.FC<Props> = ({ isOpen, onClose, character, onTravel, onUpd
   return createPortal(
     <div className={isStandaloneOverland
         ? 'fixed inset-0 z-[200] flex flex-col bg-[#070b16] font-sans animate-in fade-in duration-300'
-        : 'fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300'}>
+        : 'game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300'}>
       <div className={isStandaloneOverland
           ? 'w-full h-full flex flex-col relative overflow-hidden bg-[#070b16]'
           : `w-full max-w-6xl h-[92vh] max-h-[880px] rounded-2xl border shadow-2xl flex flex-col relative overflow-hidden transition-colors duration-500 ${
