@@ -49,10 +49,10 @@ const GameDialogHost: React.FC = () => {
         role="alertdialog"
         aria-modal="true"
         aria-describedby="game-dialog-message"
-        className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm rounded-2xl border-2  bg-[#cfd9e6] p-4 shadow-2xl shadow-black/60"
+        className="w-full max-w-sm rounded-2xl border-2 border-amber-500/60 bg-[#0c1324] p-4 shadow-2xl shadow-black/60"
       >
-        <div className="mb-2 text-[11px] font-black tracking-[0.3em] text-amber-700">{isConfirm ? '확인' : '알림'}</div>
-        <p id="game-dialog-message" className="max-h-[55vh] overflow-y-auto whitespace-pre-wrap break-keep text-sm leading-relaxed text-[#2b3648]">
+        <div className="mb-2 text-[11px] font-black tracking-[0.3em] text-amber-300/80">{isConfirm ? '확인' : '알림'}</div>
+        <p id="game-dialog-message" className="max-h-[55vh] overflow-y-auto whitespace-pre-wrap break-keep text-sm leading-relaxed text-slate-100">
           {dialog.message}
         </p>
         <div className="mt-4 flex gap-2">
@@ -61,7 +61,7 @@ const GameDialogHost: React.FC = () => {
               ref={cancelRef}
               type="button"
               onClick={() => answer(false)}
-              className="flex-1 rounded-xl border border-[#c3cdda] bg-[#e3e8ef] py-2.5 text-sm font-bold text-[#3d4b61] outline-none hover:bg-[#e3e8ef] focus:ring-2 focus:ring-amber-300"
+              className="flex-1 rounded-xl border border-white/15 bg-[#16203a] py-2.5 text-sm font-bold text-slate-300 outline-none hover:bg-slate-700 focus:ring-2 focus:ring-amber-300"
             >
               취소
             </button>

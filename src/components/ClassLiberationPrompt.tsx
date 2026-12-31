@@ -52,19 +52,19 @@ const ClassLiberationPrompt: React.FC<{ character: Character; onOpenPotential: (
 
     return (
         <div className="game-overlay fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4">
-            <div role="dialog" aria-label="클래스 해방 안내" className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-sm rounded-2xl   bg-[#cfd9e6] shadow-2xl p-5 space-y-3 text-center">
+            <div role="dialog" aria-label="클래스 해방 안내" className="w-full max-w-sm rounded-2xl border border-purple-400/60 bg-[#0c1324] shadow-2xl p-5 space-y-3 text-center">
                 <div className="text-3xl">✨</div>
-                <h3 className="text-lg font-black text-amber-700">
+                <h3 className="text-lg font-black text-amber-200">
                     {open === 'ready' ? '퍼스트 클래스 해방 조건 달성' : '해방 시련 통과'}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#2b3648]">
+                <p className="text-sm leading-relaxed text-slate-200">
                     {open === 'ready'
                         ? '잠재력 창에서 "해방 시련"에 도전하세요. 시련을 통과하면 "해방" 버튼으로 클래스를 각성합니다.'
                         : '잠재력 창에서 "해방" 버튼을 누르면 퍼스트 클래스로 각성합니다.'}
                 </p>
-                <p className="text-xs text-[#5b6a82]">캐릭터 창 → 능력치 → 잠재력에서도 열 수 있습니다.</p>
+                <p className="text-xs text-slate-400">캐릭터 창 → 능력치 → 잠재력에서도 열 수 있습니다.</p>
                 <div className="flex gap-2 pt-1">
-                    <button type="button" onClick={close} className="px-4 py-2 rounded-xl bg-[#e3e8ef] text-[#2b3648] text-sm font-bold cursor-pointer">
+                    <button type="button" onClick={close} className="px-4 py-2 rounded-xl bg-[#16203a] text-slate-200 text-sm font-bold cursor-pointer">
                         나중에
                     </button>
                     <button

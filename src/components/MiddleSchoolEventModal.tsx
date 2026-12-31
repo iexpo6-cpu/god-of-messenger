@@ -90,67 +90,67 @@ const MiddleSchoolEventModal: React.FC<Props> = ({ mode, character, onClose, onU
 
     return (
         <div className="game-overlay fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-lg bg-[#cfd9e6]  rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] ${isField ? '' : ''}`}>
-                <div className={`bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4   flex items-center justify-between  ${isField ? '  ' : '  '}`}>
+            <div className={`w-full max-w-lg bg-[#0c1324] border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] ${isField ? 'border-emerald-400/30' : 'border-sky-400/30'}`}>
+                <div className={`p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r ${isField ? 'from-emerald-950 via-[#0c1324] to-lime-950/50' : 'from-sky-950 via-[#0c1324] to-indigo-950/60'}`}>
                     <div className="flex items-center gap-2.5">
-                        <div className={`p-2 rounded-xl border ${isField ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : 'bg-sky-100 border-sky-400 text-sky-700'}`}>
+                        <div className={`p-2 rounded-xl border ${isField ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' : 'bg-sky-500/20 border-sky-400/40 text-sky-300'}`}>
                             {isField ? <Trees size={18} /> : <Trophy size={18} />}
                         </div>
                         <div>
-                            <div className="text-[10px] font-bold text-[#3d4b61]">중급학교 {character.schoolData?.grade || 1}학년</div>
-                            <h3 className="text-base font-black text-white [text-shadow:0_1px_0_#173a66]">{isField ? '교외 현장 실습' : '동아리 대항전'}</h3>
+                            <div className="text-[10px] font-bold text-slate-300">중급학교 {character.schoolData?.grade || 1}학년</div>
+                            <h3 className="text-base font-black text-white">{isField ? '교외 현장 실습' : '동아리 대항전'}</h3>
                         </div>
                     </div>
                     {step !== 'play' && (
-                        <button onClick={onClose} className="p-1.5 text-[#5b6a82] hover:text-[#2b3648] rounded-lg bg-white"><X size={18} /></button>
+                        <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-white/5"><X size={18} /></button>
                     )}
                 </div>
 
                 <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
                     {step === 'setup' && isField && (
                         <>
-                            <p className="text-xs text-[#3d4b61] leading-relaxed">
+                            <p className="text-xs text-slate-300 leading-relaxed">
                                 담임 {character.schoolData?.homeroomTeacher?.name || '선생님'}의 인솔로 도시 외곽 들판에 나가 실전 과제를 수행합니다.
                                 이번 달 수업 1회로 인정되며, 한 달에 한 번 참여할 수 있습니다.
                             </p>
                             <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-                                <div className="p-2.5 rounded-xl bg-white border border-[#c3cdda]"><div className="text-lg">⚔</div>마물 처치</div>
-                                <div className="p-2.5 rounded-xl bg-white border border-[#c3cdda]"><div className="text-lg">🌿</div>약초 채집</div>
-                                <div className="p-2.5 rounded-xl bg-white border border-[#c3cdda]"><div className="text-lg">🚩</div>정찰 깃발</div>
+                                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10"><div className="text-lg">⚔</div>마물 처치</div>
+                                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10"><div className="text-lg">🌿</div>약초 채집</div>
+                                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10"><div className="text-lg">🚩</div>정찰 깃발</div>
                             </div>
-                            <div className="text-[11px] text-[#5b6a82]">평가: 우수(STR·AGI·DEF +1, 평판 +12, 2,000G) · 양호(STR·AGI +1, 평판 +8, 1,200G) · 미흡(DEF +1, 평판 +3, 500G)</div>
-                            {state.fieldPracticeDone && <div className="text-xs text-amber-700">이번 달 현장 실습은 이미 다녀왔습니다.</div>}
+                            <div className="text-[11px] text-slate-400">평가: 우수(STR·AGI·DEF +1, 평판 +12, 2,000G) · 양호(STR·AGI +1, 평판 +8, 1,200G) · 미흡(DEF +1, 평판 +3, 500G)</div>
+                            {state.fieldPracticeDone && <div className="text-xs text-amber-300">이번 달 현장 실습은 이미 다녀왔습니다.</div>}
                         </>
                     )}
 
                     {step === 'setup' && !isField && (
                         <>
                             {!state.hasClub ? (
-                                <div className="text-xs text-amber-700">동아리에 가입해야 대항전에 나갈 수 있습니다. 동아리동에서 먼저 가입하세요.</div>
+                                <div className="text-xs text-amber-300">동아리에 가입해야 대항전에 나갈 수 있습니다. 동아리동에서 먼저 가입하세요.</div>
                             ) : (
                                 <>
-                                    <p className="text-xs text-[#3d4b61] leading-relaxed">
-                                        <b className="text-sky-700">{state.joinedClub}</b> 대표로 같은 나라 다른 도시 학교들과 3인 교류전을 치릅니다. 8강 → 4강 → 결승, 지면 그 자리에서 끝납니다. 학기마다 한 번 열립니다.
+                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                        <b className="text-sky-200">{state.joinedClub}</b> 대표로 같은 나라 다른 도시 학교들과 3인 교류전을 치릅니다. 8강 → 4강 → 결승, 지면 그 자리에서 끝납니다. 학기마다 한 번 열립니다.
                                     </p>
                                     <div>
-                                        <div className="text-xs font-bold text-[#3d4b61] mb-2 flex items-center gap-1.5"><Users size={14} className="text-sky-700" /> 함께 나갈 동아리 부원 2명</div>
+                                        <div className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5"><Users size={14} className="text-sky-300" /> 함께 나갈 동아리 부원 2명</div>
                                         <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
                                             {clubMembers.slice(0, 8).map(m => (
                                                 <button
                                                     key={m.id}
                                                     onClick={() => toggle(m.id)}
-                                                    className={`p-2.5 rounded-xl border text-left text-xs ${partnerIds.includes(m.id) ? 'bg-sky-100 border-sky-400 text-sky-700' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef]'}`}
+                                                    className={`p-2.5 rounded-xl border text-left text-xs ${partnerIds.includes(m.id) ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`}
                                                 >
                                                     <div className="font-bold truncate">{m.name}</div>
-                                                    <div className="text-[10px] text-[#5b6a82]">Lv.{m.level || 1} · 호감도 {m.affection || 0}</div>
+                                                    <div className="text-[10px] text-slate-400">Lv.{m.level || 1} · 호감도 {m.affection || 0}</div>
                                                 </button>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="text-[11px] text-[#5b6a82]">
-                                        보상: 동아리 기여도·평판·상금, 함께 뛴 부원 호감도, 상대 학교 주장과 친구 맺기. 우승하면 전용 장비 <b className="text-amber-700">{getClubTrophyName(state.joinedClub as ClubType)}</b>
+                                    <div className="text-[11px] text-slate-400">
+                                        보상: 동아리 기여도·평판·상금, 함께 뛴 부원 호감도, 상대 학교 주장과 친구 맺기. 우승하면 전용 장비 <b className="text-amber-200">{getClubTrophyName(state.joinedClub as ClubType)}</b>
                                     </div>
-                                    {state.leagueDone && <div className="text-xs text-amber-700">이번 학기 대항전은 이미 치렀습니다.</div>}
+                                    {state.leagueDone && <div className="text-xs text-amber-300">이번 학기 대항전은 이미 치렀습니다.</div>}
                                 </>
                             )}
                         </>
@@ -162,7 +162,7 @@ const MiddleSchoolEventModal: React.FC<Props> = ({ mode, character, onClose, onU
                             onClick={() => (isField ? setStep('play') : startLeague())}
                             className={`w-full py-3 rounded-xl font-black text-sm ${canStart
                                 ? isField ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950' : 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white'
-                                : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'}`}
+                                : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
                         >
                             {isField ? '🌲 실습 나가기' : '🏆 대항전 출전'}
                         </button>
@@ -170,12 +170,12 @@ const MiddleSchoolEventModal: React.FC<Props> = ({ mode, character, onClose, onU
 
                     {step === 'done' && (
                         <div className="space-y-4 text-center py-2">
-                            <div className="text-base font-black text-[#2b3648]">{isField ? '현장 실습 완료!' : '동아리 대항전 종료!'}</div>
-                            <div className="p-3.5 rounded-xl bg-white border border-[#c3cdda] text-xs text-[#2b3648] font-bold flex items-center justify-center gap-2">
-                                <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
+                            <div className="text-base font-black text-white">{isField ? '현장 실습 완료!' : '동아리 대항전 종료!'}</div>
+                            <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-100 font-bold flex items-center justify-center gap-2">
+                                <CheckCircle2 size={16} className="text-emerald-300 shrink-0" />
                                 <span>{summary}</span>
                             </div>
-                            <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-[#e3e8ef] hover:bg-slate-600 text-[#2b3648] font-black text-sm">교정으로 돌아가기</button>
+                            <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-sm">교정으로 돌아가기</button>
                         </div>
                     )}
                 </div>

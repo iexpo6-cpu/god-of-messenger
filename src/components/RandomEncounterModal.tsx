@@ -382,21 +382,21 @@ const RandomEncounterModal: React.FC<Props> = ({
 
     return (
         <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-lg bg-[#cfd9e6]   rounded-2xl  overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+            <div className="w-full max-w-lg bg-[#0c1324] border border-amber-200/15 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
                 {/* 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5       flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-950 via-[#0c1324] to-purple-950 border-b border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-indigo-100 border border-indigo-400 rounded-xl text-indigo-700 shrink-0">
+                        <div className="p-2.5 bg-indigo-500/20 border border-indigo-500/40 rounded-xl text-indigo-400 shrink-0">
                             <Sparkles size={22} />
                         </div>
                         <div>
-                            <span className="text-[10px] font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-wider uppercase">{ENCOUNTER_PLACE_INFO[place].label} 우연한 조우</span>
-                            <h3 className="text-base sm:text-lg font-black text-white [text-shadow:0_1px_0_#173a66]">{npc.name}님과의 만남</h3>
+                            <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">{ENCOUNTER_PLACE_INFO[place].label} 우연한 조우</span>
+                            <h3 className="text-base sm:text-lg font-black text-white">{npc.name}님과의 만남</h3>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-white bg-[#16203a]/80 hover:bg-slate-700 rounded-lg transition-colors"
                     >
                         <X size={18} />
                     </button>
@@ -405,45 +405,45 @@ const RandomEncounterModal: React.FC<Props> = ({
                 {/* 본문 스크롤 영역 */}
                 <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 sm:space-y-5 flex-1">
                     {/* 프로필 카드 */}
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3.5 sm:p-4 flex items-center gap-4">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-indigo-500 overflow-hidden bg-[#e3e8ef] shrink-0 flex items-center justify-center">
+                    <div className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3.5 sm:p-4 flex items-center gap-4">
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-indigo-500 overflow-hidden bg-[#16203a] shrink-0 flex items-center justify-center">
                             <span className="text-2xl sm:text-3xl">👤</span>
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                <span className="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
+                                <span className="text-xs font-bold text-amber-300 bg-amber-950/60 border border-amber-800 px-2 py-0.5 rounded-md">
                                     {npc.job || '지인'}
                                 </span>
                                 {isBadRelation && (
-                                    <span className="text-xs font-bold text-red-700 bg-red-100 border border-red-700 px-2 py-0.5 rounded-md">
+                                    <span className="text-xs font-bold text-red-400 bg-red-950/80 border border-red-700 px-2 py-0.5 rounded-md">
                                         사이가 안 좋음
                                     </span>
                                 )}
-                                <span className="text-xs text-[#5b6a82] flex items-center gap-1">
-                                    <MapPin size={12} className="text-indigo-700" />
+                                <span className="text-xs text-slate-400 flex items-center gap-1">
+                                    <MapPin size={12} className="text-indigo-400" />
                                     {place === 'overland' ? currentLocation.nation : currentLocation.city} {ENCOUNTER_PLACE_INFO[place].label}
                                 </span>
                             </div>
-                            <h4 className="text-base sm:text-lg font-bold text-[#2b3648] truncate">{npc.name}</h4>
+                            <h4 className="text-base sm:text-lg font-bold text-white truncate">{npc.name}</h4>
                             <div className="flex items-center gap-2 mt-1 text-xs">
-                                <span className={`font-bold flex items-center gap-1 ${currentAffection < 0 ? 'text-red-700' : 'text-pink-700'}`}>
+                                <span className={`font-bold flex items-center gap-1 ${currentAffection < 0 ? 'text-red-400' : 'text-pink-400'}`}>
                                     <Heart size={12} className="fill-current" /> 호감도: {currentAffection}
                                 </span>
-                                <span className="text-[#6b7a90]">|</span>
-                                <span className="text-[#3d4b61]">레벨: {npc.level || 1}</span>
+                                <span className="text-slate-500">|</span>
+                                <span className="text-slate-300">레벨: {npc.level || 1}</span>
                             </div>
                         </div>
                     </div>
 
                     {/* 대화 및 로그 창 */}
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-[#2b3648] leading-relaxed min-h-[90px] whitespace-pre-line flex flex-col justify-center">
+                    <div className="bg-[#070b16]/90 border border-white/10 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[90px] whitespace-pre-line flex flex-col justify-center">
                         {logText}
                     </div>
 
                     {/* 결과 알림 메시지 */}
                     {resultMessage && (
-                        <div className="p-3 bg-indigo-100 border border-indigo-400 rounded-xl text-xs text-indigo-700 font-bold flex items-center gap-2">
-                            <CheckCircle2 size={16} className="text-indigo-700 shrink-0" />
+                        <div className="p-3 bg-indigo-950/50 border border-indigo-700/60 rounded-xl text-xs text-indigo-300 font-bold flex items-center gap-2">
+                            <CheckCircle2 size={16} className="text-indigo-400 shrink-0" />
                             <span>{resultMessage}</span>
                         </div>
                     )}
@@ -456,16 +456,16 @@ const RandomEncounterModal: React.FC<Props> = ({
                             disabled={talkedToday}
                             className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
                                 talkedToday 
-                                    ? 'bg-white border-[#c3cdda] text-[#6b7a90] cursor-not-allowed'
-                                    : 'bg-indigo-100 border-indigo-300 hover:border-indigo-500 text-indigo-700 hover:bg-indigo-100 active:scale-[0.98]'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                    : 'bg-indigo-950/40 border-indigo-800/80 hover:border-indigo-500 text-indigo-200 hover:bg-indigo-900/50 active:scale-[0.98]'
                             }`}
                         >
-                            <div className="p-2 bg-indigo-100 rounded-lg text-indigo-700 shrink-0">
+                            <div className="p-2 bg-indigo-900/60 rounded-lg text-indigo-400 shrink-0">
                                 <MessageCircle size={18} />
                             </div>
                             <div>
                                 <div className="font-bold text-xs sm:text-sm">근황 나누기</div>
-                                <div className="text-[10px] text-[#5b6a82] mt-0.5">대화를 나누며 호감도 상승</div>
+                                <div className="text-[10px] text-slate-400 mt-0.5">대화를 나누며 호감도 상승</div>
                             </div>
                         </button>
 
@@ -475,16 +475,16 @@ const RandomEncounterModal: React.FC<Props> = ({
                             disabled={treatedToday}
                             className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
                                 treatedToday 
-                                    ? 'bg-white border-[#c3cdda] text-[#6b7a90] cursor-not-allowed'
-                                    : 'bg-purple-100 border-purple-300 hover:border-purple-500 text-purple-700 hover:bg-purple-100 active:scale-[0.98]'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                    : 'bg-purple-950/40 border-purple-800/80 hover:border-purple-500 text-purple-200 hover:bg-purple-900/50 active:scale-[0.98]'
                             }`}
                         >
-                            <div className="p-2 bg-purple-100 rounded-lg text-purple-700 shrink-0">
+                            <div className="p-2 bg-purple-900/60 rounded-lg text-purple-400 shrink-0">
                                 <Coffee size={18} />
                             </div>
                             <div>
                                 <div className="font-bold text-xs sm:text-sm">다과 대접하기</div>
-                                <div className="text-[10px] text-[#5b6a82] mt-0.5">10000골드 소모 · 호감도 상승</div>
+                                <div className="text-[10px] text-slate-400 mt-0.5">10000골드 소모 · 호감도 상승</div>
                             </div>
                         </button>
 
@@ -496,16 +496,16 @@ const RandomEncounterModal: React.FC<Props> = ({
                                 isBadRelation ? 'col-span-1' : 'col-span-1 sm:col-span-2'
                             } ${
                                 askedIntroToday 
-                                    ? 'bg-white border-[#c3cdda] text-[#6b7a90] cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-emerald-50 via-white to-indigo-50 border-emerald-300 hover:border-emerald-500 text-emerald-700 hover:bg-emerald-100 active:scale-[0.98]'
+                                    ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-emerald-950/50 via-[#0c1324] to-indigo-950/50 border-emerald-800/80 hover:border-emerald-500 text-emerald-200 hover:bg-emerald-900/40 active:scale-[0.98]'
                             }`}
                         >
-                            <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700 shrink-0">
+                            <div className="p-2 bg-emerald-900/60 rounded-lg text-emerald-400 shrink-0">
                                 <UserPlus size={18} />
                             </div>
                             <div>
                                 <div className="font-bold text-xs sm:text-sm">다른 인연 소개 부탁</div>
-                                <div className="text-[10px] text-[#5b6a82] mt-0.5">지인 소개 (10% 확률)</div>
+                                <div className="text-[10px] text-slate-400 mt-0.5">지인 소개 (10% 확률)</div>
                             </div>
                         </button>
 
@@ -516,16 +516,16 @@ const RandomEncounterModal: React.FC<Props> = ({
                                 disabled={triedRecruitToday}
                                 className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 col-span-1 sm:col-span-2 ${
                                     triedRecruitToday
-                                        ? 'bg-white border-[#c3cdda] text-[#6b7a90] cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-amber-50 via-white to-emerald-50 border-amber-400 hover:border-amber-400 text-amber-700 hover:bg-amber-100 active:scale-[0.98]'
+                                        ? 'bg-[#0c1324]/50 border-white/10 text-slate-500 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-amber-950/60 via-[#0c1324] to-emerald-950/60 border-amber-500/70 hover:border-amber-400 text-amber-200 hover:bg-amber-900/40 active:scale-[0.98]'
                                 }`}
                             >
-                                <div className="p-2 bg-amber-100 rounded-lg text-amber-700 shrink-0">
+                                <div className="p-2 bg-amber-500/20 rounded-lg text-amber-300 shrink-0">
                                     <UserCheck size={18} />
                                 </div>
                                 <div>
-                                    <div className="font-bold text-xs sm:text-sm text-amber-700">동료 영입 제안하기 (호감도 {currentAffection})</div>
-                                    <div className="text-[10px] text-amber-700 mt-0.5">높은 친밀도를 바탕으로 파티 합류를 요청합니다.</div>
+                                    <div className="font-bold text-xs sm:text-sm text-amber-200">동료 영입 제안하기 (호감도 {currentAffection})</div>
+                                    <div className="text-[10px] text-amber-300/80 mt-0.5">높은 친밀도를 바탕으로 파티 합류를 요청합니다.</div>
                                 </div>
                             </button>
                         )}
@@ -534,14 +534,14 @@ const RandomEncounterModal: React.FC<Props> = ({
                         {isBadRelation && (
                             <button
                                 onClick={handleDuel}
-                                className="p-3.5 rounded-xl border border-red-400 bg-red-100 hover:bg-red-100 text-red-700 hover:border-red-500 text-left transition-all flex items-center gap-3 col-span-1 active:scale-[0.98]"
+                                className="p-3.5 rounded-xl border border-red-700/80 bg-red-950/50 hover:bg-red-900/60 text-red-200 hover:border-red-500 text-left transition-all flex items-center gap-3 col-span-1 active:scale-[0.98]"
                             >
-                                <div className="p-2 bg-red-100 rounded-lg text-red-700 shrink-0">
+                                <div className="p-2 bg-red-900/60 rounded-lg text-red-400 shrink-0">
                                     <Swords size={18} />
                                 </div>
                                 <div>
-                                    <div className="font-bold text-xs sm:text-sm text-red-700">결투 신청하기</div>
-                                    <div className="text-[10px] text-red-700 mt-0.5">쌓인 앙금을 털어내기 위해 결투를 시작합니다.</div>
+                                    <div className="font-bold text-xs sm:text-sm text-red-300">결투 신청하기</div>
+                                    <div className="text-[10px] text-red-400/80 mt-0.5">쌓인 앙금을 털어내기 위해 결투를 시작합니다.</div>
                                 </div>
                             </button>
                         )}
@@ -549,10 +549,10 @@ const RandomEncounterModal: React.FC<Props> = ({
                 </div>
 
                 {/* 하단 작별 인사 */}
-                <div className="p-3 sm:p-4 bg-[#eef1f6] border-t border-[#c3cdda] shrink-0 flex justify-end">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 shrink-0 flex justify-end">
                     <button
                         onClick={handleFarewell}
-                        className="w-full sm:w-auto px-5 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
                     >
                         작별 인사하고 떠나기
                     </button>

@@ -122,7 +122,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'farm',
             name: '농장 수확',
             desc: farmInstances.length > 1 ? '모든 농장의 작물과 일일 자원을 한 번에 일괄 수확합니다.' : '작물을 가꿔 일일 식량 자원을 수확합니다.',
-            icon: <Wheat className="text-amber-700" size={18} />,
+            icon: <Wheat className="text-amber-400" size={18} />,
             isBuilt: isFarmBuilt,
             isDone: isFarmDone,
             current: farmCompletedCount,
@@ -136,7 +136,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'mine',
             name: '광산 채굴',
             desc: mineInstances.length > 1 ? '모든 광산의 잔여 채굴을 한 번에 일괄 채굴합니다.' : '철광석과 마석 광맥을 하루 한 번 일일 채굴합니다.',
-            icon: <Pickaxe className="text-cyan-700" size={18} />,
+            icon: <Pickaxe className="text-cyan-400" size={18} />,
             isBuilt: isMineBuilt,
             isDone: isMineDone,
             current: mineCompletedCount,
@@ -150,7 +150,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'training_stat',
             name: '스탯 훈련장',
             desc: '캐릭터 및 동료의 능력치 스탯을 단련합니다.',
-            icon: <Dumbbell className="text-emerald-700" size={18} />,
+            icon: <Dumbbell className="text-emerald-400" size={18} />,
             isBuilt: isStatTrainBuilt,
             isDone: isStatTrainDone,
             current: statTrainCount,
@@ -164,7 +164,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'training_mastery',
             name: '무기 숙련도 훈련장',
             desc: '무기별 숙련 지식을 쌓아 등급을 높입니다.',
-            icon: <Swords className="text-indigo-700" size={18} />,
+            icon: <Swords className="text-indigo-400" size={18} />,
             isBuilt: isMasteryTrainBuilt,
             isDone: isMasteryTrainDone,
             current: masteryTrainCount,
@@ -178,7 +178,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'training_exp',
             name: '경험치 훈련장',
             desc: '일일 집중 수련으로 경험치를 대량 획득합니다.',
-            icon: <Award className="text-purple-700" size={18} />,
+            icon: <Award className="text-purple-400" size={18} />,
             isBuilt: isExpTrainBuilt,
             isDone: isExpTrainDone,
             current: expTrainCount,
@@ -192,7 +192,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'monster_farm',
             name: '몬스터 사육소 훈련',
             desc: '포획한 몬스터를 훈련시켜 성장시킵니다.',
-            icon: <Dog className="text-orange-700" size={18} />,
+            icon: <Dog className="text-orange-400" size={18} />,
             isBuilt: isMonsterFarmBuilt,
             isDone: isMonsterTrainDone,
             current: monsterTrainCount,
@@ -206,7 +206,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'sparring_arena',
             name: '모의 대련장',
             desc: '동료들과 횟수 지정 연속 훈련 또는 1:1 대련을 통해 실전 숙련도와 호감도를 올립니다.',
-            icon: <Shield className="text-rose-700" size={18} />,
+            icon: <Shield className="text-rose-400" size={18} />,
             isBuilt: isArenaBuilt,
             isDone: isArenaDone,
             current: arenaCount,
@@ -220,7 +220,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             facilityId: 'monster_arena',
             name: '몬스터 수련 투기장',
             desc: '포획한 몬스터 간 모의 대전을 펼쳐 경험치와 능력을 길러줍니다.',
-            icon: <Swords className="text-amber-700" size={18} />,
+            icon: <Swords className="text-amber-400" size={18} />,
             isBuilt: isMonsterArenaBuilt,
             isDone: isMonsterArenaDone,
             current: monsterArenaCount,
@@ -245,32 +245,32 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
     });
 
     return (
-        <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-xl border border-indigo-400 shadow-xl space-y-4">
+        <div className="bg-[#070b16] p-4 sm:p-5 rounded-xl border border-indigo-500/30 shadow-xl space-y-4">
             {/* 상단 헤더 및 통계 */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-[#c3cdda]">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
-                    <CalendarCheck className="text-indigo-700 shrink-0" size={20} />
+                    <CalendarCheck className="text-indigo-400 shrink-0" size={20} />
                     <div>
-                        <h3 className="text-sm sm:text-base font-extrabold text-[#2b3648] flex items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
                             기지 일일 숙제 현황
-                            <span className="text-[11px] font-normal text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full border border-indigo-300">
+                            <span className="text-[11px] font-normal text-indigo-300 bg-indigo-950/80 px-2 py-0.5 rounded-full border border-indigo-800/50">
                                 완료율 {completionRate}%
                             </span>
                         </h3>
-                        <p className="text-[11px] text-[#5b6a82] mt-0.5">
+                        <p className="text-[11px] text-slate-400 mt-0.5">
                             매일 기지 시설에서 완료할 수 있는 일일 훈련 및 자원 수확 활동입니다.
                         </p>
                     </div>
                 </div>
 
                 {/* 필터버튼 */}
-                <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#c3cdda] self-stretch sm:self-auto justify-center">
+                <div className="flex items-center gap-1 bg-[#0c1324] p-1 rounded-lg border border-white/10 self-stretch sm:self-auto justify-center">
                     <button
                         onClick={() => setFilter('all')}
                         className={`px-2.5 py-1 text-xs rounded-md font-bold transition-colors ${
                             filter === 'all'
                                 ? 'bg-indigo-600 text-white shadow'
-                                : 'text-[#5b6a82] hover:text-white'
+                                : 'text-slate-400 hover:text-white'
                         }`}
                     >
                         전체 ({homeworkList.length})
@@ -280,7 +280,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
                         className={`px-2.5 py-1 text-xs rounded-md font-bold transition-colors ${
                             filter === 'pending'
                                 ? 'bg-amber-600 text-white shadow'
-                                : 'text-[#5b6a82] hover:text-white'
+                                : 'text-slate-400 hover:text-white'
                         }`}
                     >
                         미완료 ({builtHomeworks.length - completedHomeworks.length})
@@ -290,7 +290,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
                         className={`px-2.5 py-1 text-xs rounded-md font-bold transition-colors ${
                             filter === 'completed'
                                 ? 'bg-emerald-600 text-white shadow'
-                                : 'text-[#5b6a82] hover:text-white'
+                                : 'text-slate-400 hover:text-white'
                         }`}
                     >
                         완료 ({completedHomeworks.length})
@@ -299,17 +299,17 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
             </div>
 
             {/* 전체 달성 프로그레스 바 */}
-            <div className="bg-white p-3 rounded-xl border border-[#c3cdda]">
+            <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10">
                 <div className="flex justify-between items-center text-xs mb-1.5 font-bold">
-                    <span className="text-[#3d4b61] flex items-center gap-1">
-                        <Sparkles size={13} className="text-amber-700" />
+                    <span className="text-slate-300 flex items-center gap-1">
+                        <Sparkles size={13} className="text-amber-400" />
                         건설된 시설 숙제 진행 상황
                     </span>
-                    <span className="text-indigo-700 font-mono">
+                    <span className="text-indigo-400 font-mono">
                         {completedHomeworks.length} / {builtHomeworks.length} 완료
                     </span>
                 </div>
-                <div className="w-full bg-[#eef1f6] h-2 rounded-full overflow-hidden border border-[#c3cdda]">
+                <div className="w-full bg-[#070b16] h-2 rounded-full overflow-hidden border border-white/10">
                     <div 
                         className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 transition-all duration-500 rounded-full"
                         style={{ width: `${completionRate}%` }}
@@ -326,46 +326,46 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
                             onClick={() => item.isBuilt && onNavigateToFacility(item.facilityId)}
                             className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
                                 !item.isBuilt
-                                    ? 'bg-white border-[#c3cdda] opacity-60'
+                                    ? 'bg-[#0c1324]/40 border-white/10 opacity-60'
                                     : item.isDone
-                                    ? 'bg-white border-emerald-400 hover:border-emerald-400 cursor-pointer'
-                                    : 'bg-white border-amber-400 hover:border-amber-400 shadow-md cursor-pointer hover:scale-[1.01]'
+                                    ? 'bg-[#0c1324]/90 border-emerald-500/40 hover:border-emerald-500/70 cursor-pointer'
+                                    : 'bg-[#0c1324] border-amber-500/40 hover:border-amber-500/70 shadow-md cursor-pointer hover:scale-[1.01]'
                             }`}
                         >
                             <div>
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                     <div className="flex items-center gap-2 min-w-0">
-                                        <div className="p-1.5 rounded-lg bg-[#eef1f6] border border-[#c3cdda] shrink-0">
+                                        <div className="p-1.5 rounded-lg bg-[#070b16] border border-white/10 shrink-0">
                                             {item.icon}
                                         </div>
-                                        <span className="font-extrabold text-xs text-[#2b3648] truncate">
+                                        <span className="font-extrabold text-xs text-white truncate">
                                             {item.name}
                                         </span>
                                     </div>
 
                                     {/* 상태 태그 */}
                                     {!item.isBuilt ? (
-                                        <span className="text-[10px] font-bold bg-[#e3e8ef] text-[#6b7a90] px-2 py-0.5 rounded-md border border-[#c3cdda] flex items-center gap-1 shrink-0">
+                                        <span className="text-[10px] font-bold bg-[#16203a] text-slate-500 px-2 py-0.5 rounded-md border border-amber-200/15 flex items-center gap-1 shrink-0">
                                             <Lock size={10} /> 미건설
                                         </span>
                                     ) : item.isDone ? (
-                                        <span className="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-300 flex items-center gap-1 shrink-0">
+                                        <span className="text-[10px] font-bold bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-800/60 flex items-center gap-1 shrink-0">
                                             <CheckCircle2 size={10} /> 완료
                                         </span>
                                     ) : (
-                                        <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-md border border-amber-300 flex items-center gap-1 shrink-0">
+                                        <span className="text-[10px] font-bold bg-amber-950 text-amber-300 px-2 py-0.5 rounded-md border border-amber-800/60 flex items-center gap-1 shrink-0">
                                             <Clock size={10} /> 미완료
                                         </span>
                                     )}
                                 </div>
 
-                                <p className="text-[11px] text-[#5b6a82] line-clamp-2 mb-3 leading-relaxed">
+                                <p className="text-[11px] text-slate-400 line-clamp-2 mb-3 leading-relaxed">
                                     {item.desc}
                                 </p>
                             </div>
 
-                            <div className="pt-2 border-t border-[#c3cdda] flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-mono text-[#3d4b61] font-semibold">
+                            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-mono text-slate-300 font-semibold">
                                     {item.statusText}
                                 </span>
 
@@ -374,7 +374,7 @@ export const DailyFacilityHomework: React.FC<DailyFacilityHomeworkProps> = ({
                                         onClick={() => onNavigateToFacility(item.facilityId)}
                                         className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1 active:scale-95 shrink-0 ${
                                             item.isDone
-                                                ? 'bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] border-[#c3cdda]'
+                                                ? 'bg-[#16203a] hover:bg-slate-750 text-slate-300 border-amber-200/15'
                                                 : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400 shadow-sm'
                                         }`}
                                     >

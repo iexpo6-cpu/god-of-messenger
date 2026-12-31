@@ -54,7 +54,7 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
         <div className="game-overlay fixed inset-0 z-[170] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} onContinue={confirmRebellion} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-4  w-full max-w-2xl h-[80vh] rounded-[3rem]  flex flex-col overflow-hidden relative">
+            <div className="bg-[#070b16] border-4 border-red-600 w-full max-w-2xl h-[80vh] rounded-[3rem] shadow-[0_0_150px_rgba(220,38,38,0.6)] flex flex-col overflow-hidden relative">
                 
                 {/* Visual Background */}
                 <div className="absolute inset-0 opacity-30 pointer-events-none">
@@ -62,44 +62,44 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]"></div>
                 </div>
 
-                <div className="p-8 border-b border-red-300 bg-red-100 text-center shrink-0 z-10">
+                <div className="p-8 border-b border-red-900/50 bg-red-950/40 text-center shrink-0 z-10">
                     <div className="flex justify-center mb-4">
                         <div className="p-4 bg-red-600 rounded-full shadow-2xl animate-bounce-short">
                             <Skull size={48} className="text-white" />
                         </div>
                     </div>
-                    <h2 className="text-4xl font-black text-[#2b3648] font-cinzel tracking-tighter uppercase mb-2">SUPREME REBELLION</h2>
-                    <p className="text-sm text-red-700 font-bold uppercase tracking-widest">제국 서열 1위의 반역: 신좌 찬탈</p>
+                    <h2 className="text-4xl font-black text-white font-cinzel tracking-tighter uppercase mb-2">SUPREME REBELLION</h2>
+                    <p className="text-sm text-red-400 font-bold uppercase tracking-widest">제국 서열 1위의 반역: 신좌 찬탈</p>
                 </div>
 
                 <div className="p-10 flex-1 overflow-y-auto custom-scrollbar space-y-8 relative z-10 text-center">
-                    <div className="bg-[#eef1f6] p-8 rounded-[2.5rem] border border-red-400 space-y-6">
-                        <h3 className="text-2xl font-bold text-[#1d2c44] leading-tight">
+                    <div className="bg-black/60 p-8 rounded-[2.5rem] border border-red-600/30 space-y-6">
+                        <h3 className="text-2xl font-bold text-white leading-tight">
                             "마계의 태양은 오직 하나여야 한다."
                         </h3>
-                        <p className="text-sm text-[#5b6a82] leading-relaxed italic">
+                        <p className="text-sm text-slate-400 leading-relaxed italic">
                             당신은 이제 제국의 모든 제너럴을 굽어살피는 제1 제너럴의 자리에 올랐습니다.<br/>
                             남은 적은 오직 하나, 당신에게 힘을 부여한 '마신 임페리얼' 뿐입니다.
                         </p>
                         
                         <div className="flex flex-wrap justify-center gap-4 pt-4">
-                            <div className="bg-red-100 border border-red-300 px-5 py-3.5 rounded-3xl flex flex-col items-center">
-                                <span className="text-[10px] text-red-700 font-bold mb-1">현재 직위</span>
-                                <span className="text-base font-bold text-[#1d2c44]">마계 제1 제너럴</span>
+                            <div className="bg-red-950/50 border border-red-900 px-5 py-3.5 rounded-3xl flex flex-col items-center">
+                                <span className="text-[10px] text-red-400 font-bold mb-1">현재 직위</span>
+                                <span className="text-base font-bold text-white">마계 제1 제너럴</span>
                             </div>
-                            <div className="bg-amber-100 border border-amber-400 px-5 py-3.5 rounded-3xl flex flex-col items-center">
-                                <span className="text-[10px] text-amber-700 font-bold mb-1">목표 위계</span>
-                                <span className="text-base font-bold text-amber-700">마신</span>
+                            <div className="bg-amber-900/30 border border-amber-500/50 px-5 py-3.5 rounded-3xl flex flex-col items-center">
+                                <span className="text-[10px] text-amber-500 font-bold mb-1">목표 위계</span>
+                                <span className="text-base font-bold text-amber-400">마신</span>
                             </div>
-                            <div className="bg-white border border-[#c3cdda] px-5 py-3.5 rounded-3xl flex flex-col items-center">
-                                <span className="text-[10px] text-[#5b6a82] font-bold mb-1">필수 조건: 파이널 클래스</span>
+                            <div className="bg-[#0c1324]/80 border border-amber-200/15 px-5 py-3.5 rounded-3xl flex flex-col items-center">
+                                <span className="text-[10px] text-slate-400 font-bold mb-1">필수 조건: 파이널 클래스</span>
                                 {(() => {
                                     const isFinalLiberated =
                                         character.classTier === '파이널 클래스' ||
                                         (character.classTier as any) === 'FINAL' ||
                                         Boolean(character.finalClassName);
                                     return (
-                                        <span className={`text-base font-bold ${isFinalLiberated ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                        <span className={`text-base font-bold ${isFinalLiberated ? 'text-emerald-400' : 'text-rose-400'}`}>
                                             {isFinalLiberated ? '해방 완료 ✓' : '미해방 ✗'}
                                         </span>
                                     );
@@ -110,10 +110,10 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                     <div className="space-y-4">
                         {!allowed ? (
-                            <div className="bg-red-100 border border-red-400 p-6 rounded-3xl flex flex-col items-center gap-2">
-                                <AlertTriangle className="text-red-700" size={32}/>
-                                <p className="text-sm font-bold text-red-700">{reason}</p>
-                                <p className="text-[10px] text-[#6b7a90]">파이널 클래스를 해방하고 마신을 직접 찾아가 승리하여 가치를 증명해야 합니다.</p>
+                            <div className="bg-red-900/20 border border-red-500/50 p-6 rounded-3xl flex flex-col items-center gap-2">
+                                <AlertTriangle className="text-red-500" size={32}/>
+                                <p className="text-sm font-bold text-red-200">{reason}</p>
+                                <p className="text-[10px] text-slate-500">파이널 클래스를 해방하고 마신을 직접 찾아가 승리하여 가치를 증명해야 합니다.</p>
                             </div>
                         ) : (
                             <button 
@@ -122,13 +122,13 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             >
                                 <Sword size={32} className="group-hover:rotate-12 transition-transform" />
                                 <span>반역의 기치 올리기</span>
-                                <Sparkles size={24} className="text-amber-700 animate-pulse" />
+                                <Sparkles size={24} className="text-amber-400 animate-pulse" />
                             </button>
                         )}
                         
-                        <div className="bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda] flex gap-3 items-start text-left">
-                            <Info size={16} className="text-indigo-700 shrink-0 mt-1" />
-                            <div className="text-[10px] text-[#6b7a90] leading-relaxed space-y-1">
+                        <div className="bg-black/40 p-4 rounded-2xl border border-white/5 flex gap-3 items-start text-left">
+                            <Info size={16} className="text-indigo-400 shrink-0 mt-1" />
+                            <div className="text-[10px] text-slate-500 leading-relaxed space-y-1">
                                 <p>• 반역 도전 조건: 파이널 클래스 해방 상태 및 마신 임페리얼 처단 기록이 필요합니다.</p>
                                 <p>• 반역 성공 시: 플레이어는 **마신**으로 승급하며, 마계의 절대 지배권을 획득합니다.</p>
                                 <p>• 반역 패배 시: 모든 지배지와 직함을 잃고 **무직** 신분으로 전락하며 마계에서 영구 추방됩니다.</p>
@@ -137,8 +137,8 @@ const MagyeRebellionModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-red-300 text-center shrink-0">
-                    <p className="text-[9px] text-[#8d99ab] font-bold uppercase tracking-[0.5em] animate-pulse">Ascension Through Chaos</p>
+                <div className="p-4 bg-[#070b16] border-t border-red-900/50 text-center shrink-0">
+                    <p className="text-[9px] text-slate-600 font-bold uppercase tracking-[0.5em] animate-pulse">Ascension Through Chaos</p>
                 </div>
             </div>
         </div>

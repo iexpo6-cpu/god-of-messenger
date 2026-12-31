@@ -40,19 +40,19 @@ const MESSENGER_POWER_CONFIG: Partial<Record<JobType, {
     bg: string,
     icon: any 
 }>> = {
-    [JobType.SOLAR_MESSENGER]: { powerName: "태양의 힘", itemName: "태양의 잔재", boost: 10, color: "text-orange-700", bg: "bg-orange-100", icon: Sun },
-    [JobType.MOONLIGHT_MESSENGER]: { powerName: "달의 힘", itemName: "침묵의 대나무", boost: 10, color: "text-indigo-700", bg: "bg-indigo-100", icon: Moon },
-    [JobType.FIRE_MESSENGER]: { powerName: "불꽃의 힘", itemName: "태우는 심장", boost: 5, color: "text-red-700", bg: "bg-red-100", icon: Flame },
-    [JobType.SEA_MESSENGER]: { powerName: "바다의 힘", itemName: "영원한 파도 조각", boost: 5, color: "text-blue-700", bg: "bg-blue-100", icon: Droplets },
-    [JobType.ICE_MESSENGER]: { powerName: "빙결의 힘", itemName: "동결된 시간", boost: 5, color: "text-cyan-700", bg: "bg-cyan-100", icon: Snowflake },
-    [JobType.ELECTRIC_MESSENGER]: { powerName: "번개의 힘", itemName: "심판의 벼락 조각", boost: 5, color: "text-yellow-700", bg: "bg-yellow-100", icon: Zap },
-    [JobType.GALE_MESSENGER]: { powerName: "질풍의 힘", itemName: "응축된 태풍", boost: 5, color: "text-emerald-700", bg: "bg-emerald-100", icon: Wind },
-    [JobType.EARTH_MESSENGER]: { powerName: "땅의 힘", itemName: "지령의 맥", boost: 5, color: "text-amber-700", bg: "bg-amber-100", icon: Mountain },
-    [JobType.VOID_MESSENGER]: { powerName: "무의 힘", itemName: "활빈당의 의기", boost: 5, color: "text-[#5b6a82]", bg: "bg-[#e3e8ef]", icon: CloudSun },
-    [JobType.RADIANT_MESSENGER]: { powerName: "빛의 힘", itemName: "광휘의 조각", boost: 5, color: "text-yellow-700", bg: "bg-yellow-100", icon: Sparkles },
+    [JobType.SOLAR_MESSENGER]: { powerName: "태양의 힘", itemName: "태양의 잔재", boost: 10, color: "text-orange-500", bg: "bg-orange-950/40", icon: Sun },
+    [JobType.MOONLIGHT_MESSENGER]: { powerName: "달의 힘", itemName: "침묵의 대나무", boost: 10, color: "text-indigo-300", bg: "bg-indigo-900/40", icon: Moon },
+    [JobType.FIRE_MESSENGER]: { powerName: "불꽃의 힘", itemName: "태우는 심장", boost: 5, color: "text-red-500", bg: "bg-red-950/40", icon: Flame },
+    [JobType.SEA_MESSENGER]: { powerName: "바다의 힘", itemName: "영원한 파도 조각", boost: 5, color: "text-blue-400", bg: "bg-blue-950/40", icon: Droplets },
+    [JobType.ICE_MESSENGER]: { powerName: "빙결의 힘", itemName: "동결된 시간", boost: 5, color: "text-cyan-300", bg: "bg-cyan-950/40", icon: Snowflake },
+    [JobType.ELECTRIC_MESSENGER]: { powerName: "번개의 힘", itemName: "심판의 벼락 조각", boost: 5, color: "text-yellow-400", bg: "bg-yellow-950/40", icon: Zap },
+    [JobType.GALE_MESSENGER]: { powerName: "질풍의 힘", itemName: "응축된 태풍", boost: 5, color: "text-emerald-300", bg: "bg-emerald-950/40", icon: Wind },
+    [JobType.EARTH_MESSENGER]: { powerName: "땅의 힘", itemName: "지령의 맥", boost: 5, color: "text-amber-700", bg: "bg-amber-950/40", icon: Mountain },
+    [JobType.VOID_MESSENGER]: { powerName: "무의 힘", itemName: "활빈당의 의기", boost: 5, color: "text-slate-400", bg: "bg-[#16203a]/40", icon: CloudSun },
+    [JobType.RADIANT_MESSENGER]: { powerName: "빛의 힘", itemName: "광휘의 조각", boost: 5, color: "text-yellow-100", bg: "bg-yellow-900/40", icon: Sparkles },
     [JobType.STEEL_MESSENGER]: { powerName: "강철의 힘", itemName: "초고강도 합금", boost: 5, color: "text-zinc-400", bg: "bg-zinc-800/40", icon: Hammer },
-    [JobType.DARK_MESSENGER]: { powerName: "어둠의 힘", itemName: "공허의 나사", boost: 5, color: "text-purple-700", bg: "bg-purple-100", icon: Ghost },
-    [JobType.NATURE_MESSENGER]: { powerName: "자연의 힘", itemName: "태고의 씨앗", boost: 5, color: "text-green-700", bg: "bg-green-100", icon: Leaf },
+    [JobType.DARK_MESSENGER]: { powerName: "어둠의 힘", itemName: "공허의 나사", boost: 5, color: "text-purple-500", bg: "bg-purple-950/40", icon: Ghost },
+    [JobType.NATURE_MESSENGER]: { powerName: "자연의 힘", itemName: "태고의 씨앗", boost: 5, color: "text-green-500", bg: "bg-green-950/40", icon: Leaf },
 };
 
 const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, onAction, onBattle, initialTab, singleTabOnly }) => {
@@ -543,53 +543,53 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 />
             )}
 
-            <div className="bg-white border border-indigo-500 w-full max-w-5xl h-[92vh] md:h-[85vh] rounded-3xl shadow-[0_0_100px_rgba(99,102,241,0.2)] flex flex-col overflow-hidden relative">
-                <div className="p-4 md:p-6 border-b border-indigo-300 bg-indigo-100 flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-indigo-500 w-full max-w-5xl h-[92vh] md:h-[85vh] rounded-3xl shadow-[0_0_100px_rgba(99,102,241,0.2)] flex flex-col overflow-hidden relative">
+                <div className="p-4 md:p-6 border-b border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <Landmark size={24} className="text-indigo-700 mr-3 md:mr-4" />
+                        <Landmark size={24} className="text-indigo-400 mr-3 md:mr-4" />
                         <div>
-                            <h2 className="text-lg md:text-2xl font-bold text-[#2b3648] font-cinzel">{loc.city} 관리 본부</h2>
+                            <h2 className="text-lg md:text-2xl font-bold text-white font-cinzel">{loc.city} 관리 본부</h2>
                             <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-3 mt-1">
-                                <p className="text-[10px] md:text-xs text-[#5b6a82]">담당 사자: {activeMessenger?.name || '미정'} | 집무실: <span className="text-indigo-700 font-bold">Lv.{templeLevel}</span></p>
-                                <div className="hidden md:block h-4 w-px bg-[#e3e8ef]"></div>
-                                <div className="flex items-center gap-1.5 bg-amber-100 px-2 md:px-3 py-0.5 rounded-full border border-amber-400 shadow-inner w-fit">
-                                    <Crown size={10} className="text-amber-700"/>
-                                    <span className="text-[10px] md:text-xs font-bold text-amber-700">위엄도: {Math.floor(majestyValue).toLocaleString()}</span>
+                                <p className="text-[10px] md:text-xs text-slate-400">담당 사자: {activeMessenger?.name || '미정'} | 집무실: <span className="text-indigo-300 font-bold">Lv.{templeLevel}</span></p>
+                                <div className="hidden md:block h-4 w-px bg-slate-700"></div>
+                                <div className="flex items-center gap-1.5 bg-amber-900/30 px-2 md:px-3 py-0.5 rounded-full border border-amber-500/30 shadow-inner w-fit">
+                                    <Crown size={10} className="text-amber-400"/>
+                                    <span className="text-[10px] md:text-xs font-bold text-amber-200">위엄도: {Math.floor(majestyValue).toLocaleString()}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-1.5 md:p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 md:p-2 rounded-full hover:bg-[#16203a] transition-colors"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
                 </div>
 
                 {!singleTabOnly && (
-                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0 overflow-x-auto no-scrollbar">
-                    <button onClick={() => setActiveTab('guardian')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'guardian' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                <div className="flex border-b border-white/10 bg-[#070b16] shrink-0 overflow-x-auto no-scrollbar">
+                    <button onClick={() => setActiveTab('guardian')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'guardian' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Shield size={16} className="mr-2"/> 수호수 관리
                     </button>
-                    <button onClick={() => setActiveTab('personnel')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'personnel' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('personnel')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'personnel' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Users size={16} className="mr-2"/> 인사 관리
                     </button>
-                    <button onClick={() => setActiveTab('reception')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'reception' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('reception')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'reception' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <MessageCircle size={16} className="mr-2"/> 성전 접견실
                     </button>
-                    <button onClick={() => setActiveTab('foreign_affairs')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'foreign_affairs' ? 'text-amber-700 border-amber-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('foreign_affairs')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'foreign_affairs' ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Globe size={16} className="mr-2"/> 대외 관계
                     </button>
-                    <button onClick={() => setActiveTab('facility')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'facility' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('facility')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'facility' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Hammer size={16} className="mr-2"/> 성전 시설
                     </button>
                     <button 
                         disabled={templeLevel < 2}
                         onClick={() => setActiveTab('equipment')} 
-                        className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'equipment' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'} ${templeLevel < 2 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                        className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'equipment' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'} ${templeLevel < 2 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
                     >
                         <Package size={16} className="mr-2"/> {templeLevel < 2 && <Lock size={10} className="mr-1"/>} 장비 관리
                     </button>
                     <button 
                         disabled={character.isGodDefeated}
                         onClick={() => setActiveTab('oracle')} 
-                        className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'oracle' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'} ${character.isGodDefeated ? 'opacity-30 cursor-not-allowed grayscale' : ''}`}
+                        className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'oracle' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'} ${character.isGodDefeated ? 'opacity-30 cursor-not-allowed grayscale' : ''}`}
                     >
                         <ScrollText size={16} className="mr-2"/> {character.isGodDefeated && <Skull size={10} className="mr-1"/>} 신탁 수령
                     </button>
@@ -597,7 +597,7 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         <button 
                             disabled={templeLevel < 3}
                             onClick={() => setActiveTab('divine_power')} 
-                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'divine_power' ? `${powerConfig.color} border-${powerConfig.color.split('-')[1]}-500 bg-white` : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'divine_power' ? `${powerConfig.color} border-${powerConfig.color.split('-')[1]}-500 bg-[#0c1324]` : 'text-slate-500 border-transparent hover:text-slate-300'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
                         >
                             <PowerIcon size={16} className="mr-2"/> {templeLevel < 3 && <Lock size={10} className="mr-1"/>} {powerConfig.powerName}
                         </button>
@@ -606,7 +606,7 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         <button 
                             disabled={templeLevel < 3}
                             onClick={() => setActiveTab('divine_elemental_enhancement')} 
-                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'divine_elemental_enhancement' ? 'text-indigo-700 border-indigo-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'divine_elemental_enhancement' ? 'text-indigo-400 border-indigo-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
                         >
                             <Sparkles size={16} className="mr-2"/> {templeLevel < 3 && <Lock size={10} className="mr-1"/>} 속성 강화
                         </button>
@@ -615,15 +615,15 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         <button 
                             disabled={templeLevel < 3}
                             onClick={() => setActiveTab('potential_liberation')} 
-                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'potential_liberation' ? 'text-amber-700 border-amber-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'potential_liberation' ? 'text-amber-400 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'} ${templeLevel < 3 ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
                         >
-                            <Sparkles size={16} className="mr-2 animate-pulse text-amber-700"/> {templeLevel < 3 && <Lock size={10} className="mr-1"/>} 잠재력 돌파
+                            <Sparkles size={16} className="mr-2 animate-pulse text-amber-400"/> {templeLevel < 3 && <Lock size={10} className="mr-1"/>} 잠재력 돌파
                         </button>
                     )}
                               {character.isGodDefeated && ( // [NEW] 신 처단 탭
                         <button 
                             onClick={() => setActiveTab('god_power')} 
-                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'god_power' ? 'text-amber-700 border-amber-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}
+                            className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'god_power' ? 'text-amber-500 border-amber-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}
                         >
                             <Sparkles size={16} className="mr-2"/> 절대 신의 권능
                         </button>
@@ -631,32 +631,32 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                 </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-white custom-scrollbar overscroll-contain">
+                <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#0c1324] custom-scrollbar overscroll-contain">
                     {activeTab === 'divine_elemental_enhancement' && (
                         <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-top-4">
-                            <div className="text-center bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400">
-                                <div className="p-3 bg-indigo-100 rounded-2xl border border-indigo-400 mb-3 inline-block shadow-lg">
-                                    <Sparkles size={32} className="text-indigo-700 animate-pulse mx-auto" />
+                            <div className="text-center bg-[#070b16]/60 p-5 rounded-2xl border border-indigo-500/30">
+                                <div className="p-3 bg-indigo-950/80 rounded-2xl border border-indigo-500/40 mb-3 inline-block shadow-lg">
+                                    <Sparkles size={32} className="text-indigo-400 animate-pulse mx-auto" />
                                 </div>
-                                <h3 className="text-xl font-extrabold text-[#2b3648]">성전 속성 강화</h3>
-                                <p className="text-xs text-[#5b6a82] mt-1">
+                                <h3 className="text-xl font-extrabold text-white">성전 속성 강화</h3>
+                                <p className="text-xs text-slate-400 mt-1">
                                     성전 신력 조각과 속성 정수를 조화시켜 신의 기운을 각인합니다. (각 강화당 피해/저항 +1%)
                                 </p>
                                 <div className="mt-3 flex flex-wrap gap-2 justify-center">
-                                    <span className="inline-flex items-center bg-indigo-100 px-3 py-1 rounded-full border border-indigo-400 text-xs text-indigo-700 font-bold">
+                                    <span className="inline-flex items-center bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-500/30 text-xs text-indigo-300 font-bold">
                                         성전 속성: {templeElement}
                                     </span>
-                                    <span className="inline-flex items-center bg-white px-3 py-1 rounded-full border border-[#c3cdda] text-xs text-[#3d4b61] font-bold">
+                                    <span className="inline-flex items-center bg-[#0c1324] px-3 py-1 rounded-full border border-amber-200/15 text-xs text-slate-300 font-bold">
                                         {templeElement} 조각: {(character.base?.elementalShards?.[templeElement] || 0)}개
                                     </span>
-                                    <span className="inline-flex items-center bg-white px-3 py-1 rounded-full border border-[#c3cdda] text-xs text-[#3d4b61] font-bold">
+                                    <span className="inline-flex items-center bg-[#0c1324] px-3 py-1 rounded-full border border-amber-200/15 text-xs text-slate-300 font-bold">
                                         {powerConfig?.itemName || '특수 재료'}: {(character.inventory || []).filter(i => i.name === (powerConfig?.itemName || '')).length}개
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400 space-y-3">
-                                <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-widest flex items-center gap-1.5">
+                            <div className="bg-[#070b16] p-5 rounded-2xl border border-indigo-500/30 space-y-3">
+                                <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <UserPlus size={14}/>
                                     <span>강화 대상 선택</span>
                                 </h4>
@@ -667,35 +667,35 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             onClick={() => setBoostTargetId(t.id)}
                                             className={`p-3 rounded-xl border text-left transition-all relative overflow-hidden active:scale-98 ${
                                                 boostTargetId === t.id 
-                                                    ? 'bg-indigo-100 border-indigo-400 shadow-md ring-1 ring-indigo-400/50' 
-                                                    : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                                    ? 'bg-indigo-900/50 border-indigo-400 shadow-md ring-1 ring-indigo-400/50' 
+                                                    : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'
                                             }`}
                                         >
                                             <div className="flex justify-between items-center">
-                                                <span className={`text-xs font-bold truncate ${boostTargetId === t.id ? 'text-indigo-700' : 'text-[#3d4b61]'}`}>{t.name}</span>
-                                                {boostTargetId === t.id && <CheckCircle size={12} className="text-indigo-700 shrink-0"/>}
+                                                <span className={`text-xs font-bold truncate ${boostTargetId === t.id ? 'text-indigo-200' : 'text-slate-300'}`}>{t.name}</span>
+                                                {boostTargetId === t.id && <CheckCircle size={12} className="text-indigo-400 shrink-0"/>}
                                             </div>
-                                            <span className="text-[10px] text-[#6b7a90] font-medium block mt-0.5">{t.role}</span>
+                                            <span className="text-[10px] text-slate-500 font-medium block mt-0.5">{t.role}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
                             
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400 flex flex-col justify-between space-y-4">
+                                <div className="bg-[#070b16] p-5 rounded-2xl border border-indigo-500/30 flex flex-col justify-between space-y-4">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
-                                            <div className="p-2 bg-indigo-100 rounded-lg border border-indigo-400 text-indigo-700">
+                                            <div className="p-2 bg-indigo-950 rounded-lg border border-indigo-500/40 text-indigo-400">
                                                 <Sword size={20} />
                                             </div>
                                             <div>
-                                                <h4 className="text-base font-bold text-[#2b3648]">속성 피해 강화</h4>
-                                                <p className="text-xs text-[#5b6a82]">{templeElement} 속성 공격력 강화</p>
+                                                <h4 className="text-base font-bold text-white">속성 피해 강화</h4>
+                                                <p className="text-xs text-slate-400">{templeElement} 속성 공격력 강화</p>
                                             </div>
                                         </div>
-                                        <div className="bg-white p-3 rounded-xl border border-[#c3cdda] text-xs text-indigo-700 flex justify-between items-center my-3">
+                                        <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 text-xs text-indigo-300 flex justify-between items-center my-3">
                                             <span>현재 피해 증가량</span>
-                                            <strong className="text-indigo-700 text-sm font-bold">
+                                            <strong className="text-indigo-400 text-sm font-bold">
                                                 {Math.round(((boostTargetId === 'player' ? character.base?.elementalDamageBoosts?.[templeElement] : (character.companions.find(c => c.id === boostTargetId)?.base?.elementalDamageBoosts?.[templeElement] || 0)) || 0) * 100)}%
                                             </strong>
                                         </div>
@@ -709,20 +709,20 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     </button>
                                 </div>
 
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-cyan-400 flex flex-col justify-between space-y-4">
+                                <div className="bg-[#070b16] p-5 rounded-2xl border border-cyan-500/30 flex flex-col justify-between space-y-4">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
-                                            <div className="p-2 bg-cyan-100 rounded-lg border border-cyan-400 text-cyan-700">
+                                            <div className="p-2 bg-cyan-950 rounded-lg border border-cyan-500/40 text-cyan-400">
                                                 <Shield size={20} />
                                             </div>
                                             <div>
-                                                <h4 className="text-base font-bold text-[#2b3648]">속성 저항 강화</h4>
-                                                <p className="text-xs text-[#5b6a82]">{templeElement} 속성 피해 감쇄 저항</p>
+                                                <h4 className="text-base font-bold text-white">속성 저항 강화</h4>
+                                                <p className="text-xs text-slate-400">{templeElement} 속성 피해 감쇄 저항</p>
                                             </div>
                                         </div>
-                                        <div className="bg-white p-3 rounded-xl border border-[#c3cdda] text-xs text-cyan-700 flex justify-between items-center my-3">
+                                        <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 text-xs text-cyan-300 flex justify-between items-center my-3">
                                             <span>현재 저항 증가량</span>
-                                            <strong className="text-cyan-700 text-sm font-bold">
+                                            <strong className="text-cyan-400 text-sm font-bold">
                                                 {Math.round(((boostTargetId === 'player' ? character.base?.elementalResistanceBoosts?.[templeElement] : (character.companions.find(c => c.id === boostTargetId)?.base?.elementalResistanceBoosts?.[templeElement] || 0)) || 0) * 100)}%
                                             </strong>
                                         </div>
@@ -741,37 +741,37 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     {activeTab === 'potential_liberation' && templeLevel >= 3 && powerConfig && (
                         <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-top-4">
                             <div className="text-center">
-                                <div className={`p-4 ${powerConfig.bg} rounded-full border border-amber-400 inline-block mb-4 shadow-xl`}>
-                                    <Sparkles size={48} className="text-amber-700 animate-pulse" />
+                                <div className={`p-4 ${powerConfig.bg} rounded-full border border-amber-500/30 inline-block mb-4 shadow-xl`}>
+                                    <Sparkles size={48} className="text-amber-400 animate-pulse" />
                                 </div>
-                                <h3 className="text-2xl font-bold text-[#2b3648]">동료 클래스 잠재력 돌파</h3>
-                                <p className="text-sm text-[#5b6a82] mt-1">
+                                <h3 className="text-2xl font-bold text-white">동료 클래스 잠재력 돌파</h3>
+                                <p className="text-sm text-slate-400 mt-1">
                                     동일한 신력 계통을 가진 동료의 잠재 한계를 영구히 극복하여 상위 클래스로의 해방 가능성을 열어줍니다.
                                 </p>
                                 <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                                    <span className="inline-flex items-center bg-indigo-100 px-3 py-1.5 rounded-full border border-indigo-400 text-xs text-indigo-700">
-                                        <Landmark size={12} className="mr-1.5" />성전 속성: <strong className="ml-1 text-[#2b3648]">{templeElement}</strong>
+                                    <span className="inline-flex items-center bg-indigo-950/40 px-3 py-1.5 rounded-full border border-indigo-500/30 text-xs text-indigo-300">
+                                        <Landmark size={12} className="mr-1.5" />성전 속성: <strong className="ml-1 text-white">{templeElement}</strong>
                                     </span>
-                                    <span className="inline-flex items-center bg-amber-100 px-3 py-1.5 rounded-full border border-amber-400 text-xs text-amber-700">
-                                        <Package size={12} className="mr-1.5" />필요 재료: <strong className="ml-1 text-[#2b3648]">{powerConfig.itemName}</strong>
+                                    <span className="inline-flex items-center bg-amber-950/40 px-3 py-1.5 rounded-full border border-amber-500/30 text-xs text-amber-300">
+                                        <Package size={12} className="mr-1.5" />필요 재료: <strong className="ml-1 text-white">{powerConfig.itemName}</strong>
                                     </span>
-                                    <span className="inline-flex items-center bg-[#eef1f6] px-3 py-1.5 rounded-full border border-[#c3cdda] text-xs text-[#3d4b61]">
-                                        보유 수량: <strong className={`${(character.inventory || []).filter(i => i.name === powerConfig.itemName).length >= 1 ? 'text-emerald-700' : 'text-rose-700'} ml-1 font-bold`}>{(character.inventory || []).filter(i => i.name === powerConfig.itemName).length}개</strong>
+                                    <span className="inline-flex items-center bg-[#070b16]/80 px-3 py-1.5 rounded-full border border-amber-200/15 text-xs text-slate-300">
+                                        보유 수량: <strong className={`${(character.inventory || []).filter(i => i.name === powerConfig.itemName).length >= 1 ? 'text-emerald-400' : 'text-rose-400'} ml-1 font-bold`}>{(character.inventory || []).filter(i => i.name === powerConfig.itemName).length}개</strong>
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="bg-[#eef1f6] p-6 rounded-3xl border border-[#c3cdda] space-y-4">
-                                <h4 className="text-sm font-bold text-[#2b3648] border-b border-[#c3cdda] pb-3 flex items-center justify-between">
+                            <div className="bg-[#070b16] p-6 rounded-3xl border border-white/10 space-y-4">
+                                <h4 className="text-sm font-bold text-slate-200 border-b border-white/10 pb-3 flex items-center justify-between">
                                     <span>돌파 가능한 동료 목록</span>
-                                    <span className="text-xs font-normal text-[#6b7a90]">동일 속성 동료만 표시됩니다</span>
+                                    <span className="text-xs font-normal text-slate-500">동일 속성 동료만 표시됩니다</span>
                                 </h4>
 
                                 {allComps.filter(c => c.shinryokuType === templeElement && !isMonsterCompanion(c)).length === 0 ? (
-                                    <div className="text-center py-12 text-[#6b7a90]">
-                                        <Users size={40} className="mx-auto mb-3 opacity-30 text-[#5b6a82]" />
+                                    <div className="text-center py-12 text-slate-500">
+                                        <Users size={40} className="mx-auto mb-3 opacity-30 text-slate-400" />
                                         <p className="text-sm font-bold">성전에 부합하는 '{templeElement}' 계통의 동료가 없습니다.</p>
-                                        <p className="text-xs text-[#8d99ab] mt-1">속성이 일치하는 동료만 성전의 기운으로 잠재력을 극복할 수 있습니다.</p>
+                                        <p className="text-xs text-slate-600 mt-1">속성이 일치하는 동료만 성전의 기운으로 잠재력을 극복할 수 있습니다.</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4 divide-y divide-[#0c1324]">
@@ -785,36 +785,36 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             return (
                                                 <div key={comp.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 first:pt-0">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-full bg-white border border-[#c3cdda] overflow-hidden flex items-center justify-center">
+                                                        <div className="w-10 h-10 rounded-full bg-[#0c1324] border border-amber-200/15 overflow-hidden flex items-center justify-center">
                                                             {comp.visualUrl ? (
                                                                 <img src={comp.visualUrl} alt={comp.name} className="w-full h-full object-cover" />
                                                             ) : (
-                                                                <User className="text-[#6b7a90] w-5 h-5" />
+                                                                <User className="text-slate-500 w-5 h-5" />
                                                             )}
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="font-bold text-[#2b3648]">{comp.name}</span>
-                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#c3cdda] text-[#5b6a82] font-mono">Lv.{comp.level}</span>
+                                                                <span className="font-bold text-white">{comp.name}</span>
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0c1324] border border-white/10 text-slate-400 font-mono">Lv.{comp.level}</span>
                                                                 {comp.potentialAppraised === true ? (
-                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-300 text-emerald-700 font-bold">감정 완료</span>
+                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950/50 border border-emerald-900 text-emerald-400 font-bold">감정 완료</span>
                                                                 ) : (
-                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300 text-rose-700 font-bold">감정 필요</span>
+                                                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-950/50 border border-rose-900/50 text-rose-400 font-bold">감정 필요</span>
                                                                 )}
                                                             </div>
-                                                            <p className="text-xs text-[#6b7a90] mt-0.5">{comp.classType || '동료'} · {comp.job || '직업 없음'}</p>
+                                                            <p className="text-xs text-slate-500 mt-0.5">{comp.classType || '동료'} · {comp.job || '직업 없음'}</p>
                                                         </div>
                                                     </div>
 
                                                     <div className="flex flex-wrap items-center gap-3 md:gap-6 justify-between md:justify-end">
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="text-xs text-[#6b7a90]">현재 잠재력:</span>
+                                                            <span className="text-xs text-slate-500">현재 잠재력:</span>
                                                             <span className={`text-xs px-2.5 py-1 rounded-full font-bold border ${
-                                                                currentPot === ClassTier.NONE ? 'text-[#5b6a82] bg-[#eef1f6] border-[#c3cdda]' :
-                                                                currentPot === ClassTier.FIRST ? 'text-blue-700 bg-blue-100 border-blue-300' :
-                                                                currentPot === ClassTier.SECOND ? 'text-purple-700 bg-purple-100 border-purple-300' :
-                                                                currentPot === ClassTier.LAST ? 'text-red-700 bg-red-100 border-red-300' :
-                                                                'text-amber-700 bg-amber-100 border-amber-400 animate-pulse shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                                                                currentPot === ClassTier.NONE ? 'text-slate-400 bg-[#070b16] border-white/10' :
+                                                                currentPot === ClassTier.FIRST ? 'text-blue-400 bg-blue-950/40 border-blue-900/50' :
+                                                                currentPot === ClassTier.SECOND ? 'text-purple-400 bg-purple-950/40 border-purple-900/50' :
+                                                                currentPot === ClassTier.LAST ? 'text-red-400 bg-red-950/40 border-red-900/50' :
+                                                                'text-amber-400 bg-amber-950/40 border-amber-500/30 animate-pulse shadow-[0_0_10px_rgba(245,158,11,0.2)]'
                                                             }`}>
                                                                 {currentPot === ClassTier.NONE ? '미지 / 감정 전' : 
                                                                  currentPot === ClassTier.FIRST ? '퍼스트 클래스' : 
@@ -825,18 +825,18 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                         </div>
 
                                                         {comp.isPotentialLocked ? (
-                                                            <span className="text-xs font-bold text-purple-700 bg-purple-100 px-3 py-1.5 rounded-lg border border-purple-300">
+                                                            <span className="text-xs font-bold text-purple-300 bg-purple-950/30 px-3 py-1.5 rounded-lg border border-purple-800/50">
                                                                 잠재력 제한 설정됨 (추가 돌파 불가)
                                                             </span>
                                                         ) : comp.potentialAppraised !== true ? (
-                                                            <span className="text-xs font-semibold text-rose-700 bg-rose-100 px-3 py-1.5 rounded-lg border border-rose-300">
+                                                            <span className="text-xs font-semibold text-rose-400 bg-rose-950/20 px-3 py-1.5 rounded-lg border border-rose-900/30">
                                                                 예언가 사바스의 감정 필요
                                                             </span>
                                                         ) : nextPot ? (
                                                             <div className="flex items-center gap-3">
                                                                 <div className="text-right hidden sm:block">
-                                                                    <div className="text-xs text-amber-700 font-bold">다음: {nextPot}</div>
-                                                                    <div className="text-[10px] text-[#6b7a90]">소모: {powerConfig.itemName} {cost}개</div>
+                                                                    <div className="text-xs text-amber-400 font-bold">다음: {nextPot}</div>
+                                                                    <div className="text-[10px] text-slate-500">소모: {powerConfig.itemName} {cost}개</div>
                                                                 </div>
                                                                 <button
                                                                     disabled={!hasEnough}
@@ -844,19 +844,19 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                                                                         hasEnough 
                                                                             ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-950/40' 
-                                                                            : 'bg-white border border-[#c3cdda] text-[#6b7a90] cursor-not-allowed'
+                                                                            : 'bg-[#0c1324] border border-white/10 text-slate-500 cursor-not-allowed'
                                                                     }`}
                                                                 >
                                                                     <span>잠재력 돌파</span>
-                                                                    <span className="text-[10px] bg-[#eef1f6] px-1.5 py-0.5 rounded font-mono">-{cost}</span>
+                                                                    <span className="text-[10px] bg-black/30 px-1.5 py-0.5 rounded font-mono">-{cost}</span>
                                                                 </button>
                                                             </div>
                                                         ) : currentPot !== ClassTier.FINAL ? (
-                                                            <span className="text-xs font-medium text-[#5b6a82] bg-white px-3 py-1.5 rounded-lg border border-[#c3cdda]">
+                                                            <span className="text-xs font-medium text-slate-400 bg-[#0c1324] px-3 py-1.5 rounded-lg border border-white/10">
                                                                 기지 잠재력 돌파소에서 한계 확장 필요
                                                             </span>
                                                         ) : (
-                                                            <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-300 flex items-center gap-1">
+                                                            <span className="text-xs font-bold text-emerald-400 bg-emerald-950/20 px-3 py-1.5 rounded-lg border border-emerald-900/30 flex items-center gap-1">
                                                                 <CheckCircle size={12} /> 최대 한계 도달 (파이널)
                                                             </span>
                                                         )}
@@ -871,101 +871,101 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     )}
                     {activeTab === 'guardian' && (
                         <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-bottom-4">
-                            <div className="bg-[#eef1f6] p-6 rounded-3xl border border-amber-400 shadow-xl">
+                            <div className="bg-[#070b16]/80 p-6 rounded-3xl border border-amber-500/20 shadow-xl">
                                 <div className="flex justify-between items-end mb-2">
                                     <div className="flex items-center gap-2">
-                                        <Crown size={20} className="text-amber-700" />
-                                        <span className="text-sm font-bold text-amber-700 uppercase tracking-widest">성전 위엄도</span>
+                                        <Crown size={20} className="text-amber-500" />
+                                        <span className="text-sm font-bold text-amber-200 uppercase tracking-widest">성전 위엄도</span>
                                     </div>
-                                    <span className="text-2xl font-mono font-bold text-amber-700">{Math.floor(majestyValue).toLocaleString()}</span>
+                                    <span className="text-2xl font-mono font-bold text-amber-400">{Math.floor(majestyValue).toLocaleString()}</span>
                                 </div>
-                                <div className="h-3 w-full bg-white rounded-full overflow-hidden border border-[#c3cdda] p-0.5">
+                                <div className="h-3 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10 p-0.5">
                                     <div 
                                         className="h-full bg-gradient-to-r from-amber-700 via-amber-400 to-amber-600 rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(245,158,11,0.5)]"
                                         style={{ width: `${Math.min(100, (majestyValue / 10000) * 100)}%` }}
                                     ></div>
                                 </div>
-                                <p className="text-[10px] text-[#6b7a90] mt-2 italic text-center">
+                                <p className="text-[10px] text-slate-500 mt-2 italic text-center">
                                     "위엄도 10,000을 초과하면 성전은 절대적인 평화를 누리게 되며 더 이상 외부의 침공을 받지 않습니다."
                                 </p>
                             </div>
 
-                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#eef1f6] p-8 rounded-3xl border border-indigo-400">
-                                <div className="w-48 h-48 rounded-2xl overflow-hidden border-2 border-indigo-400 shadow-2xl shrink-0">
+                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#070b16]/50 p-8 rounded-3xl border border-indigo-500/20">
+                                <div className="w-48 h-48 rounded-2xl overflow-hidden border-2 border-indigo-500/50 shadow-2xl shrink-0">
                                     <img src={boss.visualUrl} alt="Guardian" className="w-full h-full object-cover" />
                                 </div>
                                 <div className="flex-1 text-center md:text-left">
-                                    <span className="text-xs font-bold text-indigo-700 uppercase tracking-widest bg-indigo-100 px-3 py-1 rounded-full border border-indigo-300">성전 수호수</span>
-                                    <h3 className="text-3xl font-bold text-[#1d2c44] mt-3 mb-1">{boss.name}</h3>
-                                    <p className="text-indigo-700 font-bold">"{boss.title}"</p>
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest bg-indigo-950/50 px-3 py-1 rounded-full border border-indigo-800">성전 수호수</span>
+                                    <h3 className="text-3xl font-bold text-white mt-3 mb-1">{boss.name}</h3>
+                                    <p className="text-indigo-300 font-bold">"{boss.title}"</p>
                                     <div className="grid grid-cols-2 gap-4 mt-4">
-                                        <div className="bg-white p-3 rounded-xl border border-[#c3cdda]">
-                                            <span className="text-[10px] text-[#6b7a90] uppercase block">호감도</span>
-                                            <span className="text-lg font-bold text-pink-700 font-mono">{localGuardian.affection} / 200</span>
+                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10">
+                                            <span className="text-[10px] text-slate-500 uppercase block">호감도</span>
+                                            <span className="text-lg font-bold text-pink-400 font-mono">{localGuardian.affection} / 200</span>
                                         </div>
-                                        <div className="bg-white p-3 rounded-xl border border-[#c3cdda]">
-                                            <span className="text-[10px] text-[#6b7a90] uppercase block">Power</span>
-                                            <span className="text-lg font-bold text-amber-700 font-mono">Lv.{boss.level}</span>
+                                        <div className="bg-[#0c1324] p-3 rounded-xl border border-white/10">
+                                            <span className="text-[10px] text-slate-500 uppercase block">Power</span>
+                                            <span className="text-lg font-bold text-amber-500 font-mono">Lv.{boss.level}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <button onClick={() => setIsGuardianManagementOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-indigo-100 border border-indigo-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                            <button onClick={() => setIsGuardianManagementOpen(true)} className="p-6 bg-[#16203a] hover:bg-indigo-900/30 border border-indigo-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
                                 <div>
-                                    <h4 className="font-bold text-[#2b3648] text-lg flex items-center"><TowerControl size={24} className="text-indigo-700 mr-2 group-hover:scale-110 transition-transform" /> 수호수 집중 관리 센터 입장</h4>
-                                    <p className="text-sm text-[#5b6a82] mt-1">수호수의 능력치 강화, 교감, 영입 등을 통합 관리합니다.</p>
+                                    <h4 className="font-bold text-white text-lg flex items-center"><TowerControl size={24} className="text-indigo-400 mr-2 group-hover:scale-110 transition-transform" /> 수호수 집중 관리 센터 입장</h4>
+                                    <p className="text-sm text-slate-400 mt-1">수호수의 능력치 강화, 교감, 영입 등을 통합 관리합니다.</p>
                                 </div>
-                                <ArrowRight className="text-indigo-700 group-hover:translate-x-2 transition-transform" />
+                                <ArrowRight className="text-indigo-500 group-hover:translate-x-2 transition-transform" />
                             </button>
                         </div>
                     )}
 
                     {activeTab === 'personnel' && (
                         <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-right-4">
-                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#eef1f6] p-8 rounded-3xl border border-indigo-400">
-                                <div className="p-4 bg-indigo-100 rounded-full border border-indigo-400 shrink-0"><Users size={48} className="text-indigo-700" /></div>
-                                <div className="flex-1 text-center md:text-left"><h3 className="text-2xl font-bold text-[#2b3648] mb-2">성전 인사 시스템</h3><p className="text-sm text-[#5b6a82] leading-relaxed">성전의 유지를 위해 대원들을 배치합니다. 배치된 대원들은 신앙심을 증폭시키고 성스러운 정수를 정제합니다.</p></div>
+                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#070b16]/50 p-8 rounded-3xl border border-indigo-500/20">
+                                <div className="p-4 bg-indigo-950 rounded-full border border-indigo-500/50 shrink-0"><Users size={48} className="text-indigo-400" /></div>
+                                <div className="flex-1 text-center md:text-left"><h3 className="text-2xl font-bold text-white mb-2">성전 인사 시스템</h3><p className="text-sm text-slate-400 leading-relaxed">성전의 유지를 위해 대원들을 배치합니다. 배치된 대원들은 신앙심을 증폭시키고 성스러운 정수를 정제합니다.</p></div>
                             </div>
-                            <button onClick={() => setIsPersonnelModalOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-indigo-100 border border-indigo-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><UserCheck size={24} className="text-indigo-700 mr-2 group-hover:scale-110 transition-transform" /> 성전 인원 배치 및 관리</h4><p className="text-sm text-[#5b6a82] mt-1">신관, 수호기사, 보좌 인력을 임명하고 해임합니다.</p></div>
-                                <ArrowRight className="text-indigo-700 group-hover:translate-x-2 transition-transform" />
+                            <button onClick={() => setIsPersonnelModalOpen(true)} className="p-6 bg-[#16203a] hover:bg-indigo-900/30 border border-indigo-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                <div><h4 className="font-bold text-white text-lg flex items-center"><UserCheck size={24} className="text-indigo-400 mr-2 group-hover:scale-110 transition-transform" /> 성전 인원 배치 및 관리</h4><p className="text-sm text-slate-400 mt-1">신관, 수호기사, 보좌 인력을 임명하고 해임합니다.</p></div>
+                                <ArrowRight className="text-indigo-500 group-hover:translate-x-2 transition-transform" />
                             </button>
                         </div>
                     )}
 
                     {activeTab === 'reception' && (
                         <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-top-4">
-                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#eef1f6] p-8 rounded-3xl border border-indigo-400">
-                                <div className="p-4 bg-indigo-100 rounded-full border border-indigo-400 shrink-0"><MessageCircle size={48} className="text-indigo-700" /></div>
+                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#070b16]/50 p-8 rounded-3xl border border-indigo-500/20">
+                                <div className="p-4 bg-indigo-950 rounded-full border border-indigo-500/50 shrink-0"><MessageCircle size={48} className="text-indigo-400" /></div>
                                 <div className="flex-1 text-center md:text-left">
-                                    <h3 className="text-2xl font-bold text-[#2b3648] mb-2">성전 접견실</h3>
-                                    <p className="text-sm text-[#5b6a82] leading-relaxed">성전을 방문한 순례자, 사절단, 그리고 정체불명의 방문객들을 맞이합니다. 집사와 메이드의 보좌를 받아 외교와 포섭 활동을 수행하십시오.</p>
+                                    <h3 className="text-2xl font-bold text-white mb-2">성전 접견실</h3>
+                                    <p className="text-sm text-slate-400 leading-relaxed">성전을 방문한 순례자, 사절단, 그리고 정체불명의 방문객들을 맞이합니다. 집사와 메이드의 보좌를 받아 외교와 포섭 활동을 수행하십시오.</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsReceptionOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-indigo-100 border border-indigo-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><Users size={24} className="text-indigo-700 mr-2 group-hover:scale-110 transition-transform" /> 방문객 접견 및 교류</h4><p className="text-sm text-[#5b6a82] mt-1">현재 대기 중인 방문객과 소통하거나 신의 권능으로 그들을 시험하십시오.</p></div>
-                                <ArrowRight className="text-indigo-700 group-hover:translate-x-2 transition-transform" />
+                            <button onClick={() => setIsReceptionOpen(true)} className="p-6 bg-[#16203a] hover:bg-indigo-900/30 border border-indigo-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                <div><h4 className="font-bold text-white text-lg flex items-center"><Users size={24} className="text-indigo-400 mr-2 group-hover:scale-110 transition-transform" /> 방문객 접견 및 교류</h4><p className="text-sm text-slate-400 mt-1">현재 대기 중인 방문객과 소통하거나 신의 권능으로 그들을 시험하십시오.</p></div>
+                                <ArrowRight className="text-indigo-500 group-hover:translate-x-2 transition-transform" />
                             </button>
                         </div>
                     )}
 
                     {activeTab === 'foreign_affairs' && (
                         <div className="max-w-4xl mx-auto space-y-8 animate-in zoom-in-95">
-                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#eef1f6] p-8 rounded-3xl border border-amber-400">
-                                <div className="p-4 bg-amber-100 rounded-full border border-amber-400 shrink-0"><Globe size={48} className="text-amber-700" /></div>
+                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#070b16]/50 p-8 rounded-3xl border border-amber-500/20">
+                                <div className="p-4 bg-amber-950 rounded-full border border-amber-500/50 shrink-0"><Globe size={48} className="text-amber-400" /></div>
                                 <div className="flex-1 text-center md:text-left">
-                                    <h3 className="text-2xl font-bold text-[#2b3648] mb-2">성전 대외 관계 관리</h3>
-                                    <p className="text-sm text-[#5b6a82] leading-relaxed">사자의 권능을 전 세계로 확장하십시오. 특정 국가를 비호하여 평화를 구축하거나, 신의 이름으로 심판을 내려 영토를 속국화할 수 있습니다.</p>
+                                    <h3 className="text-2xl font-bold text-white mb-2">성전 대외 관계 관리</h3>
+                                    <p className="text-sm text-slate-400 leading-relaxed">사자의 권능을 전 세계로 확장하십시오. 특정 국가를 비호하여 평화를 구축하거나, 신의 이름으로 심판을 내려 영토를 속국화할 수 있습니다.</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <button onClick={() => setIsForeignAffairsOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-amber-100 border border-amber-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                    <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><Sparkles size={24} className="text-amber-700 mr-2 group-hover:rotate-12 transition-transform" /> 세계 정세 개입 및 권능 행사</h4><p className="text-sm text-[#5b6a82] mt-1">국가 비호, 침략, 조공 관리 등을 수행합니다.</p></div>
-                                    <ArrowRight className="text-amber-700 group-hover:translate-x-2 transition-transform" />
+                                <button onClick={() => setIsForeignAffairsOpen(true)} className="p-6 bg-[#16203a] hover:bg-amber-900/30 border border-amber-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                    <div><h4 className="font-bold text-white text-lg flex items-center"><Sparkles size={24} className="text-amber-400 mr-2 group-hover:rotate-12 transition-transform" /> 세계 정세 개입 및 권능 행사</h4><p className="text-sm text-slate-400 mt-1">국가 비호, 침략, 조공 관리 등을 수행합니다.</p></div>
+                                    <ArrowRight className="text-amber-500 group-hover:translate-x-2 transition-transform" />
                                 </button>
-                                <button onClick={() => setIsDivineRelModalOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-indigo-100 border border-indigo-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                    <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><Users size={24} className="text-indigo-700 mr-2 group-hover:scale-110 transition-transform" /> 신성 관계망 현황 및 관리</h4><p className="text-sm text-[#5b6a82] mt-1">절대신 및 타 성전과의 외교 관계, 호감도, 참회를 관리합니다.</p></div>
-                                    <ArrowRight className="text-indigo-700 group-hover:translate-x-2 transition-transform" />
+                                <button onClick={() => setIsDivineRelModalOpen(true)} className="p-6 bg-[#16203a] hover:bg-indigo-900/30 border border-indigo-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                    <div><h4 className="font-bold text-white text-lg flex items-center"><Users size={24} className="text-indigo-400 mr-2 group-hover:scale-110 transition-transform" /> 신성 관계망 현황 및 관리</h4><p className="text-sm text-slate-400 mt-1">절대신 및 타 성전과의 외교 관계, 호감도, 참회를 관리합니다.</p></div>
+                                    <ArrowRight className="text-indigo-500 group-hover:translate-x-2 transition-transform" />
                                 </button>
                             </div>
                         </div>
@@ -973,23 +973,23 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                     {activeTab === 'facility' && (
                         <div className="max-w-3xl mx-auto space-y-6 animate-in slide-in-from-left-4">
-                            <div className="text-center bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400">
-                                <Landmark size={40} className="mx-auto text-indigo-700 mb-2" />
-                                <h3 className="text-xl font-extrabold text-[#2b3648]">성전 핵심 시설 관리</h3>
-                                <p className="text-xs text-[#5b6a82] mt-1">성전의 핵심 시설을 업그레이드하여 자원 수급 및 인사 효율을 극대화합니다.</p>
+                            <div className="text-center bg-[#070b16]/60 p-5 rounded-2xl border border-indigo-500/20">
+                                <Landmark size={40} className="mx-auto text-indigo-400 mb-2" />
+                                <h3 className="text-xl font-extrabold text-white">성전 핵심 시설 관리</h3>
+                                <p className="text-xs text-slate-400 mt-1">성전의 핵심 시설을 업그레이드하여 자원 수급 및 인사 효율을 극대화합니다.</p>
                             </div>
 
                             <div className="grid grid-cols-1 gap-4">
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400 space-y-4 shadow-md">
+                                <div className="bg-[#070b16] p-5 rounded-2xl border border-indigo-500/30 space-y-4 shadow-md">
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2.5 bg-indigo-100 rounded-xl border border-indigo-400"><Maximize size={22} className="text-indigo-700"/></div>
+                                            <div className="p-2.5 bg-indigo-900/40 rounded-xl border border-indigo-500/50"><Maximize size={22} className="text-indigo-300"/></div>
                                             <div>
-                                                <h4 className="text-base font-bold text-[#2b3648]">성전 집무실</h4>
-                                                <p className="text-xs text-[#5b6a82]">인사권 해방 및 기본 효율 상승 (최대 레벨 3)</p>
+                                                <h4 className="text-base font-bold text-white">성전 집무실</h4>
+                                                <p className="text-xs text-slate-400">인사권 해방 및 기본 효율 상승 (최대 레벨 3)</p>
                                             </div>
                                         </div>
-                                        <span className="text-lg font-black text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg border border-indigo-400">Lv.{templeLevel}</span>
+                                        <span className="text-lg font-black text-indigo-400 bg-indigo-950/60 px-3 py-1 rounded-lg border border-indigo-500/30">Lv.{templeLevel}</span>
                                     </div>
                                     {templeLevel < 3 ? (
                                         <button onClick={() => handleFacilityUpgrade('size')} className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 active:scale-98 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md">
@@ -997,26 +997,26 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             <span>{templeLevel * 50}마정석 / {templeLevel * 10}신앙 소모</span>
                                         </button>
                                     ) : (
-                                        <div className="text-center text-xs font-bold text-emerald-700 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300">
+                                        <div className="text-center text-xs font-bold text-emerald-400 bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/40">
                                             최고 레벨 달성
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-amber-400 space-y-4 shadow-md">
+                                <div className="bg-[#070b16] p-5 rounded-2xl border border-amber-500/30 space-y-4 shadow-md">
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2.5 bg-amber-100 rounded-xl border border-amber-400"><Sun size={22} className="text-amber-700"/></div>
+                                            <div className="p-2.5 bg-amber-900/40 rounded-xl border border-amber-500/50"><Sun size={22} className="text-amber-300"/></div>
                                             <div>
-                                                <h4 className="text-base font-bold text-[#2b3648]">중앙 제단</h4>
-                                                <p className="text-xs text-[#5b6a82]">신앙심 획득 효율 증가 (최대 레벨 5)</p>
+                                                <h4 className="text-base font-bold text-white">중앙 제단</h4>
+                                                <p className="text-xs text-slate-400">신앙심 획득 효율 증가 (최대 레벨 5)</p>
                                             </div>
                                         </div>
-                                        <span className="text-lg font-black text-amber-700 bg-amber-100 px-3 py-1 rounded-lg border border-amber-400">Lv.{altarLevel}</span>
+                                        <span className="text-lg font-black text-amber-400 bg-amber-950/60 px-3 py-1 rounded-lg border border-amber-500/30">Lv.{altarLevel}</span>
                                     </div>
-                                    <div className="bg-white p-3 rounded-xl border border-[#c3cdda] text-xs text-amber-700 flex items-center justify-between">
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 text-xs text-amber-300 flex items-center justify-between">
                                         <span>현재 신앙심 획득 배율:</span>
-                                        <strong className="text-amber-700 text-sm font-bold">{1 + (altarLevel - 1) * 0.5}배</strong>
+                                        <strong className="text-amber-400 text-sm font-bold">{1 + (altarLevel - 1) * 0.5}배</strong>
                                     </div>
                                     {altarLevel < 5 ? (
                                         <button onClick={() => handleFacilityUpgrade('altar')} className="w-full py-3 bg-amber-600 hover:bg-amber-500 active:scale-98 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md">
@@ -1024,26 +1024,26 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             <span>{altarLevel * 50}마정석 / {altarLevel * 10}신앙 소모</span>
                                         </button>
                                     ) : (
-                                        <div className="text-center text-xs font-bold text-emerald-700 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300">
+                                        <div className="text-center text-xs font-bold text-emerald-400 bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/40">
                                             최고 레벨 달성
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-purple-400 space-y-4 shadow-md">
+                                <div className="bg-[#070b16] p-5 rounded-2xl border border-purple-500/30 space-y-4 shadow-md">
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2.5 bg-purple-100 rounded-xl border border-purple-400"><FlaskConical size={22} className="text-purple-700"/></div>
+                                            <div className="p-2.5 bg-purple-900/40 rounded-xl border border-purple-500/50"><FlaskConical size={22} className="text-purple-300"/></div>
                                             <div>
-                                                <h4 className="text-base font-bold text-[#2b3648]">성전 연구실</h4>
-                                                <p className="text-xs text-[#5b6a82]">정제되는 전용 재료 수량 증가 (최대 레벨 5)</p>
+                                                <h4 className="text-base font-bold text-white">성전 연구실</h4>
+                                                <p className="text-xs text-slate-400">정제되는 전용 재료 수량 증가 (최대 레벨 5)</p>
                                             </div>
                                         </div>
-                                        <span className="text-lg font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-lg border border-purple-400">Lv.{labLevel}</span>
+                                        <span className="text-lg font-black text-purple-400 bg-purple-950/60 px-3 py-1 rounded-lg border border-purple-500/30">Lv.{labLevel}</span>
                                     </div>
-                                    <div className="bg-white p-3 rounded-xl border border-[#c3cdda] text-xs text-purple-700 flex items-center justify-between">
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 text-xs text-purple-300 flex items-center justify-between">
                                         <span>현재 성공 시 정제 재료 수량:</span>
-                                        <strong className="text-purple-700 text-sm font-bold">{labLevel}개</strong>
+                                        <strong className="text-purple-400 text-sm font-bold">{labLevel}개</strong>
                                     </div>
                                     {labLevel < 5 ? (
                                         <button onClick={() => handleFacilityUpgrade('lab')} className="w-full py-3 bg-purple-600 hover:bg-purple-500 active:scale-98 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md">
@@ -1051,7 +1051,7 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             <span>{labLevel * 50}마정석 / {labLevel * 10}신앙 소모</span>
                                         </button>
                                     ) : (
-                                        <div className="text-center text-xs font-bold text-emerald-700 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300">
+                                        <div className="text-center text-xs font-bold text-emerald-400 bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/40">
                                             최고 레벨 달성
                                         </div>
                                     )}
@@ -1062,26 +1062,26 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     
                     {activeTab === 'equipment' && templeLevel >= 2 && (
                         <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-top-4">
-                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#eef1f6] p-8 rounded-3xl border border-indigo-400">
-                                <div className="p-4 bg-indigo-100 rounded-full border border-indigo-400 shrink-0">
-                                    <Package size={48} className="text-indigo-700" />
+                            <div className="flex flex-col md:flex-row gap-8 items-center bg-[#070b16]/50 p-8 rounded-3xl border border-indigo-500/20">
+                                <div className="p-4 bg-indigo-950 rounded-full border border-indigo-500/50 shrink-0">
+                                    <Package size={48} className="text-indigo-400" />
                                 </div>
                                 <div className="flex-1 text-center md:text-left">
-                                    <h3 className="text-2xl font-bold text-[#2b3648] mb-2">성전 신화 장비 관리</h3>
-                                    <p className="text-sm text-[#5b6a82] leading-relaxed">
+                                    <h3 className="text-2xl font-bold text-white mb-2">성전 신화 장비 관리</h3>
+                                    <p className="text-sm text-slate-400 leading-relaxed">
                                         성전의 신성한 기운을 통해 {templeElement} 신화 장비의 능력을 한계까지 끌어올립니다. <br/>
                                         강화 실패 시에도 하락이나 파괴가 발생하지 않습니다.
                                     </p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <button onClick={() => setIsEquipmentModalOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-indigo-100 border border-indigo-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                    <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><Hammer size={24} className="text-indigo-700 mr-2 group-hover:scale-110 transition-transform" /> 신화 강화 및 초월</h4><p className="text-sm text-[#5b6a82] mt-1">강화도 상승 및 한계 초월 작업을 수행합니다.</p></div>
-                                    <ArrowRight className="text-indigo-700 group-hover:translate-x-2 transition-transform" />
+                                <button onClick={() => setIsEquipmentModalOpen(true)} className="p-6 bg-[#16203a] hover:bg-indigo-900/30 border border-indigo-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                    <div><h4 className="font-bold text-white text-lg flex items-center"><Hammer size={24} className="text-indigo-400 mr-2 group-hover:scale-110 transition-transform" /> 신화 강화 및 초월</h4><p className="text-sm text-slate-400 mt-1">강화도 상승 및 한계 초월 작업을 수행합니다.</p></div>
+                                    <ArrowRight className="text-indigo-500 group-hover:translate-x-2 transition-transform" />
                                 </button>
-                                <button onClick={() => setIsDivineElementalOpen(true)} className="p-6 bg-[#e3e8ef] hover:bg-amber-100 border border-amber-400 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
-                                    <div><h4 className="font-bold text-[#2b3648] text-lg flex items-center"><Star size={24} className="text-amber-700 mr-2 group-hover:rotate-12 transition-transform" /> 신성 속성 강화</h4><p className="text-sm text-[#5b6a82] mt-1">장비에 신의 기운을 각인하여 신력 공명 배율을 높입니다.</p></div>
-                                    <ArrowRight className="text-amber-700 group-hover:translate-x-2 transition-transform" />
+                                <button onClick={() => setIsDivineElementalOpen(true)} className="p-6 bg-[#16203a] hover:bg-amber-900/30 border border-amber-500/50 rounded-2xl text-left transition-all group flex items-center justify-between shadow-lg">
+                                    <div><h4 className="font-bold text-white text-lg flex items-center"><Star size={24} className="text-amber-400 mr-2 group-hover:rotate-12 transition-transform" /> 신성 속성 강화</h4><p className="text-sm text-slate-400 mt-1">장비에 신의 기운을 각인하여 신력 공명 배율을 높입니다.</p></div>
+                                    <ArrowRight className="text-amber-500 group-hover:translate-x-2 transition-transform" />
                                 </button>
                             </div>
                         </div>
@@ -1089,17 +1089,17 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                     {activeTab === 'oracle' && (
                         <div className="flex flex-col items-center justify-center py-10 space-y-6 text-center animate-in zoom-in-95">
-                            <div className="w-24 h-24 rounded-full bg-indigo-100 border-2 border-indigo-500 flex items-center justify-center shadow-2xl"><Sparkles size={48} className="text-indigo-700 animate-pulse" /></div>
-                            <div><h3 className="text-2xl font-bold text-[#2b3648] mb-2">천상의 신탁</h3><p className="text-sm text-[#5b6a82] max-w-md">신께서 사자에게 직접 내리는 명령입니다. 신계와 마계, 인간계의 균형을 수호하십시오.</p></div>
+                            <div className="w-24 h-24 rounded-full bg-indigo-900/30 border-2 border-indigo-500 flex items-center justify-center shadow-2xl"><Sparkles size={48} className="text-indigo-400 animate-pulse" /></div>
+                            <div><h3 className="text-2xl font-bold text-white mb-2">천상의 신탁</h3><p className="text-sm text-slate-400 max-w-md">신께서 사자에게 직접 내리는 명령입니다. 신계와 마계, 인간계의 균형을 수호하십시오.</p></div>
                             <button 
                                 disabled={character.isGodDefeated}
                                 onClick={() => setIsOracleModalOpen(true)} 
-                                className={`px-12 py-4 rounded-xl shadow-xl transition-all transform flex items-center gap-2 ${character.isGodDefeated ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#8d99ab] cursor-not-allowed border border-[#c3cdda]' : 'bg-amber-700 hover:bg-amber-600 text-white hover:scale-105 active:scale-95'}`}
+                                className={`px-12 py-4 rounded-xl shadow-xl transition-all transform flex items-center gap-2 ${character.isGodDefeated ? 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15' : 'bg-amber-700 hover:bg-amber-600 text-white hover:scale-105 active:scale-95'}`}
                             >
                                 {character.isGodDefeated ? <Skull size={20}/> : <ScrollText size={20}/>}
                                 {character.isGodDefeated ? '끊어진 신의 계시' : '신탁실 입장'}
                             </button>
-                            <p className="text-[10px] text-[#6b7a90] italic">
+                            <p className="text-[10px] text-slate-500 italic">
                                 {character.isGodDefeated ? '* 절대신이 소멸하여 더 이상 신탁이 내려오지 않습니다.' : '* 신탁은 매년 한 번만 수령 가능하며, 막대한 보상이 따릅니다.'}
                             </p>
                         </div>
@@ -1107,33 +1107,33 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                     {activeTab === 'divine_power' && templeLevel >= 3 && powerConfig && (
                         <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-top-4">
-                            <div className="text-center bg-[#eef1f6] p-5 rounded-2xl border border-amber-400 shadow-lg">
-                                <div className={`p-3.5 ${powerConfig.bg} rounded-2xl border border-amber-400 inline-block mb-3 shadow-xl`}>
+                            <div className="text-center bg-[#070b16]/60 p-5 rounded-2xl border border-amber-500/30 shadow-lg">
+                                <div className={`p-3.5 ${powerConfig.bg} rounded-2xl border border-amber-500/30 inline-block mb-3 shadow-xl`}>
                                     <PowerIcon size={36} className={`${powerConfig.color} ${powerConfig.itemName === "태양의 잔재" ? "animate-spin-slow" : "animate-pulse"}`} />
                                 </div>
-                                <h3 className="text-xl font-extrabold text-[#2b3648]">{powerConfig.powerName} 강화 및 전수</h3>
-                                <p className="text-xs text-[#5b6a82] mt-1">
+                                <h3 className="text-xl font-extrabold text-white">{powerConfig.powerName} 강화 및 전수</h3>
+                                <p className="text-xs text-slate-400 mt-1">
                                     신성한 정수를 정제하여 사자와 성전 대원들의 근본적 신체 스탯을 영구 강화합니다.
                                 </p>
-                                <div className="mt-3 inline-flex items-center bg-[#eef1f6] px-4 py-1.5 rounded-full border border-amber-400 text-xs">
+                                <div className="mt-3 inline-flex items-center bg-black/60 px-4 py-1.5 rounded-full border border-amber-500/30 text-xs">
                                     <Package size={14} className={`${powerConfig.color} mr-2`}/>
-                                    <span className="text-[#3d4b61]">보유한 {powerConfig.itemName}: <strong className={`${powerConfig.color} font-bold ml-1`}>{(character.inventory || []).filter(i => i && i.name === powerConfig.itemName).length}개</strong></span>
+                                    <span className="text-slate-300">보유한 {powerConfig.itemName}: <strong className={`${powerConfig.color} font-bold ml-1`}>{(character.inventory || []).filter(i => i && i.name === powerConfig.itemName).length}개</strong></span>
                                 </div>
                             </div>
 
-                            <div className="bg-[#eef1f6] p-5 rounded-2xl border border-indigo-400 space-y-3">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#c3cdda] pb-2">
-                                    <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-widest flex items-center gap-1.5">
+                            <div className="bg-[#070b16] p-5 rounded-2xl border border-indigo-500/30 space-y-3">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-2">
+                                    <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-1.5">
                                         <UserPlus size={14}/>
                                         <span>전수 대상 선택</span>
-                                        <span className="text-[10px] text-[#6b7a90] font-normal">({boostTargets.length}명)</span>
+                                        <span className="text-[10px] text-slate-500 font-normal">({boostTargets.length}명)</span>
                                     </h4>
                                     <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                                        <span className="text-[10px] text-[#5b6a82] font-medium">정렬:</span>
+                                        <span className="text-[10px] text-slate-400 font-medium">정렬:</span>
                                         <select
                                             value={boostTargetSort}
                                             onChange={(e) => setBoostTargetSort(e.target.value as any)}
-                                            className="bg-white border border-[#c3cdda] text-[#2b3648] text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-indigo-500"
+                                            className="bg-[#0c1324] border border-amber-200/15 text-slate-200 text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-indigo-500"
                                         >
                                             <option value="default">직책순 (기본)</option>
                                             <option value="levelDesc">레벨 높은 순</option>
@@ -1153,17 +1153,17 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 onClick={() => setBoostTargetId(t.id)}
                                                 className={`p-3 rounded-xl border text-left transition-all relative overflow-hidden active:scale-98 ${
                                                     boostTargetId === t.id 
-                                                        ? 'bg-indigo-100 border-indigo-400 shadow-md ring-1 ring-indigo-400/50' 
-                                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                                        ? 'bg-indigo-900/50 border-indigo-400 shadow-md ring-1 ring-indigo-400/50' 
+                                                        : 'bg-[#0c1324] border-white/10 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="flex justify-between items-center w-full">
-                                                    <span className={`text-xs font-bold truncate ${boostTargetId === t.id ? 'text-indigo-700' : 'text-[#3d4b61]'}`}>{t.name}</span>
-                                                    {boostTargetId === t.id && <CheckCircle size={12} className="text-indigo-700 shrink-0"/>}
+                                                    <span className={`text-xs font-bold truncate ${boostTargetId === t.id ? 'text-indigo-200' : 'text-slate-300'}`}>{t.name}</span>
+                                                    {boostTargetId === t.id && <CheckCircle size={12} className="text-indigo-400 shrink-0"/>}
                                                 </div>
-                                                <div className="flex justify-between items-center mt-1 text-[10px] text-[#6b7a90]">
+                                                <div className="flex justify-between items-center mt-1 text-[10px] text-slate-500">
                                                     <span>{t.role}</span>
-                                                    {lvl > 0 && <span className="text-[#5b6a82] font-bold">레벨 {lvl}</span>}
+                                                    {lvl > 0 && <span className="text-slate-400 font-bold">레벨 {lvl}</span>}
                                                 </div>
                                             </button>
                                         );
@@ -1173,12 +1173,12 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {[
-                                    { k: 'str', l: '근력', i: Sword, c: 'text-red-700' }, 
-                                    { k: 'agi', l: '민첩', i: Activity, c: 'text-yellow-700' }, 
-                                    { k: 'int', l: '지능', i: Zap, c: 'text-purple-700' }, 
-                                    { k: 'ctrl', l: '제어', i: Target, c: 'text-cyan-700' }, 
-                                    { k: 'wis', l: '지혜', i: Brain, c: 'text-blue-700' }, 
-                                    { k: 'def', l: '방어', i: Shield, c: 'text-emerald-700' }
+                                    { k: 'str', l: '근력', i: Sword, c: 'text-red-400' }, 
+                                    { k: 'agi', l: '민첩', i: Activity, c: 'text-yellow-400' }, 
+                                    { k: 'int', l: '지능', i: Zap, c: 'text-purple-400' }, 
+                                    { k: 'ctrl', l: '제어', i: Target, c: 'text-cyan-400' }, 
+                                    { k: 'wis', l: '지혜', i: Brain, c: 'text-blue-400' }, 
+                                    { k: 'def', l: '방어', i: Shield, c: 'text-emerald-400' }
                                 ].map((stat) => {
                                     const req = getBoostRequiredCount(stat.k as keyof Stats, boostTargetId);
                                     const isMessengerTarget = boostTargets.find(t => t.id === boostTargetId)?.role === '담당 사자';
@@ -1188,13 +1188,13 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                         <button 
                                             key={stat.k} 
                                             onClick={() => handleStatBoost(stat.k as keyof Stats)} 
-                                            className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] hover:border-amber-400 transition-all flex flex-col items-center group relative overflow-hidden active:scale-98 shadow-md"
+                                            className="bg-[#070b16] p-4 rounded-xl border border-white/10 hover:border-amber-500/50 transition-all flex flex-col items-center group relative overflow-hidden active:scale-98 shadow-md"
                                         >
                                             <div className={`absolute inset-0 ${powerConfig.bg} opacity-0 group-hover:opacity-100 transition-opacity`}></div>
                                             <stat.i size={24} className={`${stat.c} mb-2 group-hover:scale-110 transition-transform relative z-10`}/>
-                                            <span className="text-xs font-bold text-[#2b3648] relative z-10">{stat.l}</span>
+                                            <span className="text-xs font-bold text-slate-200 relative z-10">{stat.l}</span>
                                             <span className={`text-[10px] ${powerConfig.color} font-bold mt-0.5 relative z-10`}>+{currentActualBoost} 강화</span>
-                                            <div className="mt-2 relative z-10 bg-[#eef1f6] px-2 py-0.5 rounded border border-[#c3cdda] text-[9px] text-[#5b6a82] font-medium">
+                                            <div className="mt-2 relative z-10 bg-black/60 px-2 py-0.5 rounded border border-white/10 text-[9px] text-slate-400 font-medium">
                                                 필요: {req}개
                                             </div>
                                         </button>
@@ -1202,12 +1202,12 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                 })}
                             </div>
 
-                            <div className="mt-6 pt-6 border-t border-[#c3cdda]">
-                                <button onClick={() => setIsTransferationOpen(true)} className="w-full py-3.5 bg-gradient-to-r from-indigo-50 via-indigo-50 to-indigo-50 hover:from-indigo-50 hover:to-indigo-800 border border-indigo-400 text-indigo-700 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg active:scale-98">
+                            <div className="mt-6 pt-6 border-t border-white/10">
+                                <button onClick={() => setIsTransferationOpen(true)} className="w-full py-3.5 bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-950 hover:from-indigo-900 hover:to-indigo-800 border border-indigo-500/60 text-indigo-200 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg active:scale-98">
                                     <RefreshCw size={18} className="animate-spin-slow" />
                                     <span>신력 전이</span>
                                 </button>
-                                <p className="text-[10px] text-[#6b7a90] text-center mt-2">
+                                <p className="text-[10px] text-slate-500 text-center mt-2">
                                     * 사자의 정수를 사용하여 동료의 신력 계통을 재편합니다. (비용: 대상 레벨 1당 {powerConfig.itemName} 1개)
                                 </p>
                             </div>
@@ -1217,38 +1217,38 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     {activeTab === 'god_power' && character.isGodDefeated && ( // [NEW]
                         <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-top-4">
                             <div className="text-center">
-                                <div className="p-4 bg-amber-100 rounded-full border border-amber-400 inline-block mb-4 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
-                                    <Crown size={48} className="text-amber-700 animate-pulse" />
+                                <div className="p-4 bg-amber-900/40 rounded-full border border-amber-500/50 inline-block mb-4 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+                                    <Crown size={48} className="text-amber-400 animate-pulse" />
                                 </div>
-                                <h3 className="text-2xl font-bold text-[#2b3648]">비어버린 신좌의 권능</h3>
-                                <p className="text-sm text-[#5b6a82]">절대신을 물리치고 신의 자리에 오른 자만이 가능한 육체 강화입니다.</p>
+                                <h3 className="text-2xl font-bold text-white">비어버린 신좌의 권능</h3>
+                                <p className="text-sm text-slate-400">절대신을 물리치고 신의 자리에 오른 자만이 가능한 육체 강화입니다.</p>
                             </div>
 
-                            <div className="flex flex-col items-center justify-center py-10 bg-[#eef1f6] rounded-[3rem] border border-amber-300 space-y-8 shadow-inner relative overflow-hidden">
+                            <div className="flex flex-col items-center justify-center py-10 bg-[#070b16]/50 rounded-[3rem] border border-amber-900/30 space-y-8 shadow-inner relative overflow-hidden">
                                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-500/5 via-transparent to-transparent opacity-50"></div>
                                 
                                 <div className="text-center relative z-10">
-                                    <Sparkles size={64} className="text-amber-700 mx-auto mb-4 animate-bounce-short" />
-                                    <h4 className="text-3xl font-black text-[#2b3648] font-cinzel">ULTIMATE AWAKENING</h4>
-                                    <p className="text-xs text-[#5b6a82] mt-2">
+                                    <Sparkles size={64} className="text-amber-500 mx-auto mb-4 animate-bounce-short" />
+                                    <h4 className="text-3xl font-black text-white font-cinzel">ULTIMATE AWAKENING</h4>
+                                    <p className="text-xs text-slate-400 mt-2">
                                         "태초의 빛을 사용하여 자신 혹은 동료의 영혼을 재조립합니다."
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-6 rounded-3xl border border-amber-400 text-center max-w-sm w-full relative z-10 backdrop-blur-md">
-                                    <span className="text-[10px] text-amber-700 font-bold uppercase tracking-widest block mb-2">Cost per application</span>
+                                <div className="bg-[#0c1324]/80 p-6 rounded-3xl border border-amber-500/30 text-center max-w-sm w-full relative z-10 backdrop-blur-md">
+                                    <span className="text-[10px] text-amber-500 font-bold uppercase tracking-widest block mb-2">Cost per application</span>
                                     <div className="flex items-center justify-center gap-3">
-                                        <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-500 flex items-center justify-center shadow-lg">
-                                            <Star size={24} className="text-amber-700" />
+                                        <div className="w-12 h-12 rounded-2xl bg-amber-950 border border-amber-500 flex items-center justify-center shadow-lg">
+                                            <Star size={24} className="text-amber-400" />
                                         </div>
                                         <div className="text-left">
-                                            <div className="text-sm font-bold text-[#2b3648]">태초의 빛 1개</div>
-                                            <div className="text-[9px] text-[#6b7a90]">현재 보유: {(character.inventory || []).filter(i => i && i.name === "태초의 빛").length}개</div>
+                                            <div className="text-sm font-bold text-white">태초의 빛 1개</div>
+                                            <div className="text-[9px] text-slate-500">현재 보유: {(character.inventory || []).filter(i => i && i.name === "태초의 빛").length}개</div>
                                         </div>
                                     </div>
-                                    <div className="mt-4 pt-4 border-t border-[#c3cdda] grid grid-cols-2 gap-2 text-[10px]">
-                                        <div className="text-green-700 font-bold">모든 스탯 +200</div>
-                                        <div className="text-red-700 font-bold">HP/MP +2000</div>
+                                    <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-2 text-[10px]">
+                                        <div className="text-green-400 font-bold">모든 스탯 +200</div>
+                                        <div className="text-red-400 font-bold">HP/MP +2000</div>
                                     </div>
                                 </div>
 
@@ -1260,7 +1260,7 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     <span>권능 행사 인터페이스 개방</span>
                                 </button>
                                 
-                                <p className="text-[9px] text-red-700 font-bold italic relative z-10">
+                                <p className="text-[9px] text-red-500 font-bold italic relative z-10">
                                     * 경고: 마계의 제너럴이나 마신 등 불경한 존재들에게는 이 권능을 행사할 수 없습니다.
                                 </p>
                             </div>
@@ -1268,12 +1268,12 @@ const TempleManagementModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     )}
                 </div>
 
-                <div className="p-4 border-t border-[#c3cdda] bg-[#eef1f6] flex justify-end gap-3 shrink-0">
+                <div className="p-4 border-t border-white/10 bg-[#070b16] flex justify-end gap-3 shrink-0">
                     <div className="mr-auto flex gap-4 items-center">
-                         <div className="flex items-center text-xs text-indigo-700 font-mono"><Zap size={14} className="mr-1.5"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
-                         <div className="flex items-center text-xs text-amber-700 font-mono"><Sparkles size={14} className="mr-1.5"/> 신앙심: {character.faith || 0}</div>
+                         <div className="flex items-center text-xs text-indigo-400 font-mono"><Zap size={14} className="mr-1.5"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
+                         <div className="flex items-center text-xs text-amber-400 font-mono"><Sparkles size={14} className="mr-1.5"/> 신앙심: {character.faith || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold text-sm transition-colors">닫기</button>
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-sm transition-colors">닫기</button>
                 </div>
             </div>
         </div>

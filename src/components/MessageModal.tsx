@@ -373,34 +373,34 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
         <div className="game-overlay fixed inset-0 z-[170] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if (resultData.type !== 'failure') onClose(); }} />}
             
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-md h-[80vh]  flex flex-col overflow-hidden">
+            <div className="bg-[#0c1324] border border-indigo-500 rounded-3xl w-full max-md h-[80vh] shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                 {/* Header */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4  border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
+                <div className="p-4 border-b border-indigo-900/50 bg-indigo-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-indigo-500 rounded-xl text-white shadow-lg shadow-indigo-500/20">
                             <MessageSquare size={20} />
                         </div>
                         <div>
-                            <div className="font-bold text-[#2b3648] text-sm flex items-center gap-2">
+                            <div className="font-bold text-white text-sm flex items-center gap-2">
                                 {npc.name} 
-                                <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 rounded">접속 중</span>
+                                <span className="text-[10px] bg-indigo-900 text-indigo-300 px-1.5 rounded">접속 중</span>
                                 {npc.partnerName && (
-                                    <span className="text-[10px] bg-pink-100 text-pink-700 border border-pink-300 px-1.5 rounded flex items-center gap-1">
-                                        <Heart size={9} className="fill-pink-400 text-pink-700" />
+                                    <span className="text-[10px] bg-pink-950/70 text-pink-300 border border-pink-800/50 px-1.5 rounded flex items-center gap-1">
+                                        <Heart size={9} className="fill-pink-400 text-pink-400" />
                                         {npc.partnerName}의 {npc.isSpouse ? '배우자' : '연인'}
                                     </span>
                                 )}
                             </div>
-                            <div className="text-[10px] text-[#6b7a90] font-bold">{npc.originName || '인물 관계망'}</div>
+                            <div className="text-[10px] text-slate-500 font-bold">{npc.originName || '인물 관계망'}</div>
                         </div>
                     </div>
-                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"><X/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 transition-colors"><X/></button>
                 </div>
 
                 {/* Chat Display */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
                     <div className="text-center py-4">
-                        <div className="inline-block px-3 py-1 bg-[#e3e8ef] rounded-full text-[10px] text-[#6b7a90] border border-[#c3cdda]">
+                        <div className="inline-block px-3 py-1 bg-[#16203a]/50 rounded-full text-[10px] text-slate-500 border border-amber-200/15">
                             {npc.originName}에서 맺은 인연과 대화를 시작합니다.
                         </div>
                     </div>
@@ -409,7 +409,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                         const isUser = msg.role === 'user';
                         return (
                             <div key={i} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-                                <div className={`max-w-[85%] p-3 rounded-2xl text-sm shadow-md ${isUser ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] rounded-tl-none'}`}>
+                                <div className={`max-w-[85%] p-3 rounded-2xl text-sm shadow-md ${isUser ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-[#16203a] text-slate-200 border border-amber-200/15 rounded-tl-none'}`}>
                                     {msg.text}
                                 </div>
                             </div>
@@ -419,17 +419,17 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                 </div>
 
                 {/* Actions & Input */}
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] space-y-3">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 space-y-3">
                     <div className="flex justify-between items-center px-1">
                         <div className="flex items-center gap-4">
-                            <div className={`flex items-center ${npc.affection < 0 ? 'text-red-700' : 'text-pink-700'} font-bold text-xs`}>
+                            <div className={`flex items-center ${npc.affection < 0 ? 'text-red-500' : 'text-pink-400'} font-bold text-xs`}>
                                 {npc.affection < 0 ? <Skull size={12} className="mr-1"/> : <Heart size={12} className="mr-1 fill-pink-400"/>} 
                                 {npc.affection}
                             </div>
-                              {npc.partnerId && <div className="flex items-center text-amber-700 font-bold text-[10px] bg-amber-100 px-2 py-0.5 rounded border border-amber-300"><Users size={10} className="mr-1"/> 기혼</div>}
-                            <div className="flex items-center text-blue-700 font-bold text-xs"><Zap size={12} className="mr-1"/> Lv.{npc.level}</div>
+                              {npc.partnerId && <div className="flex items-center text-amber-500 font-bold text-[10px] bg-amber-950/20 px-2 py-0.5 rounded border border-amber-900/50"><Users size={10} className="mr-1"/> 기혼</div>}
+                            <div className="flex items-center text-blue-400 font-bold text-xs"><Zap size={12} className="mr-1"/> Lv.{npc.level}</div>
                             {npc.job && (
-                                <div className="flex items-center text-indigo-700 font-bold text-xs">
+                                <div className="flex items-center text-indigo-300 font-bold text-xs">
                                     {npc.job === JobType.SOLDIER ? <Medal size={12} className="mr-1"/> : <Award size={12} className="mr-1"/>}
                                     {npc.militaryRank || npc.mercenaryRank || npc.job}
                                 </div>
@@ -437,18 +437,18 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                         </div>
                         <div className="flex items-center gap-2">
                              {npc.lastRecruitAttemptMonth === currentMonth && !npc.isEternalRival && (
-                                <span className="text-[9px] text-red-700 font-bold flex items-center gap-1 animate-pulse">
+                                <span className="text-[9px] text-red-500 font-bold flex items-center gap-1 animate-pulse">
                                     <AlertTriangle size={10}/> 쿨다운 중
                                 </span>
                             )}
                             {npc.isEternalRival ? (
-                                <span className="px-3 py-1 bg-red-100 border border-red-300 text-red-700 rounded-full text-[10px] font-bold">
+                                <span className="px-3 py-1 bg-red-950/40 border border-red-800/50 text-red-400 rounded-full text-[10px] font-bold">
                                     ⚔️ 영원의 라이벌 (영입 불가)
                                 </span>
                             ) : (
                                 <button 
                                     onClick={handleRecruit}
-                                    className={`px-4 py-1.5 ${npc.affection < 0 ? 'bg-red-100 hover:bg-red-100 text-red-700' : 'bg-amber-600 hover:bg-amber-500 text-white'} rounded-full text-[10px] font-bold transition-all shadow-lg active:scale-95 flex items-center gap-1.5`}
+                                    className={`px-4 py-1.5 ${npc.affection < 0 ? 'bg-red-900/50 hover:bg-red-800 text-red-300' : 'bg-amber-600 hover:bg-amber-500 text-white'} rounded-full text-[10px] font-bold transition-all shadow-lg active:scale-95 flex items-center gap-1.5`}
                                 >
                                     <UserPlus size={12}/> {npc.lastRecruitAttemptMonth === currentMonth ? '제안 불가' : '동료 영입 제안'}
                                 </button>
@@ -464,7 +464,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                             onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                             placeholder={isChatting ? "반응을 살피는 중..." : "답장을 입력하세요..."}
                             disabled={isChatting}
-                            className="flex-1 bg-white border border-[#c3cdda] rounded-full py-3 px-6 text-sm text-[#2b3648] outline-none focus:border-indigo-500 shadow-inner"
+                            className="flex-1 bg-[#0c1324] border border-amber-200/15 rounded-full py-3 px-6 text-sm text-white outline-none focus:border-indigo-500 shadow-inner"
                         />
                         <button 
                             onClick={handleSendMessage}
@@ -474,7 +474,7 @@ const MessageModal: React.FC<Props> = ({ character, npc, onClose, onUpdateCharac
                             {isChatting ? <Loader2 size={18} className="animate-spin"/> : <Send size={18}/>}
                         </button>
                     </div>
-                    <p className={`text-[9px] ${npc.affection < 0 ? 'text-red-700 font-bold' : 'text-[#8d99ab]'} text-center italic`}>
+                    <p className={`text-[9px] ${npc.affection < 0 ? 'text-red-500 font-bold' : 'text-slate-600'} text-center italic`}>
                         {npc.affection < 0 
                             ? "상태: 적대적. 지금 말을 걸면 심한 욕설을 들을 수도 있습니다."
                             : npc.lastRecruitAttemptMonth === currentMonth 

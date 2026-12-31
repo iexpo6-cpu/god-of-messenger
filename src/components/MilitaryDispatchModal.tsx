@@ -219,36 +219,36 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             {stageNode}
             {resultData && !stage && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-2xl max-h-[92vh] rounded-2xl md:rounded-3xl  flex flex-col overflow-hidden">
+            <div className="bg-[#0c1324] border border-amber-200/15 w-full max-w-2xl max-h-[92vh] rounded-2xl md:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-4    flex justify-between items-center shrink-0">
+                <div className="px-5 py-4 border-b border-white/10 bg-[#070b16]/70 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-sky-700">
+                        <div className="w-10 h-10 rounded-xl bg-sky-950/60 border border-sky-800/60 flex items-center justify-center text-sky-400">
                             <Send size={20} />
                         </div>
                         <div>
-                            <h2 className="text-base md:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-wide">군사 작전 본부</h2>
-                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">대원 파견 지휘 및 현황 관리</p>
+                            <h2 className="text-base md:text-lg font-bold text-white tracking-wide">군사 작전 본부</h2>
+                            <p className="text-xs text-slate-400">대원 파견 지휘 및 현황 관리</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors">
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* 탭 네비게이션 */}
-                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
+                <div className="flex border-b border-white/10 bg-[#070b16]/90 shrink-0">
                     <button 
                         type="button"
                         onClick={() => setActiveTab('new')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-sky-700 border-b-2 border-sky-500 bg-white' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'new' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <Sword size={15}/> 작전 투입
                     </button>
                     <button 
                         type="button"
                         onClick={() => setActiveTab('status')} 
-                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-sky-700 border-b-2 border-sky-500 bg-white' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                        className={`flex-1 py-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2 transition-all ${activeTab === 'status' ? 'text-sky-400 border-b-2 border-sky-500 bg-[#0c1324]/80' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <Clock size={15}/> 파견 현황 ({activeMilitaryDispatches.length})
                     </button>
@@ -260,8 +260,8 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         <div className="space-y-5">
                             {/* 파견 대원 선택 */}
                             <div className="space-y-2">
-                                <h3 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
-                                    <Users size={14} className="text-sky-700"/> 파견 대원 선택
+                                <h3 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                    <Users size={14} className="text-sky-400"/> 파견 대원 선택
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
                                     {soldiers.map(s => (
@@ -269,17 +269,17 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             key={s.id} 
                                             type="button"
                                             onClick={() => setSelectedCompanionId(s.id)} 
-                                            className={`p-3 rounded-xl border text-left flex justify-between items-center transition-all ${selectedCompanionId === s.id ? 'bg-sky-100 border-sky-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
+                                            className={`p-3 rounded-xl border text-left flex justify-between items-center transition-all ${selectedCompanionId === s.id ? 'bg-sky-950/40 border-sky-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div>
-                                                <div className="text-xs md:text-sm font-bold text-[#2b3648]">{s.name}</div>
-                                                <div className="text-[11px] text-[#5b6a82]">{s.militaryRank} · Lv.{s.level}</div>
+                                                <div className="text-xs md:text-sm font-bold text-slate-200">{s.name}</div>
+                                                <div className="text-[11px] text-slate-400">{s.militaryRank} · Lv.{s.level}</div>
                                             </div>
-                                            {selectedCompanionId === s.id && <CheckCircle size={16} className="text-sky-700"/>}
+                                            {selectedCompanionId === s.id && <CheckCircle size={16} className="text-sky-400"/>}
                                         </button>
                                     ))}
                                     {soldiers.length === 0 && (
-                                        <div className="col-span-full text-center py-8 text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-xl text-xs">
+                                        <div className="col-span-full text-center py-8 text-slate-500 border border-dashed border-white/10 rounded-xl text-xs">
                                             파견 가능한 군인 동료가 없습니다.
                                         </div>
                                     )}
@@ -288,8 +288,8 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                             {/* 작전 유형 선택 */}
                             <div className="space-y-2">
-                                <h3 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
-                                    <Target size={14} className="text-sky-700"/> 작전 유형 선택
+                                <h3 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                    <Target size={14} className="text-sky-400"/> 작전 유형 선택
                                 </h3>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     {(Object.entries(missions) as [keyof typeof missions, any][]).map(([key, m]) => {
@@ -301,16 +301,16 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 key={key} 
                                                 type="button"
                                                 onClick={() => !isLocked && setMissionType(key)} 
-                                                className={`p-3.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all relative overflow-hidden ${isLocked ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50 cursor-not-allowed' : isSelected ? 'bg-sky-100 border-sky-500 shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
+                                                className={`p-3.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all relative overflow-hidden ${isLocked ? 'bg-[#070b16]/50 border-white/10 opacity-50 cursor-not-allowed' : isSelected ? 'bg-sky-950/50 border-sky-500 shadow-sm' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
                                             >
-                                                <Icon size={20} className={isLocked ? 'text-[#8d99ab]' : isSelected ? 'text-sky-700' : 'text-[#5b6a82]'} />
+                                                <Icon size={20} className={isLocked ? 'text-slate-600' : isSelected ? 'text-sky-400' : 'text-slate-400'} />
                                                 <div className="text-center">
-                                                    <div className={`text-xs font-bold ${isLocked ? 'text-[#6b7a90]' : 'text-[#2b3648]'}`}>{m.label}</div>
-                                                    <div className="text-[10px] text-[#5b6a82] mt-0.5">위험도: {m.risk}</div>
+                                                    <div className={`text-xs font-bold ${isLocked ? 'text-slate-500' : 'text-slate-200'}`}>{m.label}</div>
+                                                    <div className="text-[10px] text-slate-400 mt-0.5">위험도: {m.risk}</div>
                                                 </div>
                                                 {isLocked && (
-                                                    <div className="absolute inset-0 bg-[#eef1f6] flex items-center justify-center">
-                                                        <Lock size={16} className="text-rose-700" />
+                                                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                                                        <Lock size={16} className="text-rose-400" />
                                                     </div>
                                                 )}
                                             </button>
@@ -321,34 +321,34 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                             {/* 예상 작전 분석 정보 */}
                             {selectedCompanionId && (
-                                <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] space-y-3">
-                                    <div className="flex justify-between items-center pb-2 border-b border-[#c3cdda]">
-                                        <span className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
-                                            <TrendingUp size={14} className="text-emerald-700"/> 예상 성공률
+                                <div className="bg-[#070b16]/90 p-4 rounded-xl border border-white/10 space-y-3">
+                                    <div className="flex justify-between items-center pb-2 border-b border-white/10">
+                                        <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                            <TrendingUp size={14} className="text-emerald-400"/> 예상 성공률
                                         </span>
                                         {(() => { 
                                             const comp = soldiers.find(s => s.id === selectedCompanionId); 
                                             if (!comp) return null; 
                                             const rate = getSuccessRate(comp, missionType); 
                                             return (
-                                                <span className={`text-base font-mono font-bold ${rate >= 80 ? 'text-emerald-700' : rate >= 50 ? 'text-amber-700' : 'text-rose-700'}`}>
+                                                <span className={`text-base font-mono font-bold ${rate >= 80 ? 'text-emerald-400' : rate >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
                                                     {rate}%
                                                 </span>
                                             ); 
                                         })()}
                                     </div>
                                     <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                                        <div className="bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                            <div className="text-[10px] text-[#5b6a82] mb-0.5">소요 기간</div>
-                                            <div className="font-bold text-[#2b3648]">{missions[missionType].days}일</div>
+                                        <div className="bg-[#0c1324]/60 p-2 rounded-lg border border-white/10">
+                                            <div className="text-[10px] text-slate-400 mb-0.5">소요 기간</div>
+                                            <div className="font-bold text-slate-200">{missions[missionType].days}일</div>
                                         </div>
-                                        <div className="bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                            <div className="text-[10px] text-[#5b6a82] mb-0.5">예상 공적치</div>
-                                            <div className="font-bold text-sky-700">+{missions[missionType].merit}</div>
+                                        <div className="bg-[#0c1324]/60 p-2 rounded-lg border border-white/10">
+                                            <div className="text-[10px] text-slate-400 mb-0.5">예상 공적치</div>
+                                            <div className="font-bold text-sky-400">+{missions[missionType].merit}</div>
                                         </div>
-                                        <div className="bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                            <div className="text-[10px] text-[#5b6a82] mb-0.5">작전 지원금</div>
-                                            <div className="font-bold text-amber-700">+{missions[missionType].gold.toLocaleString()} 골드</div>
+                                        <div className="bg-[#0c1324]/60 p-2 rounded-lg border border-white/10">
+                                            <div className="text-[10px] text-slate-400 mb-0.5">작전 지원금</div>
+                                            <div className="font-bold text-amber-400">+{missions[missionType].gold.toLocaleString()} 골드</div>
                                         </div>
                                     </div>
                                 </div>
@@ -358,7 +358,7 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                 type="button"
                                 onClick={handleDispatch} 
                                 disabled={!selectedCompanionId || (missionType === 'Escort' && playerRankIdx < MILITARY_RANK_ORDER.indexOf(MilitaryRank.LG))} 
-                                className="w-full py-3.5 bg-sky-600 hover:bg-sky-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm"
+                                className="w-full py-3.5 bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.99] text-xs md:text-sm"
                             >
                                 작전 투입 명령
                             </button>
@@ -370,28 +370,28 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     const comp = [...character.companions, ...(character.inactiveCompanions || [])].find(c => c.id === m.companionId);
                                     const isDone = character.currentDate! >= m.expectedReturnDate;
                                     return (
-                                        <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-emerald-400 bg-emerald-100' : 'border-[#c3cdda] bg-[#eef1f6]'}`}>
+                                        <div key={m.id} className={`p-4 rounded-xl border ${isDone ? 'border-emerald-500/70 bg-emerald-950/20' : 'border-white/10 bg-[#070b16]/80'}`}>
                                             <div className="flex justify-between items-start mb-2">
                                                 <div>
-                                                    <div className="text-xs md:text-sm font-bold text-[#2b3648]">{comp?.name || '대원'}</div>
-                                                    <div className="text-[11px] text-[#5b6a82]">{m.destination.city} 파견 작전 (성공률: {m.successRate}%)</div>
+                                                    <div className="text-xs md:text-sm font-bold text-slate-200">{comp?.name || '대원'}</div>
+                                                    <div className="text-[11px] text-slate-400">{m.destination.city} 파견 작전 (성공률: {m.successRate}%)</div>
                                                 </div>
                                                 {isDone ? (
-                                                    <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-300 px-2 py-0.5 rounded-md font-bold">
+                                                    <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded-md font-bold">
                                                         작전 완료
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[10px] text-[#5b6a82] flex items-center bg-white px-2 py-0.5 rounded-md border border-[#c3cdda]">
-                                                        <Clock size={10} className="mr-1 text-sky-700"/> 진행 중
+                                                    <span className="text-[10px] text-slate-400 flex items-center bg-[#0c1324] px-2 py-0.5 rounded-md border border-white/10">
+                                                        <Clock size={10} className="mr-1 text-sky-400"/> 진행 중
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-[11px] text-[#5b6a82] mb-3">복귀 예정일: {m.expectedReturnDate}</div>
+                                            <div className="text-[11px] text-slate-400 mb-3">복귀 예정일: {m.expectedReturnDate}</div>
                                             <button 
                                                 type="button"
                                                 onClick={() => handleCompleteMission(m)} 
                                                 disabled={!isDone} 
-                                                className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed'}`}
+                                                className={`w-full py-2.5 rounded-lg font-bold text-xs transition-all ${isDone ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md' : 'bg-[#16203a] text-slate-500 cursor-not-allowed'}`}
                                             >
                                                 임무 보고 수령
                                             </button>
@@ -399,8 +399,8 @@ const MilitaryDispatchModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     );
                                 })
                             ) : (
-                                <div className="text-center py-16 text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-2xl">
-                                    <Clock size={40} className="mx-auto mb-3 opacity-30 text-[#5b6a82]"/>
+                                <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl">
+                                    <Clock size={40} className="mx-auto mb-3 opacity-30 text-slate-400"/>
                                     <p className="text-xs">현재 파견 중인 대원이 없습니다.</p>
                                 </div>
                             )}

@@ -65,48 +65,48 @@ export const checkMarriageConditions = (companion: Companion, currentDate: strin
 export const DivorceModal: React.FC<DivorceProps> = ({ companion, onClose, onConfirm }) => {
     return (
         <div className="game-overlay fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in-95">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    flex flex-col relative overflow-hidden">
+            <div className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-red-600 shadow-[0_0_50px_rgba(220,38,38,0.4)] flex flex-col relative overflow-hidden">
                 
                 {/* Header */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6    text-center shrink-0  border-red-900/50">
-                    <HeartCrack size={64} className="mx-auto text-red-700 mb-4 animate-pulse" />
-                    <h2 className="text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">Divorce Confirmation</h2>
-                    <p className="text-white [text-shadow:0_1px_0_#173a66] text-sm font-bold mt-2">이혼 합의서</p>
+                <div className="p-6 bg-gradient-to-b from-red-950/80 to-[#0c1324] text-center shrink-0 border-b border-red-900/50">
+                    <HeartCrack size={64} className="mx-auto text-red-500 mb-4 animate-pulse" />
+                    <h2 className="text-2xl font-bold text-red-500 font-cinzel">Divorce Confirmation</h2>
+                    <p className="text-red-300 text-sm font-bold mt-2">이혼 합의서</p>
                 </div>
 
                 <div className="p-6 space-y-6">
                     <div className="text-center space-y-2">
-                        <p className="text-[#3d4b61] text-lg font-bold">
-                            정말 <span className="text-[#2b3648]">{companion.name}</span>와(과) 이혼하시겠습니까?
+                        <p className="text-slate-300 text-lg font-bold">
+                            정말 <span className="text-white">{companion.name}</span>와(과) 이혼하시겠습니까?
                         </p>
-                        <p className="text-[#6b7a90] text-xs">
+                        <p className="text-slate-500 text-xs">
                             법적인 부부 관계가 해소되며, 돌이킬 수 없습니다.
                         </p>
                     </div>
 
-                    <div className="bg-red-100 p-4 rounded-xl border border-red-300 space-y-3">
-                        <div className="flex items-center text-sm text-red-700 font-bold border-b border-red-300 pb-2 mb-2">
+                    <div className="bg-red-950/30 p-4 rounded-xl border border-red-900/50 space-y-3">
+                        <div className="flex items-center text-sm text-red-300 font-bold border-b border-red-900/50 pb-2 mb-2">
                             <AlertTriangle size={16} className="mr-2"/> 불이익 경고
                         </div>
-                        <div className="flex justify-between text-xs text-[#5b6a82]">
+                        <div className="flex justify-between text-xs text-slate-400">
                             <span>관계 상태</span>
-                            <span className="text-red-700 font-bold">부부 → 남남</span>
+                            <span className="text-red-400 font-bold">부부 → 남남</span>
                         </div>
-                        <div className="flex justify-between text-xs text-[#5b6a82]">
+                        <div className="flex justify-between text-xs text-slate-400">
                             <span>호감도 (Affection)</span>
-                            <span className="text-red-700 font-bold">-50 하락</span>
+                            <span className="text-red-400 font-bold">-50 하락</span>
                         </div>
-                        <div className="flex justify-between text-xs text-[#5b6a82]">
+                        <div className="flex justify-between text-xs text-slate-400">
                             <span>충성도 (Loyalty)</span>
-                            <span className="text-red-700 font-bold">-50 하락</span>
+                            <span className="text-red-400 font-bold">-50 하락</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex gap-3">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3">
                     <button 
                         onClick={onClose} 
-                        className="flex-1 py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold transition-colors border border-[#c3cdda]"
+                        className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold transition-colors border border-amber-200/15"
                     >
                         취소 (생각해봄)
                     </button>
@@ -260,42 +260,42 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                     onClose={() => { setResultData(null); onClose(); }} 
                 />
             ) : (
-                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-lg rounded-2xl    flex flex-col relative overflow-hidden max-h-[90vh]">
+                <div className="bg-[#0c1324] w-full max-w-lg rounded-2xl border border-pink-500 shadow-[0_0_50px_rgba(236,72,153,0.3)] flex flex-col relative overflow-hidden max-h-[90vh]">
                     {/* Header */}
-                    <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6  border-pink-900/50    text-center shrink-0">
-                        <Gem size={48} className="mx-auto text-pink-700 mb-2 animate-pulse"/>
-                        <h2 className="text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">Marriage Proposal</h2>
-                        <p className="text-white [text-shadow:0_1px_0_#173a66] text-sm font-bold mt-1">To. {targetCompanion.name}</p>
+                    <div className="p-6 border-b border-pink-900/50 bg-gradient-to-r from-pink-900/20 to-[#0c1324] text-center shrink-0">
+                        <Gem size={48} className="mx-auto text-pink-400 mb-2 animate-pulse"/>
+                        <h2 className="text-2xl font-bold text-white font-cinzel">Marriage Proposal</h2>
+                        <p className="text-pink-300 text-sm font-bold mt-1">To. {targetCompanion.name}</p>
                     </div>
 
                     <div className="p-6 space-y-6 flex-1 overflow-y-auto custom-scrollbar">
                         {/* Status Check */}
-                        <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] space-y-2">
+                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 space-y-2">
                             <div className="flex justify-between text-sm">
-                                <span className="text-[#5b6a82]">현재 관계</span>
-                                <span className="text-pink-700 font-bold flex items-center"><Heart size={12} className="mr-1 fill-pink-400"/> 연인 (Lover)</span>
+                                <span className="text-slate-400">현재 관계</span>
+                                <span className="text-pink-400 font-bold flex items-center"><Heart size={12} className="mr-1 fill-pink-400"/> 연인 (Lover)</span>
                             </div>
                             <div className="flex justify-between text-sm">
-                                <span className="text-[#5b6a82]">교제 기간</span>
-                                <span className="text-[#2b3648] font-mono">{monthsTogether}개월 (+{timeBonus}%)</span>
+                                <span className="text-slate-400">교제 기간</span>
+                                <span className="text-white font-mono">{monthsTogether}개월 (+{timeBonus}%)</span>
                             </div>
                             <div className="flex justify-between text-sm">
-                                <span className="text-[#5b6a82]">기본 성공률</span>
-                                <span className="text-[#2b3648] font-mono">{baseRate}%</span>
+                                <span className="text-slate-400">기본 성공률</span>
+                                <span className="text-white font-mono">{baseRate}%</span>
                             </div>
                         </div>
 
                         {/* Investment Slider */}
                         <div>
                             <div className="flex justify-between items-center mb-2">
-                                <label className="text-amber-700 font-bold text-sm flex items-center">
+                                <label className="text-amber-400 font-bold text-sm flex items-center">
                                     <Coins size={16} className="mr-2"/> 결혼 자금 투자
                                 </label>
-                                <span className="text-xs text-[#6b7a90]">5,000G 당 +1%</span>
+                                <span className="text-xs text-slate-500">5,000G 당 +1%</span>
                             </div>
                             
-                            <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] mb-2">
-                                <div className="text-center text-2xl font-bold text-amber-700 font-mono mb-2">
+                            <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-2">
+                                <div className="text-center text-2xl font-bold text-amber-300 font-mono mb-2">
                                     {goldInvestment.toLocaleString()} G
                                 </div>
                                 <input 
@@ -305,26 +305,26 @@ export const MarriageModal: React.FC<Props> = ({ character, targetCompanion, onC
                                     step="5000"
                                     value={goldInvestment}
                                     onChange={(e) => setGoldInvestment(parseInt(e.target.value))}
-                                    className="w-full accent-amber-500 h-2 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                    className="w-full accent-amber-500 h-2 bg-[#16203a] rounded-lg cursor-pointer"
                                 />
-                                <div className="text-right text-xs text-green-700 mt-1">
+                                <div className="text-right text-xs text-green-400 mt-1">
                                     확률 보너스: +{goldBonus}%
                                 </div>
                             </div>
-                            <p className="text-xs text-[#6b7a90] text-center">보유 골드: {character.money.toLocaleString()} G</p>
+                            <p className="text-xs text-slate-500 text-center">보유 골드: {character.money.toLocaleString()} G</p>
                         </div>
 
                         {/* Total Probability */}
-                        <div className="bg-gradient-to-r from-white to-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] text-center">
-                            <span className="text-xs text-[#5b6a82] uppercase tracking-widest block mb-1">Total Success Rate</span>
-                            <div className={`text-4xl font-bold font-mono ${totalSuccessRate >= 80 ? 'text-green-700' : totalSuccessRate >= 50 ? 'text-yellow-700' : 'text-red-700'}`}>
+                        <div className="bg-gradient-to-r from-[#0c1324] to-[#16203a] p-4 rounded-xl border border-amber-200/15 text-center">
+                            <span className="text-xs text-slate-400 uppercase tracking-widest block mb-1">Total Success Rate</span>
+                            <div className={`text-4xl font-bold font-mono ${totalSuccessRate >= 80 ? 'text-green-400' : totalSuccessRate >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
                                 {totalSuccessRate}%
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex gap-3 shrink-0">
-                        <button onClick={onClose} className="flex-1 py-3 text-[#5b6a82] hover:text-[#2b3648] bg-[#e3e8ef] rounded-lg font-bold transition-colors">
+                    <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-3 shrink-0">
+                        <button onClick={onClose} className="flex-1 py-3 text-slate-400 hover:text-white bg-[#16203a] rounded-lg font-bold transition-colors">
                             취소
                         </button>
                         <button 

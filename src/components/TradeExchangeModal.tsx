@@ -34,57 +34,57 @@ interface ResourceItemDef {
 
 const ALL_RESOURCE_ITEMS: ResourceItemDef[] = [
     // 기본 자원
-    { id: 'food', name: '식량', category: 'basic', icon: Utensils, color: 'text-amber-700', sellPrice: RESOURCE_SELL_PRICES.food || 100, buyLevelRequired: 1, description: '기지 주민과 동료들의 식량입니다.' },
-    { id: 'wood', name: '목재', category: 'basic', icon: Trees, color: 'text-emerald-700', sellPrice: RESOURCE_SELL_PRICES.wood || 100, buyLevelRequired: 1, description: '시설 건축 및 업그레이드에 사용되는 목재입니다.' },
-    { id: 'stone', name: '석재', category: 'basic', icon: Mountain, color: 'text-[#5b6a82]', sellPrice: RESOURCE_SELL_PRICES.stone || 100, buyLevelRequired: 1, description: '시설 방어 및 기반 시설 건축에 사용되는 석재입니다.' },
+    { id: 'food', name: '식량', category: 'basic', icon: Utensils, color: 'text-amber-400', sellPrice: RESOURCE_SELL_PRICES.food || 100, buyLevelRequired: 1, description: '기지 주민과 동료들의 식량입니다.' },
+    { id: 'wood', name: '목재', category: 'basic', icon: Trees, color: 'text-emerald-400', sellPrice: RESOURCE_SELL_PRICES.wood || 100, buyLevelRequired: 1, description: '시설 건축 및 업그레이드에 사용되는 목재입니다.' },
+    { id: 'stone', name: '석재', category: 'basic', icon: Mountain, color: 'text-slate-400', sellPrice: RESOURCE_SELL_PRICES.stone || 100, buyLevelRequired: 1, description: '시설 방어 및 기반 시설 건축에 사용되는 석재입니다.' },
     { id: 'iron', name: '철', category: 'basic', icon: Shield, color: 'text-zinc-300', sellPrice: RESOURCE_SELL_PRICES.iron || 100, buyLevelRequired: 1, description: '장비 제작 및 고급 시설 건설에 필수적인 철광물입니다.' },
-    { id: 'herbs', name: '약초', category: 'basic', icon: Leaf, color: 'text-green-700', sellPrice: RESOURCE_SELL_PRICES.herbs || 50, buyLevelRequired: 1, description: '연금술 및 치료에 사용되는 약초입니다.' },
-    { id: 'manaStone', name: '마석', category: 'basic', icon: Mountain, color: 'text-indigo-700', sellPrice: RESOURCE_SELL_PRICES.manaStone || 50, description: '마력이 깃든 원석입니다. (판매 전용)' },
-    { id: 'manaCrystal', name: '마정석', category: 'basic', icon: Zap, color: 'text-purple-700', sellPrice: RESOURCE_SELL_PRICES.manaCrystal || 500, description: '고순도의 마력이 응축된 귀중한 결정체입니다. (판매 전용)' },
+    { id: 'herbs', name: '약초', category: 'basic', icon: Leaf, color: 'text-green-400', sellPrice: RESOURCE_SELL_PRICES.herbs || 50, buyLevelRequired: 1, description: '연금술 및 치료에 사용되는 약초입니다.' },
+    { id: 'manaStone', name: '마석', category: 'basic', icon: Mountain, color: 'text-indigo-400', sellPrice: RESOURCE_SELL_PRICES.manaStone || 50, description: '마력이 깃든 원석입니다. (판매 전용)' },
+    { id: 'manaCrystal', name: '마정석', category: 'basic', icon: Zap, color: 'text-purple-400', sellPrice: RESOURCE_SELL_PRICES.manaCrystal || 500, description: '고순도의 마력이 응축된 귀중한 결정체입니다. (판매 전용)' },
 
     // 농작물 및 특산품 (Lv.2 기본 농작물)
-    { id: 'wheat', name: '밀', category: 'crops', icon: Utensils, color: 'text-yellow-700', sellPrice: RESOURCE_SELL_PRICES.wheat || 30, buyLevelRequired: 2, description: '기본적인 곡물 작물입니다.' },
-    { id: 'rice', name: '쌀', category: 'crops', icon: Utensils, color: 'text-[#2b3648]', sellPrice: RESOURCE_SELL_PRICES.rice || 40, buyLevelRequired: 2, description: '주식으로 애용되는 쌀입니다.' },
-    { id: 'corn', name: '옥수수', category: 'crops', icon: Utensils, color: 'text-yellow-700', sellPrice: RESOURCE_SELL_PRICES.corn || 60, buyLevelRequired: 2, description: '영양가 높은 옥수수입니다.' },
+    { id: 'wheat', name: '밀', category: 'crops', icon: Utensils, color: 'text-yellow-400', sellPrice: RESOURCE_SELL_PRICES.wheat || 30, buyLevelRequired: 2, description: '기본적인 곡물 작물입니다.' },
+    { id: 'rice', name: '쌀', category: 'crops', icon: Utensils, color: 'text-slate-200', sellPrice: RESOURCE_SELL_PRICES.rice || 40, buyLevelRequired: 2, description: '주식으로 애용되는 쌀입니다.' },
+    { id: 'corn', name: '옥수수', category: 'crops', icon: Utensils, color: 'text-yellow-500', sellPrice: RESOURCE_SELL_PRICES.corn || 60, buyLevelRequired: 2, description: '영양가 높은 옥수수입니다.' },
     { id: 'potato', name: '감자', category: 'crops', icon: Utensils, color: 'text-amber-600', sellPrice: RESOURCE_SELL_PRICES.potato || 90, buyLevelRequired: 2, description: '구황작물로 유용한 감자입니다.' },
     { id: 'sweet_potato', name: '고구마', category: 'crops', icon: Utensils, color: 'text-purple-600', sellPrice: RESOURCE_SELL_PRICES.sweet_potato || 100, buyLevelRequired: 2, description: '달콤한 영양 고구마입니다.' },
-    { id: 'onion', name: '양파', category: 'crops', icon: Utensils, color: 'text-[#2b3648]', sellPrice: RESOURCE_SELL_PRICES.onion || 50, buyLevelRequired: 2, description: '요리에 감칠맛을 더하는 양파입니다.' },
-    { id: 'garlic', name: '마늘', category: 'crops', icon: Utensils, color: 'text-[#3d4b61]', sellPrice: RESOURCE_SELL_PRICES.garlic || 120, buyLevelRequired: 2, description: '체력 증진에 좋은 마늘입니다.' },
-    { id: 'lettuce', name: '상추', category: 'crops', icon: Leaf, color: 'text-green-700', sellPrice: RESOURCE_SELL_PRICES.lettuce || 24, buyLevelRequired: 2, description: '신선한 쌈 채소 상추입니다.' },
-    { id: 'carrot', name: '당근', category: 'crops', icon: Utensils, color: 'text-orange-700', sellPrice: RESOURCE_SELL_PRICES.carrot || 36, buyLevelRequired: 2, description: '비타민이 풍부한 당근입니다.' },
+    { id: 'onion', name: '양파', category: 'crops', icon: Utensils, color: 'text-slate-100', sellPrice: RESOURCE_SELL_PRICES.onion || 50, buyLevelRequired: 2, description: '요리에 감칠맛을 더하는 양파입니다.' },
+    { id: 'garlic', name: '마늘', category: 'crops', icon: Utensils, color: 'text-slate-300', sellPrice: RESOURCE_SELL_PRICES.garlic || 120, buyLevelRequired: 2, description: '체력 증진에 좋은 마늘입니다.' },
+    { id: 'lettuce', name: '상추', category: 'crops', icon: Leaf, color: 'text-green-500', sellPrice: RESOURCE_SELL_PRICES.lettuce || 24, buyLevelRequired: 2, description: '신선한 쌈 채소 상추입니다.' },
+    { id: 'carrot', name: '당근', category: 'crops', icon: Utensils, color: 'text-orange-500', sellPrice: RESOURCE_SELL_PRICES.carrot || 36, buyLevelRequired: 2, description: '비타민이 풍부한 당근입니다.' },
 
     // 농작물 및 특산품 (Lv.3 그 밖의 농작물)
-    { id: 'cabbage', name: '배추', category: 'crops', icon: Leaf, color: 'text-green-700', sellPrice: RESOURCE_SELL_PRICES.cabbage || 44, buyLevelRequired: 3, description: '아삭한 식감의 배추입니다.' },
-    { id: 'tomato', name: '토마토', category: 'crops', icon: Utensils, color: 'text-red-700', sellPrice: RESOURCE_SELL_PRICES.tomato || 76, buyLevelRequired: 3, description: '신선하고 상큼한 붉은 토마토입니다.' },
-    { id: 'strawberry', name: '딸기', category: 'crops', icon: Utensils, color: 'text-rose-700', sellPrice: RESOURCE_SELL_PRICES.strawberry || 120, buyLevelRequired: 3, description: '달콤하고 향긋한 딸기입니다.' },
-    { id: 'grape', name: '포도', category: 'crops', icon: Utensils, color: 'text-purple-700', sellPrice: RESOURCE_SELL_PRICES.grape || 180, buyLevelRequired: 3, description: '과즙이 풍부한 보랏빛 포도입니다.' },
+    { id: 'cabbage', name: '배추', category: 'crops', icon: Leaf, color: 'text-green-300', sellPrice: RESOURCE_SELL_PRICES.cabbage || 44, buyLevelRequired: 3, description: '아삭한 식감의 배추입니다.' },
+    { id: 'tomato', name: '토마토', category: 'crops', icon: Utensils, color: 'text-red-500', sellPrice: RESOURCE_SELL_PRICES.tomato || 76, buyLevelRequired: 3, description: '신선하고 상큼한 붉은 토마토입니다.' },
+    { id: 'strawberry', name: '딸기', category: 'crops', icon: Utensils, color: 'text-rose-400', sellPrice: RESOURCE_SELL_PRICES.strawberry || 120, buyLevelRequired: 3, description: '달콤하고 향긋한 딸기입니다.' },
+    { id: 'grape', name: '포도', category: 'crops', icon: Utensils, color: 'text-purple-500', sellPrice: RESOURCE_SELL_PRICES.grape || 180, buyLevelRequired: 3, description: '과즙이 풍부한 보랏빛 포도입니다.' },
     { id: 'watermelon', name: '수박', category: 'crops', icon: Utensils, color: 'text-green-600', sellPrice: RESOURCE_SELL_PRICES.watermelon || 240, buyLevelRequired: 3, description: '시원한 과즙이 일품인 수박입니다.' },
-    { id: 'ginseng', name: '인삼', category: 'crops', icon: Leaf, color: 'text-amber-700', sellPrice: RESOURCE_SELL_PRICES.ginseng || 600, buyLevelRequired: 3, description: '기력을 크게 보하는 명약초입니다.' },
-    { id: 'mana_fruit', name: '마력 열매', category: 'crops', icon: Zap, color: 'text-purple-700', sellPrice: RESOURCE_SELL_PRICES.mana_fruit || 300, buyLevelRequired: 3, description: '마력이 깃든 신비로운 열매입니다.' },
+    { id: 'ginseng', name: '인삼', category: 'crops', icon: Leaf, color: 'text-amber-200', sellPrice: RESOURCE_SELL_PRICES.ginseng || 600, buyLevelRequired: 3, description: '기력을 크게 보하는 명약초입니다.' },
+    { id: 'mana_fruit', name: '마력 열매', category: 'crops', icon: Zap, color: 'text-purple-400', sellPrice: RESOURCE_SELL_PRICES.mana_fruit || 300, buyLevelRequired: 3, description: '마력이 깃든 신비로운 열매입니다.' },
 
     // 특수 농작물 (구매 제외/판매 전용)
-    { id: 'shinryoku_flower', name: '신력 꽃', category: 'crops', icon: Sparkles, color: 'text-pink-700', sellPrice: RESOURCE_SELL_PRICES.shinryoku_flower || 2000, description: '신의 기운을 품고 피어난 전설의 꽃입니다. (판매 전용)' },
-    { id: 'mandrake', name: '만드라고라', category: 'crops', icon: Activity, color: 'text-amber-700', sellPrice: RESOURCE_SELL_PRICES.mandrake || 1000, description: '연금술의 최고급 비약 재료입니다. (판매 전용)' },
-    { id: 'world_tree_branch', name: '세계수의 가지', category: 'crops', icon: Trees, color: 'text-emerald-700', sellPrice: RESOURCE_SELL_PRICES.world_tree_branch || 5000, description: '태고의 생명력이 깃든 세계수의 가지입니다. (판매 전용)' },
-    { id: 'golden_apple', name: '황금 사과', category: 'crops', icon: Apple, color: 'text-yellow-700', sellPrice: RESOURCE_SELL_PRICES.golden_apple || 3000, description: '황금빛으로 빛나는 기적의 과실입니다. (판매 전용)' },
+    { id: 'shinryoku_flower', name: '신력 꽃', category: 'crops', icon: Sparkles, color: 'text-pink-400', sellPrice: RESOURCE_SELL_PRICES.shinryoku_flower || 2000, description: '신의 기운을 품고 피어난 전설의 꽃입니다. (판매 전용)' },
+    { id: 'mandrake', name: '만드라고라', category: 'crops', icon: Activity, color: 'text-amber-400', sellPrice: RESOURCE_SELL_PRICES.mandrake || 1000, description: '연금술의 최고급 비약 재료입니다. (판매 전용)' },
+    { id: 'world_tree_branch', name: '세계수의 가지', category: 'crops', icon: Trees, color: 'text-emerald-400', sellPrice: RESOURCE_SELL_PRICES.world_tree_branch || 5000, description: '태고의 생명력이 깃든 세계수의 가지입니다. (판매 전용)' },
+    { id: 'golden_apple', name: '황금 사과', category: 'crops', icon: Apple, color: 'text-yellow-400', sellPrice: RESOURCE_SELL_PRICES.golden_apple || 3000, description: '황금빛으로 빛나는 기적의 과실입니다. (판매 전용)' },
 
     // 광물 (Lv.4 은광석, 금광석)
-    { id: 'silver_ore', name: '은광석', category: 'minerals', icon: Coins, color: 'text-[#3d4b61]', sellPrice: RESOURCE_SELL_PRICES.silver_ore || 800, buyLevelRequired: 4, description: '은빛을 띠는 귀금속 원석입니다.' },
-    { id: 'gold_ore', name: '금광석', category: 'minerals', icon: Coins, color: 'text-yellow-700', sellPrice: RESOURCE_SELL_PRICES.gold_ore || 2000, buyLevelRequired: 4, description: '고순도의 순금 원석입니다.' },
+    { id: 'silver_ore', name: '은광석', category: 'minerals', icon: Coins, color: 'text-slate-300', sellPrice: RESOURCE_SELL_PRICES.silver_ore || 800, buyLevelRequired: 4, description: '은빛을 띠는 귀금속 원석입니다.' },
+    { id: 'gold_ore', name: '금광석', category: 'minerals', icon: Coins, color: 'text-yellow-500', sellPrice: RESOURCE_SELL_PRICES.gold_ore || 2000, buyLevelRequired: 4, description: '고순도의 순금 원석입니다.' },
 
     // 보석류 (Lv.5 다이아몬드, 루비, 사파이어, 에메랄드 - 100만 골드 구매)
-    { id: 'diamond', name: '다이아몬드', category: 'minerals', icon: Gem, color: 'text-cyan-700', sellPrice: RESOURCE_SELL_PRICES.diamond || 10000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '가장 단단하고 영롱한 최고급 보석입니다.' },
-    { id: 'ruby', name: '루비', category: 'minerals', icon: Gem, color: 'text-red-700', sellPrice: RESOURCE_SELL_PRICES.ruby || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '불꽃처럼 붉게 타오르는 최고급 보석입니다.' },
-    { id: 'sapphire', name: '사파이어', category: 'minerals', icon: Gem, color: 'text-blue-700', sellPrice: RESOURCE_SELL_PRICES.sapphire || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '심해처럼 깊고 푸른 최고급 보석입니다.' },
-    { id: 'emerald', name: '에메랄드', category: 'minerals', icon: Gem, color: 'text-green-700', sellPrice: RESOURCE_SELL_PRICES.emerald || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '생명력이 넘쳐나는 최고급 녹색 보석입니다.' },
+    { id: 'diamond', name: '다이아몬드', category: 'minerals', icon: Gem, color: 'text-cyan-300', sellPrice: RESOURCE_SELL_PRICES.diamond || 10000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '가장 단단하고 영롱한 최고급 보석입니다.' },
+    { id: 'ruby', name: '루비', category: 'minerals', icon: Gem, color: 'text-red-500', sellPrice: RESOURCE_SELL_PRICES.ruby || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '불꽃처럼 붉게 타오르는 최고급 보석입니다.' },
+    { id: 'sapphire', name: '사파이어', category: 'minerals', icon: Gem, color: 'text-blue-500', sellPrice: RESOURCE_SELL_PRICES.sapphire || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '심해처럼 깊고 푸른 최고급 보석입니다.' },
+    { id: 'emerald', name: '에메랄드', category: 'minerals', icon: Gem, color: 'text-green-500', sellPrice: RESOURCE_SELL_PRICES.emerald || 5000, buyLevelRequired: 5, customBuyPrice: 1000000, description: '생명력이 넘쳐나는 최고급 녹색 보석입니다.' },
 
     // 결정류 (판매 전용)
-    { id: 'normalCrystal', name: '노말 결정', category: 'minerals', icon: Gem, color: 'text-[#3d4b61]', sellPrice: RESOURCE_SELL_PRICES.normalCrystal || 100, description: '일반적인 마력의 결정체입니다. (판매 전용)' },
-    { id: 'magicCrystal', name: '마법 결정', category: 'minerals', icon: Gem, color: 'text-blue-700', sellPrice: RESOURCE_SELL_PRICES.magicCrystal || 500, description: '정제된 마법력이 깃든 결정입니다. (판매 전용)' },
-    { id: 'rareCrystal', name: '레어 결정', category: 'minerals', icon: Gem, color: 'text-yellow-700', sellPrice: RESOURCE_SELL_PRICES.rareCrystal || 1000, description: '희귀한 마력이 응축된 결정입니다. (판매 전용)' },
-    { id: 'epicCrystal', name: '에픽 결정', category: 'minerals', icon: Gem, color: 'text-purple-700', sellPrice: RESOURCE_SELL_PRICES.epicCrystal || 5000, description: '강력한 에너지가 맥동하는 상급 결정입니다. (판매 전용)' },
-    { id: 'uniqueCrystal', name: '유니크 결정', category: 'minerals', icon: Gem, color: 'text-pink-700', sellPrice: RESOURCE_SELL_PRICES.uniqueCrystal || 15000, description: '극도로 순수한 마력 결정체입니다. (판매 전용)' },
-    { id: 'legendaryCrystal', name: '전설 결정', category: 'minerals', icon: Gem, color: 'text-amber-700', sellPrice: RESOURCE_SELL_PRICES.legendaryCrystal || 50000, description: '신화적인 힘을 담고 있는 전설의 결정입니다. (판매 전용)' },
+    { id: 'normalCrystal', name: '노말 결정', category: 'minerals', icon: Gem, color: 'text-slate-300', sellPrice: RESOURCE_SELL_PRICES.normalCrystal || 100, description: '일반적인 마력의 결정체입니다. (판매 전용)' },
+    { id: 'magicCrystal', name: '마법 결정', category: 'minerals', icon: Gem, color: 'text-blue-500', sellPrice: RESOURCE_SELL_PRICES.magicCrystal || 500, description: '정제된 마법력이 깃든 결정입니다. (판매 전용)' },
+    { id: 'rareCrystal', name: '레어 결정', category: 'minerals', icon: Gem, color: 'text-yellow-500', sellPrice: RESOURCE_SELL_PRICES.rareCrystal || 1000, description: '희귀한 마력이 응축된 결정입니다. (판매 전용)' },
+    { id: 'epicCrystal', name: '에픽 결정', category: 'minerals', icon: Gem, color: 'text-purple-500', sellPrice: RESOURCE_SELL_PRICES.epicCrystal || 5000, description: '강력한 에너지가 맥동하는 상급 결정입니다. (판매 전용)' },
+    { id: 'uniqueCrystal', name: '유니크 결정', category: 'minerals', icon: Gem, color: 'text-pink-500', sellPrice: RESOURCE_SELL_PRICES.uniqueCrystal || 15000, description: '극도로 순수한 마력 결정체입니다. (판매 전용)' },
+    { id: 'legendaryCrystal', name: '전설 결정', category: 'minerals', icon: Gem, color: 'text-amber-500', sellPrice: RESOURCE_SELL_PRICES.legendaryCrystal || 50000, description: '신화적인 힘을 담고 있는 전설의 결정입니다. (판매 전용)' },
 
     // 속성 파편 (판매 전용)
     ...SHINRYOKU_TYPES_LIST.map(type => ({
@@ -92,7 +92,7 @@ const ALL_RESOURCE_ITEMS: ResourceItemDef[] = [
         name: `${type} 파편`,
         category: 'shards' as const,
         icon: Sparkles,
-        color: 'text-cyan-700',
+        color: 'text-cyan-400',
         sellPrice: RESOURCE_SELL_PRICES.shard || 1000,
         isShard: true,
         description: `${type}의 기운이 깃든 신비로운 속성 파편입니다. (판매 전용)`
@@ -241,22 +241,22 @@ const TradeExchangeModal: React.FC<Props> = ({
 
     return (
         <div className="game-overlay fixed inset-0 z-[80] flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 font-sans animate-in fade-in duration-300">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-4xl h-[92vh] max-h-[860px] bg-[#cfd9e6]   rounded-2xl  flex flex-col overflow-hidden relative text-slate-100">
+            <div className="w-full max-w-4xl h-[92vh] max-h-[860px] bg-[#070b16] border border-amber-500/40 rounded-2xl shadow-[0_0_50px_rgba(245,158,11,0.15)] flex flex-col overflow-hidden relative text-slate-100">
                 
                 {/* 상단 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-3 sm:p-4       flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+                <div className="p-3 sm:p-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-amber-100 text-amber-700 rounded-xl border border-amber-400">
+                        <div className="p-2.5 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
                             <Store size={22} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-lg sm:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">물자 교류소</h2>
-                                <span className="text-xs bg-amber-100 border border-amber-400 text-amber-700 px-2 py-0.5 rounded-full font-mono font-bold">
+                                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">물자 교류소</h2>
+                                <span className="text-xs bg-amber-950/80 border border-amber-500/40 text-amber-300 px-2 py-0.5 rounded-full font-mono font-bold">
                                     시설 레벨 {facilityLevel}
                                 </span>
                             </div>
-                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] hidden sm:block">
+                            <p className="text-xs text-slate-400 hidden sm:block">
                                 기지의 잉여 자원을 판매하거나, 필요한 물자를 골드로 구매할 수 있습니다.
                             </p>
                         </div>
@@ -264,14 +264,14 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                     {/* 보유 골드 & 닫기 */}
                     <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#eef1f6] border border-amber-400 rounded-xl shadow-inner">
-                            <Coins size={16} className="text-yellow-700" />
-                            <span className="text-xs text-white [text-shadow:0_1px_0_#173a66]">보유 골드:</span>
-                            <span className="text-sm font-mono font-bold text-white [text-shadow:0_1px_0_#173a66]">{character.money.toLocaleString()} G</span>
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#070b16]/90 border border-amber-500/30 rounded-xl shadow-inner">
+                            <Coins size={16} className="text-yellow-400" />
+                            <span className="text-xs text-slate-400">보유 골드:</span>
+                            <span className="text-sm font-mono font-bold text-yellow-300">{character.money.toLocaleString()} G</span>
                         </div>
                         <button 
                             onClick={onClose} 
-                            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                            className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -282,9 +282,9 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                 {/* 안내 알림 바 */}
                 {notice && (
-                    <div className="px-4 py-2 bg-amber-100 border-b border-amber-400 text-amber-700 text-xs sm:text-sm font-semibold flex items-center justify-between animate-in slide-in-from-top duration-200">
+                    <div className="px-4 py-2 bg-amber-500/20 border-b border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold flex items-center justify-between animate-in slide-in-from-top duration-200">
                         <span className="flex items-center gap-2">
-                            <Check size={16} className="text-amber-700" />
+                            <Check size={16} className="text-amber-400" />
                             {notice}
                         </span>
                     </div>
@@ -292,28 +292,28 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                 {/* 구매 모드 레벨 단계 안내 */}
                 {mode === 'buy' && (
-                    <div className="px-3 sm:px-4 py-2 bg-white border-b border-[#c3cdda] flex items-center justify-between gap-2 text-[11px] text-[#3d4b61] overflow-x-auto scrollbar-none shrink-0">
-                        <div className="flex items-center gap-1.5 shrink-0 text-amber-700 font-bold">
+                    <div className="px-3 sm:px-4 py-2 bg-[#0c1324]/40 border-b border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-300 overflow-x-auto scrollbar-none shrink-0">
+                        <div className="flex items-center gap-1.5 shrink-0 text-amber-400 font-bold">
                             <span>레벨별 구매 품목:</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 1 ? 'bg-amber-100 text-amber-700 border border-amber-400 font-bold' : 'text-[#6b7a90]'}`}>
+                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 1 ? 'bg-amber-950 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-500'}`}>
                                 1단계: 기본 자원 5종
                             </span>
-                            <span className="text-[#8d99ab]">→</span>
-                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 2 ? 'bg-amber-100 text-amber-700 border border-amber-400 font-bold' : 'text-[#6b7a90]'}`}>
+                            <span className="text-slate-600">→</span>
+                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 2 ? 'bg-amber-950 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-500'}`}>
                                 2단계: 기본 농작물 9종
                             </span>
-                            <span className="text-[#8d99ab]">→</span>
-                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 3 ? 'bg-amber-100 text-amber-700 border border-amber-400 font-bold' : 'text-[#6b7a90]'}`}>
+                            <span className="text-slate-600">→</span>
+                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 3 ? 'bg-amber-950 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-500'}`}>
                                 3단계: 상급 농작물 7종
                             </span>
-                            <span className="text-[#8d99ab]">→</span>
-                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 4 ? 'bg-amber-100 text-amber-700 border border-amber-400 font-bold' : 'text-[#6b7a90]'}`}>
+                            <span className="text-slate-600">→</span>
+                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 4 ? 'bg-amber-950 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-500'}`}>
                                 4단계: 은광석/금광석
                             </span>
-                            <span className="text-[#8d99ab]">→</span>
-                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 5 ? 'bg-amber-100 text-amber-700 border border-amber-400 font-bold' : 'text-[#6b7a90]'}`}>
+                            <span className="text-slate-600">→</span>
+                            <span className={`px-2 py-0.5 rounded-full ${facilityLevel >= 5 ? 'bg-amber-950 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-500'}`}>
                                 5단계: 최고급 보석 4종
                             </span>
                         </div>
@@ -321,21 +321,21 @@ const TradeExchangeModal: React.FC<Props> = ({
                 )}
 
                 {/* 탭 & 필터 제어 바 */}
-                <div className="p-3 bg-white border-b border-[#c3cdda] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 shrink-0">
+                <div className="p-3 bg-[#0c1324]/60 border-b border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 shrink-0">
                     {/* 구매 / 판매 모드 탭 */}
-                    <div className="flex bg-[#eef1f6] p-1 rounded-xl border border-[#c3cdda] shrink-0">
+                    <div className="flex bg-[#070b16] p-1 rounded-xl border border-white/10 shrink-0">
                         <button
                             onClick={() => { setMode('buy'); setSelectedItem(null); }}
                             className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                                 mode === 'buy'
                                     ? 'bg-amber-600 text-white shadow-md shadow-amber-900/40'
-                                    : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    : 'text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <ShoppingBag size={16} />
                             자원 구매
                             {discountPercent > 0 && (
-                                <span className="ml-1 text-[10px] bg-amber-100 border border-amber-400 text-amber-700 px-1.5 py-0.2 rounded-full">
+                                <span className="ml-1 text-[10px] bg-amber-950 border border-amber-400 text-amber-200 px-1.5 py-0.2 rounded-full">
                                     {discountPercent}% 할인
                                 </span>
                             )}
@@ -345,7 +345,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                                 mode === 'sell'
                                     ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/40'
-                                    : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    : 'text-slate-400 hover:text-slate-200'
                             }`}
                         >
                             <ShoppingCart size={16} />
@@ -355,11 +355,11 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                     {/* 카테고리 필터 및 검색 */}
                     <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-                        <div className="flex items-center gap-1 bg-[#eef1f6] p-1 rounded-xl border border-[#c3cdda] shrink-0 text-xs">
+                        <div className="flex items-center gap-1 bg-[#070b16] p-1 rounded-xl border border-white/10 shrink-0 text-xs">
                             <button
                                 onClick={() => setCategory('all')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'all' ? 'bg-[#e3e8ef] text-amber-700 font-bold' : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    category === 'all' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 전체
@@ -367,7 +367,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('basic')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'basic' ? 'bg-[#e3e8ef] text-amber-700 font-bold' : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    category === 'basic' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 기본 자원
@@ -375,7 +375,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('crops')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'crops' ? 'bg-[#e3e8ef] text-amber-700 font-bold' : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    category === 'crops' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 농작물/특산물
@@ -383,7 +383,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('minerals')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'minerals' ? 'bg-[#e3e8ef] text-amber-700 font-bold' : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    category === 'minerals' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 광물/결정
@@ -391,7 +391,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <button
                                 onClick={() => setCategory('shards')}
                                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-all ${
-                                    category === 'shards' ? 'bg-[#e3e8ef] text-amber-700 font-bold' : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                    category === 'shards' ? 'bg-[#16203a] text-amber-300 font-bold' : 'text-slate-400 hover:text-white'
                                 }`}
                             >
                                 속성 파편
@@ -400,13 +400,13 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                         {/* 검색창 */}
                         <div className="relative shrink-0 w-32 sm:w-44">
-                            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6b7a90]" />
+                            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                             <input
                                 type="text"
                                 placeholder="자원 검색..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-8 pr-2.5 py-1.5 bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-xs text-[#2b3648] focus:outline-none focus:border-amber-400"
+                                className="w-full pl-8 pr-2.5 py-1.5 bg-[#070b16] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500/50"
                             />
                         </div>
                     </div>
@@ -428,66 +428,66 @@ const TradeExchangeModal: React.FC<Props> = ({
                                 onClick={() => handleSelectItem(item)}
                                 className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2.5 select-none ${
                                     isLockedForBuy
-                                        ? 'bg-[#eef1f6] border-[#c3cdda] opacity-65 cursor-pointer hover:border-[#c3cdda]'
+                                        ? 'bg-[#070b16]/70 border-white/10 opacity-65 cursor-pointer hover:border-amber-200/15'
                                         : isSelected
-                                            ? 'bg-amber-100 border-amber-500 shadow-lg shadow-amber-950/50 ring-1 ring-amber-500/50 cursor-pointer'
-                                            : 'bg-white border-[#c3cdda] hover:border-[#c3cdda] hover:bg-white cursor-pointer'
+                                            ? 'bg-amber-950/40 border-amber-500 shadow-lg shadow-amber-950/50 ring-1 ring-amber-500/50 cursor-pointer'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/15 hover:bg-[#0c1324] cursor-pointer'
                                 }`}
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex items-center gap-2.5">
-                                        <div className={`p-2 rounded-lg bg-[#eef1f6] border border-[#c3cdda] ${item.color} shrink-0`}>
+                                        <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 ${item.color} shrink-0`}>
                                             <Icon size={18} />
                                         </div>
                                         <div>
-                                            <div className="text-sm font-bold text-[#2b3648] flex items-center gap-1.5">
+                                            <div className="text-sm font-bold text-slate-100 flex items-center gap-1.5">
                                                 <span>{item.name}</span>
                                                 {mode === 'buy' && item.buyLevelRequired && item.buyLevelRequired > 1 && (
                                                     <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
                                                         facilityLevel >= item.buyLevelRequired
-                                                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-400'
-                                                            : 'bg-amber-100 text-amber-700 border border-amber-400'
+                                                            ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/30'
+                                                            : 'bg-amber-950/80 text-amber-400 border border-amber-500/30'
                                                     }`}>
                                                         Lv.{item.buyLevelRequired}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-[11px] text-[#5b6a82] line-clamp-1">
+                                            <div className="text-[11px] text-slate-400 line-clamp-1">
                                                 {item.description}
                                             </div>
                                         </div>
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <div className="text-[10px] text-[#5b6a82]">보유량</div>
-                                        <div className="text-xs font-mono font-bold text-amber-700">
+                                        <div className="text-[10px] text-slate-400">보유량</div>
+                                        <div className="text-xs font-mono font-bold text-amber-300">
                                             {owned.toLocaleString()}개
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="pt-2 border-t border-[#c3cdda] flex items-center justify-between text-xs">
+                                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
                                     {mode === 'buy' ? (
                                         <div className="flex items-center gap-1.5">
                                             {purchaseStatus.purchasable ? (
-                                                <div className="flex items-center gap-1 text-amber-700">
-                                                    <span className="text-[10px] text-[#5b6a82]">구매 단가:</span>
+                                                <div className="flex items-center gap-1 text-amber-400">
+                                                    <span className="text-[10px] text-slate-400">구매 단가:</span>
                                                     <span className="font-mono font-bold">{buyPrice.toLocaleString()} G</span>
                                                     {discountPercent > 0 && (
-                                                        <span className="text-[10px] line-through text-[#6b7a90] font-mono">
+                                                        <span className="text-[10px] line-through text-slate-500 font-mono">
                                                             {((item.customBuyPrice || item.sellPrice * 2)).toLocaleString()} G
                                                         </span>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-1 text-[#5b6a82]">
-                                                    <Lock size={12} className="text-amber-700 shrink-0" />
-                                                    <span className="text-[11px] text-amber-700 font-medium">{purchaseStatus.reason}</span>
+                                                <div className="flex items-center gap-1 text-slate-400">
+                                                    <Lock size={12} className="text-amber-500 shrink-0" />
+                                                    <span className="text-[11px] text-amber-400/90 font-medium">{purchaseStatus.reason}</span>
                                                 </div>
                                             )}
                                         </div>
                                     ) : (
-                                        <div className="flex items-center gap-1.5 text-emerald-700">
-                                            <span className="text-[10px] text-[#5b6a82]">판매 단가:</span>
+                                        <div className="flex items-center gap-1.5 text-emerald-400">
+                                            <span className="text-[10px] text-slate-400">판매 단가:</span>
                                             <span className="font-mono font-bold">+{item.sellPrice.toLocaleString()} G</span>
                                         </div>
                                     )}
@@ -500,7 +500,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                                         disabled={isLockedForBuy}
                                         className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                                             isLockedForBuy
-                                                ? 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
+                                                ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                                                 : mode === 'buy'
                                                     ? 'bg-amber-600 hover:bg-amber-500 text-white'
                                                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -514,8 +514,8 @@ const TradeExchangeModal: React.FC<Props> = ({
                     })}
 
                     {filteredItems.length === 0 && (
-                        <div className="col-span-full py-16 text-center text-[#6b7a90] flex flex-col items-center justify-center gap-2">
-                            <Package size={36} className="text-[#8d99ab]" />
+                        <div className="col-span-full py-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                            <Package size={36} className="text-slate-600" />
                             <span>해당 조건에 일치하는 자원이 없습니다.</span>
                         </div>
                     )}
@@ -523,21 +523,21 @@ const TradeExchangeModal: React.FC<Props> = ({
 
                 {/* 하단 거래 실행 패널 (선택된 아이템이 있을 때 활성화) */}
                 {selectedItem && (
-                    <div className="p-3 sm:p-4 bg-white border-t border-amber-400 shrink-0 flex flex-col gap-3 animate-in slide-in-from-bottom duration-200">
+                    <div className="p-3 sm:p-4 bg-[#0c1324] border-t border-amber-500/30 shrink-0 flex flex-col gap-3 animate-in slide-in-from-bottom duration-200">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                                <div className={`p-2 rounded-lg bg-[#eef1f6] border border-[#c3cdda] ${selectedItem.color}`}>
+                                <div className={`p-2 rounded-lg bg-[#070b16] border border-white/10 ${selectedItem.color}`}>
                                     {React.createElement(selectedItem.icon, { size: 18 })}
                                 </div>
                                 <div>
-                                    <div className="text-sm font-bold text-[#2b3648] flex items-center gap-2">
+                                    <div className="text-sm font-bold text-white flex items-center gap-2">
                                         <span>{selectedItem.name}</span>
-                                        <span className="text-xs font-normal text-[#5b6a82]">
+                                        <span className="text-xs font-normal text-slate-400">
                                             ({mode === 'buy' ? '구매' : '판매'})
                                         </span>
                                     </div>
-                                    <div className="text-xs text-[#5b6a82]">
-                                        보유 수량: <span className="font-mono font-bold text-amber-700">{getOwnedQuantity(selectedItem).toLocaleString()}개</span>
+                                    <div className="text-xs text-slate-400">
+                                        보유 수량: <span className="font-mono font-bold text-amber-300">{getOwnedQuantity(selectedItem).toLocaleString()}개</span>
                                     </div>
                                 </div>
                             </div>
@@ -546,25 +546,25 @@ const TradeExchangeModal: React.FC<Props> = ({
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     onClick={() => setTradeQuantity(1)}
-                                    className="px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-bold border border-[#c3cdda]"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     최소
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 10))}
-                                    className="px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-bold border border-[#c3cdda]"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +10
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 50))}
-                                    className="px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-bold border border-[#c3cdda]"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +50
                                 </button>
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev + 100))}
-                                    className="px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-xs font-bold border border-[#c3cdda]"
+                                    className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold border border-amber-200/15"
                                 >
                                     +100
                                 </button>
@@ -579,7 +579,7 @@ const TradeExchangeModal: React.FC<Props> = ({
                                             setTradeQuantity(Math.max(1, owned));
                                         }
                                     }}
-                                    className="px-2.5 py-1 bg-amber-100 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-bold border border-amber-400"
+                                    className="px-2.5 py-1 bg-amber-900/40 hover:bg-amber-800/60 text-amber-300 rounded-lg text-xs font-bold border border-amber-500/40"
                                 >
                                     최대
                                 </button>
@@ -587,12 +587,12 @@ const TradeExchangeModal: React.FC<Props> = ({
                         </div>
 
                         {/* 수량 인풋 및 합계 계산 */}
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#eef1f6] p-2.5 sm:p-3 rounded-xl border border-[#c3cdda]">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#070b16] p-2.5 sm:p-3 rounded-xl border border-white/10">
                             {/* 수량 카운터 */}
                             <div className="flex items-center gap-2 justify-center sm:justify-start">
                                 <button
                                     onClick={() => setTradeQuantity(prev => Math.max(1, prev - 1))}
-                                    className="p-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-lg transition-colors"
+                                    className="p-2 bg-[#16203a] hover:bg-slate-700 text-white rounded-lg transition-colors"
                                 >
                                     <Minus size={16} />
                                 </button>
@@ -604,11 +604,11 @@ const TradeExchangeModal: React.FC<Props> = ({
                                         const val = parseInt(e.target.value, 10);
                                         setTradeQuantity(isNaN(val) ? 1 : Math.max(1, val));
                                     }}
-                                    className="w-24 text-center py-1.5 bg-white border border-[#c3cdda] rounded-lg text-[#2b3648] font-mono font-bold text-sm focus:outline-none focus:border-amber-500"
+                                    className="w-24 text-center py-1.5 bg-[#0c1324] border border-amber-200/15 rounded-lg text-white font-mono font-bold text-sm focus:outline-none focus:border-amber-500"
                                 />
                                 <button
                                     onClick={() => setTradeQuantity(prev => prev + 1)}
-                                    className="p-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-lg transition-colors"
+                                    className="p-2 bg-[#16203a] hover:bg-slate-700 text-white rounded-lg transition-colors"
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -617,10 +617,10 @@ const TradeExchangeModal: React.FC<Props> = ({
                             {/* 총 금액 & 실행 버튼 */}
                             <div className="flex items-center justify-between sm:justify-end gap-3">
                                 <div className="text-right">
-                                    <div className="text-[11px] text-[#5b6a82]">
+                                    <div className="text-[11px] text-slate-400">
                                         {mode === 'buy' ? '총 결제 금액' : '총 획득 금액'}
                                     </div>
-                                    <div className={`text-base sm:text-lg font-mono font-bold ${mode === 'buy' ? 'text-amber-700' : 'text-emerald-700'}`}>
+                                    <div className={`text-base sm:text-lg font-mono font-bold ${mode === 'buy' ? 'text-amber-400' : 'text-emerald-400'}`}>
                                         {mode === 'buy' ? (
                                             `-${(getBuyUnitPrice(selectedItem) * tradeQuantity).toLocaleString()} G`
                                         ) : (
@@ -655,12 +655,12 @@ const TradeExchangeModal: React.FC<Props> = ({
                 )}
 
                 {/* 하단 상태 바 */}
-                <div className="px-4 py-2.5 bg-[#eef1f6] border-t border-[#c3cdda] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#5b6a82] gap-1 shrink-0">
+                <div className="px-4 py-2.5 bg-[#070b16] border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-1 shrink-0">
                     <div className="flex items-center gap-2">
-                        <ArrowRightLeft size={14} className="text-amber-700 shrink-0" />
+                        <ArrowRightLeft size={14} className="text-amber-400 shrink-0" />
                         <span>물자 교류소 시설 레벨이 오를수록 자원 구매 금액이 추가 할인됩니다. (현재 Lv.{facilityLevel}: {discountPercent}% 할인)</span>
                     </div>
-                    <div className="text-[#6b7a90] hidden sm:block">
+                    <div className="text-slate-500 hidden sm:block">
                         기지 고유 상업 시설
                     </div>
                 </div>

@@ -101,14 +101,14 @@ const ExitGameModal: React.FC<Props> = ({
   return (
     <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div 
-        className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-md bg-[#cfd9e6]   rounded-3xl  overflow-hidden flex flex-col text-slate-100 relative"
+        className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col text-slate-100 relative"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 닫기 버튼 */}
         <button
           onClick={onClose}
           disabled={isProcessing}
-          className="absolute top-4 right-4 text-[#5b6a82] hover:text-[#2b3648] p-1.5 rounded-full hover:bg-[#e3e8ef] transition-colors disabled:opacity-50 z-10"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-[#16203a] transition-colors disabled:opacity-50 z-10"
           title="취소하고 게임으로 돌아가기"
         >
           <X size={20} />
@@ -117,12 +117,12 @@ const ExitGameModal: React.FC<Props> = ({
         {/* 1단계: 기본 선택 화면 */}
         {step === 'select' && (
           <div className="p-6 flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700 mb-4 shadow-lg shadow-amber-950/20">
+            <div className="w-14 h-14 rounded-2xl bg-amber-950/40 border border-amber-600/40 flex items-center justify-center text-amber-400 mb-4 shadow-lg shadow-amber-950/20">
               <LogOut size={28} />
             </div>
 
-            <h3 className="text-xl font-bold text-[#2b3648] mb-1.5">게임 종료</h3>
-            <p className="text-sm text-[#5b6a82] mb-6 leading-relaxed">
+            <h3 className="text-xl font-bold text-white mb-1.5">게임 종료</h3>
+            <p className="text-sm text-slate-400 mb-6 leading-relaxed">
               게임을 종료하고 타이틀 화면으로 돌아가시겠습니까?<br />
               종료 방식을 선택해 주십시오.
             </p>
@@ -132,18 +132,18 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setStep('save_confirm')}
-                className="w-full p-4 bg-gradient-to-r from-emerald-50 to-[#eef1f6] hover:from-emerald-50 hover:to-[#eef1f6] border border-emerald-400 hover:border-emerald-500 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
+                className="w-full p-4 bg-gradient-to-r from-emerald-950/40 to-[#16203a]/80 hover:from-emerald-900/50 hover:to-[#16203a] border border-emerald-600/40 hover:border-emerald-500 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-400 flex items-center justify-center text-emerald-700 group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-900/50 border border-emerald-600/60 flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform shrink-0">
                     <Save size={20} />
                   </div>
                   <div>
-                    <div className="font-bold text-sm sm:text-base text-emerald-700 group-hover:text-emerald-700 flex items-center gap-1.5">
+                    <div className="font-bold text-sm sm:text-base text-emerald-200 group-hover:text-emerald-100 flex items-center gap-1.5">
                       저장하고 종료
-                      <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-400 font-medium">권장</span>
+                      <span className="text-[10px] bg-emerald-900/80 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-700/60 font-medium">권장</span>
                     </div>
-                    <div className="text-xs text-[#5b6a82] mt-0.5">
+                    <div className="text-xs text-slate-400 mt-0.5">
                       슬롯을 선택하여 진행 상황을 안전하게 저장 후 종료합니다.
                     </div>
                   </div>
@@ -154,17 +154,17 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setStep('no_save_confirm')}
-                className="w-full p-4 bg-gradient-to-r from-rose-50 to-[#eef1f6] hover:from-rose-50 hover:to-[#eef1f6] border border-rose-300 hover:border-rose-600 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
+                className="w-full p-4 bg-gradient-to-r from-rose-950/30 to-[#16203a]/60 hover:from-rose-950/50 hover:to-[#16203a] border border-rose-800/40 hover:border-rose-600 rounded-2xl flex items-center justify-between group transition-all text-left shadow-sm active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700 group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-rose-950/60 border border-rose-800/60 flex items-center justify-center text-rose-400 group-hover:scale-105 transition-transform shrink-0">
                     <AlertTriangle size={20} />
                   </div>
                   <div>
-                    <div className="font-bold text-sm sm:text-base text-rose-700 group-hover:text-rose-700">
+                    <div className="font-bold text-sm sm:text-base text-rose-300 group-hover:text-rose-200">
                       저장하지 않고 종료
                     </div>
-                    <div className="text-xs text-[#5b6a82] mt-0.5">
+                    <div className="text-xs text-slate-400 mt-0.5">
                       마지막 저장 이후의 변경사항을 버리고 타이틀로 나갑니다.
                     </div>
                   </div>
@@ -175,7 +175,7 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] hover:border-[#c3cdda] rounded-2xl text-xs sm:text-sm font-semibold text-[#3d4b61] transition-colors mt-2"
+                className="w-full py-3 bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 hover:border-amber-200/25 rounded-2xl text-xs sm:text-sm font-semibold text-slate-300 transition-colors mt-2"
               >
                 계속 플레이 (취소)
               </button>
@@ -190,25 +190,25 @@ const ExitGameModal: React.FC<Props> = ({
               <button
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="p-1.5 -ml-1.5 text-[#5b6a82] hover:text-[#2b3648] rounded-lg hover:bg-[#e3e8ef] transition-colors disabled:opacity-50"
+                className="p-1.5 -ml-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors disabled:opacity-50"
               >
                 <ArrowLeft size={18} />
               </button>
-              <h3 className="text-lg font-bold text-[#2b3648] flex items-center gap-2">
-                <Save size={20} className="text-emerald-700" />
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <Save size={20} className="text-emerald-400" />
                 저장 후 타이틀 이동 (재확인)
               </h3>
             </div>
 
-            <p className="text-xs text-[#5b6a82] mb-4">
-              현재 캐릭터 <strong className="text-amber-700 font-bold">Lv.{character.level} {character.name}</strong>의 데이터를 저장할 슬롯을 선택해 주십시오.
+            <p className="text-xs text-slate-400 mb-4">
+              현재 캐릭터 <strong className="text-amber-300 font-bold">Lv.{character.level} {character.name}</strong>의 데이터를 저장할 슬롯을 선택해 주십시오.
             </p>
 
             {/* 슬롯 선택 목록 */}
             <div className="space-y-2 mb-5 max-h-[260px] overflow-y-auto pr-1">
               {isLoadingSlots ? (
-                <div className="py-8 flex flex-col items-center justify-center text-[#5b6a82] text-xs gap-2">
-                  <Loader2 size={24} className="animate-spin text-emerald-700" />
+                <div className="py-8 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
+                  <Loader2 size={24} className="animate-spin text-emerald-400" />
                   <span>저장 슬롯 정보를 확인하는 중...</span>
                 </div>
               ) : (
@@ -220,27 +220,27 @@ const ExitGameModal: React.FC<Props> = ({
                       onClick={() => !isProcessing && setSelectedSlot(slot.slotNum)}
                       className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between text-xs ${
                         isSelected
-                          ? 'bg-emerald-100 border-emerald-500 shadow-md shadow-emerald-950/20'
-                          : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda] hover:bg-[#e3e8ef]'
+                          ? 'bg-emerald-950/40 border-emerald-500 shadow-md shadow-emerald-950/20'
+                          : 'bg-[#070b16]/50 border-white/10 hover:border-amber-200/15 hover:bg-[#16203a]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold font-mono text-xs ${
-                          isSelected ? 'bg-emerald-600 text-white' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#5b6a82] border border-[#c3cdda]'
+                          isSelected ? 'bg-emerald-600 text-white' : 'bg-[#16203a] text-slate-400 border border-amber-200/15'
                         }`}>
                           {slot.slotNum}
                         </div>
                         <div>
                           {slot.isEmpty ? (
-                            <span className="text-[#6b7a90] italic">빈 저장 슬롯 (새로 저장)</span>
+                            <span className="text-slate-500 italic">빈 저장 슬롯 (새로 저장)</span>
                           ) : (
                             <div>
-                              <div className="font-bold text-[#2b3648] flex items-center gap-1.5">
+                              <div className="font-bold text-slate-200 flex items-center gap-1.5">
                                 <span>Lv.{slot.level} {slot.charName}</span>
-                                <span className="text-[10px] text-[#5b6a82] font-normal">({slot.location})</span>
+                                <span className="text-[10px] text-slate-400 font-normal">({slot.location})</span>
                               </div>
                               {slot.timestamp && (
-                                <div className="text-[10px] text-[#6b7a90] flex items-center gap-1 mt-0.5 font-mono">
+                                <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5 font-mono">
                                   <Clock size={10} />
                                   {slot.timestamp}
                                 </div>
@@ -256,7 +256,7 @@ const ExitGameModal: React.FC<Props> = ({
                             <CheckCircle size={14} className="stroke-[3]" />
                           </div>
                         ) : (
-                          <div className="w-5 h-5 rounded-full border border-[#c3cdda]" />
+                          <div className="w-5 h-5 rounded-full border border-amber-200/15" />
                         )}
                       </div>
                     </div>
@@ -266,11 +266,11 @@ const ExitGameModal: React.FC<Props> = ({
             </div>
 
             {/* 재확인 안내 상자 */}
-            <div className="bg-emerald-100 border border-emerald-400 rounded-xl p-3 mb-5 text-xs text-emerald-700 leading-relaxed flex items-start gap-2">
-              <HardDrive size={16} className="text-emerald-700 shrink-0 mt-0.5" />
+            <div className="bg-emerald-950/20 border border-emerald-700/40 rounded-xl p-3 mb-5 text-xs text-emerald-300/90 leading-relaxed flex items-start gap-2">
+              <HardDrive size={16} className="text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <strong>[슬롯 {selectedSlot}]</strong>에 현재 진행 상태를 저장하고 타이틀 화면으로 복귀합니다.
-                <span className="text-[#5b6a82] block text-[11px] mt-0.5">기존 슬롯에 데이터가 있다면 현재 데이터로 덮어씌워집니다.</span>
+                <span className="text-slate-400 block text-[11px] mt-0.5">기존 슬롯에 데이터가 있다면 현재 데이터로 덮어씌워집니다.</span>
               </div>
             </div>
 
@@ -280,7 +280,7 @@ const ExitGameModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="flex-1 py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
+                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
               >
                 이전으로
               </button>
@@ -309,18 +309,18 @@ const ExitGameModal: React.FC<Props> = ({
         {/* 3단계 (재확인): 저장하지 않고 종료 */}
         {step === 'no_save_confirm' && (
           <div className="p-6 flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-400 flex items-center justify-center text-rose-700 mb-4 shadow-lg shadow-rose-950/30 animate-pulse">
+            <div className="w-14 h-14 rounded-2xl bg-rose-950/40 border border-rose-600/40 flex items-center justify-center text-rose-400 mb-4 shadow-lg shadow-rose-950/30 animate-pulse">
               <ShieldAlert size={30} />
             </div>
 
-            <h3 className="text-xl font-bold text-[#2b3648] mb-2">저장하지 않고 종료하시겠습니까?</h3>
+            <h3 className="text-xl font-bold text-white mb-2">저장하지 않고 종료하시겠습니까?</h3>
             
-            <div className="w-full bg-rose-100 border border-rose-300 rounded-2xl p-4 mb-6 text-left space-y-2">
-              <div className="flex items-start gap-2.5 text-rose-700 text-xs leading-relaxed">
-                <AlertTriangle size={16} className="text-rose-700 shrink-0 mt-0.5" />
+            <div className="w-full bg-rose-950/30 border border-rose-800/50 rounded-2xl p-4 mb-6 text-left space-y-2">
+              <div className="flex items-start gap-2.5 text-rose-200 text-xs leading-relaxed">
+                <AlertTriangle size={16} className="text-rose-400 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="font-bold text-rose-700">주의: 마지막 저장 이후의 모든 데이터가 소실됩니다.</strong>
-                  <p className="text-[#3d4b61] text-[11px] mt-1">
+                  <strong className="font-bold text-rose-100">주의: 마지막 저장 이후의 모든 데이터가 소실됩니다.</strong>
+                  <p className="text-slate-300 text-[11px] mt-1">
                     경험치, 획득한 장비, 골드, 퀘스트 달성도 등 저장되지 않은 모든 진행 상황이 즉시 삭제되며 복구할 수 없습니다.
                   </p>
                 </div>
@@ -332,7 +332,7 @@ const ExitGameModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => setStep('select')}
                 disabled={isProcessing}
-                className="flex-1 py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
+                className="flex-1 py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
               >
                 돌아가기
               </button>

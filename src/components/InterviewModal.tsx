@@ -119,34 +119,34 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
     <div className="game-overlay fixed inset-0 z-[220] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in duration-300">
       {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-2xl h-[85vh] rounded-[3rem]  flex flex-col overflow-hidden relative">
+      <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-2xl h-[85vh] rounded-[3rem] shadow-[0_0_100px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
         
         {/* Background Decor */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
-            <div className="absolute top-0 right-0 p-20"><Mic2 size={200} className="text-amber-700" /></div>
+            <div className="absolute top-0 right-0 p-20"><Mic2 size={200} className="text-amber-500" /></div>
         </div>
 
-        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-8       flex justify-between items-center shrink-0 relative z-10">
+        <div className="p-8 border-b border-white/10 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 relative z-10">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-amber-600 rounded-2xl shadow-lg">
               <Mic2 size={32} className="text-white animate-pulse" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-tight uppercase">Special Interview</h2>
-              <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] font-bold uppercase tracking-widest">{data.interviewer} - {data.interviewerTitle}</p>
+              <h2 className="text-2xl font-bold text-white font-cinzel tracking-tight uppercase">Special Interview</h2>
+              <p className="text-xs text-amber-400 font-bold uppercase tracking-widest">{data.interviewer} - {data.interviewerTitle}</p>
             </div>
           </div>
-          {!isFinished && <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-1"><X size={28}/></button>}
+          {!isFinished && <button onClick={onClose} className="text-slate-500 hover:text-white p-1"><X size={28}/></button>}
         </div>
 
         <div className="flex-1 p-8 flex flex-col relative z-10 overflow-y-auto custom-scrollbar">
           {!isFinished ? (
             <div className="flex-1 flex flex-col space-y-8 animate-in slide-in-from-bottom-4">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-[10px] font-bold text-amber-700 uppercase tracking-[0.2em]">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-amber-500/70 uppercase tracking-[0.2em]">
                     <Sparkles size={12}/> Question {currentQuestionIdx + 1} / {data.questions.length}
                 </div>
-                <h3 className="text-2xl md:text-3xl font-bold text-[#2b3648] leading-tight">
+                <h3 className="text-2xl md:text-3xl font-bold text-white leading-tight">
                     "{currentQuestion.question}"
                 </h3>
               </div>
@@ -158,25 +158,25 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
                     key={i}
                     disabled={isEvaluating}
                     onClick={() => handleSelectOption(i)}
-                    className="w-full p-5 rounded-[1.5rem] bg-[#eef1f6] border border-[#c3cdda] hover:border-amber-500 hover:bg-amber-100 text-left transition-all group flex justify-between items-center disabled:opacity-50"
+                    className="w-full p-5 rounded-[1.5rem] bg-[#070b16] border border-white/10 hover:border-amber-500 hover:bg-amber-900/10 text-left transition-all group flex justify-between items-center disabled:opacity-50"
                   >
                     <div className="flex-1 mr-4">
-                        <p className="text-sm md:text-base font-bold text-[#3d4b61] group-hover:text-[#2b3648]">
+                        <p className="text-sm md:text-base font-bold text-slate-300 group-hover:text-white">
                             {opt.text}
                         </p>
                     </div>
-                    <ChevronRight className="text-[#9aa6b8] group-hover:text-amber-700 group-hover:translate-x-1 transition-all" size={20}/>
+                    <ChevronRight className="text-slate-700 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" size={20}/>
                   </button>
                 ))}
               </div>
 
               {/* Custom Answer Input */}
-              <div className="space-y-3 pt-4 border-t border-[#c3cdda]">
+              <div className="space-y-3 pt-4 border-t border-white/5">
                   <div className="flex justify-between items-center">
-                    <label className="text-xs font-bold text-[#6b7a90] uppercase tracking-widest flex items-center gap-2">
-                        <MessageCircle size={14} className="text-indigo-700" /> 직접 답변하기 (Direct Response)
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <MessageCircle size={14} className="text-indigo-400" /> 직접 답변하기 (Direct Response)
                     </label>
-                    <span className="text-[10px] text-[#8d99ab] italic">AI가 답변을 분석합니다.</span>
+                    <span className="text-[10px] text-slate-600 italic">AI가 답변을 분석합니다.</span>
                   </div>
                   <div className="relative">
                     <textarea 
@@ -184,7 +184,7 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
                         onChange={(e) => setCustomInput(e.target.value)}
                         placeholder="기자의 질문에 대해 당신만의 대답을 적어보세요..."
                         disabled={isEvaluating}
-                        className="w-full h-24 bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 text-sm text-[#2b3648] focus:border-indigo-500 outline-none resize-none transition-all shadow-inner"
+                        className="w-full h-24 bg-[#070b16] border border-white/10 rounded-2xl p-4 text-sm text-slate-200 focus:border-indigo-500 outline-none resize-none transition-all shadow-inner"
                     />
                     <button 
                         onClick={handleCustomSubmit}
@@ -197,9 +197,9 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
                   </div>
               </div>
 
-              <div className="p-4 bg-[#eef1f6] rounded-2xl border border-[#c3cdda] flex gap-3 items-center mt-auto">
-                  <Info size={16} className="text-indigo-700 shrink-0"/>
-                  <p className="text-[10px] text-[#6b7a90] leading-relaxed italic">
+              <div className="p-4 bg-black/40 rounded-2xl border border-white/5 flex gap-3 items-center mt-auto">
+                  <Info size={16} className="text-indigo-400 shrink-0"/>
+                  <p className="text-[10px] text-slate-500 leading-relaxed italic">
                       당신의 답변은 전 세계로 보도됩니다. 신중하게 대답하십시오. 
                       각 답변에 따라 당신의 지위와 평판이 크게 요동칠 수 있습니다.
                   </p>
@@ -207,23 +207,23 @@ const InterviewModal: React.FC<Props> = ({ character, data, onClose, onUpdateCha
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center space-y-6 text-center animate-in zoom-in">
-                <div className="p-6 bg-amber-100 rounded-full border border-amber-400">
-                    <CheckCircle size={64} className="text-amber-700 animate-bounce-short" />
+                <div className="p-6 bg-amber-900/20 rounded-full border border-amber-500/50">
+                    <CheckCircle size={64} className="text-amber-500 animate-bounce-short" />
                 </div>
                 <div className="space-y-2">
-                    <h3 className="text-3xl font-bold text-[#2b3648]">인터뷰 종료 및 정산 중</h3>
-                    <p className="text-[#5b6a82]">곧 전 세계 신문과 커뮤니티에 당신의 인터뷰 기사가 실릴 예정입니다.</p>
+                    <h3 className="text-3xl font-bold text-white">인터뷰 종료 및 정산 중</h3>
+                    <p className="text-slate-400">곧 전 세계 신문과 커뮤니티에 당신의 인터뷰 기사가 실릴 예정입니다.</p>
                 </div>
-                <div className="flex items-center gap-2 text-amber-700 font-mono text-xl animate-pulse">
+                <div className="flex items-center gap-2 text-amber-400 font-mono text-xl animate-pulse">
                     <Coins size={24}/> 정산 처리 중...
                 </div>
-                <Loader2 className="animate-spin text-indigo-700" size={32}/>
+                <Loader2 className="animate-spin text-indigo-500" size={32}/>
             </div>
           )}
         </div>
 
-        <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] text-center shrink-0">
-            <p className="text-[9px] text-[#8d99ab] font-bold uppercase tracking-widest">The voice of the hero echo through the dimensions.</p>
+        <div className="p-4 bg-[#070b16] border-t border-white/5 text-center shrink-0">
+            <p className="text-[9px] text-slate-600 font-bold uppercase tracking-widest">The voice of the hero echo through the dimensions.</p>
         </div>
       </div>
     </div>

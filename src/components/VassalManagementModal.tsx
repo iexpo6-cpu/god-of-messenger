@@ -107,65 +107,65 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
         <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
             
-            <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2 w-full max-w-md rounded-3xl  flex flex-col overflow-hidden ${isOwner ? '' : ''}`}>
-                <div className={`bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6  flex justify-between items-center ${isOwner ? 'bg-amber-950/20 border-amber-900/50' : 'bg-red-950/20 border-red-900/50'}`}>
+            <div className={`bg-[#0c1324] border-2 w-full max-w-md rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden ${isOwner ? 'border-amber-500' : 'border-red-600'}`}>
+                <div className={`p-6 border-b flex justify-between items-center ${isOwner ? 'bg-amber-950/20 border-amber-900/50' : 'bg-red-950/20 border-red-900/50'}`}>
                     <div className="flex items-center gap-3">
-                        {isOwner ? <Crown className="text-amber-700"/> : <Skull className="text-red-700"/>}
-                        <h2 className="text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">{isOwner ? '자원 수탈 관리' : '조공 및 납세'}</h2>
+                        {isOwner ? <Crown className="text-amber-400"/> : <Skull className="text-red-500"/>}
+                        <h2 className="text-xl font-bold text-white font-cinzel">{isOwner ? '자원 수탈 관리' : '조공 및 납세'}</h2>
                     </div>
-                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648]"><X/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white"><X/></button>
                 </div>
 
                 <div className="p-8 space-y-6">
                     <div className="text-center">
-                        <span className="text-[10px] text-[#6b7a90] uppercase font-bold tracking-widest">Target Nation</span>
-                        <h3 className="text-2xl font-bold text-[#2b3648] mb-1">{targetNation}</h3>
-                        <p className={`text-xs font-bold ${isOwner ? 'text-amber-700' : 'text-red-700'}`}>
+                        <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Target Nation</span>
+                        <h3 className="text-2xl font-bold text-white mb-1">{targetNation}</h3>
+                        <p className={`text-xs font-bold ${isOwner ? 'text-amber-500' : 'text-red-500'}`}>
                             {isOwner ? '우리의 지배를 받는 속국입니다' : '우리의 상위 종주국입니다'}
                         </p>
                     </div>
 
-                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-4">
-                        <div className="flex justify-between items-center border-b border-[#c3cdda] pb-2">
-                            <span className="text-xs text-[#5b6a82] font-bold uppercase">{isOwner ? 'Expected Exploit' : 'Current Tax Due'}</span>
-                            <span className="text-[10px] text-[#6b7a90]">Year: {currentYear}</span>
+                    <div className="bg-[#070b16] p-5 rounded-2xl border border-white/10 space-y-4">
+                        <div className="flex justify-between items-center border-b border-white/10 pb-2">
+                            <span className="text-xs text-slate-400 font-bold uppercase">{isOwner ? 'Expected Exploit' : 'Current Tax Due'}</span>
+                            <span className="text-[10px] text-slate-500">Year: {currentYear}</span>
                         </div>
                         
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                            <div className="flex justify-between bg-white p-2 rounded">
-                                <span className="text-[#6b7a90] flex items-center gap-1"><Coins size={12}/> 골드</span>
-                                <span className="text-amber-700 font-bold">{(isOwner ? exploit.gold : totalTaxGold).toLocaleString()}</span>
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
+                                <span className="text-slate-500 flex items-center gap-1"><Coins size={12}/> 골드</span>
+                                <span className="text-amber-400 font-bold">{(isOwner ? exploit.gold : totalTaxGold).toLocaleString()}</span>
                             </div>
-                            <div className="flex justify-between bg-white p-2 rounded">
-                                <span className="text-[#6b7a90] flex items-center gap-1"><Zap size={12}/> 마정석</span>
-                                <span className="text-purple-700 font-bold">{(isOwner ? exploit.manaCrystal : totalTaxMana)}</span>
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
+                                <span className="text-slate-500 flex items-center gap-1"><Zap size={12}/> 마정석</span>
+                                <span className="text-purple-400 font-bold">{(isOwner ? exploit.manaCrystal : totalTaxMana)}</span>
                             </div>
-                            <div className="flex justify-between bg-white p-2 rounded">
-                                <span className="text-[#6b7a90] flex items-center gap-1"><Package size={12}/> 철광석</span>
-                                <span className="text-blue-700 font-bold">{(isOwner ? exploit.iron : totalTaxIron)}</span>
+                            <div className="flex justify-between bg-[#0c1324] p-2 rounded">
+                                <span className="text-slate-500 flex items-center gap-1"><Package size={12}/> 철광석</span>
+                                <span className="text-blue-400 font-bold">{(isOwner ? exploit.iron : totalTaxIron)}</span>
                             </div>
                             {!isOwner && (
-                                <div className="flex justify-between bg-white p-2 rounded">
-                                    <span className="text-[#6b7a90] flex items-center gap-1"><Package size={12}/> 목재</span>
-                                    <span className="text-orange-700 font-bold">{totalTaxWood}</span>
+                                <div className="flex justify-between bg-[#0c1324] p-2 rounded">
+                                    <span className="text-slate-500 flex items-center gap-1"><Package size={12}/> 목재</span>
+                                    <span className="text-orange-400 font-bold">{totalTaxWood}</span>
                                 </div>
                             )}
                         </div>
 
                         {!isOwner && currentDebt.gold > 0 && (
-                            <div className="bg-red-100 p-2 rounded border border-red-300 flex items-center gap-2">
-                                <AlertTriangle size={14} className="text-red-700 animate-pulse"/>
-                                <span className="text-[10px] text-red-700">경고: 체납된 세금이 포함되어 있습니다 (이자 20% 적용됨).</span>
+                            <div className="bg-red-950/20 p-2 rounded border border-red-900/30 flex items-center gap-2">
+                                <AlertTriangle size={14} className="text-red-500 animate-pulse"/>
+                                <span className="text-[10px] text-red-300">경고: 체납된 세금이 포함되어 있습니다 (이자 20% 적용됨).</span>
                             </div>
                         )}
                     </div>
 
                     <div className="flex flex-col gap-3">
                         {!canInteract ? (
-                            <div className="bg-[#e3e8ef] p-4 rounded-xl border border-[#c3cdda] text-center">
-                                <CheckCircle size={24} className="text-green-700 mx-auto mb-2"/>
-                                <p className="text-xs text-[#5b6a82]">올해의 {isOwner ? '수탈' : '납세'}가 이미 완료되었습니다.</p>
-                                <p className="text-[9px] text-[#8d99ab] mt-1">다음 정산: {currentYear + 1}년 3월</p>
+                            <div className="bg-[#16203a] p-4 rounded-xl border border-amber-200/15 text-center">
+                                <CheckCircle size={24} className="text-green-500 mx-auto mb-2"/>
+                                <p className="text-xs text-slate-400">올해의 {isOwner ? '수탈' : '납세'}가 이미 완료되었습니다.</p>
+                                <p className="text-[9px] text-slate-600 mt-1">다음 정산: {currentYear + 1}년 3월</p>
                             </div>
                         ) : isOwner ? (
                             <button 
@@ -184,13 +184,13 @@ const VassalManagementModal: React.FC<Props> = ({ character, targetNation, onClo
                         )}
                         
                         <div className="text-center">
-                            <span className="text-[10px] text-[#8d99ab]">남은 속국 계약 기간: {rel.vassalYearsRemaining}년</span>
+                            <span className="text-[10px] text-slate-600">남은 속국 계약 기간: {rel.vassalYearsRemaining}년</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda]">
-                    <button onClick={onClose} className="w-full py-2 text-[#6b7a90] hover:text-[#2b3648] text-xs font-bold transition-colors">창 닫기</button>
+                <div className="p-4 bg-[#070b16] border-t border-white/10">
+                    <button onClick={onClose} className="w-full py-2 text-slate-500 hover:text-white text-xs font-bold transition-colors">창 닫기</button>
                 </div>
             </div>
         </div>

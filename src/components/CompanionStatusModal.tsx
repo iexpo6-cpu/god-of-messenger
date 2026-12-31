@@ -151,8 +151,8 @@ const StatusBadge: React.FC<{ status: ActiveStatus; companionId?: string }> = ({
                 onClick={(e) => { e.stopPropagation(); setShowDetail(!showDetail); }} 
                 className={`text-[10px] border px-1.5 py-0.5 rounded cursor-pointer transition-colors flex items-center gap-1 ${
                     isDiminished 
-                        ? 'text-amber-700 border-amber-400 bg-amber-100 hover:bg-amber-100' 
-                        : 'text-amber-700 border-amber-300 bg-amber-100 hover:bg-amber-100'
+                        ? 'text-amber-300 border-amber-600/70 bg-amber-950/40 hover:bg-amber-900/50' 
+                        : 'text-amber-500 border-amber-900/50 bg-amber-950/20 hover:bg-amber-900/40'
                 }`}
             >
                 <span>
@@ -166,30 +166,30 @@ const StatusBadge: React.FC<{ status: ActiveStatus; companionId?: string }> = ({
                 )}
             </button>
             {showDetail && ( 
-                <div className={`absolute top-full left-0 mt-1 w-48 p-2 bg-black/95 border ${isDiminished ? 'border-amber-500' : 'border-amber-400'} rounded text-[#2b3648] text-xs shadow-xl animate-in fade-in zoom-in-95 z-[100]`}>
-                    <div className="font-bold text-amber-700 mb-1 flex items-center justify-between gap-1">
+                <div className={`absolute top-full left-0 mt-1 w-48 p-2 bg-black/95 border ${isDiminished ? 'border-amber-500' : 'border-amber-500/50'} rounded text-slate-200 text-xs shadow-xl animate-in fade-in zoom-in-95 z-[100]`}>
+                    <div className="font-bold text-amber-500 mb-1 flex items-center justify-between gap-1">
                         <span>{status.name}</span>
                         {isDiminished ? (
-                            <span className="px-1 py-0.2 text-[8px] bg-amber-100 text-amber-700 border border-amber-400 rounded font-bold">
+                            <span className="px-1 py-0.2 text-[8px] bg-amber-900/80 text-amber-300 border border-amber-500/60 rounded font-bold">
                                 {status.diminishedRate || 50}% 반감
                             </span>
                         ) : status.rank === 1 ? (
-                            <span className="px-1 py-0.2 text-[8px] bg-blue-100 text-blue-700 border border-blue-400 rounded font-bold">
+                            <span className="px-1 py-0.2 text-[8px] bg-blue-900/80 text-blue-300 border border-blue-500/60 rounded font-bold">
                                 최고 수치
                             </span>
                         ) : null}
                     </div>
                     <div className="leading-tight">{status.effect}</div>
                     {isDiminished ? (
-                        <div className="mt-1 text-[9px] text-amber-700 bg-amber-100 p-1 rounded border border-amber-400 font-medium">
+                        <div className="mt-1 text-[9px] text-amber-300 bg-amber-950/70 p-1 rounded border border-amber-600/40 font-medium">
                             동일 스탯 중첩으로 {status.diminishedRate || 50}% 반감 적용 중 (가장 수치가 높은 버프가 100% 우선 적용)
                         </div>
                     ) : status.rank === 1 ? (
-                        <div className="mt-1 text-[9px] text-blue-700 bg-blue-100 p-1 rounded border border-blue-400 font-medium">
+                        <div className="mt-1 text-[9px] text-blue-300 bg-blue-950/70 p-1 rounded border border-blue-600/40 font-medium">
                             동일 스탯 계열 중 최고 수치로 100% 온전 적용 중
                         </div>
                     ) : null}
-                    <div className="text-[9px] text-[#6b7a90] mt-1">클릭하여 닫기</div>
+                    <div className="text-[9px] text-slate-500 mt-1">클릭하여 닫기</div>
                 </div> 
             )}
         </div>
@@ -210,46 +210,46 @@ const StatRow: React.FC<{
     onIncrease: (key: string, amount: number) => void; 
 }> = ({ label, finalValue, equipBonus = 0, buffBonus = 0, mountBonus = 0, combatStyleBonus = 0, statKey, icon: Icon, color, pointsAvailable, onIncrease }) => {
     return (
-        <div className="flex justify-between items-center py-2 border-b border-[#c3cdda] last:border-0">
-            <div className="flex items-center text-[#5b6a82] text-xs">
+        <div className="flex justify-between items-center py-2 border-b border-white/10 last:border-0">
+            <div className="flex items-center text-slate-400 text-xs">
                 <Icon size={12} className={`mr-2 ${color}`} />
                 <span>{label}</span>
             </div>
             <div className="flex items-center space-x-2">
                 <div className="flex flex-col items-end leading-none">
-                    <span className="font-bold font-mono text-[#2b3648] text-sm">{finalValue}</span>
+                    <span className="font-bold font-mono text-slate-200 text-sm">{finalValue}</span>
                     <div className="flex flex-wrap justify-end gap-1 mt-0.5 max-w-[120px]">
                         {equipBonus > 0 && (
-                            <span className="text-[9px] text-green-700 font-bold">(+{equipBonus})</span>
+                            <span className="text-[9px] text-green-400 font-bold">(+{equipBonus})</span>
                         )}
                         {combatStyleBonus > 0 && (
-                            <span className="text-[9px] text-purple-700 font-bold">(+{combatStyleBonus} 계열)</span>
+                            <span className="text-[9px] text-purple-400 font-bold">(+{combatStyleBonus} 계열)</span>
                         )}
                         {buffBonus !== 0 && (
-                            <span className={`text-[9px] font-bold ${buffBonus > 0 ? 'text-blue-700' : 'text-red-700'}`}>
+                            <span className={`text-[9px] font-bold ${buffBonus > 0 ? 'text-blue-400' : 'text-red-400'}`}>
                                 ({buffBonus > 0 ? '+' : ''}{buffBonus} Buff)
                             </span>
                         )}
                         {mountBonus > 0 && (
-                            <span className="text-[9px] text-amber-700 font-bold">(+{mountBonus} Mount)</span>
+                            <span className="text-[9px] text-amber-400 font-bold">(+{mountBonus} Mount)</span>
                         )}
                     </div>
                 </div>
                 {pointsAvailable > 0 && (
                     <div className="flex space-x-1 ml-2">
                         {pointsAvailable >= 50 && (
-                            <button onClick={() => onIncrease(statKey, 50)} className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-600 hover:bg-amber-700 font-bold">+50</button>
+                            <button onClick={() => onIncrease(statKey, 50)} className="text-[9px] bg-amber-900/90 text-amber-100 px-1.5 py-0.5 rounded border border-amber-600 hover:bg-amber-700 font-bold">+50</button>
                         )}
                         {pointsAvailable >= 20 && (
-                            <button onClick={() => onIncrease(statKey, 20)} className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-700 hover:bg-amber-700 font-bold">+20</button>
+                            <button onClick={() => onIncrease(statKey, 20)} className="text-[9px] bg-amber-900/80 text-amber-200 px-1.5 py-0.5 rounded border border-amber-700 hover:bg-amber-700 font-bold">+20</button>
                         )}
                         {pointsAvailable >= 10 && (
-                            <button onClick={() => onIncrease(statKey, 10)} className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-700 hover:bg-amber-700 font-bold">+10</button>
+                            <button onClick={() => onIncrease(statKey, 10)} className="text-[9px] bg-amber-900/70 text-amber-100 px-1.5 py-0.5 rounded border border-amber-700 hover:bg-amber-700 font-bold">+10</button>
                         )}
                         {pointsAvailable >= 5 && (
-                            <button onClick={() => onIncrease(statKey, 5)} className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-300 hover:bg-amber-100">+5</button>
+                            <button onClick={() => onIncrease(statKey, 5)} className="text-[9px] bg-amber-900/50 text-amber-200 px-1.5 py-0.5 rounded border border-amber-800 hover:bg-amber-800">+5</button>
                         )}
-                        <button onClick={() => onIncrease(statKey, 1)} className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-300 hover:bg-amber-700">+1</button>
+                        <button onClick={() => onIncrease(statKey, 1)} className="text-[9px] bg-amber-900 text-amber-200 px-2 py-0.5 rounded border border-amber-800 hover:bg-amber-700">+1</button>
                     </div>
                 )}
             </div>
@@ -270,12 +270,12 @@ const EquipmentSlot: React.FC<{
         onClick={() => { if (item && onSelect) onSelect(); }}
         className={`flex justify-between items-center text-xs py-2 px-2.5 rounded-lg border cursor-pointer transition-all ${
             isSelected 
-                ? 'bg-amber-100 border-amber-500 shadow-md ring-1 ring-amber-500/50' 
-                : 'border-[#c3cdda] bg-white hover:bg-[#e3e8ef] hover:border-[#c3cdda]'
+                ? 'bg-amber-950/60 border-amber-500 shadow-md ring-1 ring-amber-500/50' 
+                : 'border-white/10 bg-[#0c1324]/40 hover:bg-[#16203a]/50 hover:border-amber-200/15'
         }`}
     >
-        <span className="text-[#6b7a90] w-16 shrink-0">{label}</span>
-        <div className="w-8 h-8 rounded bg-[#eef1f6] border border-[#c3cdda] shrink-0 mx-2 overflow-hidden flex items-center justify-center">
+        <span className="text-slate-500 w-16 shrink-0">{label}</span>
+        <div className="w-8 h-8 rounded bg-[#070b16] border border-white/10 shrink-0 mx-2 overflow-hidden flex items-center justify-center">
             {item ? (
                 <img src={getItemImage(item)} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -283,11 +283,11 @@ const EquipmentSlot: React.FC<{
             )}
         </div>
         <div className="flex-1 px-2 overflow-visible group/item relative min-w-0">
-            <span className={`truncate block font-bold ${item ? "text-amber-700" : "text-[#9aa6b8] italic"}`}>
+            <span className={`truncate block font-bold ${item ? "text-amber-100" : "text-slate-700 italic"}`}>
                 {item ? item.name : "-"}
             </span>
             {item && item.elementalType && (
-                <span className="text-[8px] text-cyan-700 bg-cyan-100 px-1 rounded block w-fit font-bold">{item.elementalType}</span>
+                <span className="text-[8px] text-cyan-300 bg-cyan-950/30 px-1 rounded block w-fit font-bold">{item.elementalType}</span>
             )}
             {item && <ItemTooltip item={item} character={companion as any} />}
         </div>
@@ -295,7 +295,7 @@ const EquipmentSlot: React.FC<{
             <button 
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onUnequip(slotKey); }} 
-                className="text-red-700 hover:text-red-700 p-1 transition-colors" 
+                className="text-red-500 hover:text-red-400 p-1 transition-colors" 
                 title="해제"
             >
                 <Trash2 size={12} />
@@ -442,18 +442,18 @@ export const CompanionStatusModal: React.FC<Props> = ({ character, companion, pl
   }, [chatHistory, activeTab]);
 
   if (!companion || !companion.stats) {
-      return createPortal(<div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 font-sans text-[#5b6a82]">데이터 로딩 중...</div>, document.body);
+      return createPortal(<div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 font-sans text-slate-400">데이터 로딩 중...</div>, document.body);
   }
   
   const { finalStats, baseTotal, buffBonus, equipPercentBonus, mountBonus, combatStyleBonus } = calculateFinalStats(companion);
   const { bonus: flatEquipBonus } = calculateTotalStats(companion);
   const RARITY_COLORS: Record<string, string> = {
-    [ItemRarity.NORMAL]: 'text-[#5b6a82] border-[#c3cdda]',
-    [ItemRarity.MAGIC]: 'text-blue-700 border-blue-500',
-    [ItemRarity.RARE]: 'text-yellow-700 border-yellow-500',
-    [ItemRarity.EPIC]: 'text-purple-700 border-purple-500',
-    [ItemRarity.UNIQUE]: 'text-pink-700 border-pink-500',
-    [ItemRarity.LEGENDARY]: 'text-amber-700 border-amber-500 shadow-amber-500/20',
+    [ItemRarity.NORMAL]: 'text-slate-400 border-amber-200/25',
+    [ItemRarity.MAGIC]: 'text-blue-400 border-blue-500',
+    [ItemRarity.RARE]: 'text-yellow-400 border-yellow-500',
+    [ItemRarity.EPIC]: 'text-purple-400 border-purple-500',
+    [ItemRarity.UNIQUE]: 'text-pink-400 border-pink-500',
+    [ItemRarity.LEGENDARY]: 'text-amber-500 border-amber-500 shadow-amber-500/20',
     [ItemRarity.MYTHTIC]: 'text-red-700 border-red-700 shadow-red-700/20',
   };
 
@@ -793,7 +793,7 @@ const handleRenameSubmit = () => {
 
   const getRelationLabel = () => {
       if (companion.job === JobType.SLAVE) {
-          return <span className="text-red-700 font-bold flex items-center"><Lock size={12} className="mr-1"/> 주종관계</span>;
+          return <span className="text-red-500 font-bold flex items-center"><Lock size={12} className="mr-1"/> 주종관계</span>;
       }
 
       if (isChild) {
@@ -808,14 +808,14 @@ const handleRenameSubmit = () => {
           else if (!isPlayerMale && isChildMale) specificRelation = "모자";
           else specificRelation = "모녀";
 
-          return <span className="text-green-700 font-bold">가족 (자녀, {specificRelation})</span>;
+          return <span className="text-green-400 font-bold">가족 (자녀, {specificRelation})</span>;
       }
 
       const isSiblingWithPlayer = companion.relation === RelationType.SIBLING || (character && areSiblings(character, companion, character));
       if (isSiblingWithPlayer) {
           const isHalf = character && isHalfSibling(character, companion, character);
           return (
-              <span className="text-emerald-700 font-bold flex flex-col items-end">
+              <span className="text-emerald-400 font-bold flex flex-col items-end">
                   <span>{isHalf ? '이복/이부 형제' : '형제자매'}</span>
                   <span className="text-[10px] opacity-80">플레이어와 형제자매</span>
               </span>
@@ -826,7 +826,7 @@ const handleRenameSubmit = () => {
       if (siblingCompanion) {
           const isHalf = character && isHalfSibling(companion, siblingCompanion, character);
           return (
-              <span className="text-emerald-700 font-bold flex flex-col items-end">
+              <span className="text-emerald-400 font-bold flex flex-col items-end">
                   <span>{isHalf ? '이복/이부 형제' : '형제자매'}</span>
                   <span className="text-[10px] opacity-80">{siblingCompanion.name}와 형제자매</span>
               </span>
@@ -835,7 +835,7 @@ const handleRenameSubmit = () => {
 
       if (isLoverWithPlayer) {
           return (
-              <span className='text-pink-700 flex flex-col items-end'>
+              <span className='text-pink-400 flex flex-col items-end'>
                   <span className="flex items-center">
                     <Heart size={12} className="mr-1 fill-pink-500" />
                     {companion.isSpouse ? '부부' : '연인'}
@@ -847,7 +847,7 @@ const handleRenameSubmit = () => {
 
       if (companion.isLover && companion.partnerId !== 'player') {
           return (
-              <span className='text-pink-700 flex flex-col items-end'>
+              <span className='text-pink-400 flex flex-col items-end'>
                   <span className="flex items-center">
                     <Heart size={12} className="mr-1 fill-pink-500/50" />
                     {companion.isSpouse ? '부부' : '연인'}
@@ -857,7 +857,7 @@ const handleRenameSubmit = () => {
           );
       }
 
-      return <span className="text-[#3d4b61]">동료</span>;
+      return <span className="text-slate-300">동료</span>;
   };
 
   const normalizeGender = (g: string) => {
@@ -1379,21 +1379,21 @@ const handleRenameSubmit = () => {
           return {
               label: `${companion.childData.school.name} (${companion.childData.school.grade || 1}학년)`,
               icon: GraduationCap,
-              color: 'text-cyan-700'
+              color: 'text-cyan-400'
           };
       }
       if (companion.job === JobType.MERCENARY || (companion.classType && (companion.classType.includes('용병') || companion.classType.includes('Mercenary')))) {
           return {
               label: `${companion.mercenaryRank || 'F'}급 용병`,
               icon: Sword,
-              color: 'text-red-700'
+              color: 'text-red-400'
           };
       }
       if (companion.job === JobType.SOLDIER || (companion.classType && (companion.classType.includes('군인') || companion.classType.includes('Soldier')))) {
           return {
               label: `${companion.militaryRank || MilitaryRank.PVT} (군인)`,
               icon: Medal,
-              color: 'text-[#3d4b61]'
+              color: 'text-slate-300'
           };
       }
       if (companion.job === JobType.BLACKSMITH || (companion.classType && (companion.classType.includes('대장장이') || companion.classType.includes('Blacksmith')))) {
@@ -1401,7 +1401,7 @@ const handleRenameSubmit = () => {
           return {
               label: `${rank} 대장장이`,
               icon: Hammer,
-              color: 'text-orange-700'
+              color: 'text-orange-400'
           };
       }
       if (companion.job === JobType.ALCHEMIST || companion.job === '연금술사' as any || (companion.classType && companion.classType.includes('연금술사'))) {
@@ -1409,7 +1409,7 @@ const handleRenameSubmit = () => {
           return {
               label: `${rank} 연금술사`,
               icon: FlaskConical,
-              color: 'text-purple-700'
+              color: 'text-purple-400'
           };
       }
       if (companion.job === JobType.HOUSEKEEPER || companion.job === '하우스 키퍼' as any || companion.job === '하우스키퍼' as any) {
@@ -1417,20 +1417,20 @@ const handleRenameSubmit = () => {
           return {
               label: `${rank}`,
               icon: Home,
-              color: 'text-amber-700'
+              color: 'text-amber-400'
           };
       }
       if (companion.job === JobType.SLAVE) {
           return {
               label: '노예',
               icon: Lock,
-              color: 'text-red-700'
+              color: 'text-red-500'
           };
       }
       return {
           label: companion.job || JobType.UNEMPLOYED,
           icon: Briefcase,
-          color: 'text-[#6b7a90]'
+          color: 'text-slate-500'
       };
   };
 
@@ -1457,19 +1457,19 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         {resultData && (
              <TheaterFirst request={resultData.theater}>
              <div className="game-overlay fixed inset-0 z-[210] flex items-center justify-center bg-black/80 p-4">
-                <div className={`w-full max-w-sm bg-white border-2 rounded-xl shadow-2xl overflow-hidden ${resultData.type === 'success' || resultData.type === 'levelup' ? 'border-green-500' : 'border-red-500'}`}>
+                <div className={`w-full max-w-sm bg-[#0c1324] border-2 rounded-xl shadow-2xl overflow-hidden ${resultData.type === 'success' || resultData.type === 'levelup' ? 'border-green-500' : 'border-red-500'}`}>
                     <div className="p-6 text-center">
-                        <h3 className={`text-2xl font-bold mb-2 ${resultData.type === 'success' || resultData.type === 'levelup' ? 'text-green-700' : 'text-red-700'}`}>{resultData.title}</h3>
-                        <p className="text-sm text-[#3d4b61] whitespace-pre-wrap mb-4">{resultData.message}</p>
-                        <div className="bg-[#eef1f6] p-3 rounded border border-[#c3cdda] space-y-2 mb-4">
+                        <h3 className={`text-2xl font-bold mb-2 ${resultData.type === 'success' || resultData.type === 'levelup' ? 'text-green-400' : 'text-red-400'}`}>{resultData.title}</h3>
+                        <p className="text-sm text-slate-300 whitespace-pre-wrap mb-4">{resultData.message}</p>
+                        <div className="bg-[#070b16] p-3 rounded border border-white/10 space-y-2 mb-4">
                             {resultData.items.map((item: any, idx: number) => (
                                 <div key={idx} className="flex justify-between text-xs">
-                                    <span className="text-[#6b7a90]">{item.label}</span>
-                                    <span className="text-[#2b3648] font-bold">{item.after}</span>
+                                    <span className="text-slate-500">{item.label}</span>
+                                    <span className="text-white font-bold">{item.after}</span>
                                 </div>
                             ))}
                         </div>
-                        <button onClick={() => setResultData(null)} className="w-full py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-white rounded font-bold">확인</button>
+                        <button onClick={() => setResultData(null)} className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-white rounded font-bold">확인</button>
                     </div>
                 </div>
              </div>
@@ -1479,17 +1479,17 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         {/* [NEW] 개명 모달 오버레이 */}
         {showRenameModal && (
             <div className="game-overlay fixed inset-0 z-[210] flex items-center justify-center bg-black/95 p-4 animate-in fade-in">
-                <div className="bg-white border border-amber-400 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                <div className="bg-[#0c1324] border border-amber-500/50 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
                     <div className="text-center mb-6">
-                        <Edit size={40} className="mx-auto text-amber-700 mb-2"/>
-                        <h3 className="text-xl font-bold text-[#2b3648]">동료 개명</h3>
-                        <p className="text-xs text-[#5b6a82] mt-1">동료에게 새로운 이름을 지어줍니다.<br/>성공 확률은 50%입니다.</p>
+                        <Edit size={40} className="mx-auto text-amber-500 mb-2"/>
+                        <h3 className="text-xl font-bold text-white">동료 개명</h3>
+                        <p className="text-xs text-slate-400 mt-1">동료에게 새로운 이름을 지어줍니다.<br/>성공 확률은 50%입니다.</p>
                     </div>
-                    <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] mb-6">
-                        <label className="block text-[10px] text-[#6b7a90] font-bold uppercase mb-1">New Name</label>
+                    <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 mb-6">
+                        <label className="block text-[10px] text-slate-500 font-bold uppercase mb-1">New Name</label>
                         <input 
                             type="text" 
-                            className="w-full bg-white border border-[#c3cdda] rounded-lg p-3 text-[#2b3648] font-bold focus:border-amber-500 outline-none"
+                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg p-3 text-white font-bold focus:border-amber-500 outline-none"
                             placeholder="새로운 이름 입력"
                             value={renameInput}
                             onChange={(e) => setRenameInput(e.target.value)}
@@ -1497,8 +1497,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                         />
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={() => setShowRenameModal(false)} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold hover:bg-[#e3e8ef] transition-colors">취소</button>
-                        <button onClick={handleRenameSubmit} disabled={!renameInput.trim()} className="flex-1 py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-[#e3e8ef] disabled:text-[#8d99ab] text-white rounded-lg font-bold shadow-lg transition-all transform active:scale-95">개명 시도</button>
+                        <button onClick={() => setShowRenameModal(false)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-lg font-bold hover:bg-slate-700 transition-colors">취소</button>
+                        <button onClick={handleRenameSubmit} disabled={!renameInput.trim()} className="flex-1 py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white rounded-lg font-bold shadow-lg transition-all transform active:scale-95">개명 시도</button>
                     </div>
                 </div>
             </div>
@@ -1510,13 +1510,13 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                 onClick={() => setZoomedImg(null)}
             >
                 <div className="relative max-w-4xl max-h-full">
-                    <img src={zoomedImg} alt="Zoomed" className="w-full h-auto max-h-[85vh] rounded-2xl border border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-in zoom-in duration-300" />
-                    <button className="absolute -top-4 -right-4 bg-[#e3e8ef] text-white p-2 rounded-full border border-[#c3cdda] hover:bg-[#e3e8ef] shadow-xl transition-all">
+                    <img src={zoomedImg} alt="Zoomed" className="w-full h-auto max-h-[85vh] rounded-2xl border border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-in zoom-in duration-300" />
+                    <button className="absolute -top-4 -right-4 bg-[#16203a] text-white p-2 rounded-full border border-amber-200/25 hover:bg-slate-700 shadow-xl transition-all">
                         <X size={24} />
                     </button>
                     <div className="mt-4 text-center">
-                        <p className="text-amber-700 font-cinzel text-lg font-bold tracking-widest uppercase">Divine Messenger Visual</p>
-                        <p className="text-[#6b7a90] text-xs mt-1">클릭하여 닫기</p>
+                        <p className="text-amber-500 font-cinzel text-lg font-bold tracking-widest uppercase">Divine Messenger Visual</p>
+                        <p className="text-slate-500 text-xs mt-1">클릭하여 닫기</p>
                     </div>
                 </div>
             </div>
@@ -1524,33 +1524,33 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
         {showJobPersuasion && (
             <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in zoom-in-95">
-                <div className="bg-white border border-indigo-500 rounded-xl p-6 w-full max-w-sm shadow-2xl">
+                <div className="bg-[#0c1324] border border-indigo-500 rounded-xl p-6 w-full max-w-sm shadow-2xl">
                     <div className="text-center mb-6">
-                        <Briefcase size={40} className="mx-auto text-indigo-700 mb-2"/>
-                        <h3 className="text-xl font-bold text-[#2b3648]">직업 권유</h3>
-                        <p className="text-xs text-[#5b6a82] mt-1">동료에게 새로운 삶의 길을 제안합니다.</p>
+                        <Briefcase size={40} className="mx-auto text-indigo-400 mb-2"/>
+                        <h3 className="text-xl font-bold text-white">직업 권유</h3>
+                        <p className="text-xs text-slate-400 mt-1">동료에게 새로운 삶의 길을 제안합니다.</p>
                     </div>
 
                     <div className="space-y-2 mb-6">
-                        <label className="text-[10px] text-[#6b7a90] font-bold uppercase">목표 직업 선택</label>
+                        <label className="text-[10px] text-slate-500 font-bold uppercase">목표 직업 선택</label>
                         {[JobType.SOLDIER, JobType.MERCENARY, JobType.BLACKSMITH, JobType.FARMER, JobType.MINER, JobType.CHEF, JobType.ALCHEMIST, JobType.BREEDER, JobType.HOUSEKEEPER, JobType.RESEARCHER, JobType.UNEMPLOYED].map(job => (
                             <button 
                                 key={job}
                                 onClick={() => setPersuadeJobTarget(job)}
-                                className={`w-full p-3 rounded-lg border text-left flex justify-between items-center transition-all ${persuadeJobTarget === job ? 'bg-indigo-100 border-indigo-500' : 'bg-[#eef1f6] border border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda]'}`}
+                                className={`w-full p-3 rounded-lg border text-left flex justify-between items-center transition-all ${persuadeJobTarget === job ? 'bg-indigo-900/40 border-indigo-500' : 'bg-[#070b16] border border-white/10 text-slate-400 hover:border-amber-200/25'}`}
                             >
                                 <span className="font-bold text-sm">{job}</span>
-                                {persuadeJobTarget === job && <UserCheck size={16} className="text-indigo-700"/>}
+                                {persuadeJobTarget === job && <UserCheck size={16} className="text-indigo-400"/>}
                             </button>
                         ))}
                     </div>
 
                     <div className="flex gap-2">
-                        <button onClick={() => { setShowJobPersuasion(false); setPersuadeJobTarget(null); }} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded font-bold hover:bg-[#e3e8ef]">취소</button>
+                        <button onClick={() => { setShowJobPersuasion(false); setPersuadeJobTarget(null); }} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded font-bold hover:bg-slate-700">취소</button>
                         <button 
                             onClick={handlePersuadeJob} 
                             disabled={!persuadeJobTarget || isPersuading}
-                            className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#e3e8ef] disabled:text-[#8d99ab] text-white rounded font-bold shadow-lg transition-all flex items-center justify-center"
+                            className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-600 text-white rounded font-bold shadow-lg transition-all flex items-center justify-center"
                         >
                             {isPersuading ? <Loader2 size={18} className="animate-spin" /> : "설득 시작"}
                         </button>
@@ -1580,16 +1580,16 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
         
         {showBreakUpConfirm && (
             <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
-                <div className="bg-white border border-[#c3cdda] rounded-xl p-6 w-full max-w-sm text-center shadow-2xl">
-                    <HeartCrack size={48} className="mx-auto text-[#6b7a90] mb-4"/>
-                    <h3 className="text-xl font-bold text-[#2b3648] mb-2">이별하시겠습니까?</h3>
-                    <p className="text-sm text-[#5b6a82] mb-6">
+                <div className="bg-[#0c1324] border border-amber-200/25 rounded-xl p-6 w-full max-w-sm text-center shadow-2xl">
+                    <HeartCrack size={48} className="mx-auto text-slate-500 mb-4"/>
+                    <h3 className="text-xl font-bold text-white mb-2">이별하시겠습니까?</h3>
+                    <p className="text-sm text-slate-400 mb-6">
                         {companion.name}와(과)의 연인 관계를 끝냅니다.<br/>
                         호감도가 크게 하락하며, 관계가 서먹해질 수 있습니다.
                     </p>
                     <div className="flex gap-3">
-                        <button onClick={() => setShowBreakUpConfirm(false)} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded font-bold hover:bg-[#e3e8ef]">취소</button>
-                        <button onClick={handleBreakUpConfirm} className="flex-1 py-3 bg-red-100 text-white rounded font-bold hover:bg-red-700 shadow-lg">이별 확정</button>
+                        <button onClick={() => setShowBreakUpConfirm(false)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded font-bold hover:bg-slate-700">취소</button>
+                        <button onClick={handleBreakUpConfirm} className="flex-1 py-3 bg-red-800 text-white rounded font-bold hover:bg-red-700 shadow-lg">이별 확정</button>
                     </div>
                 </div>
             </div>
@@ -1600,29 +1600,29 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
             return (
                 <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-4 animate-in fade-in">
-                    <div className="bg-white border border-pink-500 rounded-xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl">
-                        <Heart size={44} className="mx-auto text-pink-700 mb-3 animate-pulse"/>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#2b3648] mb-1.5">고백하시겠습니까?</h3>
-                        <p className="text-xs sm:text-sm text-pink-700 mb-3 leading-relaxed">
+                    <div className="bg-[#0c1324] border border-pink-500 rounded-xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl">
+                        <Heart size={44} className="mx-auto text-pink-500 mb-3 animate-pulse"/>
+                        <h3 className="text-lg sm:text-xl font-bold text-white mb-1.5">고백하시겠습니까?</h3>
+                        <p className="text-xs sm:text-sm text-pink-200 mb-3 leading-relaxed">
                             {companion.name}에게 마음을 전합니다.<br/>
                             성공하면 연인이 되지만, 실패하면 관계가 어색해질 수 있습니다.
                         </p>
 
-                        <div className="bg-[#e3e8ef] p-3 rounded border border-[#c3cdda] mb-4 sm:mb-5 text-left space-y-1">
-                            <div className="flex justify-between text-xs text-[#5b6a82]">
+                        <div className="bg-[#16203a] p-3 rounded border border-amber-200/15 mb-4 sm:mb-5 text-left space-y-1">
+                            <div className="flex justify-between text-xs text-slate-400">
                                 <span>현재 호감도</span>
-                                <span className="text-pink-700 font-bold">{companion.affection}</span>
+                                <span className="text-pink-400 font-bold">{companion.affection}</span>
                             </div>
-                            <div className="flex justify-between text-xs text-[#5b6a82]">
+                            <div className="flex justify-between text-xs text-slate-400">
                                 <span>성공 확률 (예상)</span>
-                                <span className="text-green-700 font-bold">
+                                <span className="text-green-400 font-bold">
                                     {estChance}%
                                 </span>
                             </div>
                         </div>
 
                         <div className="flex gap-2 sm:gap-3">
-                            <button onClick={() => setShowConfessModal(false)} className="flex-1 py-2.5 sm:py-3 bg-[#e3e8ef] text-[#3d4b61] rounded font-bold hover:bg-[#e3e8ef] text-xs sm:text-sm">취소</button>
+                            <button onClick={() => setShowConfessModal(false)} className="flex-1 py-2.5 sm:py-3 bg-[#16203a] text-slate-300 rounded font-bold hover:bg-slate-700 text-xs sm:text-sm">취소</button>
                             <button onClick={handleConfessionConfirm} className="flex-1 py-2.5 sm:py-3 bg-pink-600 text-white rounded font-bold hover:bg-pink-500 shadow-lg text-xs sm:text-sm">고백하기</button>
                         </div>
                     </div>
@@ -1648,38 +1648,38 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
             return (
                 <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
-                    <div className="bg-white border border-indigo-400 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-indigo-950/50">
-                        <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-100 border border-indigo-400 flex items-center justify-center text-indigo-700">
+                    <div className="bg-[#0c1324] border border-indigo-500/80 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-indigo-950/50">
+                        <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-950/80 border border-indigo-500/50 flex items-center justify-center text-indigo-400">
                             <Handshake size={32} className="animate-pulse" />
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#2b3648] mb-2">{siblingTitle} 결의를 제의하시겠습니까?</h3>
-                        <p className="text-xs sm:text-sm text-indigo-700 mb-4 leading-relaxed">
+                        <h3 className="text-lg sm:text-xl font-bold text-white mb-2">{siblingTitle} 결의를 제의하시겠습니까?</h3>
+                        <p className="text-xs sm:text-sm text-indigo-200/90 mb-4 leading-relaxed">
                             {companion.name}에게 생사를 함께할 {siblingTitle} 결의를 제의합니다.<br/>
-                            <span className="text-[#5b6a82] text-xs">상대의 심경과 인연에 따라 승낙하거나 거절할 수 있습니다.</span>
+                            <span className="text-slate-400 text-xs">상대의 심경과 인연에 따라 승낙하거나 거절할 수 있습니다.</span>
                         </p>
 
-                        <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] space-y-2 mb-5 text-left text-xs">
-                            <div className="flex justify-between items-center text-[#5b6a82]">
+                        <div className="bg-[#070b16]/80 p-3 rounded-xl border border-white/10 space-y-2 mb-5 text-left text-xs">
+                            <div className="flex justify-between items-center text-slate-400">
                                 <span>함께한 인연</span>
-                                <span className="text-indigo-700 font-bold">{yearsKnown}년 (10년 이상 충족)</span>
+                                <span className="text-indigo-300 font-bold">{yearsKnown}년 (10년 이상 충족)</span>
                             </div>
-                            <div className="flex justify-between items-center text-[#5b6a82]">
+                            <div className="flex justify-between items-center text-slate-400">
                                 <span>호감도</span>
-                                <span className="text-pink-700 font-bold">{companion.affection} / 100</span>
+                                <span className="text-pink-400 font-bold">{companion.affection} / 100</span>
                             </div>
-                            <div className="flex justify-between items-center text-[#5b6a82]">
+                            <div className="flex justify-between items-center text-slate-400">
                                 <span>충성도</span>
-                                <span className="text-emerald-700 font-bold">{companion.loyalty || 50} / 100</span>
+                                <span className="text-emerald-400 font-bold">{companion.loyalty || 50} / 100</span>
                             </div>
                             {companion.personality && (
-                                <div className="flex justify-between items-center text-[#5b6a82]">
+                                <div className="flex justify-between items-center text-slate-400">
                                     <span>상대 성향</span>
-                                    <span className="text-amber-700 font-bold">{companion.personality}</span>
+                                    <span className="text-amber-300 font-bold">{companion.personality}</span>
                                 </div>
                             )}
-                            <div className="pt-1.5 border-t border-[#c3cdda] flex justify-between items-center">
-                                <span className="text-[#3d4b61] font-medium">상대 승낙 예상 확률</span>
-                                <span className={`font-extrabold ${estChance >= 70 ? 'text-emerald-700' : 'text-amber-700'}`}>{estChance}%</span>
+                            <div className="pt-1.5 border-t border-white/10 flex justify-between items-center">
+                                <span className="text-slate-300 font-medium">상대 승낙 예상 확률</span>
+                                <span className={`font-extrabold ${estChance >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>{estChance}%</span>
                             </div>
                         </div>
 
@@ -1687,7 +1687,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             <button 
                                 onClick={() => setShowSwornSiblingModal(false)} 
                                 disabled={isSwornSiblingProcessing}
-                                className="flex-1 py-2.5 sm:py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs sm:text-sm font-bold transition-colors"
+                                className="flex-1 py-2.5 sm:py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs sm:text-sm font-bold transition-colors"
                             >
                                 취소
                             </button>
@@ -1711,25 +1711,25 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
             return (
                 <div className="game-overlay fixed inset-0 z-[190] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
-                    <div className="bg-white border border-rose-300 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-rose-950/40">
-                        <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-100 border border-rose-400 flex items-center justify-center text-rose-700">
+                    <div className="bg-[#0c1324] border border-rose-900/60 rounded-2xl p-5 sm:p-6 w-full max-w-sm text-center shadow-2xl shadow-rose-950/40">
+                        <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-950/80 border border-rose-600/50 flex items-center justify-center text-rose-400">
                             <LogOut size={28} />
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#2b3648] mb-2">{siblingTitle} 결의를 파기하시겠습니까?</h3>
-                        <p className="text-xs sm:text-sm text-[#3d4b61] mb-5 leading-relaxed">
+                        <h3 className="text-lg sm:text-xl font-bold text-white mb-2">{siblingTitle} 결의를 파기하시겠습니까?</h3>
+                        <p className="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
                             {companion.name}님과의 {siblingTitle} 결의를 종료합니다.<br/>
-                            <span className="text-rose-700 text-xs">호감도와 충성도가 크게 하락하며 일반 동료 관계로 전환됩니다.</span>
+                            <span className="text-rose-400 text-xs">호감도와 충성도가 크게 하락하며 일반 동료 관계로 전환됩니다.</span>
                         </p>
                         <div className="flex gap-2.5">
                             <button 
                                 onClick={() => setShowBreakSwornSiblingModal(false)} 
-                                className="flex-1 py-2.5 sm:py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs sm:text-sm font-bold transition-colors"
+                                className="flex-1 py-2.5 sm:py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs sm:text-sm font-bold transition-colors"
                             >
                                 취소
                             </button>
                             <button 
                                 onClick={handleBreakSwornSiblingConfirm} 
-                                className="flex-1 py-2.5 sm:py-3 bg-rose-100 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-rose-950/50"
+                                className="flex-1 py-2.5 sm:py-3 bg-rose-800 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-rose-950/50"
                             >
                                 파기 확정
                             </button>
@@ -1768,26 +1768,26 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
         <div className={`${GAME_PANEL} w-full max-w-6xl w-[98vw] sm:w-[95vw] h-[95vh] sm:h-[85vh] overflow-hidden flex flex-col relative transition-all ${isLoverWithPlayer ? '!border-pink-500' : ''}`}>
             <GameTitleBar title="동료 정보" icon={<User size={15} />} onClose={onClose} />
-            <div className="relative bg-[#eef1f6] border-b border-[#c3cdda] shrink-0 flex flex-col">
+            <div className="relative bg-slate-900 border-b border-slate-800 shrink-0 flex flex-col">
                 <div className="p-3 sm:p-4 flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
                     <div className="flex items-center space-x-3 w-full md:w-auto">
                         <div 
                             onClick={() => displayVisualUrl && setZoomedImg(displayVisualUrl)}
-                            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center border-2 relative shrink-0 overflow-hidden shadow-[0_0_20px_rgba(251,191,36,.2)] ${displayVisualUrl ? 'cursor-zoom-in' : ''} ${isLoverWithPlayer ? 'bg-pink-100 border-pink-500' : 'bg-[#e3e8ef] border-[#c3cdda]'}`}
+                            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center border-2 relative shrink-0 overflow-hidden shadow-[0_0_20px_rgba(251,191,36,.2)] ${displayVisualUrl ? 'cursor-zoom-in' : ''} ${isLoverWithPlayer ? 'bg-pink-950/30 border-pink-500' : 'bg-[#16203a] border-amber-200/15'}`}
                         >
                             {displayVisualUrl ? (
                                 <img src={displayVisualUrl} className="w-full h-full object-cover object-top" alt="Avatar" />
                             ) : isMonster ? (
-                                <PawPrint size={24} className="text-[#5b6a82]"/>
+                                <PawPrint size={24} className="text-slate-400"/>
                             ) : (
-                                <User size={24} className={isLoverWithPlayer ? 'text-pink-700' : 'text-[#5b6a82]'} />
+                                <User size={24} className={isLoverWithPlayer ? 'text-pink-300' : 'text-slate-400'} />
                             )}
                             {!isMonster && canEvolve && <span className="absolute -top-1 -right-1 flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span></span>}
-                            {isLoverWithPlayer && <Heart size={14} className="absolute -bottom-1 -right-1 text-pink-700 fill-pink-500 drop-shadow animate-pulse" />}
+                            {isLoverWithPlayer && <Heart size={14} className="absolute -bottom-1 -right-1 text-pink-500 fill-pink-500 drop-shadow animate-pulse" />}
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                                <h2 className="text-xl sm:text-2xl font-black text-[#2b3648] leading-tight truncate" title={companion.name}>
+                                <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 leading-tight truncate" title={companion.name}>
                                     {companion.name}
                                 </h2>
                                 {/* [NEW] 개명 아이콘 */}
@@ -1804,7 +1804,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             });
                                         }
                                     }}
-                                    className={`p-1 rounded transition-all shrink-0 ${isCustom ? 'hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-amber-700' : 'text-[#8d99ab] hover:text-[#5b6a82]'}`}
+                                    className={`p-1 rounded transition-all shrink-0 ${isCustom ? 'hover:bg-[#16203a] text-slate-400 hover:text-amber-500' : 'text-slate-600 hover:text-slate-400'}`}
                                     title={isCustom ? "이름 변경" : `${isMonster ? '일반 몬스터' : '일반 동료'}는 개명 불가 (연금술실험소에서 커스텀 전환 필요)`}
                                 >
                                     {isCustom ? <Edit size={14}/> : <Lock size={14}/>}
@@ -1813,22 +1813,22 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     <button 
                                         type="button"
                                         onClick={() => setShowAppearanceModal(true)}
-                                        className="px-2 py-0.5 text-[11px] font-bold text-amber-700 hover:text-[#2b3648] bg-amber-100 hover:bg-amber-100 border border-amber-400 rounded-lg flex items-center gap-1 transition-all active:scale-95 shrink-0"
+                                        className="px-2 py-0.5 text-[11px] font-bold text-amber-300 hover:text-white bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 rounded-lg flex items-center gap-1 transition-all active:scale-95 shrink-0"
                                         title="외형 변경"
                                     >
-                                        <Sparkles size={11} className="text-amber-700" />
+                                        <Sparkles size={11} className="text-amber-400" />
                                         <span>외형 선택</span>
                                     </button>
                                 )}
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                 {isCustom ? (
-                                    <span className="text-[10px] bg-purple-100 border border-purple-400 text-purple-700 px-2.5 py-0.5 rounded-full flex items-center gap-1 font-bold shrink-0">
-                                        <Sparkles size={10} className="text-purple-700"/> {isMonster ? '커스텀 몬스터' : '커스텀 동료'}
+                                    <span className="text-[10px] bg-purple-900/60 border border-purple-500/60 text-purple-200 px-2.5 py-0.5 rounded-full flex items-center gap-1 font-bold shrink-0">
+                                        <Sparkles size={10} className="text-purple-400"/> {isMonster ? '커스텀 몬스터' : '커스텀 동료'}
                                     </span>
                                 ) : (
-                                    <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0" title={isMonster ? "연금술실험소에서 커스텀 몬스터로 전환 가능" : "연금술실험소에서 커스텀 동료로 전환 가능"}>
-                                        <User size={10} className="text-[#6b7a90]"/> {isMonster ? '일반 몬스터' : '일반 동료'}
+                                    <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-400 px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0" title={isMonster ? "연금술실험소에서 커스텀 몬스터로 전환 가능" : "연금술실험소에서 커스텀 동료로 전환 가능"}>
+                                        <User size={10} className="text-slate-500"/> {isMonster ? '일반 몬스터' : '일반 동료'}
                                     </span>
                                 )}
                                 {companion.isSpouse ? (
@@ -1861,7 +1861,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     </span>
                                 )}
                             </div>
-                            <div className="flex items-center space-x-2 text-xs text-[#6b7a90] mt-1 flex-wrap gap-y-1">
+                            <div className="flex items-center space-x-2 text-xs text-slate-500 mt-1 flex-wrap gap-y-1">
                                 {(() => {
                                     const compMaxLv = isMonster
                                         ? getMonsterMaxLevel(companion as any, character?.base)
@@ -1870,17 +1870,17 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         <span>
                                             Lv.{companion.level} / {compMaxLv}
                                             {companion.level >= compMaxLv && (
-                                                <span className="ml-1 text-[10px] font-black text-amber-700">MAX</span>
+                                                <span className="ml-1 text-[10px] font-black text-amber-400">MAX</span>
                                             )}
                                         </span>
                                     );
                                 })()}<span>•</span>
                                 {companion.artificialData || companion.race === '인공인간'
-                                    ? <span className="font-black text-[11px] text-purple-700 border border-purple-400 bg-purple-100 px-1.5 rounded" title="인공인간: 정해진 수명이 있고 연애·신의 사자·제너럴이 될 수 없습니다">🧬 인공인간</span>
+                                    ? <span className="font-black text-[11px] text-purple-200 border border-purple-400/60 bg-purple-950/60 px-1.5 rounded" title="인공인간: 정해진 수명이 있고 연애·신의 사자·제너럴이 될 수 없습니다">🧬 인공인간</span>
                                     : <span>{companion.race}</span>}
                                 <span>•</span>
                                 {!isMonster && <span>{companion.age} •</span>}
-                                <span className={`font-bold border px-1 rounded ${isMonster ? 'text-green-700 border-green-300 bg-green-100' : 'text-amber-600 border-amber-300 bg-amber-100'}`}>{tierDisplay}</span>
+                                <span className={`font-bold border px-1 rounded ${isMonster ? 'text-green-400 border-green-900/50 bg-green-950/30' : 'text-amber-600 border-amber-900/50 bg-amber-950/30'}`}>{tierDisplay}</span>
                                 {companion.combatStyle && COMBAT_STYLE_CONFIG[companion.combatStyle] && (
                                     <>
                                         <span>•</span>
@@ -1895,23 +1895,23 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                     
                     <div className="flex items-center space-x-2 w-full md:w-auto overflow-x-auto no-scrollbar pb-1 md:pb-0">
                          {isMonster && onMount && (
-                             <button onClick={onMount} className="px-3 py-1 bg-indigo-100 hover:bg-indigo-100 border border-indigo-500 text-indigo-700 rounded text-xs transition-colors flex items-center mr-2 shrink-0">
+                             <button onClick={onMount} className="px-3 py-1 bg-indigo-900/40 hover:bg-indigo-800/60 border border-indigo-500 text-indigo-200 rounded text-xs transition-colors flex items-center mr-2 shrink-0">
                                  <Sword size={12} className="mr-1"/> 탈것 장착
                              </button>
                          )}
 
                          {isMonster ? (
-                             <button onClick={() => setShowReturnToFarmModal(true)} className="px-3 py-1 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse">
+                             <button onClick={() => setShowReturnToFarmModal(true)} className="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 text-amber-200 border border-amber-700/50 rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse">
                                  {isGuardian ? <Landmark size={12} className="mr-1"/> : <Home size={12} className="mr-1"/>}
                                  {isGuardian ? '성전 복귀' : '사육소 복귀'}
                              </button>
                          ) : (
-                             <button onClick={() => setShowPartWaysOptions(true)} className="px-3 py-1 bg-[#e3e8ef] hover:bg-red-100 text-[#5b6a82] hover:text-red-700 border border-[#c3cdda] rounded text-xs transition-colors flex items-center mr-2 shrink-0"><LogOut size={12} className="mr-1"/> 헤어지기</button>
+                             <button onClick={() => setShowPartWaysOptions(true)} className="px-3 py-1 bg-[#16203a] hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-amber-200/15 rounded text-xs transition-colors flex items-center mr-2 shrink-0"><LogOut size={12} className="mr-1"/> 헤어지기</button>
                          )}
 
                          {!companion.artificialData && <button 
                              onClick={() => setIsFamilyTreeOpen(true)}
-                             className="px-3 py-1 bg-indigo-100 hover:bg-indigo-100 border border-indigo-500 text-indigo-700 rounded text-xs transition-colors flex items-center mr-2 shrink-0"
+                             className="px-3 py-1 bg-indigo-900/40 hover:bg-indigo-900/60 border border-indigo-500 text-indigo-100 rounded text-xs transition-colors flex items-center mr-2 shrink-0"
                          >
                              <GitBranch size={12} className="mr-1"/> 가계도
                          </button>}
@@ -1928,7 +1928,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                  return (
                                      <button 
                                          onClick={() => setShowBreakSwornSiblingModal(true)}
-                                         className="px-3 py-1 bg-[#e3e8ef] hover:bg-rose-100 text-rose-700 border border-rose-300 rounded text-xs transition-colors flex items-center mr-2 shrink-0"
+                                         className="px-3 py-1 bg-[#16203a] hover:bg-rose-950 text-rose-300 border border-rose-800 rounded text-xs transition-colors flex items-center mr-2 shrink-0"
                                      >
                                          🤝 {character?.gender === '여성' ? '의자매' : '의형제'} 파기
                                      </button>
@@ -1939,7 +1939,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                  return (
                                      <button 
                                          onClick={() => setShowSwornSiblingModal(true)}
-                                         className="px-3 py-1 bg-indigo-100 hover:bg-indigo-100 border border-indigo-500 text-indigo-700 rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse font-bold"
+                                         className="px-3 py-1 bg-indigo-900/60 hover:bg-indigo-800 border border-indigo-500 text-indigo-200 rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse font-bold"
                                      >
                                          🤝 {character?.gender === '여성' ? '의자매' : '의형제'} 맺기
                                      </button>
@@ -1948,7 +1948,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                              return (
                                  <div 
-                                     className="px-3 py-1 bg-white border border-[#c3cdda] text-[#8d99ab] rounded text-xs flex items-center mr-2 shrink-0 cursor-not-allowed"
+                                     className="px-3 py-1 bg-[#0c1324] border border-white/10 text-slate-600 rounded text-xs flex items-center mr-2 shrink-0 cursor-not-allowed"
                                      title={`조건: 같은 성별, 인연 10년 이상(현재: ${yearsKnown}년), 호감도 100(현재: ${companion.affection})`}
                                  >
                                      🤝 {character?.gender === '여성' ? '의자매' : '의형제'} 불가
@@ -1959,121 +1959,121 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                          {canConfess && (
                              <button 
                                  onClick={() => setShowConfessModal(true)} 
-                                 className={`px-3 py-1 border rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse bg-pink-100 hover:bg-pink-100 border border-pink-500 text-pink-700`}
+                                 className={`px-3 py-1 border rounded text-xs transition-colors flex items-center mr-2 shrink-0 animate-pulse bg-pink-900/40 hover:bg-pink-800/60 border border-pink-500 text-pink-300`}
                              >
                                  <Heart size={12} className="mr-1"/> 고백
                              </button>
                          )}
                          
                          {!isMonster && isLoverWithPlayer && !companion.isSpouse && (
-                             <button onClick={() => setShowBreakUpConfirm(true)} className="px-3 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] hover:text-white rounded text-xs transition-colors flex items-center mr-2 shrink-0"><HeartCrack size={12} className="mr-1"/> 이별</button>
+                             <button onClick={() => setShowBreakUpConfirm(true)} className="px-3 py-1 bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-slate-400 hover:text-white rounded text-xs transition-colors flex items-center mr-2 shrink-0"><HeartCrack size={12} className="mr-1"/> 이별</button>
                          )}
 
                          {!isMonster && isLoverWithPlayer && !companion.isSpouse && character && areBothAdults(character, companion, currentYear) && (
                              companion.affection >= 100 && companion.loyalty >= 100 ? (
-                                <button onClick={() => setShowMarriageModal(true)} className="px-3 py-1 bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-500 text-pink-700 rounded text-xs transition-colors flex items-center mr-2 shrink-0 hover:brightness-110"><Gem size={12} className="mr-1"/> 청혼</button>
+                                <button onClick={() => setShowMarriageModal(true)} className="px-3 py-1 bg-gradient-to-r from-pink-900 to-rose-900 border border-pink-500 text-pink-200 rounded text-xs transition-colors flex items-center mr-2 shrink-0 hover:brightness-110"><Gem size={12} className="mr-1"/> 청혼</button>
                              ) : (
-                                 <div className="px-3 py-1 bg-white border border-[#c3cdda] text-[#8d99ab] rounded text-xs flex items-center mr-2 shrink-0 cursor-not-allowed" title="조건: 호감도 100, 충성도 100"><Gem size={12} className="mr-1"/> 청혼 불가</div>
+                                 <div className="px-3 py-1 bg-[#0c1324] border border-amber-200/15 text-slate-600 rounded text-xs flex items-center mr-2 shrink-0 cursor-not-allowed" title="조건: 호감도 100, 충성도 100"><Gem size={12} className="mr-1"/> 청혼 불가</div>
                              )
                          )}
 
                          {!isMonster && companion.isSpouse && isLoverWithPlayer && onDivorce && (
-                             <button onClick={() => setShowDivorceModal(true)} className="px-3 py-1 bg-red-100 hover:bg-red-100 border border-red-700 text-red-700 rounded text-xs transition-colors flex items-center mr-2 shrink-0"><HeartCrack size={12} className="mr-1"/> 이혼</button>
+                             <button onClick={() => setShowDivorceModal(true)} className="px-3 py-1 bg-red-955 hover:bg-red-900 border border-red-700 text-red-300 rounded text-xs transition-colors flex items-center mr-2 shrink-0"><HeartCrack size={12} className="mr-1"/> 이혼</button>
                          )}
 
                          {!isMonster && isCompanionEligibleForSwitch(companion) && character && onUpdateCharacter && (
                              <button 
                                  onClick={() => setShowSwitchPlayerModal(true)} 
-                                 className="px-3 py-1 bg-gradient-to-r from-amber-50 to-yellow-50 hover:from-amber-800 hover:to-yellow-800 border border-amber-400 text-amber-700 font-bold rounded text-xs transition-all flex items-center mr-2 shrink-0 shadow-md hover:brightness-110"
+                                 className="px-3 py-1 bg-gradient-to-r from-amber-900/80 to-yellow-900/80 hover:from-amber-800 hover:to-yellow-800 border border-amber-500/80 text-amber-200 font-bold rounded text-xs transition-all flex items-center mr-2 shrink-0 shadow-md hover:brightness-110"
                                  title="커스텀 동료와 주인공(플레이어) 역할을 서로 스위칭합니다."
                              >
-                                 <Crown size={12} className="mr-1 text-amber-700" /> 주인공 전환
+                                 <Crown size={12} className="mr-1 text-amber-400" /> 주인공 전환
                              </button>
                          )}
 
                          <div className="w-px h-4 bg-amber-200/20 mx-2 shrink-0"></div>
-                         <button onClick={() => setActiveTab('info')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'info' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>정보</button>
-                         <button onClick={() => setActiveTab('growth')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'growth' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>성장</button>
-                         <button onClick={() => setActiveTab('equipment')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'equipment' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>장비</button>
+                         <button onClick={() => setActiveTab('info')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'info' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>정보</button>
+                         <button onClick={() => setActiveTab('growth')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'growth' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>성장</button>
+                         <button onClick={() => setActiveTab('equipment')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'equipment' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>장비</button>
                          {!isMonster && (
-                             <button onClick={() => setActiveTab('titles')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'titles' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>칭호</button>
+                             <button onClick={() => setActiveTab('titles')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'titles' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>칭호</button>
                          )}
-                         <button onClick={() => setActiveTab('skills')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'skills' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>스킬</button>
+                         <button onClick={() => setActiveTab('skills')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'skills' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>스킬</button>
                          {!isMonster && (
-                             <button onClick={() => setActiveTab('liberation')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'liberation' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>해방</button>
+                             <button onClick={() => setActiveTab('liberation')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${activeTab === 'liberation' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>해방</button>
                          )}
-                         <button onClick={() => setActiveTab('chat')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center ${activeTab === 'chat' ? 'bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400] ring-1 ring-[#a4560c]' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'}`}>대화{isLoverWithPlayer && <Heart size={8} className="ml-1 fill-pink-500 text-pink-700"/>}</button>
+                         <button onClick={() => setActiveTab('chat')} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center ${activeTab === 'chat' ? 'bg-gradient-to-b from-amber-300/25 to-amber-500/10 text-amber-100 ring-1 ring-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,.25)]' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'}`}>대화{isLoverWithPlayer && <Heart size={8} className="ml-1 fill-pink-500 text-pink-500"/>}</button>
                          <div className="w-px h-4 bg-amber-200/20 mx-2 shrink-0"></div>
                     </div>
                 </div>
                 {companion.statusEffects && companion.statusEffects.length > 0 && (<div className="px-4 pb-2 flex wrap">{companion.statusEffects.map((status, idx) => (<StatusBadge key={`${status.name}_${idx}`} status={status} companionId={companion.id} />))}</div>)}
             </div>
 
-            <div className="flex-1 overflow-y-auto custom-scrollbar bg-gradient-to-b from-white to-[#eef1f6] p-3 sm:p-6 relative">
+            <div className="flex-1 overflow-y-auto custom-scrollbar bg-gradient-to-b from-[#0c1324] to-[#070b16] p-3 sm:p-6 relative">
                  {activeTab === 'info' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <div className="space-y-6">
-                            <div className="bg-[#e3e8ef] p-4 rounded-lg border border-[#c3cdda] text-sm space-y-2 text-[#3d4b61]">
-                                <div className="flex justify-between"><span className="text-[#6b7a90]">종족</span> <span>{companion.race}</span></div>
+                            <div className="bg-[#16203a]/30 p-4 rounded-lg border border-amber-200/15 text-sm space-y-2 text-slate-300">
+                                <div className="flex justify-between"><span className="text-slate-500">종족</span> <span>{companion.race}</span></div>
                                 {companion.artificialData && (() => {
                                     const remain = getArtificialRemainingYears(companion, currentYear);
                                     return (
-                                        <div className="rounded-md border border-purple-400 bg-purple-100 px-3 py-2 space-y-1">
-                                            <div className="flex justify-between"><span className="text-purple-700">🧬 코어 등급</span> <span className="font-bold text-purple-700">{companion.artificialData.coreGrade} / 5</span></div>
-                                            <div className="flex justify-between"><span className="text-purple-700">정해진 수명</span> <span className="font-bold text-purple-700">{companion.artificialData.lifespanYears}년{remain !== null ? ` (남은 ${remain}년)` : ''}</span></div>
-                                            <div className="text-[11px] text-[#5b6a82]">연애·신의 사자·제너럴이 될 수 없습니다. 수명이 다하면 코어가 멈춥니다.</div>
+                                        <div className="rounded-md border border-purple-500/40 bg-purple-950/30 px-3 py-2 space-y-1">
+                                            <div className="flex justify-between"><span className="text-purple-300">🧬 코어 등급</span> <span className="font-bold text-purple-100">{companion.artificialData.coreGrade} / 5</span></div>
+                                            <div className="flex justify-between"><span className="text-purple-300">정해진 수명</span> <span className="font-bold text-purple-100">{companion.artificialData.lifespanYears}년{remain !== null ? ` (남은 ${remain}년)` : ''}</span></div>
+                                            <div className="text-[11px] text-slate-400">연애·신의 사자·제너럴이 될 수 없습니다. 수명이 다하면 코어가 멈춥니다.</div>
                                         </div>
                                     );
                                 })()}
-                                <div className="flex justify-between"><span className="text-[#6b7a90]">성격</span> <span>{companion.personality || '중립'}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">성격</span> <span>{companion.personality || '중립'}</span></div>
                                 {!isMonster && (
-                                  <div className="flex justify-between"><span className="text-[#6b7a90]">성별</span> <span>{companion.gender}</span></div>
+                                  <div className="flex justify-between"><span className="text-slate-500">성별</span> <span>{companion.gender}</span></div>
                                 )}
-                                <div className="flex justify-between"><span className="text-[#6b7a90]">국적</span> <span>{companion.nation}</span></div>
-                                <div className="flex justify-between border-t border-[#c3cdda] pt-2"><span className="text-[#6b7a90]">신력 계통</span> <span>{companion.shinryokuType || '미개방'}</span></div>
+                                <div className="flex justify-between"><span className="text-slate-500">국적</span> <span>{companion.nation}</span></div>
+                                <div className="flex justify-between border-t border-amber-200/15 pt-2"><span className="text-slate-500">신력 계통</span> <span>{companion.shinryokuType || '미개방'}</span></div>
                                 
-                                <div className="flex justify-between border-t border-[#c3cdda] pt-2"><span className="text-[#6b7a90] font-bold">{isMonster ? '성장 단계' : '클래스'}</span> <span className="text-amber-700 font-bold">{isMonster ? tierDisplay : currentClassName}</span></div>
+                                <div className="flex justify-between border-t border-amber-200/15 pt-2"><span className="text-slate-500 font-bold">{isMonster ? '성장 단계' : '클래스'}</span> <span className="text-amber-300 font-bold">{isMonster ? tierDisplay : currentClassName}</span></div>
                                 
                                 {!isMonster && (() => {
                                     const POTENTIAL_STYLES: Partial<Record<ClassTier, { label: string; percentLabel: string; badge: string; text: string; bg: string; desc: string }>> = {
                                         [ClassTier.NONE]: {
                                             label: '해방 불가',
                                             percentLabel: '',
-                                            badge: 'bg-[#eef1f6] border-[#c3cdda] text-[#6b7a90] font-bold',
-                                            text: 'text-[#6b7a90]',
-                                            bg: 'bg-[#eef1f6] border-[#c3cdda]',
+                                            badge: 'bg-[#070b16] border-white/10 text-slate-500 font-bold',
+                                            text: 'text-slate-500',
+                                            bg: 'bg-[#070b16]/20 border-slate-900',
                                             desc: '태생적인 그릇의 깊이가 얕아 자발적인 클래스 해방이 불가능합니다.'
                                         },
                                         [ClassTier.FIRST]: {
                                             label: '퍼스트 클래스',
                                             percentLabel: '',
-                                            badge: 'bg-emerald-100 border-emerald-400 text-emerald-700 font-black shadow-sm ring-1 ring-emerald-500/20',
-                                            text: 'text-emerald-700',
-                                            bg: 'bg-emerald-100 border-emerald-300',
+                                            badge: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-black shadow-sm ring-1 ring-emerald-500/20',
+                                            text: 'text-emerald-400',
+                                            bg: 'bg-emerald-950/10 border-emerald-950/40',
                                             desc: '최대 퍼스트 클래스까지 자발적으로 각성하여 돌파할 수 있는 기량을 가집니다.'
                                         },
                                         [ClassTier.SECOND]: {
                                             label: '세컨드 클래스',
                                             percentLabel: '',
-                                            badge: 'bg-sky-100 border-sky-400 text-sky-700 font-black shadow-md ring-1 ring-sky-500/20',
-                                            text: 'text-sky-700',
-                                            bg: 'bg-sky-100 border-sky-300',
+                                            badge: 'bg-sky-500/10 border-sky-500/30 text-sky-400 font-black shadow-md ring-1 ring-sky-500/20',
+                                            text: 'text-sky-400',
+                                            bg: 'bg-sky-950/10 border-sky-950/40',
                                             desc: '뛰어난 재능으로 최대 세컨드 클래스까지 자발적으로 각성하여 영달할 수 있습니다.'
                                         },
                                         [ClassTier.LAST]: {
                                             label: '라스트 클래스',
                                             percentLabel: '',
-                                            badge: 'bg-purple-100 border-purple-400 text-purple-700 font-black shadow-lg ring-1 ring-purple-500/20',
-                                            text: 'text-purple-700',
-                                            bg: 'bg-violet-100 border-violet-300',
+                                            badge: 'bg-purple-500/10 border-purple-500/30 text-purple-400 font-black shadow-lg ring-1 ring-purple-500/20',
+                                            text: 'text-purple-400',
+                                            bg: 'bg-violet-950/10 border-violet-950/40',
                                             desc: '세상에 드문 영재로 최대 라스트 클래스까지 스스로의 힘으로 한계를 돌파합니다.'
                                         },
                                         [ClassTier.FINAL]: {
                                             label: '파이널 클래스',
                                             percentLabel: '',
-                                            badge: 'bg-gradient-to-r from-teal-500/15 via-cyan-500/10 to-emerald-500/15 border-teal-500 text-teal-700 font-black shadow-xl shadow-teal-950/40 animate-pulse ring-1 ring-teal-400/30',
-                                            text: 'text-teal-700',
-                                            bg: 'bg-teal-100 border-teal-300',
+                                            badge: 'bg-gradient-to-r from-teal-500/15 via-cyan-500/10 to-emerald-500/15 border-teal-500 text-teal-300 font-black shadow-xl shadow-teal-950/40 animate-pulse ring-1 ring-teal-400/30',
+                                            text: 'text-teal-300',
+                                            bg: 'bg-teal-950/20 border-teal-950/50',
                                             desc: '대륙 역사에 길이 남을 희세의 신화적 천재로, 파이널 클래스까지 도달이 약속되어 있습니다.'
                                         }
                                     };
@@ -2129,17 +2129,17 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     const renderPotentialBlock = () => {
                                         if (companion.potentialAppraised !== true) {
                                             return (
-                                                <div className="mt-2 p-2.5 rounded border bg-[#eef1f6] border-[#c3cdda] space-y-1">
+                                                <div className="mt-2 p-2.5 rounded border bg-[#070b16]/60 border-white/10 space-y-1">
                                                     <div className="flex justify-between items-center">
-                                                        <span className="text-[10px] text-[#5b6a82] font-bold flex items-center">
-                                                            <Sparkles size={11} className="text-[#6b7a90] mr-1" />
+                                                        <span className="text-[10px] text-slate-400 font-bold flex items-center">
+                                                            <Sparkles size={11} className="text-slate-500 mr-1" />
                                                             클래스 해방 한계 포텐셜
                                                         </span>
-                                                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded border shadow-sm bg-white border-[#c3cdda] text-[#5b6a82]">
+                                                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded border shadow-sm bg-[#0c1324] border-amber-200/15 text-slate-400">
                                                             알 수 없음 (감정 필요)
                                                         </span>
                                                     </div>
-                                                    <p className="text-[10px] text-[#5b6a82] leading-normal font-normal">
+                                                    <p className="text-[10px] text-slate-400 leading-normal font-normal">
                                                         마을 거주구역의 예언가 사바스를 방문하여 골드와 마정석을 지불하고 감정받아야 한계 포텐셜을 알 수 있습니다.
                                                      </p>
                                                 </div>
@@ -2149,15 +2149,15 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         return (
                                             <div className={`mt-2 p-2.5 rounded border ${potStyle.bg} space-y-1`}>
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-[10px] text-[#5b6a82] font-bold flex items-center">
-                                                        <Sparkles size={11} className="text-indigo-700 mr-1 animate-pulse" />
+                                                    <span className="text-[10px] text-slate-400 font-bold flex items-center">
+                                                        <Sparkles size={11} className="text-indigo-400 mr-1 animate-pulse" />
                                                         클래스 해방 한계 포텐셜
                                                     </span>
                                                     <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded border shadow-sm ${potStyle.badge}`}>
                                                         {potStyle.label}
                                                     </span>
                                                 </div>
-                                                <p className="text-[10px] text-[#5b6a82] leading-normal font-normal">
+                                                <p className="text-[10px] text-slate-400 leading-normal font-normal">
                                                     {potStyle.desc}
                                                 </p>
                                             </div>
@@ -2166,7 +2166,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                     if (companion.isCustom === true) {
                                         return (
-                                            <div className="border-t border-[#c3cdda] pt-2">
+                                            <div className="border-t border-amber-200/15 pt-2">
                                                 {renderPotentialBlock()}
                                             </div>
                                         );
@@ -2193,26 +2193,26 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             const isNeverPossible = targetRank > limitRank;
 
                                             return (
-                                                <div className="border-t border-[#c3cdda] pt-2 space-y-2">
+                                                <div className="border-t border-amber-200/15 pt-2 space-y-2">
                                                     {renderPotentialBlock()}
                                                     <div className="space-y-1">
                                                         <div className="flex justify-between items-center text-xs">
-                                                            <span className="text-[#6b7a90]">다음 해방 조건</span>
-                                                            <span className="text-[#5b6a82] font-semibold">Lv.{reqLvl} 도달 시 자질 판별</span>
+                                                            <span className="text-slate-500">다음 해방 조건</span>
+                                                            <span className="text-slate-400 font-semibold">Lv.{reqLvl} 도달 시 자질 판별</span>
                                                         </div>
                                                         {companion.potentialAppraised !== true ? (
-                                                            <div className="bg-[#eef1f6] p-2 rounded text-[11px] text-[#5b6a82] flex justify-between items-center border border-[#c3cdda]">
+                                                            <div className="bg-[#070b16]/40 p-2 rounded text-[11px] text-slate-400 flex justify-between items-center border border-slate-900/60">
                                                                 <span>각성 자질 판별 여부:</span>
-                                                                <span className="text-indigo-700 font-bold">감정 시 확인 가능</span>
+                                                                <span className="text-indigo-400 font-bold">감정 시 확인 가능</span>
                                                             </div>
                                                         ) : isNeverPossible ? (
-                                                            <div className="bg-red-100 p-2 rounded text-[11px] text-red-700 border border-red-300">
+                                                            <div className="bg-red-950/20 p-2 rounded text-[11px] text-red-400 border border-red-950/40">
                                                                 이 동료는 영혼의 한계 포텐셜이 낮아, {reqLvl}레벨에 도달해도 {futureTierName} 해방이 원천적으로 불가능합니다.
                                                             </div>
                                                         ) : (
-                                                            <div className="bg-[#eef1f6] p-2 rounded text-[11px] text-[#5b6a82] flex justify-between items-center border border-[#c3cdda]">
+                                                            <div className="bg-[#070b16]/40 p-2 rounded text-[11px] text-slate-400 flex justify-between items-center border border-slate-900/60">
                                                                 <span>각성 자질 판별 여부:</span>
-                                                                <span className="text-emerald-700 font-bold">도달 시 100% 해방 자질 획득</span>
+                                                                <span className="text-emerald-400 font-bold">도달 시 100% 해방 자질 획득</span>
                                                             </div>
                                                         )}
                                                     </div>
@@ -2220,7 +2220,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             );
                                         }
                                         return (
-                                            <div className="border-t border-[#c3cdda] pt-2">
+                                            <div className="border-t border-amber-200/15 pt-2">
                                                 {renderPotentialBlock()}
                                             </div>
                                         );
@@ -2228,10 +2228,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                     if (companion.potentialAppraised !== true) {
                                         return (
-                                            <div className="border-t border-[#c3cdda] pt-2 space-y-2">
+                                            <div className="border-t border-amber-200/15 pt-2 space-y-2">
                                                 {renderPotentialBlock()}
-                                                <div className="bg-[#eef1f6] p-3 rounded text-[11px] text-[#5b6a82] border border-[#c3cdda] leading-normal text-center">
-                                                    <AlertCircle size={14} className="inline text-indigo-700 mr-1.5 mb-0.5" />
+                                                <div className="bg-[#070b16]/40 p-3 rounded text-[11px] text-slate-400 border border-slate-900/60 leading-normal text-center">
+                                                    <AlertCircle size={14} className="inline text-indigo-400 mr-1.5 mb-0.5" />
                                                     예언가 사바스에게 감정 받기 전에는 각성 자질 및 일일 자동해방 확률을 파악할 수 없습니다.
                                                 </div>
                                             </div>
@@ -2246,40 +2246,40 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     const dailyChancePercent = hasEligibility ? (baseChance * cpBonusMultiplier).toFixed(3) : '0';
 
                                     return (
-                                        <div className="border-t border-[#c3cdda] pt-2 space-y-2">
+                                        <div className="border-t border-amber-200/15 pt-2 space-y-2">
                                             {renderPotentialBlock()}
                                             <div className="space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-[#6b7a90] font-bold text-xs flex items-center">
-                                                        <Sparkles size={12} className="text-amber-700 mr-1 animate-pulse" />
+                                                    <span className="text-slate-500 font-bold text-xs flex items-center">
+                                                        <Sparkles size={12} className="text-amber-400 mr-1 animate-pulse" />
                                                         다음 단계 각성 자질
                                                     </span>
-                                                    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${hasEligibility ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-red-100 text-red-700 border border-red-300'}`}>
+                                                    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${hasEligibility ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-red-950 text-red-400 border border-red-900'}`}>
                                                         {hasEligibility ? `${tierName} 자질 보유` : `${tierName} 각성 불가`}
                                                     </span>
                                                 </div>
                                                 {companion.isCustom ? (
-                                                    <div className="bg-indigo-100 p-2.5 rounded border border-indigo-300 space-y-1 text-[11px]">
-                                                        <div className="text-indigo-700 font-bold flex items-center gap-1">
-                                                            <Sparkles size={12} className="text-amber-700" /> 커스텀 동료 해방 방식
+                                                    <div className="bg-indigo-950/40 p-2.5 rounded border border-indigo-800/60 space-y-1 text-[11px]">
+                                                        <div className="text-indigo-300 font-bold flex items-center gap-1">
+                                                            <Sparkles size={12} className="text-amber-400" /> 커스텀 동료 해방 방식
                                                         </div>
-                                                        <p className="text-[#3d4b61] text-[10px] leading-relaxed">
+                                                        <p className="text-slate-300 text-[10px] leading-relaxed">
                                                             커스텀 동료는 잠재력 돌파 후 <strong>기지 1:1 최후의 시련 전투</strong>를 통과하여 수동으로 클래스를 해방합니다.
                                                         </p>
                                                     </div>
                                                 ) : hasEligibility ? (
-                                                    <div className="bg-[#eef1f6] p-2.5 rounded border border-indigo-300 space-y-1 text-[11px]">
-                                                        <div className="flex justify-between text-[#5b6a82]">
+                                                    <div className="bg-[#070b16]/60 p-2.5 rounded border border-indigo-950/50 space-y-1 text-[11px]">
+                                                        <div className="flex justify-between text-slate-400">
                                                             <span>일일 자동해방 확률:</span>
-                                                            <span className="text-amber-700 font-bold">{dailyChancePercent}%</span>
+                                                            <span className="text-amber-300 font-bold">{dailyChancePercent}%</span>
                                                         </div>
-                                                        <div className="flex justify-between text-[#5b6a82]">
+                                                        <div className="flex justify-between text-slate-400">
                                                             <span>전투력 보너스 비율:</span>
-                                                            <span className="text-emerald-700 font-bold">x{cpBonusMultiplier.toFixed(2)} (전투력: {cp.toLocaleString()})</span>
+                                                            <span className="text-emerald-400 font-bold">x{cpBonusMultiplier.toFixed(2)} (전투력: {cp.toLocaleString()})</span>
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <div className="bg-red-100 p-2 rounded text-[11px] text-red-700 border border-red-300">
+                                                    <div className="bg-red-950/20 p-2 rounded text-[11px] text-red-300 border border-red-950/30">
                                                         이 동료는 이번 단계에서 한계 포텐셜에 도달하였거나 자질이 없어 자발적인 클래스 해방이 불가능합니다.
                                                     </div>
                                                 )}
@@ -2288,8 +2288,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     );
                                 })()}
                                 
-                                <div className="flex justify-between items-center bg-[#eef1f6] p-2 rounded border border-[#c3cdda] mt-2">
-                                    <span className="text-[#5b6a82] flex items-center font-bold">
+                                <div className="flex justify-between items-center bg-black/20 p-2 rounded border border-white/10 mt-2">
+                                    <span className="text-slate-400 flex items-center font-bold">
                                         <jobInfo.icon size={14} className={`mr-1.5 ${jobInfo.color}`} />
                                         직업
                                     </span> 
@@ -2297,33 +2297,33 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 </div>
 
                                 {/* 전투 역할 및 2차 특화 역할 */}
-                                <div className="flex justify-between items-center bg-[#eef1f6] p-2 rounded border border-[#c3cdda] mt-2">
-                                    <span className="text-[#5b6a82] flex items-center font-bold">
-                                        <Target size={14} className="mr-1.5 text-indigo-700" />
+                                <div className="flex justify-between items-center bg-black/20 p-2 rounded border border-white/10 mt-2">
+                                    <span className="text-slate-400 flex items-center font-bold">
+                                        <Target size={14} className="mr-1.5 text-indigo-400" />
                                         전투 역할
                                     </span>
                                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
                                         {companion.battleRole && companion.battleRole !== BattleRole.NONE ? (
                                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
                                                 companion.battleRole === BattleRole.ALLROUNDER
-                                                    ? 'text-amber-700 bg-gradient-to-r from-purple-50 to-amber-50 border-amber-400 shadow-sm'
+                                                    ? 'text-amber-300 bg-gradient-to-r from-purple-900/50 to-amber-900/50 border-amber-500/60 shadow-sm'
                                                     : companion.battleRole === BattleRole.DEALER
-                                                    ? 'text-rose-700 bg-rose-100 border-rose-300'
+                                                    ? 'text-rose-300 bg-rose-950/50 border-rose-800'
                                                     : companion.battleRole === BattleRole.TANKER
-                                                    ? 'text-sky-700 bg-sky-100 border-sky-300'
-                                                    : 'text-emerald-700 bg-emerald-100 border-emerald-300'
+                                                    ? 'text-sky-300 bg-sky-950/50 border-sky-800'
+                                                    : 'text-emerald-300 bg-emerald-950/50 border-emerald-800'
                                             }`}>
                                                 {companion.battleRole}
                                             </span>
                                         ) : (
-                                            <span className="text-xs text-[#6b7a90]">역할 미지정</span>
+                                            <span className="text-xs text-slate-500">역할 미지정</span>
                                         )}
                                         {companion.secondaryBattleRole && companion.secondaryBattleRole !== SecondaryBattleRole.NONE && SECONDARY_ROLE_INFOS[companion.secondaryBattleRole] && (
                                             <span 
-                                                className="text-[11px] font-bold px-2 py-0.5 rounded border bg-purple-100 border-purple-400 text-purple-700 shadow-sm flex items-center gap-1"
+                                                className="text-[11px] font-bold px-2 py-0.5 rounded border bg-purple-950/60 border-purple-600/70 text-purple-200 shadow-sm flex items-center gap-1"
                                                 title={`2차 특화 역할: ${SECONDARY_ROLE_INFOS[companion.secondaryBattleRole].title} (${SECONDARY_ROLE_INFOS[companion.secondaryBattleRole].effects.join(', ')})`}
                                             >
-                                                <Sparkles size={11} className="text-purple-700" />
+                                                <Sparkles size={11} className="text-purple-300" />
                                                 2차: {SECONDARY_ROLE_INFOS[companion.secondaryBattleRole].title}
                                             </span>
                                         )}
@@ -2337,38 +2337,38 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         </CombatStyleSummary>
                                     </div>
                                 ) : (
-                                    <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2 mt-2">
+                                    <div className="flex justify-between items-center border-t border-slate-800 pt-2 mt-2">
                                         <span className="text-[#6b7a90]">전투 계열</span>
                                         <span className="text-[#6b7a90]">없음</span>
                                     </div>
                                 )}
 
-                                <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2 mt-2">
-                                    <span className="text-[#6b7a90]">관계</span> 
+                                <div className="flex justify-between items-center border-t border-amber-200/15 pt-2 mt-2">
+                                    <span className="text-slate-500">관계</span> 
                                     <span className="font-bold">{getRelationLabel()}</span>
                                 </div>
 
-                                <div className="flex justify-between items-center border-t border-[#c3cdda] pt-2 mt-2">
-                                    <span className="text-[#6b7a90] flex items-center"><Gavel size={14} className="mr-1.5"/> 악명도</span> 
+                                <div className="flex justify-between items-center border-t border-amber-200/15 pt-2 mt-2">
+                                    <span className="text-slate-500 flex items-center"><Gavel size={14} className="mr-1.5"/> 악명도</span> 
                                     <span className={`font-bold ${infamyStage.color}`} title={infamyStage.desc}>
                                         {companion.infamy || 0} ({infamyStage.label})
                                     </span>
                                 </div>
 
                                 {companion.appearance && (
-                                    <div className="bg-[#eef1f6] p-2 rounded text-xs italic text-[#5b6a82] mt-2 border border-[#c3cdda]">
+                                    <div className="bg-black/20 p-2 rounded text-xs italic text-slate-400 mt-2 border border-white/10">
                                         "{companion.appearance}"
                                     </div>
                                 )}
                             </div>
 
                             {companion.job === JobType.BLACKSMITH && (
-                                <div className="bg-[#eef1f6] p-4 rounded-xl border border-orange-300 space-y-3">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-orange-900/30 space-y-3">
                                     <div className="flex justify-between items-center">
-                                        <h4 className="text-xs font-bold text-orange-700 uppercase tracking-widest flex items-center">
+                                        <h4 className="text-xs font-bold text-orange-400 uppercase tracking-widest flex items-center">
                                             <Hammer size={12} className="mr-1.5"/> 대장장이 숙련
                                         </h4>
-                                        <span className="text-[10px] text-[#6b7a90] font-mono">Rank: {companion.blacksmithRank || BlacksmithRank.BEGINNER}</span>
+                                        <span className="text-[10px] text-slate-500 font-mono">Rank: {companion.blacksmithRank || BlacksmithRank.BEGINNER}</span>
                                     </div>
                                     
                                     {(() => {
@@ -2380,18 +2380,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                         return (
                                             <div className="space-y-1.5">
-                                                <div className="flex justify-between text-[10px] text-[#6b7a90] font-mono">
+                                                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                                                     <span>{mastery.toLocaleString()} Pts</span>
                                                     <span>{nextReq > 0 ? `${nextReq.toLocaleString()} Pts` : 'MAX'}</span>
                                                 </div>
-                                                <div className="h-1.5 bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                                <div className="h-1.5 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                     <div 
                                                         className="h-full bg-gradient-to-r from-orange-700 to-orange-400 transition-all duration-1000" 
                                                         style={{ width: `${progress}%` }}
                                                     ></div>
                                                 </div>
                                                 {nextReq > 0 && (
-                                                    <p className="text-[9px] text-[#8d99ab] text-center italic">승급까지 {Math.max(0, nextReq - mastery)} 포인트 남음</p>
+                                                    <p className="text-[9px] text-slate-600 text-center italic">승급까지 {Math.max(0, nextReq - mastery)} 포인트 남음</p>
                                                 )}
                                             </div>
                                         );
@@ -2400,12 +2400,12 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             )}
 
                             {(companion.job === JobType.ALCHEMIST || companion.job === '연금술사' as any || (companion.classType && companion.classType.includes('연금술사'))) && (
-                                <div className="bg-[#eef1f6] p-4 rounded-xl border border-purple-300 space-y-3">
+                                <div className="bg-[#070b16] p-4 rounded-xl border border-purple-900/30 space-y-3">
                                     <div className="flex justify-between items-center">
-                                        <h4 className="text-xs font-bold text-purple-700 uppercase tracking-widest flex items-center">
+                                        <h4 className="text-xs font-bold text-purple-400 uppercase tracking-widest flex items-center">
                                             <FlaskConical size={12} className="mr-1.5"/> 연금술사 숙련
                                         </h4>
-                                        <span className="text-[10px] text-[#6b7a90] font-mono">Rank: {companion.alchemistRank || AlchemistRank.BEGINNER}</span>
+                                        <span className="text-[10px] text-slate-500 font-mono">Rank: {companion.alchemistRank || AlchemistRank.BEGINNER}</span>
                                     </div>
                                     
                                     {(() => {
@@ -2417,18 +2417,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                         return (
                                             <div className="space-y-1.5">
-                                                <div className="flex justify-between text-[10px] text-[#6b7a90] font-mono">
+                                                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                                                     <span>{mastery.toLocaleString()} Pts</span>
                                                     <span>{nextReq > 0 ? `${nextReq.toLocaleString()} Pts` : 'MAX'}</span>
                                                 </div>
-                                                <div className="h-1.5 bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                                <div className="h-1.5 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                                     <div 
                                                         className="h-full bg-gradient-to-r from-purple-700 to-purple-400 transition-all duration-1000" 
                                                         style={{ width: `${progress}%` }}
                                                     ></div>
                                                 </div>
                                                 {nextReq > 0 && (
-                                                    <p className="text-[9px] text-[#8d99ab] text-center italic">승급까지 {Math.max(0, nextReq - mastery)} 포인트 남음</p>
+                                                    <p className="text-[9px] text-slate-600 text-center italic">승급까지 {Math.max(0, nextReq - mastery)} 포인트 남음</p>
                                                 )}
                                             </div>
                                         );
@@ -2442,7 +2442,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     {companion.job === JobType.SLAVE ? (
                                         <button 
                                             onClick={handleLiberateSlave}
-                                            className="w-full py-3 bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 animate-pulse shadow-lg"
+                                            className="w-full py-3 bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 animate-pulse shadow-lg"
                                         >
                                             <Unlock size={14}/> 노예 해방
                                         </button>
@@ -2456,7 +2456,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             return (
                                                 <button 
                                                     disabled
-                                                    className="w-full py-3 bg-white border border-[#c3cdda] text-[#6b7a90] rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-60"
+                                                    className="w-full py-3 bg-[#0c1324]/40 border border-white/10 text-slate-500 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-60"
                                                     title="미성년자 동료는 직업을 변경할 수 없습니다. (20세 이상 가능)"
                                                 >
                                                     <Lock size={14}/> 직업 제안 불가 (미성년자)
@@ -2475,7 +2475,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                             return (
                                                 <button 
                                                     disabled
-                                                    className="w-full py-3 bg-white border border-[#c3cdda] text-[#6b7a90] rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-60"
+                                                    className="w-full py-3 bg-[#0c1324]/40 border border-white/10 text-slate-500 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-60"
                                                     title={`최근 직업 권유를 거절당했습니다. ${daysLeft}일 후(${companion.jobPersuadeCooldownDate})에 다시 권유할 수 있습니다.`}
                                                 >
                                                     <Lock size={14}/> 직업 권유 불가 ({daysLeft}일 후 가능)
@@ -2486,7 +2486,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         return (
                                             <button 
                                                 onClick={() => setShowJobPersuasion(true)}
-                                                className="w-full py-3 bg-indigo-100 hover:bg-indigo-100 border border-indigo-400 text-indigo-700 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 active:scale-95"
+                                                className="w-full py-3 bg-indigo-900/40 hover:bg-indigo-800/60 border border-indigo-500/50 text-indigo-300 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 active:scale-95"
                                             >
                                                 <Briefcase size={14}/> 직업 권유
                                             </button>
@@ -2499,37 +2499,37 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 <div className="space-y-2">
                                     <button 
                                         onClick={handleMount}
-                                        className={`w-full py-3 rounded-lg border flex items-center justify-center gap-2 transition-all shadow-lg ${character?.mountedMonsterId === companion.id ? 'bg-indigo-100 border-indigo-500 text-indigo-700' : 'bg-[#e3e8ef] border-[#c3cdda] text-[#5b6a82] hover:border-indigo-400 hover:text-indigo-700'}`}
+                                        className={`w-full py-3 rounded-lg border flex items-center justify-center gap-2 transition-all shadow-lg ${character?.mountedMonsterId === companion.id ? 'bg-indigo-900/40 border-indigo-500 text-indigo-100' : 'bg-[#16203a] border-amber-200/15 text-slate-400 hover:border-indigo-500/50 hover:text-indigo-300'}`}
                                     >
-                                        <Play size={18} className={character?.mountedMonsterId === companion.id ? 'text-indigo-700' : 'text-indigo-700'}/>
+                                        <Play size={18} className={character?.mountedMonsterId === companion.id ? 'text-indigo-300' : 'text-indigo-400'}/>
                                         <span className="text-xs font-bold">{character?.mountedMonsterId === companion.id ? '탈것 해제' : '탈것으로 장착'}</span>
                                     </button>
                                 </div>
                             )}
                             
-                            <div className={`flex flex-col bg-white p-3 rounded border space-y-3 ${isLoverWithPlayer ? 'border-pink-400 bg-pink-100' : 'border-[#c3cdda]'}`}>
+                            <div className={`flex flex-col bg-[#0c1324] p-3 rounded border space-y-3 ${isLoverWithPlayer ? 'border-pink-500/30 bg-pink-950/10' : 'border-white/10'}`}>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     <div className="flex flex-col items-center">
-                                        <div className="flex items-center text-xs mb-1"><Heart size={10} className={`${isLoverWithPlayer ? 'text-pink-700' : 'text-[#5b6a82]'} mr-1`}/><span className="text-[#5b6a82]">호감도</span></div>
-                                        <span className={`${isLoverWithPlayer ? 'text-pink-700' : 'text-[#2b3648]'} font-bold text-lg`}>{companion.affection}</span>
+                                        <div className="flex items-center text-xs mb-1"><Heart size={10} className={`${isLoverWithPlayer ? 'text-pink-400' : 'text-slate-400'} mr-1`}/><span className="text-slate-400">호감도</span></div>
+                                        <span className={`${isLoverWithPlayer ? 'text-pink-200' : 'text-slate-200'} font-bold text-lg`}>{companion.affection}</span>
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="flex items-center text-xs mb-1"><Shield size={10} className="text-blue-700 mr-1"/><span className="text-[#5b6a82]">충성도</span></div>
-                                        <span className="text-blue-700 font-bold text-lg">{companion.loyalty}</span>
+                                        <div className="flex items-center text-xs mb-1"><Shield size={10} className="text-blue-400 mr-1"/><span className="text-slate-400">충성도</span></div>
+                                        <span className="text-blue-200 font-bold text-lg">{companion.loyalty}</span>
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="flex items-center text-xs mb-1"><Award size={10} className="text-red-700 mr-1"/><span className="text-[#5b6a82]">명성치</span></div>
-                                        <span className="text-red-700 font-bold text-lg">{companion.reputation || 0}</span>
+                                        <div className="flex items-center text-xs mb-1"><Award size={10} className="text-red-400 mr-1"/><span className="text-slate-400">명성치</span></div>
+                                        <span className="text-red-200 font-bold text-lg">{companion.reputation || 0}</span>
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="flex items-center text-xs mb-1"><Medal size={10} className="text-cyan-700 mr-1"/><span className="text-[#5b6a82]">공적치</span></div>
-                                        <span className="text-cyan-700 font-bold text-lg">{(companion as any).merit || 0}</span>
+                                        <div className="flex items-center text-xs mb-1"><Medal size={10} className="text-cyan-400 mr-1"/><span className="text-slate-400">공적치</span></div>
+                                        <span className="text-cyan-200 font-bold text-lg">{(companion as any).merit || 0}</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="space-y-6">
-                             <div className="bg-[#e3e8ef] p-4 rounded-lg border border-[#c3cdda]">
+                             <div className="bg-[#16203a]/30 p-4 rounded-lg border border-amber-200/15">
                                  <div className="mb-4 space-y-3">
                                     {(() => {
                                         const shield = companion.statusEffects?.find(s => s?.name === '마나 쉴드')?.val || 0;
@@ -2540,11 +2540,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                         return (
                                             <div>
-                                                <div className="flex justify-between text-[10px] text-red-700 font-bold mb-1 px-0.5">
+                                                <div className="flex justify-between text-[10px] text-red-400 font-bold mb-1 px-0.5">
                                                     <span>HP {Math.floor(safeHpCur).toLocaleString()} {shield > 0 ? `(+${Math.floor(shield).toLocaleString()})` : ''} / {Math.floor(safeHpMax).toLocaleString()}</span>
                                                     <span>{hpPercent.toFixed(1)}%</span>
                                                 </div>
-                                                <div className="h-2.5 bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda] relative shadow-inner">
+                                                <div className="h-2.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10 relative shadow-inner">
                                                     <div className="h-full bg-red-600 transition-all duration-300" style={{ width: `${hpPercent}%` }}></div>
                                                     {shield > 0 && (
                                                         <div 
@@ -2563,11 +2563,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         const mpPercent = Math.min(100, Math.max(0, (safeMpCur / safeMpMax) * 100));
                                         return (
                                             <div>
-                                                <div className="flex justify-between text-[10px] text-blue-700 font-bold mb-1 px-0.5">
+                                                <div className="flex justify-between text-[10px] text-blue-400 font-bold mb-1 px-0.5">
                                                     <span>MP {Math.floor(safeMpCur).toLocaleString()} / {Math.floor(finalStats?.maxMp || 0).toLocaleString()}</span>
                                                     <span>{mpPercent.toFixed(1)}%</span>
                                                 </div>
-                                                <div className="h-2.5 bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda] shadow-inner">
+                                                <div className="h-2.5 bg-[#070b16] rounded-full overflow-hidden border border-white/10 shadow-inner">
                                                     <div className="h-full bg-blue-600 transition-all duration-300" style={{ width: `${mpPercent}%` }}></div>
                                                 </div>
                                             </div>
@@ -2580,11 +2580,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         const expPercent = Math.min(100, Math.max(0, (safeExpCur / safeExpMax) * 100));
                                         return (
                                             <div>
-                                                <div className="flex justify-between text-[10px] text-amber-700 font-bold mb-1 px-0.5">
+                                                <div className="flex justify-between text-[10px] text-amber-500 font-bold mb-1 px-0.5">
                                                     <span>EXP {Math.floor(safeExpCur).toLocaleString()} / {Math.floor(safeExpMax).toLocaleString()}</span>
                                                     <span>{expPercent.toFixed(1)}%</span>
                                                 </div>
-                                                <div className="h-2 bg-[#eef1f6] rounded-full overflow-hidden border border-[#c3cdda]">
+                                                <div className="h-2 bg-[#070b16] rounded-full overflow-hidden border border-white/10">
                                                     <div className="h-full bg-amber-600 transition-all duration-300" style={{ width: `${expPercent}%` }}></div>
                                                 </div>
                                             </div>
@@ -2594,20 +2594,20 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 </div>
 
                                 {companion.statPoints > 0 && (
-                                    <div className="flex flex-col gap-1 mb-4 px-3 py-2 bg-amber-100 border border-amber-300 rounded-lg">
+                                    <div className="flex flex-col gap-1 mb-4 px-3 py-2 bg-amber-950/40 border border-amber-800/50 rounded-lg">
                                         <div className="flex justify-between items-center">
-                                            <h4 className="text-xs font-bold text-amber-700">성장 포인트 (스탯)</h4>
-                                            <span className="text-xs text-amber-700 font-bold animate-pulse bg-amber-100 px-2.5 py-0.5 rounded border border-amber-600">
+                                            <h4 className="text-xs font-bold text-amber-300">성장 포인트 (스탯)</h4>
+                                            <span className="text-xs text-amber-300 font-bold animate-pulse bg-amber-900/80 px-2.5 py-0.5 rounded border border-amber-600">
                                                 남은 포인트: {companion.statPoints}
                                             </span>
                                         </div>
                                         {isCustom ? (
-                                            <p className="text-[10px] text-amber-700 mt-0.5">
+                                            <p className="text-[10px] text-amber-200/80 mt-0.5">
                                                 각 스탯 우측의 <strong>+1, +5, +10</strong> 버튼을 눌러 {isMonster ? '몬스터' : '동료'}의 능력치를 직접 강화하세요!
                                             </p>
                                         ) : (
-                                            <div className="text-[9px] text-[#5b6a82] bg-white border border-[#c3cdda] p-2 rounded flex items-center gap-1.5 mt-1">
-                                                <Lock size={12} className="text-amber-700 shrink-0"/>
+                                            <div className="text-[9px] text-slate-400 bg-[#0c1324]/80 border border-white/10 p-2 rounded flex items-center gap-1.5 mt-1">
+                                                <Lock size={12} className="text-amber-500 shrink-0"/>
                                                 <span>{isMonster ? '일반 몬스터는 자동 스탯 배분이 적용됩니다. (연금술실험소에서 커스텀 전환 시 수동 배분 가능)' : '일반 동료는 자동 스탯 배분이 적용됩니다. (연금술실험소에서 커스텀 동료로 전환 시 수동 배분 가능)'}</span>
                                             </div>
                                         )}
@@ -2615,21 +2615,21 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 )}
 
                                 {companion.pregnancy?.isPregnant && (
-                                    <div className="bg-rose-100 border border-rose-300 rounded-lg p-2 flex items-center justify-center text-[11px] sm:text-xs text-rose-700 font-bold mb-4 shadow-sm">
+                                    <div className="bg-rose-950/40 border border-rose-900/50 rounded-lg p-2 flex items-center justify-center text-[11px] sm:text-xs text-rose-400 font-bold mb-4 shadow-sm">
                                        ⚠️ 임신 디버프 적용 중 (모든 스탯 30% 감소)
                                     </div>
                                 )}
-                                <StatRow label="생명력 (HP)" finalValue={finalStats.maxHp} equipBonus={flatEquipBonus.maxHp + (equipPercentBonus.maxHp || 0)} buffBonus={buffBonus.maxHp} mountBonus={mountBonus.maxHp} combatStyleBonus={combatStyleBonus.maxHp} statKey="maxHp" icon={Heart} color="text-red-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="마나 (MP)" finalValue={finalStats.maxMp} equipBonus={flatEquipBonus.maxMp + (equipPercentBonus.maxMp || 0)} buffBonus={buffBonus.maxMp} mountBonus={mountBonus.maxMp} combatStyleBonus={combatStyleBonus.maxMp} statKey="maxMp" icon={Zap} color="text-blue-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="힘 (STR)" finalValue={finalStats.str} equipBonus={flatEquipBonus.str + (equipPercentBonus.str || 0)} buffBonus={buffBonus.str} mountBonus={mountBonus.str} combatStyleBonus={combatStyleBonus.str} statKey="str" icon={Sword} color="text-red-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="지력 (INT)" finalValue={finalStats.int} equipBonus={flatEquipBonus.int + (equipPercentBonus.int || 0)} buffBonus={buffBonus.int} mountBonus={mountBonus.int} combatStyleBonus={combatStyleBonus.int} statKey="int" icon={Zap} color="text-purple-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="지능 (WIS)" finalValue={finalStats.wis} equipBonus={flatEquipBonus.wis + (equipPercentBonus.wis || 0)} buffBonus={buffBonus.wis} mountBonus={mountBonus.wis} combatStyleBonus={combatStyleBonus.wis} statKey="wis" icon={Brain} color="text-blue-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="방어 (DEF)" finalValue={finalStats.def} equipBonus={flatEquipBonus.def + (equipPercentBonus.def || 0)} buffBonus={buffBonus.def} mountBonus={mountBonus.def} combatStyleBonus={combatStyleBonus.def} statKey="def" icon={Shield} color="text-green-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="민첩 (AGI)" finalValue={finalStats.agi} equipBonus={flatEquipBonus.agi + (equipPercentBonus.agi || 0)} buffBonus={buffBonus.agi} mountBonus={mountBonus.agi} combatStyleBonus={combatStyleBonus.agi} statKey="agi" icon={Activity} color="text-yellow-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <StatRow label="제어 (CTRL)" finalValue={finalStats.ctrl} equipBonus={flatEquipBonus.ctrl + (equipPercentBonus.ctrl || 0)} buffBonus={buffBonus.ctrl} mountBonus={mountBonus.ctrl} combatStyleBonus={combatStyleBonus.ctrl} statKey="ctrl" icon={User} color="text-cyan-700" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
-                                <div className="pt-4 mt-4 border-t border-[#c3cdda] grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <button onClick={() => setShowDetailedStats(true)} className="w-full py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold text-xs border border-[#c3cdda] hover:border-slate-500 flex items-center justify-center transition-colors"><BarChart2 size={16} className="mr-2" /> 상세 스탯 확인</button>
-                                    <button onClick={() => setIsCombatEstimateOpen(true)} className="w-full py-2 bg-gradient-to-r from-rose-700 to-amber-700 hover:from-rose-600 hover:to-amber-600 text-white rounded-lg font-bold text-xs border border-rose-400 flex items-center justify-center transition-all shadow-md"><Activity size={16} className="mr-2" /> 전투 예상 분석</button>
+                                <StatRow label="생명력 (HP)" finalValue={finalStats.maxHp} equipBonus={flatEquipBonus.maxHp + (equipPercentBonus.maxHp || 0)} buffBonus={buffBonus.maxHp} mountBonus={mountBonus.maxHp} combatStyleBonus={combatStyleBonus.maxHp} statKey="maxHp" icon={Heart} color="text-red-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="마나 (MP)" finalValue={finalStats.maxMp} equipBonus={flatEquipBonus.maxMp + (equipPercentBonus.maxMp || 0)} buffBonus={buffBonus.maxMp} mountBonus={mountBonus.maxMp} combatStyleBonus={combatStyleBonus.maxMp} statKey="maxMp" icon={Zap} color="text-blue-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="힘 (STR)" finalValue={finalStats.str} equipBonus={flatEquipBonus.str + (equipPercentBonus.str || 0)} buffBonus={buffBonus.str} mountBonus={mountBonus.str} combatStyleBonus={combatStyleBonus.str} statKey="str" icon={Sword} color="text-red-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="지력 (INT)" finalValue={finalStats.int} equipBonus={flatEquipBonus.int + (equipPercentBonus.int || 0)} buffBonus={buffBonus.int} mountBonus={mountBonus.int} combatStyleBonus={combatStyleBonus.int} statKey="int" icon={Zap} color="text-purple-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="지능 (WIS)" finalValue={finalStats.wis} equipBonus={flatEquipBonus.wis + (equipPercentBonus.wis || 0)} buffBonus={buffBonus.wis} mountBonus={mountBonus.wis} combatStyleBonus={combatStyleBonus.wis} statKey="wis" icon={Brain} color="text-blue-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="방어 (DEF)" finalValue={finalStats.def} equipBonus={flatEquipBonus.def + (equipPercentBonus.def || 0)} buffBonus={buffBonus.def} mountBonus={mountBonus.def} combatStyleBonus={combatStyleBonus.def} statKey="def" icon={Shield} color="text-green-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="민첩 (AGI)" finalValue={finalStats.agi} equipBonus={flatEquipBonus.agi + (equipPercentBonus.agi || 0)} buffBonus={buffBonus.agi} mountBonus={mountBonus.agi} combatStyleBonus={combatStyleBonus.agi} statKey="agi" icon={Activity} color="text-yellow-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <StatRow label="제어 (CTRL)" finalValue={finalStats.ctrl} equipBonus={flatEquipBonus.ctrl + (equipPercentBonus.ctrl || 0)} buffBonus={buffBonus.ctrl} mountBonus={mountBonus.ctrl} combatStyleBonus={combatStyleBonus.ctrl} statKey="ctrl" icon={User} color="text-cyan-500" pointsAvailable={isCustom ? companion.statPoints : 0} onIncrease={onIncreaseStat} />
+                                <div className="pt-4 mt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <button onClick={() => setShowDetailedStats(true)} className="w-full py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-xs border border-amber-200/25 hover:border-slate-500 flex items-center justify-center transition-colors"><BarChart2 size={16} className="mr-2" /> 상세 스탯 확인</button>
+                                    <button onClick={() => setIsCombatEstimateOpen(true)} className="w-full py-2 bg-gradient-to-r from-rose-700 to-amber-700 hover:from-rose-600 hover:to-amber-600 text-white rounded-lg font-bold text-xs border border-rose-500/50 flex items-center justify-center transition-all shadow-md"><Activity size={16} className="mr-2" /> 전투 예상 분석</button>
                                 </div>
                             </div>
                         </div>
@@ -2637,8 +2637,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                  )}
                  {activeTab === 'equipment' && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 min-h-0 md:h-full overflow-y-auto md:overflow-hidden">
-                         <div className="bg-[#e3e8ef] p-3 sm:p-4 rounded-lg border border-[#c3cdda] flex flex-col max-h-[30vh] sm:max-h-[35vh] md:max-h-none overflow-y-auto md:overflow-visible shrink-0 md:shrink">
-                             <h3 className="text-xs font-bold text-[#6b7a90] uppercase mb-3">착용 장비</h3>
+                         <div className="bg-[#16203a]/30 p-3 sm:p-4 rounded-lg border border-amber-200/15 flex flex-col max-h-[30vh] sm:max-h-[35vh] md:max-h-none overflow-y-auto md:overflow-visible shrink-0 md:shrink">
+                             <h3 className="text-xs font-bold text-slate-500 uppercase mb-3">착용 장비</h3>
                              <div className="space-y-1">
                                 <EquipmentSlot label="무기" item={companion.equipment?.weapon} slotKey="weapon" onUnequip={onUnequipItem} companion={companion} isSelected={selectedCompanionItem?.isEquipped && selectedCompanionItem?.slotKey === 'weapon'} onSelect={() => companion.equipment?.weapon && setSelectedCompanionItem({ item: companion.equipment.weapon, isEquipped: true, slotKey: 'weapon' })} />
                                 <EquipmentSlot label="보조무기" item={companion.equipment?.subWeapon} slotKey="subWeapon" onUnequip={onUnequipItem} companion={companion} isSelected={selectedCompanionItem?.isEquipped && selectedCompanionItem?.slotKey === 'subWeapon'} onSelect={() => companion.equipment?.subWeapon && setSelectedCompanionItem({ item: companion.equipment.subWeapon, isEquipped: true, slotKey: 'subWeapon' })} />
@@ -2647,9 +2647,9 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 <EquipmentSlot label="신발" item={companion.equipment?.feet} slotKey="feet" onUnequip={onUnequipItem} companion={companion} isSelected={selectedCompanionItem?.isEquipped && selectedCompanionItem?.slotKey === 'feet'} onSelect={() => companion.equipment?.feet && setSelectedCompanionItem({ item: companion.equipment.feet, isEquipped: true, slotKey: 'feet' })} />
                                 <EquipmentSlot label="장갑" item={companion.equipment?.hand} slotKey="hand" onUnequip={onUnequipItem} companion={companion} isSelected={selectedCompanionItem?.isEquipped && selectedCompanionItem?.slotKey === 'hand'} onSelect={() => companion.equipment?.hand && setSelectedCompanionItem({ item: companion.equipment.hand, isEquipped: true, slotKey: 'hand' })} />
                                 <EquipmentSlot label="장신구" item={companion.equipment?.accessory} slotKey="accessory" onUnequip={onUnequipItem} companion={companion} isSelected={selectedCompanionItem?.isEquipped && selectedCompanionItem?.slotKey === 'accessory'} onSelect={() => companion.equipment?.accessory && setSelectedCompanionItem({ item: companion.equipment.accessory, isEquipped: true, slotKey: 'accessory' })} />
-                                <div className="flex justify-between items-center text-xs py-2 border-t border-[#c3cdda] mt-2">
-                                    <span className="text-[#6b7a90] w-16 shrink-0">탈것</span>
-                                    <div className="w-8 h-8 rounded bg-[#eef1f6] border border-[#c3cdda] shrink-0 mx-2 overflow-hidden flex items-center justify-center">
+                                <div className="flex justify-between items-center text-xs py-2 border-t border-white/10 mt-2">
+                                    <span className="text-slate-500 w-16 shrink-0">탈것</span>
+                                    <div className="w-8 h-8 rounded bg-[#070b16] border border-white/10 shrink-0 mx-2 overflow-hidden flex items-center justify-center">
                                         {companion.mountedMonster ? (
                                             <img src={companion.mountedMonster.monsterData?.visualUrl || companion.mountedMonster.appearance} alt="" className="w-full h-full object-cover" />
                                         ) : (
@@ -2657,30 +2657,30 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         )}
                                     </div>
                                     <div className="flex-1 px-2 overflow-visible group/item relative">
-                                        <span className={`truncate block font-bold ${companion.mountedMonster ? "text-amber-700" : "text-[#9aa6b8] italic"}`}>
+                                        <span className={`truncate block font-bold ${companion.mountedMonster ? "text-amber-100" : "text-slate-700 italic"}`}>
                                             {companion.mountedMonster ? companion.mountedMonster.name : "장착 안 함"}
                                         </span>
                                     </div>
                                     {companion.mountedMonster && (
-                                        <button onClick={handleUnmountFromCompanion} className="text-red-700 hover:text-red-700 p-1 transition-colors" title="해제">
+                                        <button onClick={handleUnmountFromCompanion} className="text-red-500 hover:text-red-400 p-1 transition-colors" title="해제">
                                             <Trash2 size={12} />
                                         </button>
                                     )}
                                 </div>
                              </div>
                          </div>
-                         <div className="bg-[#e3e8ef] p-3 sm:p-4 rounded-lg border border-[#c3cdda] flex flex-col min-h-[380px] sm:min-h-[420px] md:h-full md:min-h-0 overflow-hidden flex-1">
+                         <div className="bg-[#16203a]/30 p-3 sm:p-4 rounded-lg border border-amber-200/15 flex flex-col min-h-[380px] sm:min-h-[420px] md:h-full md:min-h-0 overflow-hidden flex-1">
                              {/* 가방 탭 상단: 장착 탭 / 선물 탭 분리 */}
-                             <div className="flex flex-col gap-2 mb-3 pb-2 border-b border-[#c3cdda]">
+                             <div className="flex flex-col gap-2 mb-3 pb-2 border-b border-amber-200/15">
                                  <div className="flex items-center justify-between">
-                                     <div className="flex gap-1 bg-[#eef1f6] p-1 rounded-lg border border-[#c3cdda]">
+                                     <div className="flex gap-1 bg-[#070b16] p-1 rounded-lg border border-white/10">
                                          <button
                                              type="button"
                                              onClick={() => setEquipSubTab('equip')}
                                              className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
                                                  equipSubTab === 'equip'
                                                      ? 'bg-amber-600 text-white shadow-sm'
-                                                     : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                                     : 'text-slate-400 hover:text-slate-200'
                                              }`}
                                          >
                                              <Shield size={13} />
@@ -2692,14 +2692,14 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                              className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
                                                  equipSubTab === 'gift'
                                                      ? 'bg-pink-600 text-white shadow-sm'
-                                                     : 'text-[#5b6a82] hover:text-[#2b3648]'
+                                                     : 'text-slate-400 hover:text-slate-200'
                                              }`}
                                          >
                                              <Gift size={13} />
                                              <span>선물</span>
                                          </button>
                                      </div>
-                                     <span className="text-[10px] text-[#6b7a90] font-normal">소비 아이템 묶음 표시</span>
+                                     <span className="text-[10px] text-slate-500 font-normal">소비 아이템 묶음 표시</span>
                                  </div>
 
                                  {/* 장착 탭 전용: 분류(장비/소비/전체) 및 정렬 옵션 */}
@@ -2711,8 +2711,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                  onClick={() => setEquipCategoryFilter('all')}
                                                  className={`px-2 py-0.5 rounded border font-medium transition-colors ${
                                                      equipCategoryFilter === 'all'
-                                                         ? 'bg-[#e3e8ef] border-amber-400 text-amber-700 font-bold'
-                                                         : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                         ? 'bg-slate-700 border-amber-500/60 text-amber-300 font-bold'
+                                                         : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                                  }`}
                                              >
                                                  전체
@@ -2722,8 +2722,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                  onClick={() => setEquipCategoryFilter('equipment')}
                                                  className={`px-2 py-0.5 rounded border font-medium transition-colors ${
                                                      equipCategoryFilter === 'equipment'
-                                                         ? 'bg-[#e3e8ef] border-amber-400 text-amber-700 font-bold'
-                                                         : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                         ? 'bg-slate-700 border-amber-500/60 text-amber-300 font-bold'
+                                                         : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                                  }`}
                                              >
                                                  장비 아이템
@@ -2733,8 +2733,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                  onClick={() => setEquipCategoryFilter('consumable')}
                                                  className={`px-2 py-0.5 rounded border font-medium transition-colors ${
                                                      equipCategoryFilter === 'consumable'
-                                                         ? 'bg-[#e3e8ef] border-amber-400 text-amber-700 font-bold'
-                                                         : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                         ? 'bg-slate-700 border-amber-500/60 text-amber-300 font-bold'
+                                                         : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                                  }`}
                                              >
                                                  소비 아이템
@@ -2742,11 +2742,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                          </div>
 
                                          <div className="flex items-center gap-1 text-[11px]">
-                                             <span className="text-[#6b7a90]">정렬:</span>
+                                             <span className="text-slate-500">정렬:</span>
                                              <select
                                                  value={equipSortBy}
                                                  onChange={(e) => setEquipSortBy(e.target.value as any)}
-                                                 className="bg-[#eef1f6] border border-[#c3cdda] text-[#3d4b61] rounded px-1.5 py-0.5 text-[11px] outline-none cursor-pointer focus:border-amber-500"
+                                                 className="bg-[#070b16] border border-white/10 text-slate-300 rounded px-1.5 py-0.5 text-[11px] outline-none cursor-pointer focus:border-amber-500"
                                              >
                                                  <option value="rarityDesc">등급 높은순</option>
                                                  <option value="rarityAsc">등급 낮은순</option>
@@ -2757,8 +2757,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                          {/* 장비 부위 세부 정렬 필터 */}
                                          {(equipCategoryFilter === 'all' || equipCategoryFilter === 'equipment') && (
-                                             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 text-[10px] sm:text-[11px] w-full border-t border-[#c3cdda] mt-1">
-                                                 <span className="text-amber-700 font-bold shrink-0 mr-1">부위:</span>
+                                             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 text-[10px] sm:text-[11px] w-full border-t border-white/10 mt-1">
+                                                 <span className="text-amber-400 font-bold shrink-0 mr-1">부위:</span>
                                                  {[
                                                      { key: 'all', label: '전체' },
                                                      { key: 'Weapon', label: '무기' },
@@ -2776,7 +2776,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                          className={`px-2 py-0.5 rounded font-bold transition-all border shrink-0 ${
                                                              companionEquipSlotFilter === slot.key
                                                                  ? 'bg-amber-600 border-amber-400 text-white shadow-sm'
-                                                                 : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                                                 : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
                                                          }`}
                                                      >
                                                          {slot.label}
@@ -2790,13 +2790,13 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                  {/* 선물 탭일 경우 정렬 옵션만 표시 */}
                                  {equipSubTab === 'gift' && (
                                      <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
-                                         <span className="text-pink-700 text-[11px]">동료에게 전달할 선물을 선택하세요</span>
+                                         <span className="text-pink-300/80 text-[11px]">동료에게 전달할 선물을 선택하세요</span>
                                          <div className="flex items-center gap-1">
-                                             <span className="text-[#6b7a90]">정렬:</span>
+                                             <span className="text-slate-500">정렬:</span>
                                              <select
                                                  value={equipSortBy}
                                                  onChange={(e) => setEquipSortBy(e.target.value as any)}
-                                                 className="bg-[#eef1f6] border border-[#c3cdda] text-[#3d4b61] rounded px-1.5 py-0.5 text-[11px] outline-none cursor-pointer focus:border-pink-500"
+                                                 className="bg-[#070b16] border border-white/10 text-slate-300 rounded px-1.5 py-0.5 text-[11px] outline-none cursor-pointer focus:border-pink-500"
                                              >
                                                  <option value="rarityDesc">등급 높은순</option>
                                                  <option value="rarityAsc">등급 낮은순</option>
@@ -2869,7 +2869,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                      if (itemsToDisplay.length === 0) {
                                          return (
-                                             <div className="text-center py-10 text-[#8d99ab]">
+                                             <div className="text-center py-10 text-slate-600">
                                                  <Box size={24} className="mx-auto mb-2 opacity-30" />
                                                  <p className="text-xs">
                                                      {equipSubTab === 'equip' && equipCategoryFilter === 'equipment' ? '가방에 장비 아이템이 없습니다.' :
@@ -2888,23 +2888,23 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                          const primaryIndex = indices[0];
 
                                          return (
-                                             <div key={groupIdx} className={`bg-white p-2 rounded border flex justify-between items-center group relative overflow-visible ${
-                                                 equipSubTab === 'gift' ? 'border-pink-300 hover:border-pink-400' : 'border-[#c3cdda] hover:border-amber-400'
+                                             <div key={groupIdx} className={`bg-[#0c1324]/50 p-2 rounded border flex justify-between items-center group relative overflow-visible ${
+                                                 equipSubTab === 'gift' ? 'border-pink-900/40 hover:border-pink-500/50' : 'border-amber-200/15 hover:border-amber-500/50'
                                              }`}>
-                                                 <div className="w-10 h-10 rounded bg-[#eef1f6] border border-[#c3cdda] shrink-0 mr-3 overflow-hidden flex items-center justify-center relative">
+                                                 <div className="w-10 h-10 rounded bg-[#070b16] border border-white/10 shrink-0 mr-3 overflow-hidden flex items-center justify-center relative">
                                                      <img src={getItemImage(item)} alt="" className="w-full h-full object-cover" />
                                                      {count > 1 && (
-                                                         <span className="absolute bottom-0 right-0 bg-black/70 text-[#2b3648] text-[8px] px-1 rounded font-bold">x{count}</span>
+                                                         <span className="absolute bottom-0 right-0 bg-black/70 text-white text-[8px] px-1 rounded font-bold">x{count}</span>
                                                      )}
                                                  </div>
                                                  <div className="flex-1 overflow-visible mr-2 group/item relative min-w-0">
                                                      <div className="flex items-center gap-1">
-                                                         <span className={`text-xs font-bold truncate block ${equipSubTab === 'gift' ? 'text-pink-700 group-hover:text-pink-700' : 'text-[#3d4b61] group-hover:text-amber-700'}`}>
+                                                         <span className={`text-xs font-bold truncate block ${equipSubTab === 'gift' ? 'text-pink-100 group-hover:text-pink-300' : 'text-slate-300 group-hover:text-amber-400'}`}>
                                                              {item.name}
                                                          </span>
-                                                         {count > 1 && <span className="text-[9px] text-[#6b7a90]">({count})</span>}
+                                                         {count > 1 && <span className="text-[9px] text-slate-500">({count})</span>}
                                                      </div>
-                                                     <span className="text-[10px] text-[#6b7a90]">{item.type} | {item.rarity}</span>
+                                                     <span className="text-[10px] text-slate-500">{item.type} | {item.rarity}</span>
                                                      <ItemTooltip item={item} character={companion as any} />
                                                  </div>
                                                  <div className="flex space-x-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -2912,7 +2912,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                      {equipSubTab === 'equip' && isConsumable && (
                                                          <button 
                                                              onClick={() => onUseItem(item, indices)} 
-                                                             className="text-[10px] bg-green-100 border border-green-400 text-green-700 px-2 py-1 rounded font-bold hover:bg-green-100"
+                                                             className="text-[10px] bg-green-900/40 border border-green-700/50 text-green-300 px-2 py-1 rounded font-bold hover:bg-green-800"
                                                          >
                                                              사용
                                                          </button>
@@ -2920,7 +2920,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                      {equipSubTab === 'equip' && isEquippable && (
                                                          <button 
                                                              onClick={() => onEquipItem(primaryIndex)} 
-                                                             className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] px-2 py-1 rounded font-bold hover:bg-amber-100 transition-colors"
+                                                             className="text-[10px] bg-[#16203a] border border-amber-200/25 text-slate-300 px-2 py-1 rounded font-bold hover:bg-amber-900/30 transition-colors"
                                                          >
                                                              장착
                                                          </button>
@@ -2937,7 +2937,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                      onGiftItem(primaryIndex, 1);
                                                                  }
                                                              }} 
-                                                             className="text-[10px] bg-pink-100 border border-pink-700 text-pink-700 px-2.5 py-1 rounded font-bold hover:bg-pink-100 transition-colors flex items-center gap-1 shadow-sm"
+                                                             className="text-[10px] bg-pink-950/60 border border-pink-700 text-pink-300 px-2.5 py-1 rounded font-bold hover:bg-pink-900/60 transition-colors flex items-center gap-1 shadow-sm"
                                                          >
                                                              <Gift size={11} />
                                                              <span>선물</span>
@@ -2955,9 +2955,9 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                   {activeTab === 'skills' && (
                      <div className="space-y-4">
                         <div className="flex justify-between items-center">
-                            <h3 className="text-sm font-bold text-[#5b6a82] uppercase">보유 스킬</h3>
+                            <h3 className="text-sm font-bold text-slate-400 uppercase">보유 스킬</h3>
                             <div className="flex space-x-2">
-                                <button onClick={onOpenWeaponMastery} className="text-xs bg-blue-100 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded border border-blue-300 flex items-center transition-colors">
+                                <button onClick={onOpenWeaponMastery} className="text-xs bg-blue-900/30 hover:bg-blue-900/50 text-blue-200 px-3 py-1.5 rounded border border-blue-800/50 flex items-center transition-colors">
                                     <Target size={14} className="mr-1" /> 무기 숙련도
                                 </button>
                                 <button 
@@ -2975,10 +2975,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     }} 
                                     className={`text-xs px-3 py-1.5 rounded border flex items-center transition-colors ${
                                         isMonster 
-                                            ? 'bg-red-100 hover:bg-red-100 text-red-700 border-red-300' 
+                                            ? 'bg-red-900/30 hover:bg-red-900/50 text-red-200 border-red-800/50' 
                                             : companion.isCustom 
-                                                ? 'bg-purple-100 hover:bg-purple-100 text-purple-700 border-purple-300' 
-                                                : 'bg-white text-[#6b7a90] border-[#c3cdda] hover:text-[#5b6a82]'
+                                                ? 'bg-purple-900/30 hover:bg-purple-900/50 text-purple-200 border-purple-800/50' 
+                                                : 'bg-[#0c1324] text-slate-500 border-white/10 hover:text-slate-400'
                                     }`}
                                     title={!isMonster && !companion.isCustom ? "커스텀 동료만 스킬북 이용 가능" : undefined}
                                 >
@@ -2988,8 +2988,8 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             </div>
                         </div>
                         {!isMonster && !companion.isCustom && (
-                            <div className="bg-[#eef1f6] p-3 rounded-lg border border-[#c3cdda] flex items-center gap-2 text-xs text-[#5b6a82]">
-                                <Lock size={14} className="text-amber-700 shrink-0"/>
+                            <div className="bg-[#070b16] p-3 rounded-lg border border-white/10 flex items-center gap-2 text-xs text-slate-400">
+                                <Lock size={14} className="text-amber-500 shrink-0"/>
                                 <span>일반 동료는 자율 스킬 습득이 제한됩니다. 연금술실험소에서 <strong>커스텀 동료</strong>로 전환하면 스킬북 열람 및 자유로운 스킬 설정이 가능합니다.</span>
                             </div>
                         )}
@@ -3070,7 +3070,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                             return (
                                 <>
-                                    <div className="flex space-x-1 border-b border-[#c3cdda] pb-1 overflow-x-auto no-scrollbar">
+                                    <div className="flex space-x-1 border-b border-amber-200/15 pb-1 overflow-x-auto no-scrollbar">
                                         {tiers.map(tier => {
                                             const isSelected = activeTier === tier;
                                             const isCombatTab = tier === '전투 계열';
@@ -3080,14 +3080,14 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                     onClick={() => setSelectedTier(tier)} 
                                                     className={`px-3 py-1.5 text-xs font-bold rounded-t transition-all flex items-center gap-1 shrink-0 ${
                                                         isSelected 
-                                                            ? (isCombatTab ? 'bg-amber-100 text-amber-700 border-b-2 border-amber-400' : 'bg-[#e3e8ef] text-white') 
-                                                            : (isCombatTab ? 'text-amber-700 hover:text-amber-700' : 'text-[#5b6a82] hover:text-[#2b3648]')
+                                                            ? (isCombatTab ? 'bg-amber-500/20 text-amber-300 border-b-2 border-amber-400' : 'bg-slate-700 text-white') 
+                                                            : (isCombatTab ? 'text-amber-400/70 hover:text-amber-300' : 'text-slate-400 hover:text-slate-200')
                                                     }`}
                                                 >
                                                     {isCombatTab && <Crosshair size={12} className={'text-amber-700'} />}
                                                     <span>{tier}</span>
                                                     {isCombatTab && styleConfig && (
-                                                        <span className="text-[9px] bg-amber-100 text-amber-700 px-1 py-0.2 rounded border border-amber-400">
+                                                        <span className="text-[9px] bg-amber-950/80 text-amber-300 px-1 py-0.2 rounded border border-amber-600/50">
                                                             {styleConfig.tier}차
                                                         </span>
                                                     )}
@@ -3097,7 +3097,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     </div>
 
                                     {activeTier !== '전투 계열' && styleConfig && styleSkillSet && (
-                                        <button type="button" onClick={() => setSelectedTier('전투 계열')} className="w-full text-left text-[11px] text-[#3d4b61] bg-amber-100 border border-amber-300 rounded-lg px-3 py-1.5">
+                                        <button type="button" onClick={() => setSelectedTier('전투 계열')} className="w-full text-left text-[11px] text-amber-200 bg-amber-950/40 border border-amber-700/60 rounded-lg px-3 py-1.5">
                                             계열 오의 <strong>{styleSkillSet.equippedActive.name}</strong> 자동 장착 중 · 눌러서 보기
                                         </button>
                                     )}
@@ -3125,7 +3125,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                 )}
                                             </CombatStyleSummary>
                                         ) : (
-                                            <p className="bg-white border border-[#c3cdda] rounded-xl p-4 text-center text-xs text-[#5b6a82]">
+                                            <p className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
                                                 전투 계열이 없습니다. 거점의 <strong>[훈련소]</strong>에서 배울 수 있습니다.
                                             </p>
                                         )
@@ -3196,18 +3196,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                     }
 
                                                     return (
-                                                        <div key={`${skill.id || skill.name}-${i}`} className="bg-white p-3.5 rounded-xl border border-[#c3cdda] hover:border-[#c3cdda] transition-all flex flex-col shadow-sm">
+                                                        <div key={`${skill.id || skill.name}-${i}`} className="bg-[#0c1324]/80 p-3.5 rounded-xl border border-white/10 hover:border-amber-200/15 transition-all flex flex-col shadow-sm">
                                                             {/* Header: Skill Name, Tier, Type, MP */}
                                                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                                                                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                                                                     {/* 스킬 썸네일 */}
                                                                     <div className="shrink-0 relative">
                                                                         {skill.imageUrl ? (
-                                                                            <div className="w-9 h-9 rounded-lg border border-[#c3cdda] bg-[#eef1f6] overflow-hidden shadow-inner flex items-center justify-center">
+                                                                            <div className="w-9 h-9 rounded-lg border border-amber-200/15 bg-[#070b16] overflow-hidden shadow-inner flex items-center justify-center">
                                                                                 <img src={skill.imageUrl} alt={skill.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                                             </div>
                                                                         ) : (
-                                                                            <div className={`p-1.5 rounded-lg bg-[#eef1f6] border border-[#c3cdda] text-[#5b6a82] shadow-inner flex items-center justify-center w-9 h-9`}>
+                                                                            <div className={`p-1.5 rounded-lg bg-[#070b16] border border-white/10 text-slate-400 shadow-inner flex items-center justify-center w-9 h-9`}>
                                                                                 {(() => {
                                                                                     const IconComp = getSkillIconComponent(skill);
                                                                                     return <IconComp size={16} />;
@@ -3217,23 +3217,23 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0 flex-1">
                                                                         <div className="flex items-center gap-1.5 flex-wrap">
-                                                                            <span className="text-sm font-bold text-[#2b3648] break-keep">{skill.name}</span>
+                                                                            <span className="text-sm font-bold text-slate-100 break-keep">{skill.name}</span>
                                                                             {((skill as any).companionName || (skill as any).sourceName || (skill as any).partnerName || (skill.tier as any) === ClassTier.BOND || (skill.tier as any) === '인연' || selectedTier === '인연 스킬') && (
-                                                                                <span className="text-[10px] bg-pink-100 text-pink-700 font-bold px-2 py-0.5 rounded border border-pink-400 flex items-center gap-1 shadow-sm shrink-0">
-                                                                                    <Heart size={10} className="text-pink-700 fill-pink-400 shrink-0" />
+                                                                                <span className="text-[10px] bg-pink-950/80 text-pink-300 font-bold px-2 py-0.5 rounded border border-pink-600/60 flex items-center gap-1 shadow-sm shrink-0">
+                                                                                    <Heart size={10} className="text-pink-400 fill-pink-400 shrink-0" />
                                                                                     <span>인연: {(skill as any).companionName || (skill as any).sourceName || (skill as any).partnerName || character?.name || '동료'}</span>
                                                                                 </span>
                                                                             )}
                                                                             <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold border shrink-0 ${
-                                                                                isAttack ? 'bg-red-100 text-red-700 border-red-300' :
-                                                                                isBuff ? 'bg-emerald-100 text-emerald-700 border-emerald-300' :
-                                                                                isDebuff ? 'bg-purple-100 text-purple-700 border-purple-300' :
-                                                                                'bg-blue-100 text-blue-700 border-blue-300'
+                                                                                isAttack ? 'bg-red-950/60 text-red-400 border-red-800/60' :
+                                                                                isBuff ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/60' :
+                                                                                isDebuff ? 'bg-purple-950/60 text-purple-400 border-purple-800/60' :
+                                                                                'bg-blue-950/60 text-blue-400 border-blue-800/60'
                                                                             }`}>
                                                                                 {skill.type}
                                                                             </span>
                                                                             {skill.targetType && (
-                                                                                <span className="text-[10px] text-[#6b7a90] font-mono shrink-0">
+                                                                                <span className="text-[10px] text-slate-500 font-mono shrink-0">
                                                                                     [{skill.targetType === 'aoe' ? '광역' : '단일'}]
                                                                                 </span>
                                                                             )}
@@ -3252,49 +3252,49 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                         })}
                                                                         className={`text-[10px] px-2 py-0.5 rounded font-bold border transition-colors flex items-center gap-1 ${
                                                                             (companion.skillShortcuts || []).includes(skill.name)
-                                                                                ? 'bg-amber-100 text-amber-700 border-amber-400 hover:bg-amber-100'
-                                                                                : 'bg-white text-[#3d4b61] border-[#c3cdda] hover:bg-[#e3e8ef]'
+                                                                                ? 'bg-amber-950 text-amber-300 border-amber-700/80 hover:bg-amber-900/80'
+                                                                                : 'bg-[#0c1324] text-slate-300 border-amber-200/15 hover:bg-[#16203a]'
                                                                         }`}
                                                                         title="숏컷 번호 지정 및 해제"
                                                                     >
-                                                                        <Zap size={10} className={(companion.skillShortcuts || []).includes(skill.name) ? 'text-amber-700 fill-amber-400' : ''} />
+                                                                        <Zap size={10} className={(companion.skillShortcuts || []).includes(skill.name) ? 'text-amber-400 fill-amber-400' : ''} />
                                                                         <span>
                                                                             {(companion.skillShortcuts || []).includes(skill.name)
                                                                                 ? `숏컷 #${(companion.skillShortcuts || []).indexOf(skill.name) + 1}`
                                                                                 : '숏컷'}
                                                                         </span>
                                                                     </button>
-                                                                    <span className="text-xs text-blue-700 font-mono font-bold bg-blue-100 px-2 py-0.5 rounded border border-blue-300">
+                                                                    <span className="text-xs text-blue-400 font-mono font-bold bg-blue-950/40 px-2 py-0.5 rounded border border-blue-900/40">
                                                                         MP {isPassive ? 0 : skill.mpCost}
                                                                     </span>
-                                                                    <span className="text-[10px] text-[#5b6a82] bg-[#eef1f6] px-1.5 py-0.5 rounded border border-[#c3cdda]">
+                                                                    <span className="text-[10px] text-slate-400 bg-[#070b16] px-1.5 py-0.5 rounded border border-white/10">
                                                                         {isMonster ? '몬스터' : ((skill.tier as any) === ClassTier.NONE || (skill.tier as any) === '없음' || !skill.tier) ? '미해방' : ((skill.tier as any) === ClassTier.BOND ? '인연' : skill.tier)}
                                                                     </span>
                                                                 </div>
                                                             </div>
 
                                                             {/* Mastery Progress Bar */}
-                                                            <div className="w-full bg-[#eef1f6] rounded-full h-1.5 mt-2.5 overflow-hidden border border-[#c3cdda]">
+                                                            <div className="w-full bg-[#070b16] rounded-full h-1.5 mt-2.5 overflow-hidden border border-white/10">
                                                                 <div className="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-300" style={{ width: `${masteryPercent}%` }}></div>
                                                             </div>
-                                                            <div className="flex justify-between text-[10px] text-[#6b7a90] mt-1 font-mono">
+                                                            <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
                                                                 <span>Lv.{skill.level}/{skill.maxLevel}</span>
                                                                 <span>Exp: {skill.currentMastery}/{requiredMastery} ({masteryPercent.toFixed(0)}%)</span>
                                                             </div>
 
                                                             {/* Skill Detail Specs: Attack, Buff, Debuff, Passive */}
-                                                            <div className="mt-2.5 pt-2 border-t border-[#c3cdda] grid grid-cols-1 gap-2">
+                                                            <div className="mt-2.5 pt-2 border-t border-white/10 grid grid-cols-1 gap-2">
                                                                 {/* 1. Attack / Buff / Debuff: Power Ratio & Scaled Ratio */}
                                                                 {!isPassive && (
                                                                     <div className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${
-                                                                        isAttack ? 'bg-red-100 border-red-300' :
-                                                                        isBuff ? 'bg-emerald-100 border-emerald-300' :
-                                                                        'bg-purple-100 border-purple-300'
+                                                                        isAttack ? 'bg-red-950/20 border-red-900/30' :
+                                                                        isBuff ? 'bg-emerald-950/20 border-emerald-900/30' :
+                                                                        'bg-purple-950/20 border-purple-900/30'
                                                                     }`}>
-                                                                        <span className="text-[#5b6a82] flex items-center gap-1.5">
-                                                                            {isAttack && <Sword size={12} className="text-red-700" />}
-                                                                            {isBuff && <Shield size={12} className="text-emerald-700" />}
-                                                                            {isDebuff && <Zap size={12} className="text-purple-700" />}
+                                                                        <span className="text-slate-400 flex items-center gap-1.5">
+                                                                            {isAttack && <Sword size={12} className="text-red-400" />}
+                                                                            {isBuff && <Shield size={12} className="text-emerald-400" />}
+                                                                            {isDebuff && <Zap size={12} className="text-purple-400" />}
                                                                             <span>
                                                                                 {isAttack ? '위력 계수 (Power Ratio):' :
                                                                                  isBuff ? '버프 계수 (Power Ratio):' :
@@ -3303,13 +3303,13 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                         </span>
                                                                         <div className="font-mono font-bold">
                                                                             <span className={
-                                                                                isAttack ? 'text-red-700' :
-                                                                                isBuff ? 'text-emerald-700' :
-                                                                                'text-purple-700'
+                                                                                isAttack ? 'text-red-300' :
+                                                                                isBuff ? 'text-emerald-300' :
+                                                                                'text-purple-300'
                                                                             }>
                                                                                 기본 {baseRatio}%
                                                                             </span>
-                                                                            <span className="text-[10px] text-amber-700 ml-1.5 font-semibold">
+                                                                            <span className="text-[10px] text-amber-400 ml-1.5 font-semibold">
                                                                                 (Lv적용 {currentRatio}%)
                                                                             </span>
                                                                         </div>
@@ -3318,35 +3318,35 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                                                 {/* 2. Passive Skill: Specific Constant Passive Scaling & Details */}
                                                                 {isPassive && (
-                                                                    <div className="bg-blue-100 border border-blue-300 px-2.5 py-1.5 rounded-lg text-xs flex flex-col gap-1">
+                                                                    <div className="bg-blue-950/20 border border-blue-900/30 px-2.5 py-1.5 rounded-lg text-xs flex flex-col gap-1">
                                                                         <div className="flex items-center justify-between">
-                                                                            <span className="text-[#5b6a82] flex items-center gap-1.5 font-medium">
-                                                                                <BookOpen size={12} className="text-blue-700" />
+                                                                            <span className="text-slate-400 flex items-center gap-1.5 font-medium">
+                                                                                <BookOpen size={12} className="text-blue-400" />
                                                                                 <span>패시브 상시 보정:</span>
                                                                             </span>
                                                                             <div className="font-mono font-bold">
                                                                                 {passiveInfo && !passiveInfo.isSpecial ? (
                                                                                     <>
-                                                                                        <span className="text-blue-700">
+                                                                                        <span className="text-blue-300">
                                                                                             기본 +{passiveInfo.base}%
                                                                                         </span>
-                                                                                        <span className="text-[10px] text-amber-700 ml-1.5 font-semibold">
+                                                                                        <span className="text-[10px] text-amber-400 ml-1.5 font-semibold">
                                                                                             (Lv적용 +{passiveInfo.currentPercent}%)
                                                                                         </span>
                                                                                     </>
                                                                                 ) : (
-                                                                                    <span className="text-blue-700">
+                                                                                    <span className="text-blue-300">
                                                                                         {passiveInfo?.rawDesc || '특수 패시브 상시 적용'}
                                                                                     </span>
                                                                                 )}
                                                                             </div>
                                                                         </div>
                                                                         {passiveInfo && !passiveInfo.isSpecial && (
-                                                                            <div className="flex items-center justify-between text-[11px] text-[#5b6a82] pt-1 border-t border-blue-300 font-mono">
-                                                                                <span className="text-blue-700 font-sans">
+                                                                            <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-blue-900/20 font-mono">
+                                                                                <span className="text-blue-300/90 font-sans">
                                                                                     대상: [{passiveInfo.target}]{passiveInfo.cond ? ` (착용: ${passiveInfo.cond})` : ''}
                                                                                 </span>
-                                                                                <span className="text-[#5b6a82] text-[10px]">
+                                                                                <span className="text-slate-400 text-[10px]">
                                                                                     (성장: Lv당 +{passiveInfo.scale}%)
                                                                                 </span>
                                                                             </div>
@@ -3360,17 +3360,17 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                     const buffSummaries = getBuffEffectSummaries(skill);
                                                                     return (
                                                                         <div className="space-y-1">
-                                                                            <div className="bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-emerald-300 flex items-start justify-between gap-2 text-xs">
-                                                                                <span className="text-[#5b6a82] shrink-0 font-medium">강화 효과:</span>
-                                                                                <span className="text-emerald-700 font-mono text-right font-medium">
+                                                                            <div className="bg-[#070b16]/60 px-2.5 py-1.5 rounded-lg border border-emerald-900/30 flex items-start justify-between gap-2 text-xs">
+                                                                                <span className="text-slate-400 shrink-0 font-medium">강화 효과:</span>
+                                                                                <span className="text-emerald-300 font-mono text-right font-medium">
                                                                                     {skill.effectFormula || `아군 능력치 +${currentRatio}% 강화`}
                                                                                 </span>
                                                                             </div>
                                                                             {cleanseAilments.length > 0 && (
-                                                                                <div className="bg-teal-100 border border-teal-400 px-2.5 py-1 rounded-lg flex items-center gap-1.5 flex-wrap text-xs">
-                                                                                    <Sparkles size={11} className="text-teal-700 shrink-0" />
-                                                                                    <span className="text-teal-700 font-bold shrink-0">해제 상태이상:</span>
-                                                                                    <span className="text-teal-700 font-bold">
+                                                                                <div className="bg-teal-950/70 border border-teal-500/50 px-2.5 py-1 rounded-lg flex items-center gap-1.5 flex-wrap text-xs">
+                                                                                    <Sparkles size={11} className="text-teal-400 shrink-0" />
+                                                                                    <span className="text-teal-300 font-bold shrink-0">해제 상태이상:</span>
+                                                                                    <span className="text-teal-100 font-bold">
                                                                                         {cleanseAilments.map(a => `[${a}]`).join(' ')}
                                                                                     </span>
                                                                                 </div>
@@ -3378,7 +3378,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                             {buffSummaries.length > 0 && (
                                                                                 <div className="flex items-center gap-1 flex-wrap pt-0.5">
                                                                                     {buffSummaries.map((sum, sIdx) => (
-                                                                                        <span key={sIdx} className="text-[10px] font-medium text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-400">
+                                                                                        <span key={sIdx} className="text-[10px] font-medium text-emerald-300 bg-emerald-950/70 px-1.5 py-0.5 rounded border border-emerald-500/40">
                                                                                             {sum}
                                                                                         </span>
                                                                                     ))}
@@ -3389,18 +3389,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                 })()}
 
                                                                 {isDebuff && (
-                                                                    <div className="bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-purple-300 flex items-start justify-between gap-2 text-xs">
-                                                                        <span className="text-[#5b6a82] shrink-0 font-medium">약화 효과:</span>
-                                                                        <span className="text-purple-700 font-mono text-right font-medium">
+                                                                    <div className="bg-[#070b16]/60 px-2.5 py-1.5 rounded-lg border border-purple-900/30 flex items-start justify-between gap-2 text-xs">
+                                                                        <span className="text-slate-400 shrink-0 font-medium">약화 효과:</span>
+                                                                        <span className="text-purple-300 font-mono text-right font-medium">
                                                                             {skill.effectFormula || `적 대상 능력치 -${currentRatio}% 약화`}
                                                                         </span>
                                                                     </div>
                                                                 )}
 
                                                                 {isAttack && skill.effectFormula && (
-                                                                    <div className="bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-red-300 flex items-start justify-between gap-2 text-xs">
-                                                                        <span className="text-[#5b6a82] shrink-0 font-medium">연산/부가효과:</span>
-                                                                        <span className="text-amber-700 font-mono text-right font-medium">
+                                                                    <div className="bg-[#070b16]/60 px-2.5 py-1.5 rounded-lg border border-red-900/30 flex items-start justify-between gap-2 text-xs">
+                                                                        <span className="text-slate-400 shrink-0 font-medium">연산/부가효과:</span>
+                                                                        <span className="text-amber-400/90 font-mono text-right font-medium">
                                                                             {skill.effectFormula}
                                                                         </span>
                                                                     </div>
@@ -3409,14 +3409,14 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                                             {/* Description */}
                                                             {skill.description && (
-                                                                <p className="text-xs text-[#5b6a82] mt-2 italic bg-[#eef1f6] px-2.5 py-1.5 rounded border border-[#c3cdda]">
+                                                                <p className="text-xs text-slate-400 mt-2 italic bg-[#070b16]/40 px-2.5 py-1.5 rounded border border-white/10">
                                                                     "{skill.description}"
                                                                 </p>
                                                             )}
                                                         </div>
                                                     );
                                                 })
-                                            ) : (<div className="text-center py-8 text-[#8d99ab]"><p className="text-xs">해당 분류의 스킬이 없습니다.</p></div>)}
+                                            ) : (<div className="text-center py-8 text-slate-600"><p className="text-xs">해당 분류의 스킬이 없습니다.</p></div>)}
                                         </div>
                                     )}
                                 </>
@@ -3427,44 +3427,44 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                   {activeTab === 'titles' && (
                     <div className="space-y-4 animate-in fade-in duration-200">
                         {/* Header Banner */}
-                        <div className="bg-[#eef1f6] p-4 rounded-xl border border-[#c3cdda] flex flex-wrap items-center justify-between gap-3">
+                        <div className="bg-[#070b16] p-4 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-700 shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                               <TitleIcon size={22} />
                             </div>
                             <div>
-                              <h3 className="text-base font-bold text-[#2b3648] flex items-center gap-2">
+                              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
                                 칭호 보관함
-                                <span className="text-xs font-normal text-[#5b6a82]">
-                                  (보유: <span className="text-amber-700 font-bold">{companion.availableTitles?.length || 0}</span> / {Object.keys(TITLES).length}개)
+                                <span className="text-xs font-normal text-slate-400">
+                                  (보유: <span className="text-amber-400 font-bold">{companion.availableTitles?.length || 0}</span> / {Object.keys(TITLES).length}개)
                                 </span>
                               </h3>
-                              <p className="text-xs text-[#5b6a82]">달성한 과업의 칭호를 장착하여 추가 능력치를 얻으세요.</p>
+                              <p className="text-xs text-slate-400">달성한 과업의 칭호를 장착하여 추가 능력치를 얻으세요.</p>
                             </div>
                           </div>
 
                           {/* Currently Equipped Title Display */}
-                          <div className="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-[#c3cdda] text-xs">
-                            <span className="text-[#5b6a82] font-medium">착용 중인 칭호:</span>
+                          <div className="flex items-center gap-2 bg-[#0c1324]/90 px-3.5 py-2 rounded-xl border border-white/10 text-xs">
+                            <span className="text-slate-400 font-medium">착용 중인 칭호:</span>
                             {(() => {
                               const equippedTitle = companion.equippedTitleId ? TITLES[companion.equippedTitleId] : null;
                               if (equippedTitle) {
                                 return (
                                   <div className="flex items-center gap-2">
-                                    <span className="font-bold text-amber-700">[{equippedTitle.name}]</span>
-                                    <span className="text-[10px] text-emerald-700 font-mono bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300">
+                                    <span className="font-bold text-amber-300">[{equippedTitle.name}]</span>
+                                    <span className="text-[10px] text-emerald-400 font-mono bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-900/40">
                                       {formatTitleStats(equippedTitle)}
                                     </span>
                                     <button
                                        onClick={() => onEquipTitle?.(companion.id, undefined)}
-                                      className="px-2 py-0.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-[10px] font-bold rounded border border-[#c3cdda] transition-colors ml-1"
+                                      className="px-2 py-0.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded border border-amber-200/15 transition-colors ml-1"
                                     >
                                       해제
                                     </button>
                                   </div>
                                 );
                               }
-                              return <span className="text-[#6b7a90] italic">없음</span>;
+                              return <span className="text-slate-500 italic">없음</span>;
                             })()}
                           </div>
                         </div>
@@ -3479,43 +3479,43 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     <div 
                                         key={title.id} 
                                         className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 relative group ${
-                                          isEquipped ? 'bg-amber-100 border-amber-500 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40' : 
-                                          isUnlocked ? 'bg-[#eef1f6] hover:bg-white border-[#c3cdda] hover:border-amber-400' : 
-                                          'bg-[#eef1f6] border-[#c3cdda] opacity-40 grayscale'
+                                          isEquipped ? 'bg-amber-950/40 border-amber-500 shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40' : 
+                                          isUnlocked ? 'bg-[#070b16] hover:bg-[#0c1324] border-white/10 hover:border-amber-500/40' : 
+                                          'bg-[#070b16]/50 border-slate-900/80 opacity-40 grayscale'
                                         }`}
                                     >
                                         {/* Title Header & Status */}
                                         <div className="flex items-center justify-between gap-1.5">
                                           <div className="flex items-center gap-1.5 min-w-0">
-                                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 uppercase font-mono ${RARITY_COLORS[title.rarity] || 'text-[#5b6a82] border-[#c3cdda]'}`}>
+                                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 uppercase font-mono ${RARITY_COLORS[title.rarity] || 'text-slate-400 border-amber-200/15'}`}>
                                               {title.rarity}
                                             </span>
-                                            <h4 className={`text-xs font-bold truncate ${isUnlocked ? (isEquipped ? 'text-amber-700' : 'text-[#2b3648]') : 'text-[#5b6a82]'}`} title={title.name}>
+                                            <h4 className={`text-xs font-bold truncate ${isUnlocked ? (isEquipped ? 'text-amber-200' : 'text-slate-100') : 'text-slate-400'}`} title={title.name}>
                                               {title.name}
                                             </h4>
                                           </div>
                                           {isEquipped && (
-                                            <span className="text-[9px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-400 shrink-0 flex items-center gap-0.5">
+                                            <span className="text-[9px] font-bold text-amber-400 bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/40 shrink-0 flex items-center gap-0.5">
                                               <Check size={10} /> 착용중
                                             </span>
                                           )}
                                         </div>
 
                                         {/* Stats Summary Line */}
-                                        <div className="text-[10px] font-medium text-emerald-700 truncate bg-white px-2 py-0.5 rounded border border-[#c3cdda]" title={statSummary}>
+                                        <div className="text-[10px] font-medium text-emerald-400 truncate bg-[#0c1324]/80 px-2 py-0.5 rounded border border-white/10" title={statSummary}>
                                           {statSummary}
                                         </div>
 
                                         {/* Requirement & Button */}
-                                        <div className="flex items-center justify-between gap-1 text-[9px] pt-1 border-t border-[#c3cdda]">
-                                          <span className="text-[#5b6a82] truncate max-w-[130px]" title={title.requirementText}>
+                                        <div className="flex items-center justify-between gap-1 text-[9px] pt-1 border-t border-slate-900">
+                                          <span className="text-slate-400 truncate max-w-[130px]" title={title.requirementText}>
                                             {title.requirementText}
                                           </span>
                                           <div className="shrink-0">
                                             {isEquipped ? (
                                               <button 
                                                  onClick={() => onEquipTitle?.(companion.id, undefined)}
-                                                className="px-2 py-0.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded text-[10px] font-bold transition-colors"
+                                                className="px-2 py-0.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded text-[10px] font-bold transition-colors"
                                               >
                                                 해제
                                               </button>
@@ -3527,7 +3527,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                 장착
                                               </button>
                                             ) : (
-                                              <span className="text-[#8d99ab] bg-[#eef1f6] px-2 py-0.5 rounded border border-[#c3cdda]">
+                                              <span className="text-slate-600 bg-black/20 px-2 py-0.5 rounded border border-white/10">
                                                 잠금
                                               </span>
                                             )}
@@ -3544,39 +3544,39 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                   )}
                   {activeTab === 'liberation' && (
                       <div className="space-y-6 max-w-2xl mx-auto py-4">
-                          <div className="bg-[#eef1f6] p-6 rounded-xl border border-[#c3cdda] space-y-4">
+                          <div className="bg-[#070b16] p-6 rounded-xl border border-white/10 space-y-4">
                               <div className="flex items-center gap-3">
-                                  <div className="p-3 bg-amber-100 border border-amber-400 rounded-lg text-amber-700">
+                                  <div className="p-3 bg-amber-900/20 border border-amber-500/20 rounded-lg text-amber-500">
                                       <Crown size={24} className="animate-pulse" />
                                   </div>
                                   <div>
-                                      <h3 className="text-lg font-bold text-amber-700">클래스 해방 (Class Liberation)</h3>
-                                      <p className="text-xs text-[#5b6a82]">동료의 내재된 잠재력을 각성시켜 새로운 차원의 능력을 개방합니다.</p>
+                                      <h3 className="text-lg font-bold text-amber-500">클래스 해방 (Class Liberation)</h3>
+                                      <p className="text-xs text-slate-400">동료의 내재된 잠재력을 각성시켜 새로운 차원의 능력을 개방합니다.</p>
                                   </div>
                               </div>
 
                               {/* 현재 상태 정보 카드 */}
-                              <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded-lg border border-[#c3cdda]">
+                              <div className="grid grid-cols-2 gap-4 bg-[#0c1324]/60 p-4 rounded-lg border border-white/10">
                                   <div>
-                                      <span className="text-[10px] text-[#6b7a90] font-bold block mb-1">현재 클래스 (Current Class)</span>
-                                      <span className="text-sm font-black text-amber-700">{companion.classTier === ClassTier.NONE ? '미해방' : companion.classTier}</span>
+                                      <span className="text-[10px] text-slate-500 font-bold block mb-1">현재 클래스 (Current Class)</span>
+                                      <span className="text-sm font-black text-amber-300">{companion.classTier === ClassTier.NONE ? '미해방' : companion.classTier}</span>
                                   </div>
                                   <div>
-                                      <span className="text-[10px] text-[#6b7a90] font-bold block mb-1">한계 포텐셜 (Liberation Potential)</span>
+                                      <span className="text-[10px] text-slate-500 font-bold block mb-1">한계 포텐셜 (Liberation Potential)</span>
                                       {(() => {
                                           if (companion.potentialAppraised !== true) {
                                               return (
-                                                  <span className="text-xs font-bold px-2 py-0.5 rounded border inline-block bg-white border-[#c3cdda] text-[#5b6a82]">
+                                                  <span className="text-xs font-bold px-2 py-0.5 rounded border inline-block bg-[#0c1324] border-amber-200/15 text-slate-400">
                                                       알 수 없음 (감정 필요)
                                                   </span>
                                               );
                                           }
                                           const POTENTIAL_STYLES: Partial<Record<ClassTier, { label: string; badge: string }>> = {
-                                              [ClassTier.NONE]: { label: '해방 불가', badge: 'bg-[#eef1f6] border-[#c3cdda] text-[#6b7a90] font-bold' },
-                                              [ClassTier.FIRST]: { label: '퍼스트 클래스', badge: 'bg-emerald-100 border-emerald-400 text-emerald-700 font-black shadow-sm ring-1 ring-emerald-500/20' },
-                                              [ClassTier.SECOND]: { label: '세컨드 클래스', badge: 'bg-sky-100 border-sky-400 text-sky-700 font-black shadow-md ring-1 ring-sky-500/20' },
-                                              [ClassTier.LAST]: { label: '라스트 클래스', badge: 'bg-purple-100 border-purple-400 text-purple-700 font-black shadow-lg ring-1 ring-purple-500/20' },
-                                              [ClassTier.FINAL]: { label: '파이널 클래스', badge: 'bg-gradient-to-r from-teal-500/15 via-cyan-500/10 to-emerald-500/15 border-teal-500 text-teal-700 font-black shadow-xl shadow-teal-950/40 animate-pulse ring-1 ring-teal-400/30' }
+                                              [ClassTier.NONE]: { label: '해방 불가', badge: 'bg-[#070b16] border-white/10 text-slate-500 font-bold' },
+                                              [ClassTier.FIRST]: { label: '퍼스트 클래스', badge: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-black shadow-sm ring-1 ring-emerald-500/20' },
+                                              [ClassTier.SECOND]: { label: '세컨드 클래스', badge: 'bg-sky-500/10 border-sky-500/30 text-sky-400 font-black shadow-md ring-1 ring-sky-500/20' },
+                                              [ClassTier.LAST]: { label: '라스트 클래스', badge: 'bg-purple-500/10 border-purple-500/30 text-purple-400 font-black shadow-lg ring-1 ring-purple-500/20' },
+                                              [ClassTier.FINAL]: { label: '파이널 클래스', badge: 'bg-gradient-to-r from-teal-500/15 via-cyan-500/10 to-emerald-500/15 border-teal-500 text-teal-300 font-black shadow-xl shadow-teal-950/40 animate-pulse ring-1 ring-teal-400/30' }
                                           };
                                           const style = POTENTIAL_STYLES[initializedCompanion.liberationPotential || ClassTier.NONE] || POTENTIAL_STYLES[ClassTier.NONE]!;
                                           return (
@@ -3590,7 +3590,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                               {/* 각 단계별 요구 레벨 및 상태 */}
                               <div className="space-y-2">
-                                  <h4 className="text-xs font-bold text-[#5b6a82] uppercase">클래스별 해방 요구 조건 및 도달 여부</h4>
+                                  <h4 className="text-xs font-bold text-slate-400 uppercase">클래스별 해방 요구 조건 및 도달 여부</h4>
                                   <div className="space-y-2">
                                       {(() => {
                                           const currentTier = companion.classTier || ClassTier.NONE;
@@ -3636,31 +3636,31 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                   : (!isFinalStep || Boolean(companion.hasClearedFinalTrial || companion.finalTrialCleared));
                                               const allMet = hasAppraised && levelMet && potentialMet && trialMet;
 
-                                              let statusBg = "bg-white border-[#c3cdda] text-[#6b7a90]";
-                                              let statusBadge = <span className="text-[10px] text-[#8d99ab] font-bold">대기 중</span>;
+                                              let statusBg = "bg-[#0c1324]/40 border-white/10 text-slate-500";
+                                              let statusBadge = <span className="text-[10px] text-slate-600 font-bold">대기 중</span>;
 
                                               if (isCurrentOrHigher) {
-                                                  statusBg = "bg-emerald-100 border-emerald-300 text-emerald-700";
-                                                  statusBadge = <span className="text-[10px] bg-emerald-100 border border-emerald-300 text-emerald-700 px-2 py-0.5 rounded font-bold">해방 완료</span>;
+                                                  statusBg = "bg-emerald-950/10 border-emerald-900/30 text-emerald-400";
+                                                  statusBadge = <span className="text-[10px] bg-emerald-900/30 border border-emerald-800 text-emerald-400 px-2 py-0.5 rounded font-bold">해방 완료</span>;
                                               } else if (isNext) {
                                                    if (!hasAppraised) {
-                                                      statusBg = "bg-amber-100 border-amber-300 text-amber-700";
-                                                      statusBadge = <span className="text-[10px] bg-amber-100 border border-amber-700 text-amber-700 px-2 py-0.5 rounded font-bold">미감정 (감정 필요)</span>;
+                                                      statusBg = "bg-amber-950/20 border-amber-900/30 text-amber-400";
+                                                      statusBadge = <span className="text-[10px] bg-amber-900/30 border border-amber-700 text-amber-400 px-2 py-0.5 rounded font-bold">미감정 (감정 필요)</span>;
                                                    } else if (!potentialMet) {
-                                                     statusBg = "bg-red-100 border-red-300 text-red-700";
-                                                     statusBadge = <span className="text-[10px] bg-red-100 border border-red-300 text-red-700 px-2 py-0.5 rounded font-bold">한계 도달 (돌파 필요)</span>;
+                                                     statusBg = "bg-red-950/20 border-red-900/30 text-red-400";
+                                                     statusBadge = <span className="text-[10px] bg-red-900/30 border border-red-800 text-red-400 px-2 py-0.5 rounded font-bold">한계 도달 (돌파 필요)</span>;
                                                   } else if (!levelMet) {
-                                                     statusBg = "bg-white border-[#c3cdda] text-[#3d4b61]";
-                                                     statusBadge = <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] px-2 py-0.5 rounded font-bold">Lv.{step.reqLvl} 요구 ({level}/{step.reqLvl})</span>;
+                                                     statusBg = "bg-[#0c1324] border-white/10 text-slate-300";
+                                                     statusBadge = <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-400 px-2 py-0.5 rounded font-bold">Lv.{step.reqLvl} 요구 ({level}/{step.reqLvl})</span>;
                                                   } else if (!trialMet) {
-                                                     statusBg = "bg-rose-100 border-rose-300 text-rose-700";
-                                                     statusBadge = <span className="text-[10px] bg-rose-100 border border-rose-600 text-rose-700 px-2 py-0.5 rounded font-bold">1:1 시련 미통과 (결투 필요)</span>;
+                                                     statusBg = "bg-rose-950/20 border-rose-900/40 text-rose-300";
+                                                     statusBadge = <span className="text-[10px] bg-rose-900/40 border border-rose-600 text-rose-300 px-2 py-0.5 rounded font-bold">1:1 시련 미통과 (결투 필요)</span>;
                                                   } else if (allMet) {
-                                                     statusBg = "bg-amber-100 border-amber-300 text-amber-700 animate-pulse";
-                                                     statusBadge = <span className="text-[10px] bg-amber-100 border border-amber-600 text-amber-700 px-2 py-0.5 rounded font-bold animate-pulse">해방 가능</span>;
+                                                     statusBg = "bg-amber-950/20 border-amber-900/40 text-amber-300 animate-pulse";
+                                                     statusBadge = <span className="text-[10px] bg-amber-900/40 border border-amber-600 text-amber-300 px-2 py-0.5 rounded font-bold animate-pulse">해방 가능</span>;
                                                   } else {
-                                                     statusBg = "bg-white border-[#c3cdda] text-[#3d4b61]";
-                                                     statusBadge = <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#5b6a82] px-2 py-0.5 rounded font-bold">대기 중</span>;
+                                                     statusBg = "bg-[#0c1324] border-white/10 text-slate-300";
+                                                     statusBadge = <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-400 px-2 py-0.5 rounded font-bold">대기 중</span>;
                                                   }
                                               }
 
@@ -3668,21 +3668,21 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                   <div key={step.target} className={`p-3 rounded-lg border flex items-center justify-between text-xs transition-colors ${statusBg}`}>
                                                       <div className="flex items-center gap-2">
                                                           {isCurrentOrHigher ? (
-                                                              <Check size={14} className="text-emerald-700" />
+                                                              <Check size={14} className="text-emerald-500" />
                                                           ) : isNext && !potentialMet ? (
-                                                              <AlertCircle size={14} className="text-red-700" />
+                                                              <AlertCircle size={14} className="text-red-500" />
                                                           ) : isNext && levelMet ? (
-                                                              <Sparkles size={14} className="text-amber-700 animate-pulse" />
+                                                              <Sparkles size={14} className="text-amber-400 animate-pulse" />
                                                           ) : (
-                                                              <Lock size={14} className="text-[#8d99ab]" />
+                                                              <Lock size={14} className="text-slate-600" />
                                                           )}
                                                           <span className="font-bold">{step.name}</span>
                                                       </div>
                                                       <div className="flex items-center gap-3">
                                                           {!isCurrentOrHigher && isNext && (
                                                               <div className="text-[10px] text-right">
-                                                                  <div className={levelMet ? "text-emerald-700 font-bold" : "text-[#6b7a90]"}>레벨 조건: {levelMet ? "충족" : "미달"} (Lv.{step.reqLvl})</div>
-                                                                  <div className={!hasAppraised ? "text-amber-700 font-bold" : potentialMet ? "text-emerald-700 font-bold" : "text-red-700 font-extrabold"}>포텐셜 조건: {!hasAppraised ? "알 수 없음 (감정 필요)" : potentialMet ? "충족" : "제한됨"}</div>
+                                                                  <div className={levelMet ? "text-emerald-400 font-bold" : "text-slate-500"}>레벨 조건: {levelMet ? "충족" : "미달"} (Lv.{step.reqLvl})</div>
+                                                                  <div className={!hasAppraised ? "text-amber-400 font-bold" : potentialMet ? "text-emerald-400 font-bold" : "text-red-400 font-extrabold"}>포텐셜 조건: {!hasAppraised ? "알 수 없음 (감정 필요)" : potentialMet ? "충족" : "제한됨"}</div>
                                                               </div>
                                                           )}
                                                           {statusBadge}
@@ -3695,14 +3695,14 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                               </div>
 
                               {/* 해방 액션 카드 */}
-                              <div className="pt-4 border-t border-[#c3cdda]">
+                              <div className="pt-4 border-t border-white/10">
                                   {(() => {
                                       if (!companion.isCustom) {
                                           return (
-                                              <div className="bg-[#eef1f6] p-4 rounded-lg border border-[#c3cdda] flex items-center gap-3 text-xs text-[#5b6a82]">
-                                                  <Lock size={18} className="text-amber-700 shrink-0" />
+                                              <div className="bg-[#070b16] p-4 rounded-lg border border-white/10 flex items-center gap-3 text-xs text-slate-400">
+                                                  <Lock size={18} className="text-amber-500 shrink-0" />
                                                   <div>
-                                                      <div className="font-bold text-[#3d4b61]">일반 동료 해방 제한</div>
+                                                      <div className="font-bold text-slate-300">일반 동료 해방 제한</div>
                                                       <div>일반 동료는 자발적인 클래스 해방이 제한됩니다. 연금술실험소에서 <strong>커스텀 동료</strong>로 전환하면 해방 버튼이 개방됩니다.</div>
                                                   </div>
                                               </div>
@@ -3711,10 +3711,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                       if (companion.classTier === ClassTier.FINAL) {
                                           return (
-                                              <div className="bg-emerald-100 p-4 rounded-lg border border-emerald-300 text-center space-y-1">
-                                                  <Crown size={24} className="mx-auto text-amber-700 animate-bounce" />
-                                                  <div className="text-sm font-bold text-emerald-700">궁극의 경지 도달</div>
-                                                  <div className="text-xs text-[#5b6a82]">이 동료는 이미 최상의 계급인 궁극 클래스에 도달하여 더 이상의 해방이 필요 없습니다.</div>
+                                              <div className="bg-emerald-950/10 p-4 rounded-lg border border-emerald-950/40 text-center space-y-1">
+                                                  <Crown size={24} className="mx-auto text-amber-400 animate-bounce" />
+                                                  <div className="text-sm font-bold text-emerald-300">궁극의 경지 도달</div>
+                                                  <div className="text-xs text-slate-400">이 동료는 이미 최상의 계급인 궁극 클래스에 도달하여 더 이상의 해방이 필요 없습니다.</div>
                                               </div>
                                           );
                                       }
@@ -3763,18 +3763,18 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
 
                                           if (isLevelMet && isPotentialMet && isTrialMet && isCpMet) {
                                               return (
-                                                  <div className="bg-gradient-to-r from-amber-50 to-purple-50 p-5 rounded-lg border border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                                  <div className="bg-gradient-to-r from-amber-900/20 to-purple-900/20 p-5 rounded-lg border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
                                                       <div className="text-center sm:text-left">
                                                           <div className="flex items-center gap-2">
-                                                              <h4 className="text-amber-700 font-bold text-sm flex items-center justify-center sm:justify-start gap-1">
-                                                                  <Crown size={16} className="text-amber-700 animate-bounce" />
+                                                              <h4 className="text-amber-200 font-bold text-sm flex items-center justify-center sm:justify-start gap-1">
+                                                                  <Crown size={16} className="text-amber-400 animate-bounce" />
                                                                   {reqTierName} 해방 자질 확인됨
                                                               </h4>
-                                                              <span className="text-[10px] bg-emerald-100 border border-emerald-400 text-emerald-700 px-2 py-0.5 rounded font-bold">
+                                                              <span className="text-[10px] bg-emerald-900/50 border border-emerald-500/60 text-emerald-300 px-2 py-0.5 rounded font-bold">
                                                                   1:1 시련 통과 완료
                                                               </span>
                                                           </div>
-                                                          <p className="text-xs text-[#5b6a82] mt-0.5">
+                                                          <p className="text-xs text-slate-400 mt-0.5">
                                                               1:1 시련 결투를 통과하여 클래스를 즉시 각성할 수 있습니다.
                                                           </p>
                                                      </div>
@@ -3782,7 +3782,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                          onClick={onEvolveClass} 
                                                          className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-extrabold text-sm rounded shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-1.5"
                                                      >
-                                                         <Sparkles size={16} className="text-amber-700" />
+                                                         <Sparkles size={16} className="text-amber-200" />
                                                          <span>클래스 해방하기</span>
                                                      </button>
                                                  </div>
@@ -3804,10 +3804,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                               };
 
                                               return (
-                                                  <div className="bg-rose-100 p-4 rounded-lg border border-rose-300 text-xs text-rose-700 space-y-3">
+                                                  <div className="bg-rose-950/25 p-4 rounded-lg border border-rose-900/50 text-xs text-rose-300 space-y-3">
                                                       <div className="flex items-center justify-between flex-wrap gap-2">
-                                                          <div className="flex items-center gap-2 font-bold text-rose-700 text-sm">
-                                                              <AlertCircle size={16} className="text-rose-700 shrink-0" />
+                                                          <div className="flex items-center gap-2 font-bold text-rose-400 text-sm">
+                                                              <AlertCircle size={16} className="text-rose-500 shrink-0" />
                                                               {reqTierName} 해방 자격 미달성 (1:1 결투 필요)
                                                           </div>
                                                           {onBattle && (
@@ -3816,11 +3816,11 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                                   disabled={companion.potentialAppraised !== true}
                                                                   className={`px-3 py-1.5 rounded-lg font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 active:scale-95 ${
                                                                       companion.potentialAppraised !== true
-                                                                          ? 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed shadow-none'
+                                                                          ? 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed shadow-none'
                                                                           : 'bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-rose-950/50'
                                                                   }`}
                                                               >
-                                                                  {companion.potentialAppraised !== true ? <AlertCircle size={13} className="text-rose-700 animate-pulse" /> : <Flame size={13} />}
+                                                                  {companion.potentialAppraised !== true ? <AlertCircle size={13} className="text-rose-500 animate-pulse" /> : <Flame size={13} />}
                                                                   <span>
                                                                       {companion.potentialAppraised !== true
                                                                           ? '잠재력 감정 필요 (시련 불가)'
@@ -3830,19 +3830,19 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                                               </button>
                                                           )}
                                                       </div>
-                                                      <div className="space-y-1 text-[#3d4b61] leading-relaxed">
+                                                      <div className="space-y-1 text-slate-300 leading-relaxed">
                                                           {companion.potentialAppraised !== true && (
-                                                              <p className="text-amber-700 font-bold animate-pulse">
+                                                              <p className="text-amber-400 font-bold animate-pulse">
                                                                   • 예언가 사바스에게 이 동료의 한계 잠재력을 아직 감정받지 않았습니다. 잠재력 감정 후 시련 도전이 활성화됩니다.
                                                               </p>
                                                           )}
                                                           {!isCpMet && (
-                                                              <p className="text-amber-700 font-semibold">
+                                                              <p className="text-amber-300 font-semibold">
                                                                   • {reqTierName} 해방을 위해서는 전투력 {reqCp.toLocaleString()} 이상이 필요합니다. (현재: {currentCP.toLocaleString()})
                                                               </p>
                                                           )}
                                                           {!isTrialMet && (
-                                                              <p className="text-rose-700 font-semibold">
+                                                              <p className="text-rose-300 font-semibold">
                                                                   • {reqTierName} 해방을 위해서는 1:1 시련에서 [{companion.name}]이(가) 플레이어 없이 홀로 신의 사자 모형을 격파해야 합니다.
                                                               </p>
                                                           )}
@@ -3851,9 +3851,9 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                               );
                                           } else if (isLevelMet && !isPotentialMet) {
                                              return (
-                                                 <div className="bg-red-100 p-4 rounded-lg border border-red-300 text-xs text-red-700 space-y-2">
-                                                     <div className="flex items-center gap-2 font-bold text-red-700 text-sm">
-                                                         <AlertCircle size={16} className="text-red-700" />
+                                                 <div className="bg-red-950/20 p-4 rounded-lg border border-red-950/40 text-xs text-red-300 space-y-2">
+                                                     <div className="flex items-center gap-2 font-bold text-red-400 text-sm">
+                                                         <AlertCircle size={16} className="text-red-500" />
                                                          {companion.potentialAppraised !== true ? '미감정 포텐셜 한계 도달 우려' : '해방 한계 포텐셜 도달 (성전 돌파 필요)'}
                                                      </div>
                                                      <p className="leading-relaxed">
@@ -3874,9 +3874,9 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                              );
                                          } else {
                                              return (
-                                                 <div className="bg-white p-4 rounded-lg border border-[#c3cdda] text-center text-xs text-[#5b6a82] space-y-1">
-                                                     <Lock size={18} className="mx-auto text-[#8d99ab]" />
-                                                     <div className="font-bold text-[#3d4b61]">해방 요구 레벨 미달</div>
+                                                 <div className="bg-[#0c1324]/40 p-4 rounded-lg border border-white/10 text-center text-xs text-slate-400 space-y-1">
+                                                     <Lock size={18} className="mx-auto text-slate-600" />
+                                                     <div className="font-bold text-slate-300">해방 요구 레벨 미달</div>
                                                      <p>다음 단계 해방 요구 조건인 <strong>Lv.{reqLvl}</strong>에 아직 미치지 못했습니다. (현재 레벨: Lv.{level})</p>
                                                  </div>
                                              );
@@ -3890,19 +3890,19 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                      </div>
                   )}
                  {activeTab === 'chat' && (
-                     <div className="flex flex-col h-full bg-[#eef1f6] rounded-lg border border-[#c3cdda] overflow-hidden relative">
+                     <div className="flex flex-col h-full bg-[#070b16] rounded-lg border border-white/10 overflow-hidden relative">
                          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
-                            {chatHistory.length === 0 ? (<div className="text-center text-[#8d99ab] py-10 mt-auto mb-auto"><MessageCircle size={32} className="mx-auto mb-2 opacity-20" /><p className="text-xs">대화 기록이 없습니다. 먼저 말을 걸어보세요.</p></div>) : (chatHistory.map((msg, i) => (<div key={i} className={`flex flex-col shrink-0 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}><div className={`max-w-[80%] p-3 rounded-lg text-sm border shadow-sm ${msg.role === 'user' ? 'bg-[#e3e8ef] text-[#2b3648] border-[#c3cdda] rounded-br-none' : `bg-white border border-[#c3cdda] rounded-bl-none ${isLoverWithPlayer ? 'text-pink-700 border-pink-300' : 'text-amber-700'}`}`}>{msg.text}</div><span className="text-[9px] text-[#8d99ab] mt-1 px-1">{msg.role === 'user' ? '나' : companion.name}</span></div>)))}
+                            {chatHistory.length === 0 ? (<div className="text-center text-slate-600 py-10 mt-auto mb-auto"><MessageCircle size={32} className="mx-auto mb-2 opacity-20" /><p className="text-xs">대화 기록이 없습니다. 먼저 말을 걸어보세요.</p></div>) : (chatHistory.map((msg, i) => (<div key={i} className={`flex flex-col shrink-0 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}><div className={`max-w-[80%] p-3 rounded-lg text-sm border shadow-sm ${msg.role === 'user' ? 'bg-[#16203a] text-slate-200 border-amber-200/15 rounded-br-none' : `bg-[#0c1324] border border-white/10 rounded-bl-none ${isLoverWithPlayer ? 'text-pink-100 border-pink-900/30' : 'text-amber-100/90'}`}`}>{msg.text}</div><span className="text-[9px] text-slate-600 mt-1 px-1">{msg.role === 'user' ? '나' : companion.name}</span></div>)))}
                             <div ref={chatEndRef} />
                          </div>
-                         <div className="p-3 bg-white border-t border-[#c3cdda] shrink-0">
+                         <div className="p-3 bg-[#0c1324] border-t border-white/10 shrink-0">
                              <div className="relative">
-                                 <input type="text" className="w-full bg-white border border-[#c3cdda] rounded-full pl-4 pr-12 py-3 text-sm focus:border-amber-500 focus:outline-none text-[#2b3648] shadow-inner" placeholder={isSending ? "답변을 기다리는 중..." : "메시지를 입력하세요... (엔터로 전송)"} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={handleKeyDown} disabled={isSending} />
+                                 <input type="text" className="w-full bg-[#0c1324] border border-amber-200/15 rounded-full pl-4 pr-12 py-3 text-sm focus:border-amber-500 focus:outline-none text-slate-200 shadow-inner" placeholder={isSending ? "답변을 기다리는 중..." : "메시지를 입력하세요... (엔터로 전송)"} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={handleKeyDown} disabled={isSending} />
                                  <button onClick={handleSendMessage} disabled={!chatInput.trim() || isSending} className={`absolute right-2 top-1/2 transform -translate-y-1/2 p-2.5 ${isLoverWithPlayer ? 'bg-pink-600 hover:bg-pink-500' : 'bg-amber-700 hover:bg-amber-600'} text-white rounded-full disabled:opacity-50 transition-all shadow-md`}>{isSending ? <Loader2 size={16} className="animate-spin"/> : <Send size={16} />}</button>
                              </div>
                              <div className="flex justify-between items-center mt-2 px-2">
-                                <span className="text-[10px] text-[#8d99ab]">{isLoverWithPlayer ? "Tip: '헤어지자'라고 말하면 이별할 수 있습니다." : "Tip: '좋아해', '사귀자' 등으로 마음을 전해보세요."}</span>
-                                <button onClick={onClearChat} className="text-[10px] text-[#8d99ab] hover:text-red-700 transition-colors">기록 삭제</button>
+                                <span className="text-[10px] text-slate-600">{isLoverWithPlayer ? "Tip: '헤어지자'라고 말하면 이별할 수 있습니다." : "Tip: '좋아해', '사귀자' 등으로 마음을 전해보세요."}</span>
+                                <button onClick={onClearChat} className="text-[10px] text-slate-600 hover:text-red-400 transition-colors">기록 삭제</button>
                              </div>
                          </div>
                     </div>
@@ -3912,64 +3912,64 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             
   {showPartWaysOptions && (
                 <div className="absolute inset-0 z-[200] bg-black/95 flex flex-col items-center justify-center p-6 animate-in fade-in">
-                    <h3 className="text-xl font-bold text-[#2b3648] mb-2">작별하기</h3>
-                    <p className="text-sm text-[#5b6a82] mb-8 text-center max-w-sm">{companion.name}와(과) 헤어지시겠습니까?<br/>영원히 떠나보내거나, 아름다운 추억으로 남길 수 있습니다.</p>
+                    <h3 className="text-xl font-bold text-slate-200 mb-2">작별하기</h3>
+                    <p className="text-sm text-slate-400 mb-8 text-center max-w-sm">{companion.name}와(과) 헤어지시겠습니까?<br/>영원히 떠나보내거나, 아름다운 추억으로 남길 수 있습니다.</p>
                     <div className="flex flex-col space-y-3 w-full max-w-xs">
                         <button 
                             onClick={() => onPartWays('temporary')} 
-                            className={`w-full py-3 rounded font-bold transition-colors border ${!character?.base ? 'bg-white border-[#c3cdda] text-[#6b7a90]' : 'bg-[#e3e8ef] hover:bg-[#e3e8ef] border-[#c3cdda] text-[#2b3648]'}`}
+                            className={`w-full py-3 rounded font-bold transition-colors border ${!character?.base ? 'bg-[#0c1324] border-amber-200/15 text-slate-500' : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/25 text-slate-200'}`}
                         >
                             {!character?.base ? '잠시 헤어지기 (기지 미건설 - 대기불가)' : '잠시 헤어지기 (나중에 재영입 가능)'}
                         </button>
-                        <button onClick={() => onPartWays('beautiful')} className="w-full py-3 bg-indigo-100 hover:bg-indigo-100 text-indigo-700 border border-indigo-500 rounded font-bold transition-all shadow-lg flex items-center justify-center gap-2 group">
-                            <Sparkles size={18} className="group-hover:animate-pulse text-amber-700"/> 아름다운 이별 (과거 인연 기록)
+                        <button onClick={() => onPartWays('beautiful')} className="w-full py-3 bg-indigo-900/50 hover:bg-indigo-800 text-indigo-100 border border-indigo-500 rounded font-bold transition-all shadow-lg flex items-center justify-center gap-2 group">
+                            <Sparkles size={18} className="group-hover:animate-pulse text-amber-400"/> 아름다운 이별 (과거 인연 기록)
                         </button>
-                        <button onClick={() => onPartWays('permanent')} className="w-full py-3 bg-red-100 hover:bg-red-100 border border-red-300 text-red-700 rounded font-bold transition-colors">영원히 작별하기 (삭제)</button>
-                        <button onClick={() => setShowPartWaysOptions(false)} className="w-full py-3 text-[#6b7a90] hover:text-[#3d4b61] transition-colors text-sm">취소</button>
+                        <button onClick={() => onPartWays('permanent')} className="w-full py-3 bg-red-955/50 hover:bg-red-900/50 border border-red-900/50 text-red-400 rounded font-bold transition-colors">영원히 작별하기 (삭제)</button>
+                        <button onClick={() => setShowPartWaysOptions(false)} className="w-full py-3 text-slate-500 hover:text-slate-300 transition-colors text-sm">취소</button>
                     </div>
                 </div>
             )}
             {showMountTargetSelection && (
                 <div className="absolute inset-0 z-[200] bg-black/95 flex flex-col items-center justify-center p-6 animate-in fade-in">
-                    <h3 className="text-xl font-bold text-[#2b3648] mb-2">탈것 장착 대상 선택</h3>
-                    <p className="text-sm text-[#5b6a82] mb-8 text-center max-w-sm">{companion.name}을(를) 누구의 탈것으로 장착하시겠습니까?</p>
+                    <h3 className="text-xl font-bold text-slate-200 mb-2">탈것 장착 대상 선택</h3>
+                    <p className="text-sm text-slate-400 mb-8 text-center max-w-sm">{companion.name}을(를) 누구의 탈것으로 장착하시겠습니까?</p>
                     <div className="flex flex-col space-y-3 w-full max-w-xs overflow-y-auto max-h-[60vh] pr-2 custom-scrollbar">
                         <button 
                             onClick={() => handleMountTargetSelect('player')}
-                            className="w-full py-3 bg-amber-100 hover:bg-amber-100 border border-amber-400 text-amber-700 rounded-lg font-bold transition-all flex items-center justify-between px-4"
+                            className="w-full py-3 bg-amber-900/40 hover:bg-amber-800/60 border border-amber-500/50 text-amber-100 rounded-lg font-bold transition-all flex items-center justify-between px-4"
                         >
                             <span>나 (Player)</span>
-                            <User size={16} className="text-amber-700"/>
+                            <User size={16} className="text-amber-500"/>
                         </button>
                         
                         {character?.companions.filter(c => c.id !== companion.id && !c.mountedMonsterId).map(c => (
                             <button 
                                 key={c.id}
                                 onClick={() => handleMountTargetSelect(c.id)}
-                                className="w-full py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#2b3648] rounded-lg font-bold transition-all flex items-center justify-between px-4"
+                                className="w-full py-3 bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-slate-200 rounded-lg font-bold transition-all flex items-center justify-between px-4"
                             >
                                 <span>{c.name}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] text-[#6b7a90]">{c.classType}</span>
-                                    <Shield size={16} className="text-blue-700"/>
+                                    <span className="text-[10px] text-slate-500">{c.classType}</span>
+                                    <Shield size={16} className="text-blue-400"/>
                                 </div>
                             </button>
                         ))}
                         
-                        <button onClick={() => setShowMountTargetSelection(false)} className="w-full py-3 text-[#6b7a90] hover:text-[#3d4b61] transition-colors text-sm">취소</button>
+                        <button onClick={() => setShowMountTargetSelection(false)} className="w-full py-3 text-slate-500 hover:text-slate-300 transition-colors text-sm">취소</button>
                     </div>
                 </div>
             )}
             {showReturnToFarmModal && (
                 <div className="absolute inset-0 z-[200] bg-black/95 flex items-center justify-center p-6 animate-in fade-in">
-                    <div className="bg-white border border-[#c3cdda] rounded-3xl p-8 max-md shadow-2xl text-center">
-                        <h3 className={`text-xl font-bold mb-2 flex items-center justify-center ${isGuardian ? 'text-indigo-700' : 'text-amber-700'}`}>
+                    <div className="bg-[#0c1324] border border-amber-200/15 rounded-3xl p-8 max-md shadow-2xl text-center">
+                        <h3 className={`text-xl font-bold mb-2 flex items-center justify-center ${isGuardian ? 'text-indigo-400' : 'text-amber-500'}`}>
                             {isGuardian ? <Landmark size={24} className="mr-2"/> : <Home size={24} className="mr-2"/>} 
                             {isGuardian ? '성전 복귀' : '사육소 복귀'}
                         </h3>
-                        <p className="text-sm text-[#5b6a82] mb-8 max-w-sm mx-auto">
-                            <span className="text-[#2b3648] font-bold">{companion.name}</span>을(를) {isGuardian ? '해당 지역의 성전' : '몬스터 사육소'}으로 돌려보내시겠습니까?
-                            <br/><span className="text-xs text-[#6b7a90] mt-2 block">(착용 중인 장비는 자동으로 해제됩니다)</span>
+                        <p className="text-sm text-slate-400 mb-8 max-w-sm mx-auto">
+                            <span className="text-slate-200 font-bold">{companion.name}</span>을(를) {isGuardian ? '해당 지역의 성전' : '몬스터 사육소'}으로 돌려보내시겠습니까?
+                            <br/><span className="text-xs text-slate-500 mt-2 block">(착용 중인 장비는 자동으로 해제됩니다)</span>
                         </p>
                         <div className="flex flex-col space-y-3 w-full max-w-xs mx-auto">
                             <button 
@@ -3993,10 +3993,10 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                     onPartWays('temporary'); 
                                 } 
                                 setShowReturnToFarmModal(false); 
-                            }} className={`w-full py-3 text-white rounded font-bold transition-colors shadow-lg border disabled:opacity-50 ${isGuardian ? 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500' : 'bg-amber-100 hover:bg-amber-100 border-amber-700'}`}>
+                            }} className={`w-full py-3 text-white rounded font-bold transition-colors shadow-lg border disabled:opacity-50 ${isGuardian ? 'bg-indigo-700 hover:bg-indigo-600 border-indigo-500' : 'bg-amber-900 hover:bg-amber-800 border-amber-700'}`}>
                                 네 ({isGuardian ? '성전 복귀' : '사육소 복귀'})
                             </button>
-                            <button onClick={() => setShowReturnToFarmModal(false)} className="w-full py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded font-bold transition-colors border border-[#c3cdda]">아니오 (취소)</button>
+                            <button onClick={() => setShowReturnToFarmModal(false)} className="w-full py-3 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded font-bold transition-colors border border-amber-200/25">아니오 (취소)</button>
                         </div>
                     </div>
                 </div>
@@ -4005,26 +4005,26 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             {/* [NEW] 선물 수량 지정 모달 */}
             {giftModalData && (
                 <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] w-full max-w-sm rounded-2xl p-5 flex flex-col shadow-2xl gap-4">
-                        <div className="flex items-center justify-between border-b border-[#c3cdda] pb-3">
+                    <div className="bg-[#070b16] border border-white/10 w-full max-w-sm rounded-2xl p-5 flex flex-col shadow-2xl gap-4">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div className="flex items-center gap-2">
-                                <div className="p-2 bg-pink-100 border border-pink-400 rounded-xl text-pink-700">
+                                <div className="p-2 bg-pink-950/80 border border-pink-700/60 rounded-xl text-pink-400">
                                     <Gift size={18} />
                                 </div>
                                 <div>
-                                    <h3 className="text-sm font-bold text-[#2b3648]">{giftModalData.item.name} 선물</h3>
-                                    <p className="text-[11px] text-[#5b6a82]">보유 수량: <span className="text-amber-700 font-bold">{giftModalData.count}개</span></p>
+                                    <h3 className="text-sm font-bold text-slate-100">{giftModalData.item.name} 선물</h3>
+                                    <p className="text-[11px] text-slate-400">보유 수량: <span className="text-amber-400 font-bold">{giftModalData.count}개</span></p>
                                 </div>
                             </div>
-                            <button onClick={() => setGiftModalData(null)} className="text-[#5b6a82] hover:text-[#2b3648] p-1">
+                            <button onClick={() => setGiftModalData(null)} className="text-slate-400 hover:text-white p-1">
                                 <X size={18} />
                             </button>
                         </div>
 
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs text-[#3d4b61] font-bold">선물 개수</span>
-                                <span className="text-sm font-mono font-bold text-pink-700">{giftAmount}개</span>
+                                <span className="text-xs text-slate-300 font-bold">선물 개수</span>
+                                <span className="text-sm font-mono font-bold text-pink-400">{giftAmount}개</span>
                             </div>
 
                             <input 
@@ -4045,7 +4045,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                         className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition-colors ${
                                             giftAmount === qty 
                                                 ? 'bg-pink-600 text-white border-pink-500' 
-                                                : 'bg-white text-[#3d4b61] border-[#c3cdda] hover:bg-[#e3e8ef]'
+                                                : 'bg-[#0c1324] text-slate-300 border-white/10 hover:bg-[#16203a]'
                                         }`}
                                     >
                                         {qty === giftModalData.count ? `최대 (${qty})` : `${qty}개`}
@@ -4053,25 +4053,25 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                                 ))}
                             </div>
 
-                            <div className="bg-white p-3 rounded-xl border border-[#c3cdda] text-xs space-y-1">
-                                <div className="flex justify-between text-[#5b6a82]">
+                            <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 text-xs space-y-1">
+                                <div className="flex justify-between text-slate-400">
                                     <span>아이템 등급</span>
-                                    <span className="font-bold text-[#2b3648]">{giftModalData.item.rarity}</span>
+                                    <span className="font-bold text-slate-200">{giftModalData.item.rarity}</span>
                                 </div>
-                                <div className="flex justify-between text-[#5b6a82]">
+                                <div className="flex justify-between text-slate-400">
                                     <span>예상 호감도 증가</span>
-                                    <span className="font-bold text-pink-700">
+                                    <span className="font-bold text-pink-400">
                                         +{(({ [ItemRarity.NORMAL]: 1, [ItemRarity.MAGIC]: 2, [ItemRarity.RARE]: 5, [ItemRarity.EPIC]: 10, [ItemRarity.UNIQUE]: 20, [ItemRarity.LEGENDARY]: 30, [ItemRarity.MYTHTIC]: 50 }[giftModalData.item.rarity] || 1) * giftAmount)}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex gap-2 pt-2 border-t border-[#c3cdda]">
+                        <div className="flex gap-2 pt-2 border-t border-white/10">
                             <button
                                 type="button"
                                 onClick={() => setGiftModalData(null)}
-                                className="flex-1 py-2 rounded-xl bg-white border border-[#c3cdda] text-[#3d4b61] text-xs font-bold hover:bg-[#e3e8ef] transition-colors"
+                                className="flex-1 py-2 rounded-xl bg-[#0c1324] border border-white/10 text-slate-300 text-xs font-bold hover:bg-[#16203a] transition-colors"
                             >
                                 취소
                             </button>
@@ -4110,16 +4110,16 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
             {/* [NEW] 주인공(플레이어) 전환 확인 모달 */}
             {showSwitchPlayerModal && (
                 <div className="game-overlay fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-white border border-amber-400 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4 text-left">
-                        <div className="flex items-center space-x-2 text-amber-700 font-bold text-lg border-b border-[#c3cdda] pb-3">
-                            <Crown size={22} className="text-amber-700 shrink-0" />
+                    <div className="bg-[#0c1324] border border-amber-500/50 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4 text-left">
+                        <div className="flex items-center space-x-2 text-amber-400 font-bold text-lg border-b border-white/10 pb-3">
+                            <Crown size={22} className="text-amber-400 shrink-0" />
                             <span>주인공 전환</span>
                         </div>
-                        <p className="text-sm text-[#3d4b61] leading-relaxed">
-                            정말로 <strong className="text-amber-700">{companion.name}</strong>을(를) 현재 <strong className="text-amber-700">주인공(플레이어)</strong>으로 전환하시겠습니까?
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                            정말로 <strong className="text-amber-400">{companion.name}</strong>을(를) 현재 <strong className="text-amber-300">주인공(플레이어)</strong>으로 전환하시겠습니까?
                         </p>
-                        <div className="bg-[#e3e8ef] p-3.5 rounded-lg border border-[#c3cdda] text-xs text-[#3d4b61] space-y-2">
-                            <p className="text-amber-700 font-semibold flex items-center">
+                        <div className="bg-[#16203a]/80 p-3.5 rounded-lg border border-amber-200/15 text-xs text-slate-300 space-y-2">
+                            <p className="text-amber-400 font-semibold flex items-center">
                                 <span>⚠️ 전환 처리 사항</span>
                             </p>
                             <p>• {companion.name}의 능력치, 외형, 비주얼 URL, 잠재력, 스킬, 장비, 인간관계가 플레이어로 전환됩니다.</p>
@@ -4129,7 +4129,7 @@ const groupedPlayerInventory = groupItemsInModal(playerInventory);
                             <button
                                 type="button"
                                 onClick={() => setShowSwitchPlayerModal(false)}
-                                className="flex-1 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg text-sm font-semibold transition-colors border border-[#c3cdda]"
+                                className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-semibold transition-colors border border-amber-200/15"
                             >
                                 취소
                             </button>

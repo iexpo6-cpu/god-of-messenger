@@ -48,8 +48,8 @@ const CreditsPanel: React.FC = () => {
 
     return (
         <div className="space-y-3 animate-in fade-in duration-150">
-            <section className="bg-white border border-[#c3cdda] rounded-xl p-3.5 sm:p-4 space-y-2 text-xs text-[#3d4b61] leading-relaxed">
-                <h3 className="font-bold text-sm text-[#2b3648]">캐릭터 파츠 저작자 표기</h3>
+            <section className="bg-[#0c1324]/50 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
+                <h3 className="font-bold text-sm text-slate-100">캐릭터 파츠 저작자 표기</h3>
                 <p>
                     LPC 파츠 커스텀에 쓰이는 캐릭터 이미지는 Liberated Pixel Cup(LPC) 공동체 에셋을 이 게임의 3×4 시트 형식으로 변환한 것입니다.
                     각 파츠는 아래 저작자의 작품이며, 표시된 라이선스(CC0, CC-BY, CC-BY-SA, OGA-BY) 중 하나로 사용합니다.
@@ -57,42 +57,42 @@ const CreditsPanel: React.FC = () => {
                 </p>
                 <div className="flex flex-wrap gap-3 text-[11px]">
                     {source && (
-                        <a href={source} target="_blank" rel="noreferrer" className="text-cyan-700 hover:text-cyan-700 flex items-center gap-1">
+                        <a href={source} target="_blank" rel="noreferrer" className="text-cyan-300 hover:text-cyan-200 flex items-center gap-1">
                             <ExternalLink size={11} /> LPC 캐릭터 생성기 저장소
                         </a>
                     )}
-                    <a href={getLpcAssetUrl('CREDITS.md')} target="_blank" rel="noreferrer" className="text-cyan-700 hover:text-cyan-700 flex items-center gap-1">
+                    <a href={getLpcAssetUrl('CREDITS.md')} target="_blank" rel="noreferrer" className="text-cyan-300 hover:text-cyan-200 flex items-center gap-1">
                         <ExternalLink size={11} /> 전체 크레딧 문서 (CREDITS.md)
                     </a>
                 </div>
             </section>
 
-            {error && <p className="text-[11px] text-rose-700 font-bold">{error}</p>}
-            {!credits && !error && <p className="text-[11px] text-[#5b6a82]">크레딧을 불러오는 중...</p>}
+            {error && <p className="text-[11px] text-rose-400 font-bold">{error}</p>}
+            {!credits && !error && <p className="text-[11px] text-slate-400">크레딧을 불러오는 중...</p>}
 
             {credits && (
                 <>
-                    <label className="flex items-center gap-2 bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs">
-                        <Search size={13} className="text-[#6b7a90]" />
+                    <label className="flex items-center gap-2 bg-[#070b16] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs">
+                        <Search size={13} className="text-slate-500" />
                         <input
                             value={query}
                             onChange={e => setQuery(e.target.value)}
                             placeholder="저작자 또는 파츠 이름으로 찾기"
-                            className="flex-1 bg-transparent outline-none text-[#2b3648]"
+                            className="flex-1 bg-transparent outline-none text-slate-200"
                         />
-                        <span className="text-[10px] text-[#6b7a90]">{grouped.length}명/팀</span>
+                        <span className="text-[10px] text-slate-500">{grouped.length}명/팀</span>
                     </label>
                     <div className="space-y-1.5 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
                         {grouped.map(g => (
-                            <div key={g.key} className="bg-white border border-[#c3cdda] rounded-lg p-2.5 text-[11px] space-y-1">
-                                <div className="font-bold text-[#2b3648]">{g.key}</div>
-                                <div className="text-amber-700">{Array.from(g.licenses).join(' · ')}</div>
-                                <div className="text-[#5b6a82] break-all">
+                            <div key={g.key} className="bg-[#0c1324]/60 border border-white/10 rounded-lg p-2.5 text-[11px] space-y-1">
+                                <div className="font-bold text-slate-100">{g.key}</div>
+                                <div className="text-amber-300">{Array.from(g.licenses).join(' · ')}</div>
+                                <div className="text-slate-400 break-all">
                                     파츠 {g.files.length}개: {g.files.slice(0, 6).join(', ')}
                                     {g.files.length > 6 ? ` 외 ${g.files.length - 6}개` : ''}
                                 </div>
                                 {Array.from(g.urls).slice(0, 3).map(u => (
-                                    <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-cyan-700 hover:text-cyan-700 truncate">
+                                    <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-cyan-400 hover:text-cyan-300 truncate">
                                         {u}
                                     </a>
                                 ))}

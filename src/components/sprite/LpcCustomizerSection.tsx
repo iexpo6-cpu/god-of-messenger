@@ -23,7 +23,6 @@ import { buildLpcSpriteUrl } from '../../services/lpcCompositeService';
 import SpriteSheetPreview from './SpriteSheetPreview';
 
 interface Props {
-    onDark?: boolean;
     appearance: LpcAppearance | null;
     onChange: (appearance: LpcAppearance) => void;
     /** 처음 만들 때 체형을 정하는 데 쓰는 성별 ('남성' | '여성') */
@@ -34,17 +33,15 @@ interface Props {
     equipment?: Partial<Record<string, Item | null | undefined>>;
 }
 
-type Tone = (light: string, dark: string) => string;
-
-const ColorRow: React.FC<{ label: string; value?: string; presets: string[]; onPick: (hex: string) => void; tone: Tone }> = ({ label, value, presets, onPick, tone }) => (
+const ColorRow: React.FC<{ label: string; value?: string; presets: string[]; onPick: (hex: string) => void }> = ({ label, value, presets, onPick }) => (
     <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-        <span className={tone('text-[#3d4b61] font-bold w-12 shrink-0', 'text-slate-300 font-bold w-12 shrink-0')}>{label}</span>
+        <span className="text-slate-300 font-bold w-12 shrink-0">{label}</span>
         {presets.map(c => (
             <button
                 key={c}
                 type="button"
                 onClick={() => onPick(c)}
-                className={`w-5 h-5 rounded border-2 ${value?.toLowerCase() === c ? 'border-amber-400' : tone('border-[#c3cdda]', 'border-amber-200/15')}`}
+                className={`w-5 h-5 rounded border-2 ${value?.toLowerCase() === c ? 'border-amber-400' : 'border-amber-200/15'}`}
                 style={{ backgroundColor: c }}
                 title={c}
             />
@@ -53,16 +50,14 @@ const ColorRow: React.FC<{ label: string; value?: string; presets: string[]; onP
             type="color"
             value={value || presets[0]}
             onChange={e => onPick(e.target.value)}
-            className={tone('w-6 h-6 rounded border border-[#c3cdda] bg-transparent cursor-pointer', 'w-6 h-6 rounded border border-amber-200/25 bg-transparent cursor-pointer')}
+            className="w-6 h-6 rounded border border-amber-200/25 bg-transparent cursor-pointer"
             title="직접 고르기"
         />
     </div>
 );
 
 /** LPC 파츠 조합 커스터마이저 (체형·피부색·머리색 + 부위별 파츠/색) */
-const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, showPreview = false, equipment, onDark = false }) => {
-    // 캐릭터 생성 화면은 어두운 바탕, 연구소 창은 밝은 바탕
-    const tone: Tone = (light, dark) => (onDark ? dark : light);
+const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, showPreview = false, equipment }) => {
     const [manifest, setManifest] = useState<LpcManifest | null>(null);
     const [error, setError] = useState('');
     const [activeSlot, setActiveSlot] = useState<LpcSlot>('hair');
@@ -90,13 +85,13 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
 
     if (error) {
         return (
-            <p className={tone('text-[11px] text-rose-700 font-bold flex items-center gap-1', 'text-[11px] text-rose-400 font-bold flex items-center gap-1')}>
+            <p className="text-[11px] text-rose-400 font-bold flex items-center gap-1">
                 <AlertTriangle size={12} /> {error}
             </p>
         );
     }
     if (!manifest || !appearance) {
-        return <p className={tone('text-[11px] text-[#5b6a82]', 'text-[11px] text-slate-400')}>LPC 파츠를 불러오는 중...</p>;
+        return <p className="text-[11px] text-slate-400">LPC 파츠를 불러오는 중...</p>;
     }
 
     const slotDef = LPC_SLOTS.find(s => s.slot === activeSlot)!;
@@ -163,29 +158,29 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                 )}
                 <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                        <span className={tone('text-[#3d4b61] font-bold w-12 shrink-0', 'text-slate-300 font-bold w-12 shrink-0')}>체형</span>
+                        <span className="text-slate-300 font-bold w-12 shrink-0">체형</span>
                         {LPC_BODY_TYPES.map(({ id: bt, label }) => (
                             <button
                                 key={bt}
                                 type="button"
                                 onClick={() => setBodyType(bt)}
                                 className={`px-2.5 py-0.5 rounded-md font-bold border ${
-                                    bodyType === bt ? 'bg-purple-600 border-purple-400 text-white' : tone('bg-[#eef1f6] !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]', 'bg-[#070b16] border-amber-200/15 text-slate-300')
+                                    bodyType === bt ? 'bg-purple-600 border-purple-400 text-white' : 'bg-[#070b16] border-amber-200/15 text-slate-300'
                                 }`}
                             >
                                 {label}
                             </button>
                         ))}
                     </div>
-                    <ColorRow tone={tone} label="피부색" value={appearance.skinColor} presets={SKIN_COLOR_PRESETS} onPick={hex => update({ skinColor: hex })} />
-                    <ColorRow tone={tone} label="머리색" value={appearance.hairColor} presets={HAIR_COLOR_PRESETS} onPick={hex => update({ hairColor: hex })} />
+                    <ColorRow label="피부색" value={appearance.skinColor} presets={SKIN_COLOR_PRESETS} onPick={hex => update({ skinColor: hex })} />
+                    <ColorRow label="머리색" value={appearance.hairColor} presets={HAIR_COLOR_PRESETS} onPick={hex => update({ hairColor: hex })} />
                 </div>
             </div>
 
             {equipment && (
-                <div className={tone('bg-white border border-[#c3cdda] rounded-xl p-2 space-y-1.5', 'bg-[#0c1324]/80 border border-amber-200/15 rounded-xl p-2 space-y-1.5')}>
-                    <div className={tone('text-[11px] font-bold text-[#3d4b61]', 'text-[11px] font-bold text-slate-300')}>
-                        장비 외형 표시 <span className={tone('text-[#6b7a90] font-normal', 'text-slate-500 font-normal')}>(끄면 그 부위는 커스텀 외형이 보입니다)</span>
+                <div className="bg-[#0c1324]/80 border border-amber-200/15 rounded-xl p-2 space-y-1.5">
+                    <div className="text-[11px] font-bold text-slate-300">
+                        장비 외형 표시 <span className="text-slate-500 font-normal">(끄면 그 부위는 커스텀 외형이 보입니다)</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                         {LPC_EQUIP_SLOTS.map(({ slot, label }) => {
@@ -195,7 +190,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                                 <label
                                     key={slot}
                                     className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer ${
-                                        on ? tone('bg-cyan-100 border-cyan-400 text-cyan-700', 'bg-cyan-900/40 border-cyan-500/60 text-cyan-100') : tone('bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82]', 'bg-[#070b16] border-amber-200/15 text-slate-400')
+                                        on ? 'bg-cyan-900/40 border-cyan-500/60 text-cyan-100' : 'bg-[#070b16] border-amber-200/15 text-slate-400'
                                     }`}
                                     title={item ? `${item.name} (${item.rarity})` : '장착한 장비 없음'}
                                 >
@@ -206,7 +201,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                                         className="accent-cyan-500"
                                     />
                                     {label}
-                                    <span className={tone('text-[#5b6a82] font-normal truncate max-w-[90px]', 'text-slate-400 font-normal truncate max-w-[90px]')}>{item ? item.name : '없음'}</span>
+                                    <span className="text-slate-400 font-normal truncate max-w-[90px]">{item ? item.name : '없음'}</span>
                                 </label>
                             );
                         })}
@@ -225,11 +220,11 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                             className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
                                 activeSlot === s.slot
                                     ? 'bg-cyan-600 border-cyan-400 text-white'
-                                    : tone('bg-white border-[#c3cdda] text-[#3d4b61] hover:text-white', 'bg-[#0c1324] border-amber-200/15 text-slate-300 hover:text-white')
+                                    : 'bg-[#0c1324] border-amber-200/15 text-slate-300 hover:text-white'
                             }`}
                         >
                             {s.label}
-                            {count > 0 && <span className={tone('ml-1 text-[9px] text-amber-700', 'ml-1 text-[9px] text-amber-300')}>●{s.multi ? count : ''}</span>}
+                            {count > 0 && <span className="ml-1 text-[9px] text-amber-300">●{s.multi ? count : ''}</span>}
                         </button>
                     );
                 })}
@@ -242,18 +237,18 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                 const ownColor = part.tintable && !usesSkinColor(part) && !usesHairColor(part);
                 if (variants.length <= 1 && !ownColor) return null;
                 return (
-                    <div key={sel.partId} className={tone('bg-white border border-[#c3cdda] rounded-xl p-2 space-y-1.5 text-[11px]', 'bg-[#0c1324]/80 border border-amber-200/15 rounded-xl p-2 space-y-1.5 text-[11px]')}>
-                        <div className={tone('font-bold text-[#2b3648] flex items-center gap-1', 'font-bold text-slate-200 flex items-center gap-1')}>
-                            <Shirt size={12} className={tone('text-cyan-700', 'text-cyan-300')} /> {part.name}
+                    <div key={sel.partId} className="bg-[#0c1324]/80 border border-amber-200/15 rounded-xl p-2 space-y-1.5 text-[11px]">
+                        <div className="font-bold text-slate-200 flex items-center gap-1">
+                            <Shirt size={12} className="text-cyan-300" /> {part.name}
                         </div>
                         {ownColor && (
-                            <label className={tone('flex items-center gap-1.5 text-[#3d4b61] font-bold', 'flex items-center gap-1.5 text-slate-300 font-bold')}>
+                            <label className="flex items-center gap-1.5 text-slate-300 font-bold">
                                 색상
                                 <input
                                     type="color"
                                     value={sel.color || '#7a5c3e'}
                                     onChange={e => patchSelection(sel.partId, { color: e.target.value })}
-                                    className={tone('w-6 h-6 rounded border border-[#c3cdda] bg-transparent cursor-pointer', 'w-6 h-6 rounded border border-amber-200/25 bg-transparent cursor-pointer')}
+                                    className="w-6 h-6 rounded border border-amber-200/25 bg-transparent cursor-pointer"
                                 />
                             </label>
                         )}
@@ -265,7 +260,7 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                                         type="button"
                                         onClick={() => patchSelection(sel.partId, { variant: v })}
                                         className={`px-1.5 py-0.5 rounded border ${
-                                            sel.variant === v ? 'bg-amber-600 border-amber-400 text-white' : tone('bg-[#eef1f6] !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]', 'bg-[#070b16] border-amber-200/15 text-slate-300')
+                                            sel.variant === v ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[#070b16] border-amber-200/15 text-slate-300'
                                         }`}
                                     >
                                         {v.replace(/_/g, ' ')}
@@ -283,13 +278,13 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                         type="button"
                         onClick={() => selectPart(null)}
                         className={`p-1.5 rounded-lg border flex flex-col items-center gap-0.5 ${
-                            selectionsInSlot.length === 0 ? tone('bg-purple-100 border-amber-400', 'bg-purple-600/25 border-amber-400') : tone('bg-white border-[#c3cdda] hover:border-[#c3cdda]', 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25')
+                            selectionsInSlot.length === 0 ? 'bg-purple-600/25 border-amber-400' : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                         }`}
                     >
-                        <div className={tone('w-12 h-12 flex items-center justify-center text-[#6b7a90]', 'w-12 h-12 flex items-center justify-center text-slate-500')}>
+                        <div className="w-12 h-12 flex items-center justify-center text-slate-500">
                             <Ban size={18} />
                         </div>
-                        <span className={tone('text-[9px] font-bold text-[#3d4b61]', 'text-[9px] font-bold text-slate-300')}>없음</span>
+                        <span className="text-[9px] font-bold text-slate-300">없음</span>
                     </button>
                 )}
                 {slotParts.map(part => {
@@ -302,20 +297,20 @@ const LpcCustomizerSection: React.FC<Props> = ({ appearance, onChange, gender, s
                             onClick={() => selectPart(part.id)}
                             title={part.name}
                             className={`p-1.5 rounded-lg border flex flex-col items-center gap-0.5 ${
-                                active ? tone('bg-purple-100 border-amber-400', 'bg-purple-600/25 border-amber-400') : tone('bg-white border-[#c3cdda] hover:border-[#c3cdda]', 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25')
+                                active ? 'bg-purple-600/25 border-amber-400' : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                             }`}
                         >
                             <div
-                                className={tone('w-12 h-12 rounded bg-[#eef1f6]', 'w-12 h-12 rounded bg-[#070b16]/70')}
+                                className="w-12 h-12 rounded bg-[#070b16]/70"
                                 style={thumb || undefined}
                             />
-                            <span className={tone('text-[9px] font-bold text-[#3d4b61] truncate w-full text-center', 'text-[9px] font-bold text-slate-300 truncate w-full text-center')}>{part.name}</span>
+                            <span className="text-[9px] font-bold text-slate-300 truncate w-full text-center">{part.name}</span>
                         </button>
                     );
                 })}
             </div>
             {slotDef.multi && (
-                <p className={tone('text-[10px] text-[#5b6a82]', 'text-[10px] text-slate-400')}>종족 특징은 최대 {MAX_RACE_PARTS}개까지 함께 고를 수 있습니다. 다시 누르면 해제됩니다.</p>
+                <p className="text-[10px] text-slate-400">종족 특징은 최대 {MAX_RACE_PARTS}개까지 함께 고를 수 있습니다. 다시 누르면 해제됩니다.</p>
             )}
         </div>
     );

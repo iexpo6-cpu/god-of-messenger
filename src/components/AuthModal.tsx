@@ -39,26 +39,26 @@ const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialMode, onSuccess })
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                    className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-md bg-[#cfd9e6]   rounded-[2.5rem] overflow-hidden shadow-2xl relative"
+                    className="w-full max-w-md bg-[#0c1324] border border-amber-200/15 rounded-[2.5rem] overflow-hidden shadow-2xl relative"
                 >
                     {/* Header Decoration */}
                     <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50"></div>
                     
                     <button 
                         onClick={onClose}
-                        className="absolute top-6 right-6 p-2 text-[#6b7a90] hover:text-[#2b3648] hover:bg-[#e3e8ef] rounded-full transition-all z-10"
+                        className="absolute top-6 right-6 p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-full transition-all z-10"
                     >
                         <X size={24} />
                     </button>
 
                     <div className="p-8 pt-12 text-center">
-                        <div className="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center mb-6 border border-amber-400 shadow-inner mx-auto">
-                            <Cloud className="text-amber-700" size={32} />
+                        <div className="w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6 border border-amber-500/20 shadow-inner mx-auto">
+                            <Cloud className="text-amber-500" size={32} />
                         </div>
-                        <h2 className="text-2xl font-bold text-[#2b3648] mb-2 font-cinzel tracking-tight">
+                        <h2 className="text-2xl font-bold text-white mb-2 font-cinzel tracking-tight">
                             구글 연동 로그인
                         </h2>
-                        <p className="text-[#5b6a82] text-xs px-4 mb-8 leading-relaxed">
+                        <p className="text-slate-400 text-xs px-4 mb-8 leading-relaxed">
                             수동 업로드와 다운로드의 불편함 없이, 구글 계정 연동을 통해 게임 데이터를 개인 구글 드라이브에 안전하게 보관하세요. 모바일 웹앱 환경에서도 페이지 전환을 통해 안정적으로 로그인됩니다.
                         </p>
 
@@ -88,7 +88,7 @@ const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialMode, onSuccess })
                             <motion.div 
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="bg-red-100 border border-red-400 p-3 rounded-xl text-red-700 text-xs flex gap-2 items-start text-left mb-6"
+                                className="bg-red-950/30 border border-red-500/30 p-3 rounded-xl text-red-400 text-xs flex gap-2 items-start text-left mb-6"
                             >
                                 <AlertCircle className="shrink-0 mt-0.5" size={14} />
                                 <span>{error}</span>
@@ -96,8 +96,8 @@ const AuthModal: React.FC<Props> = ({ isOpen, onClose, initialMode, onSuccess })
                         )}
                     </div>
 
-                    <div className="bg-[#eef1f6] p-6 flex flex-col gap-2 items-center">
-                        <p className="text-[11px] text-[#6b7a90] text-center leading-relaxed">
+                    <div className="bg-[#070b16]/50 p-6 flex flex-col gap-2 items-center">
+                        <p className="text-[11px] text-slate-500 text-center leading-relaxed">
                             로그인 시 사용자님의 게임 진행 상태가 동의 하에 안전하게 개인 구글 드라이브 클라우드 영역에 보관되며, 원하실 때 자유롭게 복구하실 수 있습니다.
                         </p>
                     </div>

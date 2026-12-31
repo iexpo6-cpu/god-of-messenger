@@ -414,84 +414,84 @@ return (
             {isRebellionOpen && <MagyeRebellionModal character={character} onClose={() => setIsRebellionOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
             {isEquipmentOpen && <MagyeEquipmentModal character={character} onClose={() => { setIsEquipmentOpen(false); if (singleTabOnly) onClose(); }} onUpdateCharacter={onUpdateCharacter} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-4xl h-[85vh] rounded-[2.5rem]  flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border-2 border-purple-600 w-full max-w-4xl h-[85vh] rounded-[2.5rem] shadow-[0_0_80px_rgba(168,85,247,0.3)] flex flex-col overflow-hidden relative">
                 
                 <div className="absolute inset-0 opacity-10 pointer-events-none">
                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]"></div>
                     <div className="absolute bottom-0 left-0 w-full h-full bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-purple-600/20 via-transparent to-transparent"></div>
                 </div>
 
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-6  border-purple-900/50     flex justify-between items-center shrink-0 z-10">
+                <div className="p-6 border-b border-purple-900/50 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] flex justify-between items-center shrink-0 z-10">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-purple-700 rounded-2xl shadow-lg">
                             <TowerControl size={32} className="text-white animate-pulse" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-widest uppercase">DOMINION MANAGEMENT</h2>
+                            <h2 className="text-2xl font-bold text-white font-cinzel tracking-widest uppercase">DOMINION MANAGEMENT</h2>
                             <div className="flex items-center gap-2 mt-1">
-                                <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] font-bold">{city} 지배자: {activeDominator?.name || '미정'}</p>
-                                <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-400 font-bold">보정 지수: x{(rankCoef * overseerMult).toFixed(1)}</span>
+                                <p className="text-xs text-purple-400 font-bold">{city} 지배자: {activeDominator?.name || '미정'}</p>
+                                <span className="text-[10px] bg-amber-900/50 text-amber-200 px-2 py-0.5 rounded border border-amber-500/30 font-bold">보정 지수: x{(rankCoef * overseerMult).toFixed(1)}</span>
                             </div>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors"><X size={28}/></button>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors"><X size={28}/></button>
                 </div>
 
                 {!singleTabOnly && (
-                <div className="flex border-b border-[#c3cdda] bg-[#eef1f6] shrink-0 overflow-x-auto no-scrollbar z-10">
-                    <button onClick={() => setActiveTab('overview')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'overview' ? 'text-purple-700 border-purple-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                <div className="flex border-b border-white/10 bg-[#070b16] shrink-0 overflow-x-auto no-scrollbar z-10">
+                    <button onClick={() => setActiveTab('overview')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'overview' ? 'text-purple-400 border-purple-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <TrendingUp size={16} className="mr-2"/> 통치 지표
                     </button>
-                    <button onClick={() => setIsPersonnelOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-[#6b7a90] border-transparent hover:text-[#3d4b61]`}>
+                    <button onClick={() => setIsPersonnelOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-slate-500 border-transparent hover:text-slate-300`}>
                         <Users size={16} className="mr-2"/> 인사 관리
                     </button>
-                    <button onClick={() => setIsBeastModalOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-[#6b7a90] border-transparent hover:text-[#3d4b61]`}>
+                    <button onClick={() => setIsBeastModalOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-slate-500 border-transparent hover:text-slate-300`}>
                         <Ghost size={16} className="mr-2"/> 마수 관리
                     </button>
-                    <button onClick={() => setActiveTab('monsterTransform')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'monsterTransform' ? 'text-purple-700 border-purple-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('monsterTransform')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'monsterTransform' ? 'text-purple-400 border-purple-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Skull size={16} className="mr-2"/> 마물 개조
                     </button>
-                    <button onClick={() => setActiveTab('extraction')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'extraction' ? 'text-purple-700 border-purple-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('extraction')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'extraction' ? 'text-purple-400 border-purple-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <RefreshCw size={16} className="mr-2"/> 죄악 정제
                     </button>
-                    <button onClick={() => setActiveTab('decree')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'decree' ? 'text-purple-700 border-purple-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('decree')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'decree' ? 'text-purple-400 border-purple-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Gavel size={16} className="mr-2"/> 공포의 칙령
                     </button>
-                    <button onClick={() => setActiveTab('facility')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'facility' ? 'text-purple-700 border-purple-500 bg-white' : 'text-[#6b7a90] border-transparent hover:text-[#3d4b61]'}`}>
+                    <button onClick={() => setActiveTab('facility')} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap ${activeTab === 'facility' ? 'text-purple-400 border-purple-500 bg-[#0c1324]' : 'text-slate-500 border-transparent hover:text-slate-300'}`}>
                         <Hammer size={16} className="mr-2"/> 심연 시설
                     </button>
-                    <button onClick={() => setIsEquipmentOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-[#6b7a90] border-transparent hover:text-[#3d4b61]`}>
+                    <button onClick={() => setIsEquipmentOpen(true)} className={`flex-1 py-4 px-6 text-xs font-bold flex items-center justify-center transition-all border-b-2 whitespace-nowrap text-slate-500 border-transparent hover:text-slate-300`}>
                         <Sword size={16} className="mr-2"/> 마계 장비 강화
                     </button>
                 </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto p-8 bg-white custom-scrollbar z-10 space-y-8">
+                <div className="flex-1 overflow-y-auto p-8 bg-[#0c1324] custom-scrollbar z-10 space-y-8">
                     
                     {activeTab === 'overview' && (
                         <div className="max-w-3xl mx-auto space-y-10 animate-in slide-in-from-bottom-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="bg-[#eef1f6] p-6 rounded-[2rem] border border-red-300 flex flex-col items-center text-center space-y-4 shadow-xl">
-                                    <ShieldAlert size={48} className="text-red-700 animate-pulse" />
+                                <div className="bg-[#070b16] p-6 rounded-[2rem] border border-red-900/30 flex flex-col items-center text-center space-y-4 shadow-xl">
+                                    <ShieldAlert size={48} className="text-red-500 animate-pulse" />
                                     <div>
-                                        <h4 className="text-sm font-bold text-red-700 uppercase tracking-widest">Fear Level (공포도)</h4>
-                                        <div className="text-3xl font-black text-[#2b3648] font-mono mt-1">{dominion.fear}</div>
+                                        <h4 className="text-sm font-bold text-red-400 uppercase tracking-widest">Fear Level (공포도)</h4>
+                                        <div className="text-3xl font-black text-white font-mono mt-1">{dominion.fear}</div>
                                     </div>
-                                    <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                    <div className="w-full h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                         <div className="h-full bg-red-600" style={{ width: `${dominion.fear / 10}%` }}></div>
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90]">높을수록 칙령 집행 가능성이 커지지만 반란 확률이 상승합니다.</p>
+                                    <p className="text-[10px] text-slate-500">높을수록 칙령 집행 가능성이 커지지만 반란 확률이 상승합니다.</p>
                                 </div>
-                                <div className="bg-[#eef1f6] p-6 rounded-[2rem] border border-purple-300 flex flex-col items-center text-center space-y-4 shadow-xl">
-                                    <Flame size={48} className="text-purple-700" />
+                                <div className="bg-[#070b16] p-6 rounded-[2rem] border border-purple-900/30 flex flex-col items-center text-center space-y-4 shadow-xl">
+                                    <Flame size={48} className="text-purple-500" />
                                     <div>
-                                        <h4 className="text-sm font-bold text-purple-700 uppercase tracking-widest">Corruption (타락도)</h4>
-                                        <div className="text-3xl font-black text-[#1d2c44] font-mono mt-1">{dominion.corruption}</div>
+                                        <h4 className="text-sm font-bold text-purple-400 uppercase tracking-widest">Corruption (타락도)</h4>
+                                        <div className="text-3xl font-black text-white font-mono mt-1">{dominion.corruption}</div>
                                     </div>
-                                    <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                    <div className="w-full h-2 bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                         <div className="h-full bg-purple-600" style={{ width: `${dominion.corruption / 10}%` }}></div>
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90]">높을수록 마정석 및 정제물 획득 확률이 상승합니다.</p>
+                                    <p className="text-[10px] text-slate-500">높을수록 마정석 및 정제물 획득 확률이 상승합니다.</p>
                                 </div>
                             </div>
 
@@ -499,26 +499,26 @@ return (
                             {isFirstGeneral && (
                                 <button 
                                     onClick={() => setIsRebellionOpen(true)}
-                                    className="w-full p-8 bg-gradient-to-r from-red-50 via-red-50 to-[#eef1f6] border-2 border-amber-500 rounded-[2.5rem] flex items-center justify-between group shadow-[0_0_50px_rgba(239,68,68,0.4)] animate-pulse"
+                                    className="w-full p-8 bg-gradient-to-r from-red-950 via-red-900 to-[#070b16] border-2 border-amber-500 rounded-[2.5rem] flex items-center justify-between group shadow-[0_0_50px_rgba(239,68,68,0.4)] animate-pulse"
                                 >
                                     <div className="flex items-center gap-6">
-                                        <div className="p-4 bg-red-100 rounded-2xl border border-red-500 shadow-xl group-hover:scale-110 transition-transform">
+                                        <div className="p-4 bg-red-800 rounded-2xl border border-red-500 shadow-xl group-hover:scale-110 transition-transform">
                                             <Sword size={40} className="text-white"/>
                                         </div>
                                         <div className="text-left">
-                                            <h4 className="text-2xl font-black text-[#2b3648] font-cinzel tracking-widest">SUPREME REBELLION</h4>
-                                            <p className="text-sm text-amber-700 font-bold">마신 임페리얼에 도전하여 옥좌를 찬탈하십시오.</p>
+                                            <h4 className="text-2xl font-black text-white font-cinzel tracking-widest">SUPREME REBELLION</h4>
+                                            <p className="text-sm text-amber-400 font-bold">마신 임페리얼에 도전하여 옥좌를 찬탈하십시오.</p>
                                         </div>
                                     </div>
-                                    <ChevronRight size={40} className="text-amber-700 group-hover:translate-x-2 transition-transform" />
+                                    <ChevronRight size={40} className="text-amber-500 group-hover:translate-x-2 transition-transform" />
                                 </button>
                             )}
 
-                            <div className="bg-[#eef1f6] p-6 rounded-3xl border border-[#c3cdda] space-y-4">
-                                <h4 className="text-xs font-bold text-[#5b6a82] uppercase tracking-widest flex items-center gap-2"><Info size={16} className="text-indigo-700"/> 지배자 권한 안내</h4>
-                                <ul className="text-[11px] text-[#6b7a90] space-y-2 list-disc list-inside leading-relaxed">
-                                    <li>칙령 보상은 지배자의 서열(제11제너럴~마신)에 따라 <span className="text-amber-700 font-bold">x0.5 ~ x10.0</span>배 차등 지급됩니다.</li>
-                                    <li>노예 감독관을 배치하면 생산 효율과 칙령 보상을 <span className="text-amber-700 font-bold">최대 5배</span>까지 증폭할 수 있습니다.</li>
+                            <div className="bg-black/30 p-6 rounded-3xl border border-white/5 space-y-4">
+                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><Info size={16} className="text-indigo-400"/> 지배자 권한 안내</h4>
+                                <ul className="text-[11px] text-slate-500 space-y-2 list-disc list-inside leading-relaxed">
+                                    <li>칙령 보상은 지배자의 서열(제11제너럴~마신)에 따라 <span className="text-amber-400 font-bold">x0.5 ~ x10.0</span>배 차등 지급됩니다.</li>
+                                    <li>노예 감독관을 배치하면 생산 효율과 칙령 보상을 <span className="text-amber-400 font-bold">최대 5배</span>까지 증폭할 수 있습니다.</li>
                                     <li>공포도는 매년 점검하며, 타락도가 500 이하일 경우 낮은 만큼 하락합니다. 처형인을 배치하여 이를 막으십시오.</li>
                                     <li>고문관은 매달 지배자의 CTRL/INT 능력치에 비례하여 공포도를 자동으로 생성합니다.</li>
                                 </ul>
@@ -544,40 +544,40 @@ return (
 
                         return (
                             <div className="space-y-6 animate-in slide-in-from-bottom-4">
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-purple-300 shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-purple-900/50 shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                                     <div className="space-y-1">
-                                        <h3 className="text-lg font-bold text-purple-700 flex items-center gap-2">
-                                            <Skull className="text-purple-700" size={22} />
+                                        <h3 className="text-lg font-bold text-purple-200 flex items-center gap-2">
+                                            <Skull className="text-purple-400" size={22} />
                                             <span>심연의 동료 마물 개조</span>
                                         </h3>
-                                        <p className="text-xs text-[#5b6a82] leading-relaxed">
+                                        <p className="text-xs text-slate-400 leading-relaxed">
                                             마계 지배자의 특수 권능으로 대원의 인간 육체를 개조하여 마수로 변환시킵니다.
                                             개조된 마물은 사육소 및 마수 수호자로 배치할 수 있습니다.
                                         </p>
                                     </div>
                                     <div className="flex flex-wrap gap-2 text-xs font-medium">
-                                        <span className="px-3 py-1.5 rounded-xl bg-purple-100 border border-purple-400 text-purple-700 flex items-center gap-1">
-                                            <Gem size={14} className="text-purple-700" /> 소모 마정석: 50개
+                                        <span className="px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-700/60 text-purple-300 flex items-center gap-1">
+                                            <Gem size={14} className="text-purple-400" /> 소모 마정석: 50개
                                         </span>
-                                        <span className="px-3 py-1.5 rounded-xl bg-red-100 border border-red-400 text-red-700 flex items-center gap-1">
-                                            <ShieldAlert size={14} className="text-red-700" /> 필요 공포도: 20
+                                        <span className="px-3 py-1.5 rounded-xl bg-red-950/80 border border-red-700/60 text-red-300 flex items-center gap-1">
+                                            <ShieldAlert size={14} className="text-red-400" /> 필요 공포도: 20
                                         </span>
-                                        <span className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-700 flex items-center gap-1">
-                                            <Sparkles size={14} className="text-amber-700" /> 종말의 파편: 1개 (보유: {fragmentCount}개)
+                                        <span className="px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-700/60 text-amber-300 flex items-center gap-1">
+                                            <Sparkles size={14} className="text-amber-400" /> 종말의 파편: 1개 (보유: {fragmentCount}개)
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="flex justify-between items-center bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
-                                    <span className="text-xs font-bold text-[#3d4b61]">
-                                        개조 가능 동료: <span className="text-purple-700">{allComps.length}명</span>
+                                <div className="flex justify-between items-center bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                                    <span className="text-xs font-bold text-slate-300">
+                                        개조 가능 동료: <span className="text-purple-400">{allComps.length}명</span>
                                     </span>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-[#5b6a82] font-medium">정렬 기준:</span>
+                                        <span className="text-xs text-slate-400 font-medium">정렬 기준:</span>
                                         <select
                                             value={transformSort}
                                             onChange={(e) => setTransformSort(e.target.value as any)}
-                                            className="bg-white border border-[#c3cdda] text-xs text-[#2b3648] rounded-lg px-2.5 py-1.5 focus:border-purple-500 outline-none"
+                                            className="bg-[#0c1324] border border-amber-200/15 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:border-purple-500 outline-none"
                                         >
                                             <option value="levelDesc">레벨 높은순</option>
                                             <option value="levelAsc">레벨 낮은순</option>
@@ -589,10 +589,10 @@ return (
                                 </div>
 
                                 {sortedTransformComps.length === 0 ? (
-                                    <div className="text-center py-16 bg-[#eef1f6] rounded-3xl border border-[#c3cdda]">
-                                        <Ghost size={48} className="mx-auto mb-3 text-[#8d99ab]" />
-                                        <p className="text-sm font-bold text-[#5b6a82]">개조 가능한 동료가 없습니다.</p>
-                                        <p className="text-xs text-[#8d99ab] mt-1">새로운 대원을 영입한 후 다시 시도해 주세요.</p>
+                                    <div className="text-center py-16 bg-[#070b16]/40 rounded-3xl border border-white/10">
+                                        <Ghost size={48} className="mx-auto mb-3 text-slate-600" />
+                                        <p className="text-sm font-bold text-slate-400">개조 가능한 동료가 없습니다.</p>
+                                        <p className="text-xs text-slate-600 mt-1">새로운 대원을 영입한 후 다시 시도해 주세요.</p>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -608,53 +608,53 @@ return (
                                             return (
                                                 <div 
                                                     key={comp.id} 
-                                                    className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] hover:border-purple-400 transition-all flex flex-col justify-between space-y-4 shadow-md group relative overflow-hidden"
+                                                    className="bg-[#070b16] p-5 rounded-2xl border border-white/10 hover:border-purple-600/70 transition-all flex flex-col justify-between space-y-4 shadow-md group relative overflow-hidden"
                                                 >
                                                     <div className="flex items-start gap-3.5">
                                                         {comp.visualUrl ? (
                                                             <img 
                                                                 src={comp.visualUrl} 
                                                                 alt={comp.name} 
-                                                                className="w-14 h-14 rounded-xl object-cover border border-purple-300 shrink-0 shadow-md group-hover:scale-105 transition-transform" 
+                                                                className="w-14 h-14 rounded-xl object-cover border border-purple-900/60 shrink-0 shadow-md group-hover:scale-105 transition-transform" 
                                                             />
                                                         ) : (
-                                                            <div className="w-14 h-14 rounded-xl bg-white border border-[#c3cdda] flex items-center justify-center shrink-0">
-                                                                <Users size={24} className="text-[#8d99ab]" />
+                                                            <div className="w-14 h-14 rounded-xl bg-[#0c1324] border border-white/10 flex items-center justify-center shrink-0">
+                                                                <Users size={24} className="text-slate-600" />
                                                             </div>
                                                         )}
 
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between gap-2">
-                                                                <h4 className="font-bold text-[#2b3648] text-base truncate">{comp.name}</h4>
-                                                                <span className="text-xs font-black text-amber-700 px-2 py-0.5 rounded bg-amber-100 border border-amber-300 shrink-0">
+                                                                <h4 className="font-bold text-white text-base truncate">{comp.name}</h4>
+                                                                <span className="text-xs font-black text-amber-400 px-2 py-0.5 rounded bg-amber-950/60 border border-amber-800/80 shrink-0">
                                                                     예상 등급: {rank}
                                                                 </span>
                                                             </div>
-                                                            <div className="text-xs text-[#5b6a82] mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+                                                            <div className="text-xs text-slate-400 mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
                                                                 <span>Lv.{comp.level || 1}</span>
                                                                 <span>•</span>
                                                                 <span>{(comp as any).combatClass || comp.classType || comp.job || '전사'}</span>
                                                                 {comp.shinryokuType && (
                                                                     <>
                                                                         <span>•</span>
-                                                                        <span className="text-purple-700">{comp.shinryokuType}</span>
+                                                                        <span className="text-purple-300">{comp.shinryokuType}</span>
                                                                     </>
                                                                 )}
                                                             </div>
-                                                            <div className="text-[11px] text-[#6b7a90] mt-1 font-mono">
+                                                            <div className="text-[11px] text-slate-500 mt-1 font-mono">
                                                                 체력 {comp.stats?.maxHp || 100} / 공격력 {(comp.stats?.str || 10) + (comp.stats?.int || 10)}
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <div className="pt-2 border-t border-[#c3cdda] flex justify-between items-center">
-                                                        <span className="text-[11px] text-[#6b7a90]">
+                                                    <div className="pt-2 border-t border-[#0c1324] flex justify-between items-center">
+                                                        <span className="text-[11px] text-slate-500">
                                                             {comp.isSpouse ? '배우자 (개조 시 인연 소멸)' : comp.isCoreMember ? '핵심 대원' : '일반 대원'}
                                                         </span>
                                                         <button
                                                             onClick={() => handleTransformToMonster(comp)}
                                                             disabled={isProcessing}
-                                                            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5 border border-purple-400"
+                                                            className="px-4 py-2 rounded-xl bg-purple-900/80 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5 border border-purple-600/50"
                                                         >
                                                             <Skull size={14} />
                                                             <span>마물로 개조</span>
@@ -673,21 +673,21 @@ return (
                         <div className="flex flex-col items-center justify-center py-10 space-y-8 animate-in zoom-in-95 h-full">
                             <div className="relative">
                                 <div className="absolute inset-0 bg-purple-500 blur-[80px] opacity-20"></div>
-                                <RefreshCw size={120} className={`text-purple-700 relative z-10 ${isProcessing ? 'animate-spin' : 'animate-spin-slow'}`} />
+                                <RefreshCw size={120} className={`text-purple-500 relative z-10 ${isProcessing ? 'animate-spin' : 'animate-spin-slow'}`} />
                             </div>
                             <div className="text-center space-y-2 max-w-sm">
                                 <h3 className="text-2xl font-bold text-white uppercase tracking-tighter">Soul Refinement</h3>
-                                <p className="text-sm text-[#5b6a82]">도시의 타락한 기운을 모아 순수한 마력 결정체로 정제합니다.</p>
-                                <div className="mt-4 p-4 bg-[#eef1f6] rounded-2xl border border-purple-400 flex justify-between text-xs">
-                                    <span className="text-[#6b7a90]">예상 획득 마정석</span>
-                                    <span className="text-purple-700 font-bold font-mono">+{Math.floor((dominion.facilityLevels['harvester'] || 1) * 5 + (dominion.corruption / 100) * 10 * overseerMult)}</span>
+                                <p className="text-sm text-slate-400">도시의 타락한 기운을 모아 순수한 마력 결정체로 정제합니다.</p>
+                                <div className="mt-4 p-4 bg-[#070b16] rounded-2xl border border-purple-500/30 flex justify-between text-xs">
+                                    <span className="text-slate-500">예상 획득 마정석</span>
+                                    <span className="text-purple-400 font-bold font-mono">+{Math.floor((dominion.facilityLevels['harvester'] || 1) * 5 + (dominion.corruption / 100) * 10 * overseerMult)}</span>
                                 </div>
-                                <p className="text-[9px] text-amber-700 mt-1">감독관 보정 x{overseerMult.toFixed(1)} 적용됨</p>
+                                <p className="text-[9px] text-amber-500 mt-1">감독관 보정 x{overseerMult.toFixed(1)} 적용됨</p>
                             </div>
                             <button 
                                 onClick={handleExtraction} 
                                 disabled={isProcessing || dominion.lastExtractionDate === currentMonth}
-                                className={`px-12 py-5 rounded-full font-bold text-lg shadow-xl transition-all transform active:scale-95 flex items-center gap-3 ${dominion.lastExtractionDate === currentMonth ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#8d99ab] cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-600 text-white shadow-purple-900/40'}`}
+                                className={`px-12 py-5 rounded-full font-bold text-lg shadow-xl transition-all transform active:scale-95 flex items-center gap-3 ${dominion.lastExtractionDate === currentMonth ? 'bg-[#16203a] text-slate-600 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-600 text-white shadow-purple-900/40'}`}
                             >
                                 {isProcessing ? <Loader2 className="animate-spin"/> : <Zap size={20}/>}
                                 {dominion.lastExtractionDate === currentMonth ? '이번 달 정제 완료' : '정제 프로세스 가동'}
@@ -697,12 +697,12 @@ return (
 
                     {activeTab === 'decree' && (
                         <div className="space-y-6 animate-in slide-in-from-right-4">
-                            <div className="flex justify-between items-center bg-[#eef1f6] p-4 rounded-2xl border border-red-300">
+                            <div className="flex justify-between items-center bg-[#070b16]/50 p-4 rounded-2xl border border-red-900/30">
                                 <div>
-                                    <h3 className="text-lg font-bold text-red-700 flex items-center gap-2"><Gavel size={20}/> 지배자의 칙령 (Decrees)</h3>
-                                    <p className="text-[10px] text-[#6b7a90]">서열 및 감독관 보정 지수 <span className="text-amber-700">x{(rankCoef * overseerMult).toFixed(1)}</span>가 보상에 반영됩니다.</p>
+                                    <h3 className="text-lg font-bold text-red-100 flex items-center gap-2"><Gavel size={20}/> 지배자의 칙령 (Decrees)</h3>
+                                    <p className="text-[10px] text-slate-500">서열 및 감독관 보정 지수 <span className="text-amber-400">x{(rankCoef * overseerMult).toFixed(1)}</span>가 보상에 반영됩니다.</p>
                                 </div>
-                                <div className={`text-xs font-bold px-3 py-1 rounded-full border ${dominion.lastDecreeYear === currentYear ? 'bg-red-100 text-red-700 border-red-300' : 'bg-green-100 text-green-700 border-green-300'}`}>
+                                <div className={`text-xs font-bold px-3 py-1 rounded-full border ${dominion.lastDecreeYear === currentYear ? 'bg-red-950/40 text-red-500 border-red-900' : 'bg-green-950/40 text-green-500 border-green-900'}`}>
                                     {dominion.lastDecreeYear === currentYear ? '올해 집행 완료' : '집행 가능'}
                                 </div>
                             </div>
@@ -715,30 +715,30 @@ return (
                                             key={decree.id}
                                             disabled={isProcessing || dominion.lastDecreeYear === currentYear || (decree.costFear > 0 && dominion.fear < decree.costFear)}
                                             onClick={() => handleExecuteDecree(decree)}
-                                            className="bg-[#eef1f6] p-6 rounded-3xl border border-[#c3cdda] hover:border-red-600 transition-all text-left group relative overflow-hidden"
+                                            className="bg-[#070b16] p-6 rounded-3xl border border-white/10 hover:border-red-600 transition-all text-left group relative overflow-hidden"
                                         >
                                             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Skull size={60}/></div>
                                             <div className="flex justify-between items-start mb-2">
-                                                <h4 className="text-xl font-bold text-[#2b3648] group-hover:text-red-700">{decree.label}</h4>
-                                                <span className={`text-[10px] font-bold ${decree.costFear > 0 ? 'text-red-700' : 'text-green-700'}`}>
+                                                <h4 className="text-xl font-bold text-white group-hover:text-red-400">{decree.label}</h4>
+                                                <span className={`text-[10px] font-bold ${decree.costFear > 0 ? 'text-red-500' : 'text-green-500'}`}>
                                                     {decree.costFear > 0 ? `Fear -${decree.costFear}` : `Corruption +${Math.floor(decree.corruptionGain * rankCoef)}`}
                                                 </span>
                                             </div>
-                                            <p className="text-xs text-[#6b7a90] leading-relaxed mb-4">"{decree.desc}"</p>
+                                            <p className="text-xs text-slate-500 leading-relaxed mb-4">"{decree.desc}"</p>
                                             
-                                            <div className="space-y-1 mb-4 bg-[#eef1f6] p-2 rounded-xl">
-                                                <p className="text-[10px] text-[#6b7a90] font-bold uppercase">Expected Rewards</p>
-                                                {decree.id === 'soul_harvest' && <p className="text-xs text-amber-700 font-mono">+{Math.floor(decree.goldGain * finalCoef).toLocaleString()} G</p>}
-                                                {decree.id === 'abyss_experiment' && <p className="text-xs text-purple-700 font-mono">All Stats +${Math.floor(decree.statGain * finalCoef)}</p>}
+                                            <div className="space-y-1 mb-4 bg-black/40 p-2 rounded-xl">
+                                                <p className="text-[10px] text-slate-500 font-bold uppercase">Expected Rewards</p>
+                                                {decree.id === 'soul_harvest' && <p className="text-xs text-amber-400 font-mono">+{Math.floor(decree.goldGain * finalCoef).toLocaleString()} G</p>}
+                                                {decree.id === 'abyss_experiment' && <p className="text-xs text-purple-400 font-mono">All Stats +${Math.floor(decree.statGain * finalCoef)}</p>}
                                                 {decree.id === 'mass_enslavement' && (
-                                                    <div className="text-[9px] text-green-700 font-mono">
+                                                    <div className="text-[9px] text-green-400 font-mono">
                                                         <p>마력의 정수 x{Math.floor(decree.materialGain * finalCoef)}</p>
                                                         <p>대량의 기초 자원 (Level x {finalCoef.toFixed(1)})</p>
                                                     </div>
                                                 )}
                                             </div>
 
-                                            <div className="flex justify-between items-center text-[10px] font-bold text-[#5b6a82] bg-white p-2 rounded-xl">
+                                            <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 bg-[#0c1324] p-2 rounded-xl">
                                                 <span>악명 상승: +{decree.infamyGain}</span>
                                                 <ChevronRight size={14}/>
                                             </div>
@@ -751,7 +751,7 @@ return (
 
                     {activeTab === 'facility' && (
                         <div className="max-w-2xl mx-auto space-y-6 animate-in slide-in-from-left-4">
-                            <h3 className="text-lg font-bold text-indigo-700 flex items-center gap-2"><Hammer size={20}/> 시설 고도화</h3>
+                            <h3 className="text-lg font-bold text-indigo-400 flex items-center gap-2"><Hammer size={20}/> 시설 고도화</h3>
                             
                             {[
                                 { id: 'harvester', label: '영혼 수확기 (Soul Harvester)', desc: '정제 시 획득하는 마정석 수량이 증가합니다.', icon: RefreshCw },
@@ -764,22 +764,22 @@ return (
                                 const canUpgrade = character.money >= costGold && (character.base?.resources.manaCrystal || 0) >= costCrystal;
 
                                 return (
-                                    <div key={fac.id} className="bg-[#eef1f6] p-6 rounded-[2rem] border border-[#c3cdda] flex flex-col md:flex-row items-center justify-between gap-6 group hover:border-indigo-400 transition-all">
+                                    <div key={fac.id} className="bg-[#070b16] p-6 rounded-[2rem] border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 group hover:border-indigo-500/50 transition-all">
                                         <div className="flex items-center gap-5">
-                                            <div className="p-4 bg-white rounded-2xl border border-[#c3cdda] group-hover:text-indigo-700 transition-colors">
+                                            <div className="p-4 bg-[#0c1324] rounded-2xl border border-white/10 group-hover:text-indigo-400 transition-colors">
                                                 <fac.icon size={28}/>
                                             </div>
                                             <div>
-                                                <h4 className="font-bold text-[#2b3648] text-lg">{fac.label}</h4>
-                                                <p className="text-xs text-[#6b7a90] mt-0.5">{fac.desc}</p>
-                                                <div className="mt-2 inline-block px-2 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] rounded border border-indigo-300 font-bold">Level {lv}</div>
+                                                <h4 className="font-bold text-white text-lg">{fac.label}</h4>
+                                                <p className="text-xs text-slate-500 mt-0.5">{fac.desc}</p>
+                                                <div className="mt-2 inline-block px-2 py-0.5 bg-indigo-900/30 text-indigo-300 text-[10px] rounded border border-indigo-900/50 font-bold">Level {lv}</div>
                                             </div>
                                         </div>
                                         {lv < 5 ? (
                                             <button 
                                                 onClick={() => handleUpgradeFacility(fac.id)}
                                                 disabled={!canUpgrade}
-                                                className={`px-6 py-3 rounded-xl font-bold text-xs shadow-lg transition-all flex flex-col items-center ${canUpgrade ? 'bg-indigo-600 hover:bg-indigo-500 text-white transform active:scale-95' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#8d99ab] cursor-not-allowed border border-[#c3cdda]'}`}
+                                                className={`px-6 py-3 rounded-xl font-bold text-xs shadow-lg transition-all flex flex-col items-center ${canUpgrade ? 'bg-indigo-600 hover:bg-indigo-500 text-white transform active:scale-95' : 'bg-[#16203a] text-slate-600 cursor-not-allowed border border-amber-200/15'}`}
                                             >
                                                 <span>강화 (Upgrade)</span>
                                                 <div className="flex gap-2 mt-1 opacity-80 scale-75">
@@ -788,7 +788,7 @@ return (
                                                 </div>
                                             </button>
                                         ) : (
-                                            <span className="text-xs text-indigo-700 font-bold flex items-center gap-1 uppercase tracking-widest"><CheckCircle size={16}/> MAX</span>
+                                            <span className="text-xs text-indigo-500 font-bold flex items-center gap-1 uppercase tracking-widest"><CheckCircle size={16}/> MAX</span>
                                         )}
                                     </div>
                                 )
@@ -798,20 +798,20 @@ return (
 
                 </div>
 
-                <div className="p-6 bg-[#eef1f6] border-t border-purple-300 flex justify-between items-center shrink-0">
+                <div className="p-6 bg-[#070b16] border-t border-purple-900/50 flex justify-between items-center shrink-0">
                     <div className="flex gap-8">
                         <div className="flex items-center gap-2">
-                            <div className="p-2 bg-purple-100 rounded-lg"><Zap size={16} className="text-purple-700"/></div>
+                            <div className="p-2 bg-purple-900/30 rounded-lg"><Zap size={16} className="text-purple-400"/></div>
                             <div>
-                                <p className="text-[10px] text-[#6b7a90] uppercase font-bold">Crystals</p>
-                                <p className="text-sm font-mono font-bold text-purple-700">{character.base?.resources.manaCrystal || 0}</p>
+                                <p className="text-[10px] text-slate-500 uppercase font-bold">Crystals</p>
+                                <p className="text-sm font-mono font-bold text-purple-300">{character.base?.resources.manaCrystal || 0}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="p-2 bg-amber-100 rounded-lg"><Coins size={16} className="text-amber-700"/></div>
+                            <div className="p-2 bg-amber-900/30 rounded-lg"><Coins size={16} className="text-amber-400"/></div>
                             <div>
-                                <p className="text-[10px] text-[#6b7a90] uppercase font-bold">Imperial Gold</p>
-                                <p className="text-sm font-mono font-bold text-purple-700">{character.money.toLocaleString()} G</p>
+                                <p className="text-[10px] text-slate-500 uppercase font-bold">Imperial Gold</p>
+                                <p className="text-sm font-mono font-bold text-purple-300">{character.money.toLocaleString()} G</p>
                             </div>
                         </div>
                     </div>
@@ -820,7 +820,7 @@ return (
 
                 {isProcessing && (
                     <div className="absolute inset-0 bg-black/80 z-[180] flex flex-col items-center justify-center">
-                        <Loader2 size={48} className="animate-spin text-purple-700 mb-4" />
+                        <Loader2 size={48} className="animate-spin text-purple-500 mb-4" />
                         <p className="text-white font-bold tracking-widest animate-pulse">심연의 마력을 정제 중...</p>
                     </div>
                 )}

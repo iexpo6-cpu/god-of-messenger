@@ -463,27 +463,27 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
             {isDispatchOpen && <MilitaryDispatchModal character={character} onClose={() => setIsDispatchOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
             {isSpecialDispatchOpen && <MilitarySpecialDispatchModal character={character} onClose={() => setIsSpecialDispatchOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-2xl  flex flex-col overflow-hidden relative">
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 md:p-5    flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-white/10 w-full max-w-5xl h-[90vh] md:h-[85vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 md:p-5 border-b border-white/10 bg-[#070b16]/80 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center text-sky-700">
+                        <div className="w-10 h-10 rounded-xl bg-sky-950/60 border border-sky-800/60 flex items-center justify-center text-sky-400">
                             <TowerControl size={20} />
                         </div>
                         <div>
-                            <h2 className="text-base md:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66]">군사 시설 및 보직 관리</h2>
-                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">지휘관: {fallbackCommander.name} ({fallbackCommander.rank}) · 직책: {getPositionTitle()}</p>
+                            <h2 className="text-base md:text-xl font-bold text-white">군사 시설 및 보직 관리</h2>
+                            <p className="text-[11px] text-slate-400">지휘관: {fallbackCommander.name} ({fallbackCommander.rank}) · 직책: {getPositionTitle()}</p>
                         </div>
                     </div>
-                    <button type="button" onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-xl hover:bg-[#e3e8ef] transition-colors"><X size={20} /></button>
+                    <button type="button" onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"><X size={20} /></button>
                 </div>
 
                 <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-                    <div className="w-full md:w-48 bg-[#eef1f6] border-b md:border-b-0 md:border-r border-[#c3cdda] flex flex-row md:flex-col shrink-0 overflow-x-auto md:overflow-visible no-scrollbar p-2 gap-1.5">
+                    <div className="w-full md:w-48 bg-[#070b16]/90 border-b md:border-b-0 md:border-r border-white/10 flex flex-row md:flex-col shrink-0 overflow-x-auto md:overflow-visible no-scrollbar p-2 gap-1.5">
                         {showAppointmentTab && (
                             <button 
                                 type="button"
                                 onClick={() => setActiveTab('appointment')} 
-                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'appointment' ? 'bg-sky-100 border border-sky-400 text-sky-700' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'}`}
+                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'appointment' ? 'bg-sky-950/70 border border-sky-500/60 text-sky-400' : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'}`}
                             >
                                 <MapPin size={16} className="shrink-0"/> <span>보직 및 부임</span>
                             </button>
@@ -492,7 +492,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             <button 
                                 type="button"
                                 onClick={() => setActiveTab('command')} 
-                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'command' ? 'bg-sky-100 border border-sky-400 text-sky-700' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'}`}
+                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'command' ? 'bg-sky-950/70 border border-sky-500/60 text-sky-400' : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'}`}
                             >
                                 <Users size={16} className="shrink-0"/> <span>부대 작전</span>
                             </button>
@@ -501,7 +501,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             <button 
                                 type="button"
                                 onClick={() => setActiveTab('special')} 
-                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'special' ? 'bg-amber-100 border border-amber-400 text-amber-700' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'}`}
+                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'special' ? 'bg-amber-950/70 border border-amber-500/60 text-amber-400' : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'}`}
                             >
                                 <Star size={16} className="shrink-0"/> <span>특수 부대</span>
                             </button>
@@ -510,26 +510,26 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                             <button 
                                 type="button"
                                 onClick={() => setActiveTab('general')} 
-                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'general' ? 'bg-rose-100 border border-rose-400 text-rose-700' : 'text-[#5b6a82] hover:text-[#2b3648] hover:bg-white'}`}
+                                className={`flex-1 md:flex-none p-2.5 md:p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all whitespace-nowrap text-xs md:text-sm gap-2 ${activeTab === 'general' ? 'bg-rose-950/70 border border-rose-500/60 text-rose-400' : 'text-slate-400 hover:text-slate-200 hover:bg-[#0c1324]/60'}`}
                             >
                                 <Crown size={16} className="shrink-0"/> <span>전군 지휘</span>
                             </button>
                         )}
                     </div>
 
-                    <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-white">
+                    <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-[#0c1324]/40">
                         {activeTab === 'appointment' && (
                             <div className="space-y-6">
                                 <div className="text-center">
-                                    <Building2 size={36} className="mx-auto text-sky-700 mb-2 opacity-60" />
-                                    <h3 className="text-base md:text-lg font-bold text-[#2b3648]">지역 보직 인사 센터</h3>
-                                    <p className="text-xs text-[#5b6a82] mt-1">지휘관 및 부관을 관할 지역에 부임시킵니다.</p>
+                                    <Building2 size={36} className="mx-auto text-sky-400 mb-2 opacity-60" />
+                                    <h3 className="text-base md:text-lg font-bold text-white">지역 보직 인사 센터</h3>
+                                    <p className="text-xs text-slate-400 mt-1">지휘관 및 부관을 관할 지역에 부임시킵니다.</p>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     <div className="space-y-4">
-                                        <h4 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
-                                            <Users size={14} className="text-sky-700"/> 대상 장교 선택
+                                        <h4 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                            <Users size={14} className="text-sky-400"/> 대상 장교 선택
                                         </h4>
                                         <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1">
                                             {eligibleOfficers.map(off => {
@@ -541,27 +541,27 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                         type="button"
                                                         onClick={() => setSelectedMemberId(off.id)}
                                                         disabled={busy}
-                                                        className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-sky-100 border-sky-500 shadow-sm' : busy ? 'opacity-40 border-[#c3cdda] bg-[#eef1f6]' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
+                                                        className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'bg-sky-950/50 border-sky-500 shadow-sm' : busy ? 'opacity-40 border-white/10 bg-[#070b16]/30' : 'bg-[#070b16]/70 border-white/10 hover:border-amber-200/15'}`}
                                                     >
                                                         <div className="flex items-center gap-2.5">
-                                                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-sky-600 text-white' : 'bg-white !text-[#6b7a90] text-[#5b6a82]'}`}>
+                                                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-sky-600 text-white' : 'bg-[#0c1324] text-slate-400'}`}>
                                                                 <UserCheck size={16}/>
                                                             </div>
                                                             <div>
-                                                                <div className="font-bold text-xs md:text-sm text-[#2b3648]">{off.name}</div>
-                                                                <div className="text-[10px] text-[#5b6a82]">{(off as any).militaryRank}</div>
+                                                                <div className="font-bold text-xs md:text-sm text-slate-200">{off.name}</div>
+                                                                <div className="text-[10px] text-slate-400">{(off as any).militaryRank}</div>
                                                             </div>
                                                         </div>
-                                                        {busy ? <Lock size={14} className="text-rose-700"/> : isSelected && <CheckCircle size={16} className="text-sky-700"/>}
+                                                        {busy ? <Lock size={14} className="text-rose-400"/> : isSelected && <CheckCircle size={16} className="text-sky-400"/>}
                                                     </button>
                                                 );
                                             })}
                                         </div>
 
-                                        <h4 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5 mt-4">
-                                            <ListOrdered size={14} className="text-sky-700"/> 지역별 임명 현황
+                                        <h4 className="text-xs font-bold text-slate-300 flex items-center gap-1.5 mt-4">
+                                            <ListOrdered size={14} className="text-sky-400"/> 지역별 임명 현황
                                         </h4>
-                                        <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] max-h-48 overflow-y-auto space-y-1.5">
+                                        <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10 max-h-48 overflow-y-auto space-y-1.5">
                                             {WORLD_GEOGRAPHY[selectedRegion]?.[nation]?.cities.map(cityName => {
                                                 const cmdrId = mData?.regionalAppointments?.[cityName];
                                                 const viceId = mData?.regionalViceAppointments?.[cityName];
@@ -569,11 +569,11 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 const vice = allMilitaryPotentials.find(p => p.id === viceId);
                                                 if (!cmdr && !vice) return null;
                                                 return (
-                                                    <div key={cityName} className="p-2 border-b border-[#c3cdda] last:border-0 flex justify-between items-center text-xs">
-                                                        <span className="font-bold text-sky-700 w-20 truncate">{cityName}</span>
+                                                    <div key={cityName} className="p-2 border-b border-white/10 last:border-0 flex justify-between items-center text-xs">
+                                                        <span className="font-bold text-sky-400 w-20 truncate">{cityName}</span>
                                                         <div className="flex-1 flex gap-3 justify-end text-[11px]">
-                                                            <span className="text-[#3d4b61]">대장: {cmdr ? cmdr.name : '공석'}</span>
-                                                            <span className="text-[#5b6a82]">부대장: {vice ? vice.name : '공석'}</span>
+                                                            <span className="text-slate-300">대장: {cmdr ? cmdr.name : '공석'}</span>
+                                                            <span className="text-slate-400">부대장: {vice ? vice.name : '공석'}</span>
                                                         </div>
                                                     </div>
                                                 );
@@ -582,39 +582,39 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     </div>
 
                                     <div className="space-y-4">
-                                        <h4 className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
-                                            <MapPin size={14} className="text-sky-700"/> 부임 지역 및 보직 설정
+                                        <h4 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                            <MapPin size={14} className="text-sky-400"/> 부임 지역 및 보직 설정
                                         </h4>
-                                        <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-4">
-                                            <div className="flex gap-2 p-1 bg-white rounded-xl border border-[#c3cdda]">
+                                        <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 space-y-4">
+                                            <div className="flex gap-2 p-1 bg-[#0c1324] rounded-xl border border-white/10">
                                                 <button 
                                                     type="button"
                                                     onClick={() => setAppointmentType('Commander')} 
-                                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${appointmentType === 'Commander' ? 'bg-sky-600 text-white' : 'text-[#5b6a82]'}`}
+                                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${appointmentType === 'Commander' ? 'bg-sky-600 text-white' : 'text-slate-400'}`}
                                                 >
                                                     지역 대장
                                                 </button>
                                                 <button 
                                                     type="button"
                                                     onClick={() => setAppointmentType('Vice')} 
-                                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${appointmentType === 'Vice' ? 'bg-indigo-600 text-white' : 'text-[#5b6a82]'}`}
+                                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${appointmentType === 'Vice' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
                                                 >
                                                     지역 부대장
                                                 </button>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] text-[#5b6a82] font-bold">대륙 권역</label>
-                                                <select className="w-full bg-white border border-[#c3cdda] rounded-xl p-2.5 text-[#2b3648] text-xs outline-none focus:border-sky-500" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>{Object.keys(WORLD_GEOGRAPHY).map(r => <option key={r} value={r}>{r}</option>)}</select>
+                                                <label className="text-[11px] text-slate-400 font-bold">대륙 권역</label>
+                                                <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5 text-white text-xs outline-none focus:border-sky-500" value={selectedRegion} onChange={e => setSelectedRegion(e.target.value)}>{Object.keys(WORLD_GEOGRAPHY).map(r => <option key={r} value={r}>{r}</option>)}</select>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] text-[#5b6a82] font-bold">부임 도시</label>
-                                                <select className="w-full bg-white border border-[#c3cdda] rounded-xl p-2.5 text-[#2b3648] text-xs outline-none focus:border-sky-500" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}><option value="">도시 선택</option>{(WORLD_GEOGRAPHY[selectedRegion]?.[nation]?.cities || []).map(c => <option key={c} value={c}>{c}</option>)}</select>
+                                                <label className="text-[11px] text-slate-400 font-bold">부임 도시</label>
+                                                <select className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5 text-white text-xs outline-none focus:border-sky-500" value={selectedCity} onChange={e => setSelectedCity(e.target.value)}><option value="">도시 선택</option>{(WORLD_GEOGRAPHY[selectedRegion]?.[nation]?.cities || []).map(c => <option key={c} value={c}>{c}</option>)}</select>
                                             </div>
                                             <button 
                                                 type="button"
                                                 onClick={handleAssignRegion} 
                                                 disabled={isProcessing || !selectedCity || !selectedMemberId} 
-                                                className="w-full py-3 bg-sky-600 hover:bg-sky-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs md:text-sm active:scale-[0.99]"
+                                                className="w-full py-3 bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs md:text-sm active:scale-[0.99]"
                                             >
                                                 {isProcessing ? <Loader2 size={16} className="animate-spin"/> : <MapPin size={16}/>} 보직 임명 및 발령
                                             </button>
@@ -627,16 +627,16 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         {activeTab === 'special' && (
                             <div className="space-y-6">
                                 <div className="text-center">
-                                    <Sparkles size={36} className="mx-auto text-amber-700 mb-2" />
-                                    <h3 className="text-base md:text-lg font-bold text-[#2b3648]">특수 부대 선발</h3>
-                                    <p className="text-xs text-[#5b6a82] mt-1">최정예 병력을 직접 선발하여 특수 부대를 편성합니다.</p>
+                                    <Sparkles size={36} className="mx-auto text-amber-400 mb-2" />
+                                    <h3 className="text-base md:text-lg font-bold text-white">특수 부대 선발</h3>
+                                    <p className="text-xs text-slate-400 mt-1">최정예 병력을 직접 선발하여 특수 부대를 편성합니다.</p>
                                 </div>
-                                <div className="bg-[#eef1f6] p-4 md:p-5 rounded-2xl border border-[#c3cdda] space-y-4">
-                                    <div className="flex justify-between items-center pb-2 border-b border-[#c3cdda]">
-                                        <h4 className="text-xs md:text-sm font-bold text-amber-700 flex items-center gap-1.5">
+                                <div className="bg-[#070b16]/80 p-4 md:p-5 rounded-2xl border border-white/10 space-y-4">
+                                    <div className="flex justify-between items-center pb-2 border-b border-white/10">
+                                        <h4 className="text-xs md:text-sm font-bold text-amber-400 flex items-center gap-1.5">
                                             {isLtGeneral || isGeneral ? <><ShieldCheck size={16}/> 국왕 친위대 선발</> : <><Target size={16}/> 국가 정예 대원 선발</>}
                                         </h4>
-                                        <span className="text-xs font-mono text-amber-700 font-bold">
+                                        <span className="text-xs font-mono text-amber-400 font-bold">
                                             {isLtGeneral || isGeneral ? `${mData?.royalGuardMemberIds?.length || 0}/5` : `${mData?.eliteMemberIds?.length || 0}/3`}
                                         </span>
                                     </div>
@@ -647,25 +647,25 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                             const isSpecial = isElite || isRoyal;
                                             const busy = isMemberBusy(p.id);
                                             return (
-                                                <div key={p.id} className={`p-3 rounded-xl border flex justify-between items-center transition-all ${isSpecial ? 'border-amber-400 bg-amber-100' : 'border-[#c3cdda] bg-white'}`}>
+                                                <div key={p.id} className={`p-3 rounded-xl border flex justify-between items-center transition-all ${isSpecial ? 'border-amber-500/50 bg-amber-950/30' : 'border-white/10 bg-[#0c1324]/60'}`}>
                                                     <div className="flex items-center gap-3">
-                                                        <div className={`p-2 rounded-lg ${isSpecial ? 'bg-amber-100 text-amber-700' : 'bg-[#e3e8ef] text-[#5b6a82]'}`}>
+                                                        <div className={`p-2 rounded-lg ${isSpecial ? 'bg-amber-900/40 text-amber-400' : 'bg-[#16203a] text-slate-400'}`}>
                                                             {isRoyal ? <ShieldCheck size={20}/> : <Medal size={20}/>}
                                                         </div>
                                                         <div>
-                                                            <div className="text-xs md:text-sm font-bold text-[#2b3648]">{p.name}</div>
-                                                            <div className="text-[10px] text-[#5b6a82]">{(p as any).militaryRank} · Lv.{p.level}</div>
+                                                            <div className="text-xs md:text-sm font-bold text-white">{p.name}</div>
+                                                            <div className="text-[10px] text-slate-400">{(p as any).militaryRank} · Lv.{p.level}</div>
                                                         </div>
                                                     </div>
                                                     {isSpecial ? (
                                                         <div className="flex items-center gap-2">
-                                                            <span className="text-[10px] font-bold text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
+                                                            <span className="text-[10px] font-bold text-amber-300 bg-amber-950 border border-amber-800 px-2 py-0.5 rounded">
                                                                 {isRoyal ? '친위대' : '정예'}
                                                             </span>
                                                             <button 
                                                                 type="button"
                                                                 onClick={() => handleDismissSpecialMember(isRoyal ? 'Royal' : 'Elite', p.id)} 
-                                                                className="p-1.5 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg transition-all"
+                                                                className="p-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-800/50 rounded-lg transition-all"
                                                             >
                                                                 <UserMinus size={15}/>
                                                             </button>
@@ -675,7 +675,7 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                             type="button"
                                                             disabled={busy} 
                                                             onClick={() => handleAppointSpecialMember(isLtGeneral || isGeneral ? 'Royal' : 'Elite', p.id)} 
-                                                            className={`px-4 py-2 rounded-lg font-bold text-xs shadow-md transition-all ${busy ? 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-slate-950'}`}
+                                                            className={`px-4 py-2 rounded-lg font-bold text-xs shadow-md transition-all ${busy ? 'bg-[#16203a] text-slate-500 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-slate-950'}`}
                                                         >
                                                             {busy ? '임무 중' : '선발'}
                                                         </button>
@@ -690,14 +690,14 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
 
                         {activeTab === 'command' && (
                             <div className="space-y-4">
-                                <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] flex flex-col gap-3">
+                                <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 flex flex-col gap-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="p-3 bg-sky-100 border border-sky-300 rounded-xl text-sky-700">
+                                        <div className="p-3 bg-sky-950/60 border border-sky-800/60 rounded-xl text-sky-400">
                                             <Send size={20}/>
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-xs md:text-sm text-[#2b3648]">군사 작전 파견</h4>
-                                            <p className="text-xs text-[#5b6a82]">소속 부대원들을 전선으로 파견하여 공적치와 자금을 획득합니다.</p>
+                                            <h4 className="font-bold text-xs md:text-sm text-white">군사 작전 파견</h4>
+                                            <p className="text-xs text-slate-400">소속 부대원들을 전선으로 파견하여 공적치와 자금을 획득합니다.</p>
                                         </div>
                                     </div>
                                     <button 
@@ -710,14 +710,14 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                 </div>
 
                                 {(mData?.eliteMemberIds?.length! > 0 || mData?.royalGuardMemberIds?.length! > 0) && (
-                                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] flex flex-col gap-3">
+                                    <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 flex flex-col gap-3">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-3 bg-rose-100 border border-rose-300 rounded-xl text-rose-700">
+                                            <div className="p-3 bg-rose-950/60 border border-rose-800/60 rounded-xl text-rose-400">
                                                 <ShieldAlert size={20}/>
                                             </div>
                                             <div>
-                                                <h4 className="font-bold text-xs md:text-sm text-[#2b3648]">기밀 특수 작전</h4>
-                                                <p className="text-xs text-[#5b6a82]">정예 및 친위 대원을 국가적 기밀 임무에 투입합니다.</p>
+                                                <h4 className="font-bold text-xs md:text-sm text-white">기밀 특수 작전</h4>
+                                                <p className="text-xs text-slate-400">정예 및 친위 대원을 국가적 기밀 임무에 투입합니다.</p>
                                             </div>
                                         </div>
                                         <button 
@@ -735,31 +735,31 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                         {activeTab === 'general' && (
                             <div className="space-y-6">
                                 <div className="text-center">
-                                    <div className="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-300 flex items-center justify-center mx-auto mb-2 text-rose-700">
+                                    <div className="w-14 h-14 rounded-2xl bg-rose-950/60 border border-rose-800/60 flex items-center justify-center mx-auto mb-2 text-rose-400">
                                         <Crown size={28} />
                                     </div>
-                                    <h3 className="text-base md:text-lg font-bold text-[#2b3648]">전군 인사 통제소</h3>
-                                    <p className="text-xs text-[#5b6a82] mt-1">국가 군사총괄대장의 최고 권한으로 전국의 지휘관 배치를 통제합니다.</p>
+                                    <h3 className="text-base md:text-lg font-bold text-white">전군 인사 통제소</h3>
+                                    <p className="text-xs text-slate-400 mt-1">국가 군사총괄대장의 최고 권한으로 전국의 지휘관 배치를 통제합니다.</p>
                                 </div>
 
                                 <div className="space-y-5">
-                                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-4">
-                                        <h4 className="text-xs md:text-sm font-bold text-amber-700 flex items-center gap-1.5">
+                                    <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 space-y-4">
+                                        <h4 className="text-xs md:text-sm font-bold text-amber-400 flex items-center gap-1.5">
                                             <ShieldAlert size={16}/> 국가 최고 지휘부 인사
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] space-y-2">
-                                                <label className="text-[11px] text-[#5b6a82] font-bold block">국가 정예부대장 (소장 필요)</label>
+                                            <div className="bg-[#0c1324]/70 p-4 rounded-xl border border-white/10 space-y-2">
+                                                <label className="text-[11px] text-slate-400 font-bold block">국가 정예부대장 (소장 필요)</label>
                                                 {mData?.eliteCommanderId ? (
-                                                    <div className="flex justify-between items-center bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                                        <span className="text-xs font-bold text-[#2b3648]">
+                                                    <div className="flex justify-between items-center bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                                        <span className="text-xs font-bold text-white">
                                                             {allMilitaryPotentials.find(p => p.id === mData.eliteCommanderId)?.name || '지휘관'}
                                                         </span>
-                                                        <button type="button" onClick={() => handleGeneralAppointment('Elite', undefined, 'player')} className="text-[11px] text-rose-700 font-bold hover:underline">해임</button>
+                                                        <button type="button" onClick={() => handleGeneralAppointment('Elite', undefined, 'player')} className="text-[11px] text-rose-400 font-bold hover:underline">해임</button>
                                                     </div>
                                                 ) : (
                                                     <select 
-                                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-lg p-2 text-xs text-[#3d4b61] outline-none focus:border-sky-500"
+                                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-sky-500"
                                                         onChange={(e) => handleGeneralAppointment('Elite', undefined, e.target.value)}
                                                         defaultValue=""
                                                     >
@@ -769,18 +769,18 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 )}
                                             </div>
 
-                                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] space-y-2">
-                                                <label className="text-[11px] text-[#5b6a82] font-bold block">국가 친위대장 (중장 필요)</label>
+                                            <div className="bg-[#0c1324]/70 p-4 rounded-xl border border-white/10 space-y-2">
+                                                <label className="text-[11px] text-slate-400 font-bold block">국가 친위대장 (중장 필요)</label>
                                                 {mData?.royalGuardCommanderId ? (
-                                                    <div className="flex justify-between items-center bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                                        <span className="text-xs font-bold text-[#2b3648]">
+                                                    <div className="flex justify-between items-center bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                                        <span className="text-xs font-bold text-white">
                                                             {allMilitaryPotentials.find(p => p.id === mData.royalGuardCommanderId)?.name || '지휘관'}
                                                         </span>
-                                                        <button type="button" onClick={() => handleGeneralAppointment('Royal', undefined, 'player')} className="text-[11px] text-rose-700 font-bold hover:underline">해임</button>
+                                                        <button type="button" onClick={() => handleGeneralAppointment('Royal', undefined, 'player')} className="text-[11px] text-rose-400 font-bold hover:underline">해임</button>
                                                     </div>
                                                 ) : (
                                                     <select 
-                                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-lg p-2 text-xs text-[#3d4b61] outline-none focus:border-amber-500"
+                                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500"
                                                         onChange={(e) => handleGeneralAppointment('Royal', undefined, e.target.value)}
                                                         defaultValue=""
                                                     >
@@ -793,8 +793,8 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     </div>
 
                                     {/* 지역 대장 배치 */}
-                                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-3">
-                                        <h4 className="text-xs md:text-sm font-bold text-sky-700 flex items-center gap-1.5">
+                                    <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 space-y-3">
+                                        <h4 className="text-xs md:text-sm font-bold text-sky-400 flex items-center gap-1.5">
                                             <MapPin size={16}/> 지역 대장 배치 현황 (소령~대령)
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -802,22 +802,22 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 const assignedId = mData?.regionalAppointments?.[cityName];
                                                 const assignedP = allMilitaryPotentials.find(p => p.id === assignedId);
                                                 return (
-                                                    <div key={cityName} className="p-3 bg-white rounded-xl border border-[#c3cdda] flex flex-col gap-2">
-                                                        <div className="flex justify-between items-center border-b border-[#c3cdda] pb-1.5">
-                                                            <span className="text-xs font-bold text-[#2b3648]">{cityName}</span>
-                                                            <span className="text-[10px] bg-sky-100 text-sky-700 border border-sky-300 px-1.5 py-0.5 rounded font-bold">지역 대장</span>
+                                                    <div key={cityName} className="p-3 bg-[#0c1324]/70 rounded-xl border border-white/10 flex flex-col gap-2">
+                                                        <div className="flex justify-between items-center border-b border-white/10 pb-1.5">
+                                                            <span className="text-xs font-bold text-slate-200">{cityName}</span>
+                                                            <span className="text-[10px] bg-sky-950 text-sky-300 border border-sky-800 px-1.5 py-0.5 rounded font-bold">지역 대장</span>
                                                         </div>
                                                         {assignedP ? (
                                                             <div className="flex justify-between items-center text-xs">
-                                                                <span className="font-bold text-[#2b3648]">{assignedP.name} ({(assignedP as any).militaryRank})</span>
+                                                                <span className="font-bold text-white">{assignedP.name} ({(assignedP as any).militaryRank})</span>
                                                                 <button type="button" onClick={() => {
                                                                     const newApps = {...mData!.regionalAppointments};
                                                                     delete newApps[cityName];
                                                                     onUpdateCharacter({...character, militaryData: {...mData!, regionalAppointments: newApps}}, `${cityName} 대장을 보직 해임했습니다.`);
-                                                                }} className="text-[11px] text-rose-700 hover:underline">해임</button>
+                                                                }} className="text-[11px] text-rose-400 hover:underline">해임</button>
                                                             </div>
                                                         ) : (
-                                                            <p className="text-[11px] text-[#6b7a90]">임명된 지휘관 없음</p>
+                                                            <p className="text-[11px] text-slate-500">임명된 지휘관 없음</p>
                                                         )}
                                                     </div>
                                                 );
@@ -826,8 +826,8 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                     </div>
 
                                     {/* 지역 부대장 배치 */}
-                                    <div className="bg-[#eef1f6] p-5 rounded-2xl border border-[#c3cdda] space-y-3">
-                                        <h4 className="text-xs md:text-sm font-bold text-indigo-700 flex items-center gap-1.5">
+                                    <div className="bg-[#070b16]/80 p-5 rounded-2xl border border-white/10 space-y-3">
+                                        <h4 className="text-xs md:text-sm font-bold text-indigo-400 flex items-center gap-1.5">
                                             <Shield size={16}/> 지역 부대장 배치 현황 (소위~대위)
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -835,22 +835,22 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                                                 const assignedId = mData?.regionalViceAppointments?.[cityName];
                                                 const assignedP = allMilitaryPotentials.find(p => p.id === assignedId);
                                                 return (
-                                                    <div key={cityName} className="p-3 bg-white rounded-xl border border-[#c3cdda] flex flex-col gap-2">
-                                                        <div className="flex justify-between items-center border-b border-[#c3cdda] pb-1.5">
-                                                            <span className="text-xs font-bold text-[#2b3648]">{cityName}</span>
-                                                            <span className="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-300 px-1.5 py-0.5 rounded font-bold">지역 부대장</span>
+                                                    <div key={cityName} className="p-3 bg-[#0c1324]/70 rounded-xl border border-white/10 flex flex-col gap-2">
+                                                        <div className="flex justify-between items-center border-b border-white/10 pb-1.5">
+                                                            <span className="text-xs font-bold text-slate-200">{cityName}</span>
+                                                            <span className="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-800 px-1.5 py-0.5 rounded font-bold">지역 부대장</span>
                                                         </div>
                                                         {assignedP ? (
                                                             <div className="flex justify-between items-center text-xs">
-                                                                <span className="font-bold text-[#2b3648]">{assignedP.name} ({(assignedP as any).militaryRank})</span>
+                                                                <span className="font-bold text-white">{assignedP.name} ({(assignedP as any).militaryRank})</span>
                                                                 <button type="button" onClick={() => {
                                                                     const newApps = {...mData!.regionalViceAppointments};
                                                                     delete newApps[cityName];
                                                                     onUpdateCharacter({...character, militaryData: {...mData!, regionalViceAppointments: newApps}}, `${cityName} 부대장을 보직 해임했습니다.`);
-                                                                }} className="text-[11px] text-rose-700 hover:underline">해임</button>
+                                                                }} className="text-[11px] text-rose-400 hover:underline">해임</button>
                                                             </div>
                                                         ) : (
-                                                            <p className="text-[11px] text-[#6b7a90]">임명된 부대장 없음</p>
+                                                            <p className="text-[11px] text-slate-500">임명된 부대장 없음</p>
                                                         )}
                                                     </div>
                                                 );
@@ -863,16 +863,16 @@ const MilitaryFacilityModal: React.FC<Props> = ({ character, onClose, onUpdateCh
                     </div>
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-between items-center shrink-0">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex gap-2 md:gap-4">
-                         <div className="flex items-center text-xs text-amber-700 font-mono bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-300">
+                         <div className="flex items-center text-xs text-amber-400 font-mono bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-800/50">
                              <Coins size={13} className="mr-1.5"/> 보유 골드: {character.money.toLocaleString()} 골드
                          </div>
-                         <div className="flex items-center text-xs text-sky-700 font-mono bg-sky-100 px-2.5 py-1 rounded-lg border border-sky-300">
+                         <div className="flex items-center text-xs text-sky-400 font-mono bg-sky-950/40 px-2.5 py-1 rounded-lg border border-sky-800/50">
                              <Medal size={13} className="mr-1.5"/> 공적치: {character.militaryData?.merit || 0}
                          </div>
                     </div>
-                    <button type="button" onClick={onClose} className="px-5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-bold text-xs border border-[#c3cdda] transition-colors">닫기</button>
+                    <button type="button" onClick={onClose} className="px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors">닫기</button>
                 </div>
             </div>
         </div>

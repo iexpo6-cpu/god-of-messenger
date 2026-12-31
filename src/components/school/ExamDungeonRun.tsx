@@ -181,21 +181,21 @@ const ExamDungeonRun: React.FC<Props> = ({ character, party, onFinish }) => {
 
     const bar = (name: string, hp: number, max: number, tag: string, key: string) => (
         <div key={key} className="min-w-[92px]">
-            <div className="text-[10px] font-bold text-[#2b3648] truncate">{tag} {name}</div>
-            <div className="h-1.5 bg-[#e3e8ef] rounded"><div className={`h-1.5 rounded ${hp > 0 ? 'bg-emerald-400' : 'bg-slate-600'}`} style={{ width: `${Math.max(0, Math.min(100, (hp / max) * 100))}%` }} /></div>
+            <div className="text-[10px] font-bold text-slate-200 truncate">{tag} {name}</div>
+            <div className="h-1.5 bg-slate-800 rounded"><div className={`h-1.5 rounded ${hp > 0 ? 'bg-emerald-400' : 'bg-slate-600'}`} style={{ width: `${Math.max(0, Math.min(100, (hp / max) * 100))}%` }} /></div>
         </div>
     );
 
     return (
         <div className="fixed inset-0 z-[1080] bg-[#05070d] flex flex-col">
-            <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 bg-white border-b border-rose-400">
-                <span className="text-xs font-black text-rose-700">🗝 합동 던전 토벌 · {grid.currentFloor + 1}층 / {FLOORS}층</span>
-                <span className="text-[11px] text-[#3d4b61]">⚔ 전투 승리 {won} · 📜 표식 {markers}</span>
+            <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 bg-[#0c1324] border-b border-rose-400/25">
+                <span className="text-xs font-black text-rose-100">🗝 합동 던전 토벌 · {grid.currentFloor + 1}층 / {FLOORS}층</span>
+                <span className="text-[11px] text-slate-300">⚔ 전투 승리 {won} · 📜 표식 {markers}</span>
                 <div className="flex items-center gap-2">
                     {bar(character.name, playerHp, maxHpOf(character), '👑', 'me')}
                     {party.map(c => bar(c.name, hps[c.id] ?? 0, maxHpOf(c), ROLE_INFO[roleOfBattleRole(c.battleRole as any) || 'dealer'].emoji, c.id))}
                 </div>
-                <button onClick={() => finish(false, false)} className="ml-auto px-2.5 py-1 rounded-lg bg-[#e3e8ef] text-[#2b3648] text-[11px] font-bold">🏳 포기하고 귀환</button>
+                <button onClick={() => finish(false, false)} className="ml-auto px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold">🏳 포기하고 귀환</button>
             </div>
             <div className="relative flex-1 min-h-0 flex flex-col">
                 <DungeonRpgCanvas
@@ -211,10 +211,10 @@ const ExamDungeonRun: React.FC<Props> = ({ character, party, onFinish }) => {
                     onExitDungeon={() => setNotice({ title: '🚪 입구', desc: '던전을 나가려면 상단의 「포기하고 귀환」을 누르세요.' })}
                 />
                 {notice && !battle && (
-                    <div className="absolute inset-0 z-[60] flex items-center justify-center bg-[#eef1f6] p-4">
-                        <div className="w-full max-w-md bg-white border border-rose-400 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
-                            <div className="text-lg font-black text-rose-700">{notice.title}</div>
-                            <p className="text-xs text-[#3d4b61] leading-relaxed">{notice.desc}</p>
+                    <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/55 p-4">
+                        <div className="w-full max-w-md bg-[#0c1324]/95 border border-rose-400/40 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
+                            <div className="text-lg font-black text-rose-100">{notice.title}</div>
+                            <p className="text-xs text-slate-300 leading-relaxed">{notice.desc}</p>
                             {!ended && (
                                 <button onClick={() => setNotice(null)} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-sm">
                                     계속

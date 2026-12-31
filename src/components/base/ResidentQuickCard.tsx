@@ -292,28 +292,28 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
         };
 
         return (
-            <div className="fixed bottom-4 right-4 z-[90] w-[92vw] max-w-sm bg-[#eef1f6] border-2 border-amber-400 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-4 space-y-3 animate-in slide-in-from-bottom-4">
+            <div className="fixed bottom-4 right-4 z-[90] w-[92vw] max-w-sm bg-[#070b16]/95 border-2 border-amber-400/70 rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-4 space-y-3 animate-in slide-in-from-bottom-4">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-amber-100 border border-amber-400 text-amber-700">
+                        <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
                             <Sparkles size={18} />
                         </div>
                         <div>
-                            <h4 className="text-sm font-black text-amber-700">{resident.name}</h4>
-                            <p className="text-[11px] text-indigo-700 font-bold">{resident.role}</p>
+                            <h4 className="text-sm font-black text-amber-200">{resident.name}</h4>
+                            <p className="text-[11px] text-indigo-300 font-bold">{resident.role}</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1 text-[#5b6a82] hover:text-[#2b3648] cursor-pointer">
+                    <button onClick={onClose} className="p-1 text-slate-400 hover:text-white cursor-pointer">
                         <X size={16} />
                     </button>
                 </div>
-                <p className="text-xs text-[#2b3648] leading-relaxed bg-white p-3 rounded-xl border border-[#c3cdda]">
+                <p className="text-xs text-slate-200 leading-relaxed bg-[#0c1324]/90 p-3 rounded-xl border border-white/10">
                     {hasDimensionalLeap
                         ? `"${character.name}, 그대는 이미 [차원 도약]의 이치를 깨우쳤소. 언제든 세계 지도(Map)에서 신계로 차원 도약할 수 있을 것이오."`
                         : `"라스트 클래스와 500레벨의 경지에 오른 자여, 내 그대에게 신계와 인간계를 잇는 초월 이동 비기 [차원 도약]을 전수하러 왔소."`}
                 </p>
                 {feedbackMsg && (
-                    <div className="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-xs text-emerald-700 font-bold">
+                    <div className="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-500/50 text-xs text-emerald-200 font-bold">
                         {feedbackMsg}
                     </div>
                 )}
@@ -329,7 +329,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                     )}
                     <button
                         onClick={onClose}
-                        className="py-2.5 px-4 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] font-bold text-xs cursor-pointer"
+                        className="py-2.5 px-4 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer"
                     >
                         닫기
                     </button>
@@ -639,7 +639,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
     const canJoinNow = !isInActiveParty && !isPartyFull && !busyReason;
 
     return (
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-[#eef1f6] border border-indigo-400 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-[#070b16]/95 border border-indigo-500/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
             {theater && <TheaterFirst request={theater} onDone={() => setTheater(null)} />}
             <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -647,43 +647,43 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                         <img
                             src={liveComp.visualUrl}
                             alt={liveComp.name}
-                            className="w-16 h-16 rounded-xl object-cover border border-indigo-400 shrink-0 bg-white"
+                            className="w-16 h-16 rounded-xl object-cover border border-indigo-500/40 shrink-0 bg-[#0c1324]"
                         />
                     ) : (
-                        <div className="w-16 h-16 rounded-xl border border-indigo-400 bg-white flex items-center justify-center shrink-0">
-                            <Users size={24} className="text-indigo-700" />
+                        <div className="w-16 h-16 rounded-xl border border-indigo-500/40 bg-[#0c1324] flex items-center justify-center shrink-0">
+                            <Users size={24} className="text-indigo-400" />
                         </div>
                     )}
                     <div className="min-w-0 flex-1">
-                        <div className="text-sm font-black text-[#2b3648] flex items-center gap-2 flex-wrap">
+                        <div className="text-sm font-black text-white flex items-center gap-2 flex-wrap">
                             <span>{liveComp.name}</span>
-                            <span className="text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">
+                            <span className="text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded">
                                 Lv.{liveComp.level || 1}
                             </span>
-                            <span className="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded flex items-center gap-1">
-                                <Heart size={10} className="text-rose-700" /> {liveComp.affection ?? 0} / 100
+                            <span className="text-[11px] font-bold text-rose-300 bg-rose-950/70 px-2 py-0.5 rounded flex items-center gap-1">
+                                <Heart size={10} className="text-rose-400" /> {liveComp.affection ?? 0} / 100
                             </span>
                         </div>
-                        <div className="text-xs text-[#5b6a82] mt-0.5">
+                        <div className="text-xs text-slate-400 mt-0.5">
                             {resident.role} · {isInActiveParty ? '현재 파티 동행 중' : busyReason ? busyReason : '기지 대기 동료'}
                         </div>
-                        <div className="text-xs text-indigo-700 mt-2 bg-white px-3 py-1.5 rounded-lg border border-[#c3cdda]">
+                        <div className="text-xs text-indigo-200 mt-2 bg-[#0c1324] px-3 py-1.5 rounded-lg border border-white/10">
                             {feedbackMsg || resident.activityBubble}
                         </div>
                     </div>
                 </div>
-                <button type="button" onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-1 shrink-0">
+                <button type="button" onClick={onClose} className="text-slate-400 hover:text-white p-1 shrink-0">
                     <X size={16} />
                 </button>
             </div>
 
             {showGiftMenu && (
-                <div className="mt-2.5 p-2 rounded-xl bg-white border border-amber-400 space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
-                    <div className="text-[11px] font-black text-amber-700">
+                <div className="mt-2.5 p-2 rounded-xl bg-[#0c1324]/90 border border-amber-500/40 space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
+                    <div className="text-[11px] font-black text-amber-300">
                         🎁 보유 인벤토리 선물 선택 ({giftableItems.length}종)
                     </div>
                     {giftableItems.length === 0 ? (
-                        <div className="text-xs text-[#5b6a82] py-2 text-center">
+                        <div className="text-xs text-slate-400 py-2 text-center">
                             가방에 선물할 수 있는 아이템이 없습니다.
                         </div>
                     ) : (
@@ -695,12 +695,12 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                                         key={`${item.name}_${index}`}
                                         type="button"
                                         onClick={() => handleGiveInventoryGift(index)}
-                                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#e3e8ef] hover:bg-amber-100 border border-[#c3cdda] hover:border-amber-400 text-xs text-[#2b3648] transition-colors"
+                                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#16203a] hover:bg-amber-950/70 border border-amber-200/15 hover:border-amber-400/50 text-xs text-slate-100 transition-colors"
                                     >
                                         <span className="font-bold truncate">
                                             {item.name} {item.quantity && item.quantity > 1 ? `x${item.quantity}` : ''}
                                         </span>
-                                        <span className="text-[11px] text-amber-700 font-black shrink-0 ml-2">
+                                        <span className="text-[11px] text-amber-300 font-black shrink-0 ml-2">
                                             호감도 +{gain}
                                         </span>
                                     </button>
@@ -712,13 +712,13 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
             )}
 
             {showChatChoices && !hasChattedToday && (
-                <div className="mt-2.5 p-2.5 rounded-xl bg-white border border-sky-400 space-y-1.5">
-                    <div className="text-[11px] font-bold text-sky-700 flex items-center justify-between">
+                <div className="mt-2.5 p-2.5 rounded-xl bg-[#0c1324]/95 border border-sky-500/40 space-y-1.5">
+                    <div className="text-[11px] font-bold text-sky-300 flex items-center justify-between">
                         <span>💬 대화 주제 선택 (1일 1회)</span>
                         <button
                             type="button"
                             onClick={() => setShowChatChoices(false)}
-                            className="text-[#5b6a82] hover:text-[#2b3648] text-[10px]"
+                            className="text-slate-400 hover:text-white text-[10px]"
                         >
                             닫기
                         </button>
@@ -729,10 +729,10 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                                 key={opt.id}
                                 type="button"
                                 onClick={() => handleSelectQuickChat(opt)}
-                                className="w-full text-left px-2.5 py-2 rounded-lg bg-[#eef1f6] hover:bg-sky-100 border border-[#c3cdda] hover:border-sky-400 transition-colors flex items-center justify-between gap-2"
+                                className="w-full text-left px-2.5 py-2 rounded-lg bg-[#070b16]/80 hover:bg-sky-950/60 border border-white/10 hover:border-sky-500/50 transition-colors flex items-center justify-between gap-2"
                             >
-                                <span className="text-[11px] font-bold text-[#2b3648] truncate">{opt.label}</span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 border border-sky-400 shrink-0">
+                                <span className="text-[11px] font-bold text-slate-100 truncate">{opt.label}</span>
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-900/60 text-sky-300 border border-sky-700/50 shrink-0">
                                     {opt.tag} · +{opt.affectionGain}
                                 </span>
                             </button>
@@ -778,7 +778,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                             }}
                             className={`flex-1 min-w-[96px] py-2 px-2.5 rounded-lg text-xs font-black flex items-center justify-center gap-1 ${
                                 hasChattedToday
-                                    ? 'bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda] cursor-not-allowed'
+                                    ? 'bg-[#16203a] text-slate-400 border border-amber-200/15 cursor-not-allowed'
                                     : 'bg-sky-700 hover:bg-sky-600 text-white'
                             }`}
                         >
@@ -819,7 +819,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                                 className={`w-full py-2 px-3 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 ${
                                     canJoinNow
                                         ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                                        : 'bg-[#e3e8ef] text-[#5b6a82] border border-[#c3cdda] cursor-not-allowed'
+                                        : 'bg-[#16203a] text-slate-400 border border-amber-200/15 cursor-not-allowed'
                                 }`}
                             >
                                 <UserPlus size={13} />
@@ -850,7 +850,7 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="px-3 py-2 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] text-xs font-bold"
+                    className="px-3 py-2 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold"
                 >
                     닫기
                 </button>
@@ -858,54 +858,54 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
 
             {showDetailModal && (
                 <div className="game-overlay fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-md bg-[#cfd9e6] border-2  rounded-2xl p-5  space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
-                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-start justify-between gap-3   pb-3">
+                    <div className="w-full max-w-md bg-[#070b16] border-2 border-indigo-500/60 rounded-2xl p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
+                        <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
                             <div className="flex items-center gap-3">
                                 {liveComp.visualUrl ? (
                                     <img
                                         src={liveComp.visualUrl}
                                         alt={liveComp.name}
-                                        className="w-16 h-16 rounded-xl object-cover border border-indigo-400 bg-white shrink-0"
+                                        className="w-16 h-16 rounded-xl object-cover border border-indigo-500/50 bg-[#0c1324] shrink-0"
                                     />
                                 ) : (
-                                    <div className="w-16 h-16 rounded-xl border border-indigo-400 bg-white flex items-center justify-center shrink-0">
-                                        <Users size={24} className="text-indigo-700" />
+                                    <div className="w-16 h-16 rounded-xl border border-indigo-500/50 bg-[#0c1324] flex items-center justify-center shrink-0">
+                                        <Users size={24} className="text-indigo-400" />
                                     </div>
                                 )}
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base font-black text-white [text-shadow:0_1px_0_#173a66]">{liveComp.name}</h3>
-                                        <span className="text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">
+                                        <h3 className="text-base font-black text-white">{liveComp.name}</h3>
+                                        <span className="text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded">
                                             Lv.{liveComp.level || 1}
                                         </span>
                                     </div>
-                                    <div className="text-xs text-[#5b6a82] mt-0.5">
+                                    <div className="text-xs text-slate-400 mt-0.5">
                                         {liveComp.job || resident.role} · {liveComp.gender || '미상'} · {liveComp.age || '?'} · {liveComp.nation || '무소속'}
                                     </div>
-                                    <div className="text-xs text-rose-700 font-bold mt-1 flex items-center gap-1">
-                                        <Heart size={11} className="text-rose-700" /> 호감도 {liveComp.affection ?? 0} / 100
+                                    <div className="text-xs text-rose-300 font-bold mt-1 flex items-center gap-1">
+                                        <Heart size={11} className="text-rose-400" /> 호감도 {liveComp.affection ?? 0} / 100
                                     </div>
                                 </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setShowDetailModal(false)}
-                                className="text-[#5b6a82] hover:text-[#2b3648] p-1"
+                                className="text-slate-400 hover:text-white p-1"
                             >
                                 <X size={18} />
                             </button>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-xs">
-                            <div className="p-2.5 rounded-xl bg-white border border-[#c3cdda]">
-                                <div className="text-[#5b6a82] text-[10px]">HP</div>
-                                <div className="text-emerald-700 font-black">
+                            <div className="p-2.5 rounded-xl bg-[#0c1324]/90 border border-white/10">
+                                <div className="text-slate-400 text-[10px]">HP</div>
+                                <div className="text-emerald-300 font-black">
                                     {(liveComp.stats?.hp || 0).toLocaleString()} / {(liveComp.stats?.maxHp || liveComp.stats?.hp || 100).toLocaleString()}
                                 </div>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#c3cdda]">
-                                <div className="text-[#5b6a82] text-[10px]">MP</div>
-                                <div className="text-sky-700 font-black">
+                            <div className="p-2.5 rounded-xl bg-[#0c1324]/90 border border-white/10">
+                                <div className="text-slate-400 text-[10px]">MP</div>
+                                <div className="text-sky-300 font-black">
                                     {(liveComp.stats?.mp || 0).toLocaleString()} / {(liveComp.stats?.maxMp || liveComp.stats?.mp || 50).toLocaleString()}
                                 </div>
                             </div>
@@ -913,41 +913,41 @@ const ResidentQuickCard: React.FC<ResidentQuickCardProps> = ({
 
                         <div className="grid grid-cols-3 gap-2 text-xs">
                             {[
-                                { label: '근력 (STR)', val: liveComp.stats?.str ?? 0, color: 'text-rose-700' },
-                                { label: '지력 (INT)', val: liveComp.stats?.int ?? 0, color: 'text-sky-700' },
-                                { label: '지혜 (WIS)', val: liveComp.stats?.wis ?? 0, color: 'text-violet-700' },
-                                { label: '민첩 (AGI)', val: liveComp.stats?.agi ?? 0, color: 'text-emerald-700' },
-                                { label: '방어 (DEF)', val: liveComp.stats?.def ?? 0, color: 'text-amber-700' },
-                                { label: '제어 (CTRL)', val: liveComp.stats?.ctrl ?? 0, color: 'text-cyan-700' },
+                                { label: '근력 (STR)', val: liveComp.stats?.str ?? 0, color: 'text-rose-300' },
+                                { label: '지력 (INT)', val: liveComp.stats?.int ?? 0, color: 'text-sky-300' },
+                                { label: '지혜 (WIS)', val: liveComp.stats?.wis ?? 0, color: 'text-violet-300' },
+                                { label: '민첩 (AGI)', val: liveComp.stats?.agi ?? 0, color: 'text-emerald-300' },
+                                { label: '방어 (DEF)', val: liveComp.stats?.def ?? 0, color: 'text-amber-300' },
+                                { label: '제어 (CTRL)', val: liveComp.stats?.ctrl ?? 0, color: 'text-cyan-300' },
                             ].map(s => (
-                                <div key={s.label} className="p-2 rounded-xl bg-white border border-[#c3cdda] text-center">
-                                    <div className="text-[10px] text-[#5b6a82]">{s.label}</div>
+                                <div key={s.label} className="p-2 rounded-xl bg-[#0c1324]/80 border border-white/10 text-center">
+                                    <div className="text-[10px] text-slate-400">{s.label}</div>
                                     <div className={`text-sm font-black ${s.color}`}>{s.val.toLocaleString()}</div>
                                 </div>
                             ))}
                         </div>
 
-                        <div className="p-3 rounded-xl bg-white border border-[#c3cdda] space-y-1.5 text-xs">
+                        <div className="p-3 rounded-xl bg-[#0c1324]/70 border border-white/10 space-y-1.5 text-xs">
                             {liveComp.artificialData && (
-                                <div className="px-2.5 py-2 rounded-lg bg-purple-100 border border-purple-400 text-purple-700 italic">
+                                <div className="px-2.5 py-2 rounded-lg bg-purple-950/40 border border-purple-500/30 text-purple-100 italic">
                                     “{getArtificialLine(liveComp, 'greet')}”
-                                    <span className="not-italic text-[10px] text-purple-700 ml-2">코어 {liveComp.artificialData.coreGrade}등급 인공인간</span>
+                                    <span className="not-italic text-[10px] text-purple-300/80 ml-2">코어 {liveComp.artificialData.coreGrade}등급 인공인간</span>
                                 </div>
                             )}
                             <div>
-                                <span className="text-[#5b6a82]">성격:</span>{' '}
-                                <span className="text-[#2b3648] font-semibold">{liveComp.personality || '알 수 없음'}</span>
+                                <span className="text-slate-400">성격:</span>{' '}
+                                <span className="text-slate-200 font-semibold">{liveComp.personality || '알 수 없음'}</span>
                             </div>
                             <div>
-                                <span className="text-[#5b6a82]">전투 스타일:</span>{' '}
-                                <span className="text-indigo-700 font-semibold">{liveComp.combatStyle || '일반'}</span>
+                                <span className="text-slate-400">전투 스타일:</span>{' '}
+                                <span className="text-indigo-300 font-semibold">{liveComp.combatStyle || '일반'}</span>
                             </div>
                             <div>
-                                <span className="text-[#5b6a82]">기지 상태:</span>{' '}
-                                <span className="text-amber-700 font-semibold">{busyReason || '기지 대기 거주민'}</span>
+                                <span className="text-slate-400">기지 상태:</span>{' '}
+                                <span className="text-amber-300 font-semibold">{busyReason || '기지 대기 거주민'}</span>
                             </div>
                             {liveComp.appearance && (
-                                <div className="text-[#3d4b61] text-[11px] leading-relaxed pt-1 border-t border-[#c3cdda]">
+                                <div className="text-slate-300 text-[11px] leading-relaxed pt-1 border-t border-white/10">
                                     {liveComp.appearance}
                                 </div>
                             )}

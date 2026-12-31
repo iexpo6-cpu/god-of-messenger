@@ -219,19 +219,19 @@ import React, { useState } from 'react';
             <div className="game-overlay fixed inset-0 z-[160] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in">
                 {resultData && <ActionResultModal data={resultData} onClose={() => setResultData(null)} />}
     
-                <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md max-h-[92vh] rounded-3xl  flex flex-col overflow-hidden relative">
+                <div className="bg-[#0c1324] border border-emerald-500/50 w-full max-w-md max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(16,185,129,0.25)] flex flex-col overflow-hidden relative">
                     {/* 헤더 */}
-                    <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5  border-emerald-900/40 bg-emerald-950/20 flex justify-between items-center shrink-0">
+                    <div className="p-4 sm:p-5 border-b border-emerald-900/40 bg-emerald-950/20 flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-2.5">
-                            <ShieldCheck className="text-emerald-700" size={24} />
+                            <ShieldCheck className="text-emerald-400" size={24} />
                             <div>
-                                <h2 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">비호 국가 관리</h2>
-                                <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] font-medium">성전의 가호 아래 있는 영지</p>
+                                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">비호 국가 관리</h2>
+                                <p className="text-[11px] text-emerald-400/80 font-medium">성전의 가호 아래 있는 영지</p>
                             </div>
                         </div>
                         <button 
                             onClick={onClose} 
-                            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                            className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                         >
                             <X size={20}/>
                         </button>
@@ -240,65 +240,65 @@ import React, { useState } from 'react';
                     {/* 본문 */}
                     <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 overflow-y-auto custom-scrollbar overscroll-contain">
                         {/* 국가 정보 */}
-                        <div className="text-center bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda]">
-                            <span className="text-[11px] text-[#5b6a82] font-bold tracking-wider block mb-0.5">신성 비호국</span>
-                            <h3 className="text-2xl font-black text-[#2b3648] mb-1">{targetNation}</h3>
-                            <p className="text-xs font-medium text-emerald-700 flex items-center justify-center gap-1.5">
+                        <div className="text-center bg-[#070b16]/60 p-4 rounded-2xl border border-white/10">
+                            <span className="text-[11px] text-slate-400 font-bold tracking-wider block mb-0.5">신성 비호국</span>
+                            <h3 className="text-2xl font-black text-white mb-1">{targetNation}</h3>
+                            <p className="text-xs font-medium text-emerald-400 flex items-center justify-center gap-1.5">
                                 <Sparkles size={13}/> 사자의 신성한 비호를 받는 국가 <Sparkles size={13}/>
                             </p>
                         </div>
     
                         {/* 수치 바 */}
                         <div className="space-y-3">
-                            <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-indigo-400">
+                            <div className="bg-[#070b16] p-3.5 rounded-2xl border border-indigo-500/30">
                                 <div className="flex justify-between items-center mb-1.5">
-                                    <span className="text-xs text-indigo-700 font-bold">국가 영향력</span>
-                                    <span className="text-sm font-bold text-indigo-700 font-mono">{rel.influence}%</span>
+                                    <span className="text-xs text-indigo-300 font-bold">국가 영향력</span>
+                                    <span className="text-sm font-bold text-indigo-400 font-mono">{rel.influence}%</span>
                                 </div>
-                                <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                     <div className="h-full bg-indigo-500 transition-all duration-500" style={{ width: `${rel.influence}%` }}></div>
                                 </div>
                             </div>
                             
-                            <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-amber-400">
+                            <div className="bg-[#070b16] p-3.5 rounded-2xl border border-amber-500/30">
                                 <div className="flex justify-between items-center mb-1.5">
-                                    <span className="text-xs text-amber-700 font-bold">신성도</span>
-                                    <span className="text-sm font-bold text-amber-700 font-mono">{rel.faithPoints} / 1000</span>
+                                    <span className="text-xs text-amber-300 font-bold">신성도</span>
+                                    <span className="text-sm font-bold text-amber-400 font-mono">{rel.faithPoints} / 1000</span>
                                 </div>
-                                <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-[#c3cdda]">
+                                <div className="h-2 w-full bg-[#0c1324] rounded-full overflow-hidden border border-white/10">
                                     <div className="h-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.3)] transition-all duration-500" style={{ width: `${(rel.faithPoints / 1000) * 100}%` }}></div>
                                 </div>
-                                <p className="text-[10px] text-amber-700 mt-1.5 text-right font-medium">
+                                <p className="text-[10px] text-amber-400/70 mt-1.5 text-right font-medium">
                                     신성도 조공 보너스: x{(1 + rel.faithPoints/1000).toFixed(2)}배
                                 </p>
                             </div>
                         </div>
     
                         {/* 월간 조공 */}
-                        <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] space-y-3.5 relative overflow-hidden">
+                        <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3.5 relative overflow-hidden">
                             <div className="flex justify-between items-center">
-                                <h4 className="text-xs font-bold text-indigo-700 tracking-wide flex items-center gap-1.5">
-                                    <UserCheck size={16} className="text-indigo-700"/> 월간 신성 조공
+                                <h4 className="text-xs font-bold text-indigo-300 tracking-wide flex items-center gap-1.5">
+                                    <UserCheck size={16} className="text-indigo-400"/> 월간 신성 조공
                                 </h4>
-                                <span className="text-[10px] text-[#6b7a90]">{currentMonth}</span>
+                                <span className="text-[10px] text-slate-500">{currentMonth}</span>
                             </div>
                             
                             {dispatchedKnight ? (
                                 <div className="space-y-3">
-                                    <div className="bg-indigo-100 border border-indigo-400 p-3 rounded-xl flex justify-between items-center">
+                                    <div className="bg-indigo-950/30 border border-indigo-500/30 p-3 rounded-xl flex justify-between items-center">
                                         <div className="flex items-center gap-2.5">
-                                            <div className="w-9 h-9 rounded-lg bg-indigo-100 border border-indigo-400 flex items-center justify-center text-indigo-700 font-bold text-xs">
+                                            <div className="w-9 h-9 rounded-lg bg-indigo-900/50 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-bold text-xs">
                                                 기사
                                             </div>
                                             <div>
                                                 <div className="text-sm font-bold text-white">{dispatchedKnight.name}</div>
-                                                <div className="text-[10px] text-[#5b6a82] font-mono">Lv.{dispatchedKnight.level} • {dispatchedKnight.shinryokuType}</div>
+                                                <div className="text-[10px] text-slate-400 font-mono">Lv.{dispatchedKnight.level} • {dispatchedKnight.shinryokuType}</div>
                                             </div>
                                         </div>
                                         <button 
                                             onClick={handleRecallKnight} 
                                             disabled={isProcessing}
-                                            className="px-3 py-1.5 bg-[#e3e8ef] hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold transition-all border border-[#c3cdda] hover:border-rose-500 flex items-center gap-1"
+                                            className="px-3 py-1.5 bg-[#16203a] hover:bg-rose-950/40 text-rose-300 rounded-lg text-xs font-bold transition-all border border-amber-200/15 hover:border-rose-500 flex items-center gap-1"
                                         >
                                             {isProcessing ? <Loader2 size={12} className="animate-spin"/> : '복귀'}
                                         </button>
@@ -308,21 +308,21 @@ import React, { useState } from 'react';
                                         <button 
                                             onClick={handleCollectMonthlyTribute}
                                             disabled={!canCollectFaith || isProcessing}
-                                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canCollectFaith ? 'bg-indigo-600 hover:bg-indigo-500 text-white active:scale-98' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'}`}
+                                            className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canCollectFaith ? 'bg-indigo-600 hover:bg-indigo-500 text-white active:scale-98' : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'}`}
                                         >
                                             <Zap size={16}/> {canCollectFaith ? '월간 조공 수령' : '이번 달 수령 완료'}
                                         </button>
-                                        <div className="flex justify-center gap-4 text-[11px] text-[#5b6a82] font-medium">
-                                            <span className="flex items-center gap-1 text-pink-700">신앙심: +{Math.max(1, Math.floor((200 + dispatchedKnight.level * 2) * (rel.influence/100) * (1 + rel.faithPoints/1000)))}</span>
-                                            <span className="flex items-center gap-1 text-amber-700">골드: +{Math.max(1, Math.floor((5000 + dispatchedKnight.level * 100) * (rel.influence/100) * (1 + rel.faithPoints/1000))).toLocaleString()}G</span>
+                                        <div className="flex justify-center gap-4 text-[11px] text-slate-400 font-medium">
+                                            <span className="flex items-center gap-1 text-pink-400">신앙심: +{Math.max(1, Math.floor((200 + dispatchedKnight.level * 2) * (rel.influence/100) * (1 + rel.faithPoints/1000)))}</span>
+                                            <span className="flex items-center gap-1 text-amber-400">골드: +{Math.max(1, Math.floor((5000 + dispatchedKnight.level * 100) * (rel.influence/100) * (1 + rel.faithPoints/1000))).toLocaleString()}G</span>
                                         </div>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="space-y-3">
-                                    <p className="text-xs text-[#5b6a82] leading-relaxed text-center py-3.5 bg-white rounded-xl border border-dashed border-[#c3cdda]">
+                                    <p className="text-xs text-slate-400 leading-relaxed text-center py-3.5 bg-[#0c1324]/50 rounded-xl border border-dashed border-white/10">
                                         상주 수호기사가 없습니다.<br/>
-                                        <span className="text-indigo-700 font-bold">{templeElement}</span> 속성의 기사를 파견하십시오.
+                                        <span className="text-indigo-400 font-bold">{templeElement}</span> 속성의 기사를 파견하십시오.
                                     </p>
                                     <button 
                                         onClick={() => setShowKnightSelector(true)}
@@ -335,26 +335,26 @@ import React, { useState } from 'react';
                         </div>
     
                         {/* 연간 헌금 */}
-                        <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] space-y-3.5 relative overflow-hidden">
+                        <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3.5 relative overflow-hidden">
                             <div className="flex justify-between items-center">
-                                <h4 className="text-xs font-bold text-amber-700 tracking-wide flex items-center gap-1.5">
-                                    <Handshake size={16} className="text-amber-700"/> 연간 성궤 헌금
+                                <h4 className="text-xs font-bold text-amber-300 tracking-wide flex items-center gap-1.5">
+                                    <Handshake size={16} className="text-amber-400"/> 연간 성궤 헌금
                                 </h4>
-                                <span className="text-[10px] text-[#6b7a90] font-mono">{currentYear}년도</span>
+                                <span className="text-[10px] text-slate-500 font-mono">{currentYear}년도</span>
                             </div>
                             
-                            <div className="text-center bg-white p-3 rounded-xl border border-[#c3cdda]">
-                                <div className="text-[11px] text-[#5b6a82] mb-1">영향력 및 신성도 비례 수령액</div>
-                                <div className="text-xl font-mono font-bold text-amber-700">
+                            <div className="text-center bg-[#0c1324]/50 p-3 rounded-xl border border-white/10">
+                                <div className="text-[11px] text-slate-400 mb-1">영향력 및 신성도 비례 수령액</div>
+                                <div className="text-xl font-mono font-bold text-amber-400">
                                     {(Math.floor(200000 * (rel.influence/100) * (1 + rel.faithPoints/1000))).toLocaleString()} G
                                 </div>
-                                <div className="text-[11px] text-pink-700 font-medium mt-0.5">신앙심 +{Math.floor(500 * (rel.influence/100) * (1 + rel.faithPoints/1000))} 보너스</div>
+                                <div className="text-[11px] text-pink-400 font-medium mt-0.5">신앙심 +{Math.floor(500 * (rel.influence/100) * (1 + rel.faithPoints/1000))} 보너스</div>
                             </div>
     
                             <button 
                                 onClick={handleCollectOffering}
                                 disabled={!canCollectOffering || isProcessing}
-                                className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canCollectOffering ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-98' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'}`}
+                                className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 min-h-[44px] ${canCollectOffering ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-98' : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'}`}
                             >
                                 <Coins size={16}/> {canCollectOffering ? '성궤 헌금 수령' : '올해 헌금 수령 완료'}
                             </button>
@@ -364,13 +364,13 @@ import React, { useState } from 'react';
                     {/* 파견 기사 선택 모달 */}
                     {showKnightSelector && (
                         <div className="absolute inset-0 bg-black/95 z-50 p-4 sm:p-5 animate-in fade-in flex flex-col">
-                            <div className="flex justify-between items-center mb-4 pb-3 border-b border-[#c3cdda]">
-                                <h3 className="text-base font-bold text-[#2b3648] flex items-center gap-2">
-                                    <Target className="text-indigo-700" size={18}/> 파견 대원 선택
+                            <div className="flex justify-between items-center mb-4 pb-3 border-b border-white/10">
+                                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                                    <Target className="text-indigo-400" size={18}/> 파견 대원 선택
                                 </h3>
                                 <button 
                                     onClick={() => setShowKnightSelector(false)}
-                                    className="p-1.5 text-[#5b6a82] hover:text-[#2b3648] rounded-full hover:bg-[#e3e8ef] transition-colors"
+                                    className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                                 >
                                     <X size={18}/>
                                 </button>
@@ -380,17 +380,17 @@ import React, { useState } from 'react';
                                     <button
                                         key={k.id}
                                         onClick={() => handleDispatchKnight(k.id)}
-                                        className="w-full p-3.5 bg-white border border-[#c3cdda] hover:border-indigo-500 rounded-xl text-left flex justify-between items-center transition-all min-h-[44px]"
+                                        className="w-full p-3.5 bg-[#0c1324] border border-white/10 hover:border-indigo-500 rounded-xl text-left flex justify-between items-center transition-all min-h-[44px]"
                                     >
                                         <div>
-                                            <div className="font-bold text-[#2b3648] text-sm">{k.name}</div>
-                                            <div className="text-[11px] text-[#5b6a82] mt-0.5">Lv.{k.level} • {k.shinryokuType}</div>
+                                            <div className="font-bold text-white text-sm">{k.name}</div>
+                                            <div className="text-[11px] text-slate-400 mt-0.5">Lv.{k.level} • {k.shinryokuType}</div>
                                         </div>
-                                        <ChevronRight size={16} className="text-[#6b7a90]"/>
+                                        <ChevronRight size={16} className="text-slate-500"/>
                                     </button>
                                 )) : (
-                                    <div className="py-16 text-center text-[#6b7a90]">
-                                        <AlertTriangle size={36} className="mx-auto mb-2 text-[#8d99ab]"/>
+                                    <div className="py-16 text-center text-slate-500">
+                                        <AlertTriangle size={36} className="mx-auto mb-2 text-slate-600"/>
                                         <p className="text-xs">파견 가능한 '{templeElement}' 대원이 없습니다.</p>
                                     </div>
                                 )}

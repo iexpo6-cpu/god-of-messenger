@@ -113,14 +113,14 @@ export const Joystick: React.FC<JoystickProps> = ({ onVector, onTap, tapLabel, c
             style={{ touchAction: 'none' }}
             className={`select-none cursor-pointer ${className}`}
         >
-            <div className="absolute inset-0 rounded-full border-2 border-[#2c4a73] bg-[#cfd9e6]/45 shadow-[inset_0_0_0_3px_rgba(244,248,253,.6),0_6px_18px_rgba(0,0,0,.45)]" />
+            <div className="absolute inset-0 rounded-full border-2 border-[#8a6a32] bg-[#0b1120]/55 shadow-[inset_0_0_0_3px_rgba(255,226,150,.18),0_6px_18px_rgba(0,0,0,.6)]" />
             {(['top-[6%] left-1/2 -translate-x-1/2', 'bottom-[6%] left-1/2 -translate-x-1/2 rotate-180', 'left-[6%] top-1/2 -translate-y-1/2 -rotate-90', 'right-[6%] top-1/2 -translate-y-1/2 rotate-90']).map(pos => (
                 <span key={pos} className={`absolute ${pos} pointer-events-none w-0 h-0 border-x-[6px] border-x-transparent border-b-[8px] border-b-[#2c4a73]/80`} />
             ))}
             <div
                 role={onTap ? 'button' : undefined}
                 aria-label={tapLabel}
-                className={`absolute left-[28%] top-[28%] w-[44%] h-[44%] rounded-full flex items-center justify-center border-2 border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] text-white text-xs font-black shadow-[inset_0_2px_0_rgba(255,255,255,.55),0_4px_10px_rgba(0,0,0,.45)] [text-shadow:0_1px_0_#173a66] ${knob.active ? 'brightness-110' : 'transition-transform duration-150'}`}
+                className={`absolute left-[28%] top-[28%] w-[44%] h-[44%] rounded-full flex items-center justify-center border-2 border-[#c9973f] bg-gradient-to-b from-[#3a4560] via-[#1c2438] to-[#0b1120] text-white text-xs font-black shadow-[inset_0_2px_0_rgba(255,255,255,.55),0_4px_10px_rgba(0,0,0,.45)] [text-shadow:0_1px_0_#173a66] ${knob.active ? 'brightness-110' : 'transition-transform duration-150'}`}
                 style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
             >
                 {tapLabel}

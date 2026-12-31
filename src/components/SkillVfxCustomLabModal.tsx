@@ -1436,25 +1436,25 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
     return (
         <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className={`border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] relative bg-[#cfd9e6]   rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col  overflow-hidden text-slate-100`}>
+            <div className={`relative bg-[#0c1324] border border-cyan-500/40 rounded-2xl w-full ${wideMode ? 'max-w-[98vw] h-[97vh]' : 'max-w-6xl h-[92vh] max-h-[920px]'} flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden text-slate-100`}>
                 <SkillLabGuide open={showGuide} onClose={closeGuide} onGoPerform={() => setActiveTab('perform')} />
 
                 {/* Modal Header */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)]     px-2.5 sm:px-6 py-2 sm:py-3  border-cyan-500/30 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0">
+                <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-2.5 sm:px-6 py-2 sm:py-3 border-b border-cyan-500/30 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0">
                     <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-100 border border-cyan-400 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)] shrink-0">
-                            <Sparkles className="text-cyan-700" size={18} />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)] shrink-0">
+                            <Sparkles className="text-cyan-400" size={18} />
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 sm:gap-2">
-                                <h2 className="text-xs sm:text-base md:text-lg font-black text-white [text-shadow:0_1px_0_#173a66] tracking-wide truncate">
+                                <h2 className="text-xs sm:text-base md:text-lg font-black text-cyan-300 tracking-wide truncate">
                                     스킬 이펙트 커스텀 개조실
                                 </h2>
-                                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-xs sm:text-xs font-extrabold bg-cyan-100 text-cyan-700 border border-cyan-400 shrink-0">
+                                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-xs sm:text-xs font-extrabold bg-cyan-950/80 text-cyan-400 border border-cyan-500/40 shrink-0">
                                     Lv.{facilityLevel}
                                 </span>
                             </div>
-                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5 hidden md:block truncate">
+                            <p className="text-xs text-slate-400 mt-0.5 hidden md:block truncate">
                                 플레이어 및 커스텀 동료의 스킬 이펙트 테마, 컷신, 프레임 애니메이션, 전투 영상을 개조합니다.
                             </p>
                         </div>
@@ -1474,10 +1474,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <button
                             type="button"
                             onClick={() => allProjectFileInputRef.current?.click()}
-                            className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] hover:border-cyan-400 flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm active:scale-95 shrink-0"
+                            className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 hover:border-cyan-500/50 flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm active:scale-95 shrink-0"
                             title="전체 스킬 이펙트 프로젝트 파일(.json) 불러오기"
                         >
-                            <FolderUp size={15} className="text-cyan-700 shrink-0" />
+                            <FolderUp size={15} className="text-cyan-400 shrink-0" />
                             <span className="hidden sm:inline">불러오기</span>
                         </button>
 
@@ -1485,10 +1485,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <button
                             type="button"
                             onClick={handleExportAllProject}
-                            className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-cyan-100 hover:bg-cyan-100 text-cyan-700 border border-cyan-400 hover:border-cyan-400 flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm active:scale-95 shrink-0"
+                            className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/50 hover:border-cyan-400 flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm active:scale-95 shrink-0"
                             title="등록된 모든 스킬 이펙트를 하나의 프로젝트 파일로 일괄 저장"
                         >
-                            <FolderDown size={15} className="text-cyan-700 shrink-0" />
+                            <FolderDown size={15} className="text-cyan-400 shrink-0" />
                             <span className="hidden sm:inline">전체 저장</span>
                         </button>
 
@@ -1499,15 +1499,15 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                             disabled={isBatchReducing || isProcessingDrive}
                             className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm active:scale-95 shrink-0 ${
                                 isBatchReducing
-                                    ? 'bg-teal-100 text-teal-700 border-teal-300 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-teal-50 to-emerald-50 hover:from-teal-800 hover:to-emerald-800 text-teal-700 border-teal-400'
+                                    ? 'bg-teal-950/50 text-teal-400 border-teal-800 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-teal-900/90 to-emerald-900/90 hover:from-teal-800 hover:to-emerald-800 text-teal-100 border-teal-400/60'
                             }`}
                             title="구글 로그인 확인 및 구글 드라이브에 전체 기존 이펙트 데이터를 먼저 백업한 뒤, 업로드된 모든 이펙트의 세이브파일 용량을 일괄 절감합니다"
                         >
                             {isBatchReducing ? (
-                                <RefreshCw size={15} className="animate-spin text-teal-700 shrink-0" />
+                                <RefreshCw size={15} className="animate-spin text-teal-300 shrink-0" />
                             ) : (
-                                <CloudUpload size={15} className="text-teal-700 shrink-0" />
+                                <CloudUpload size={15} className="text-teal-300 shrink-0" />
                             )}
                             <span className="hidden sm:inline">{isBatchReducing ? '일괄 백업·절감 중...' : '일괄 용량 절감'}</span>
                         </button>
@@ -1516,7 +1516,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-[#16203a]/90 hover:bg-rose-950/80 border border-amber-200/15 hover:border-rose-500/60 text-slate-300 hover:text-rose-300 transition-all active:scale-90 shrink-0 ml-0.5 shadow-md"
                             title="닫기"
                             aria-label="닫기"
                         >
@@ -1527,20 +1527,20 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                 {!wideMode && (<>
                 {/* 구글 드라이브 미니 토글 바 */}
-                <div className="bg-[#eef1f6] px-3 sm:px-6 py-2 border-b border-[#c3cdda] flex items-center justify-between gap-2 shrink-0">
+                <div className="bg-[#070b16] px-3 sm:px-6 py-2 border-b border-[#0c1324] flex items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2">
                         <div className={`w-2 h-2 rounded-full ${driveToken ? 'bg-indigo-400 animate-pulse' : 'bg-slate-600'}`} />
-                        <span className="text-xs font-black text-[#3d4b61]">구글 드라이브 연동</span>
+                        <span className="text-xs font-black text-slate-300">구글 드라이브 연동</span>
                         {driveToken ? (
-                            <span className="text-xs text-indigo-700 bg-indigo-100 border border-indigo-300 px-1.5 py-0.5 rounded-full font-bold">연동 활성화</span>
+                            <span className="text-xs text-indigo-400 bg-indigo-950/40 border border-indigo-900/40 px-1.5 py-0.5 rounded-full font-bold">연동 활성화</span>
                         ) : (
-                            <span className="text-xs text-[#5b6a82] bg-white px-1.5 py-0.5 rounded-full font-bold">오프라인</span>
+                            <span className="text-xs text-slate-400 bg-[#0c1324] px-1.5 py-0.5 rounded-full font-bold">오프라인</span>
                         )}
                     </div>
                     <button
                         type="button"
                         onClick={() => setShowDrivePanel(!showDrivePanel)}
-                        className="px-2.5 py-1 rounded-xl bg-white hover:bg-[#e3e8ef] border border-[#c3cdda] text-xs font-black text-[#3d4b61] hover:text-[#2b3648] transition-all active:scale-95 cursor-pointer"
+                        className="px-2.5 py-1 rounded-xl bg-[#0c1324] hover:bg-slate-850 border border-white/10 text-xs font-black text-slate-300 hover:text-white transition-all active:scale-95 cursor-pointer"
                     >
                         {showDrivePanel ? '설정 숨기기' : '연동 및 동기화 열기'}
                     </button>
@@ -1548,17 +1548,17 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                 {/* 구글 드라이브 연동 및 전체 이펙트 관리 패널 (접이식) */}
                 {showDrivePanel && (
-                    <div className="bg-[#eef1f6] px-3 sm:px-6 py-2.5 border-b border-[#c3cdda] flex flex-col md:flex-row items-center gap-3 shrink-0">
+                    <div className="bg-[#070b16] px-3 sm:px-6 py-2.5 border-b border-slate-850 flex flex-col md:flex-row items-center gap-3 shrink-0">
                         <div className="flex-1 w-full">
                             <GoogleDriveAuthPanel onAuthChange={(token) => setDriveToken(token)} />
                         </div>
                         {driveToken && (
-                            <div className="w-full md:w-auto flex flex-col gap-2 bg-white p-2 sm:p-2.5 rounded-xl border border-cyan-400 shrink-0">
+                            <div className="w-full md:w-auto flex flex-col gap-2 bg-[#0c1324]/80 p-2 sm:p-2.5 rounded-xl border border-cyan-500/30 shrink-0">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-xs font-black text-cyan-700 whitespace-nowrap">전체 이펙트 구글 드라이브</span>
+                                        <span className="text-xs font-black text-cyan-400 whitespace-nowrap">전체 이펙트 구글 드라이브</span>
                                         {driveAllMetaTime && (
-                                            <span className="text-xs text-[#5b6a82] bg-[#eef1f6] px-1.5 py-0.5 rounded border border-[#c3cdda]">
+                                            <span className="text-xs text-slate-400 bg-[#070b16] px-1.5 py-0.5 rounded border border-white/10">
                                                 최근 저장: {driveAllMetaTime}
                                             </span>
                                         )}
@@ -1588,8 +1588,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                 </div>
                                 
                                 {driveAllShareLink && (
-                                    <div className="flex items-center gap-1.5 bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-cyan-400 min-w-0">
-                                        <span className="text-xs text-cyan-700 font-mono truncate select-all flex-1">{driveAllShareLink}</span>
+                                    <div className="flex items-center gap-1.5 bg-[#070b16] px-2.5 py-1.5 rounded-lg border border-cyan-500/40 min-w-0">
+                                        <span className="text-xs text-cyan-300 font-mono truncate select-all flex-1">{driveAllShareLink}</span>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1597,7 +1597,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 setDriveAllCopyFeedback(true);
                                                 setTimeout(() => setDriveAllCopyFeedback(false), 2000);
                                             }}
-                                            className="px-2 py-0.5 bg-cyan-100 hover:bg-cyan-100 text-cyan-700 text-xs rounded font-bold shrink-0 cursor-pointer"
+                                            className="px-2 py-0.5 bg-cyan-900/60 hover:bg-cyan-800 text-cyan-300 text-xs rounded font-bold shrink-0 cursor-pointer"
                                         >
                                             {driveAllCopyFeedback ? '복사 완료!' : '공유 링크 복사'}
                                         </button>
@@ -1610,13 +1610,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         value={driveImportInput}
                                         onChange={(e) => setDriveImportInput(e.target.value)}
                                         placeholder="상대방의 전체 프로젝트 공유 링크 붙여넣기..."
-                                        className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-2.5 py-1 text-xs text-cyan-700 outline-none focus:border-cyan-400 flex-1 min-w-0"
+                                        className="bg-[#070b16] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-cyan-300 outline-none focus:border-cyan-500/50 flex-1 min-w-0"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => handleDownloadAllFromDrive(false)}
                                         disabled={isProcessingDrive}
-                                        className="px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] text-xs font-bold rounded-lg shrink-0 cursor-pointer disabled:opacity-50"
+                                        className="px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 text-xs font-bold rounded-lg shrink-0 cursor-pointer disabled:opacity-50"
                                     >
                                         링크로 불러오기
                                     </button>
@@ -1627,12 +1627,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                 )}
 
                 {/* Target Selector Bar - Filter, Sort, Search & Target Cards */}
-                <div className="bg-[#eef1f6] px-3 sm:px-6 py-2.5 border-b border-[#c3cdda] space-y-2 shrink-0">
+                <div className="bg-[#070b16] px-3 sm:px-6 py-2.5 border-b border-white/10 space-y-2 shrink-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         {/* Left: Filter Buttons */}
                         <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar">
-                            <span className="text-xs font-bold text-[#5b6a82] mr-1 flex items-center gap-1 shrink-0">
-                                <UserCheck size={13} className="text-cyan-700" /> 대상:
+                            <span className="text-xs font-bold text-slate-400 mr-1 flex items-center gap-1 shrink-0">
+                                <UserCheck size={13} className="text-cyan-400" /> 대상:
                             </span>
                             {[
                                 { id: 'all', label: '전체' },
@@ -1646,7 +1646,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                     className={`px-2 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                                         targetFilter === f.id
                                             ? 'bg-cyan-600 text-white'
-                                            : 'bg-white text-[#5b6a82] hover:text-[#2b3648]'
+                                            : 'bg-[#0c1324] text-slate-400 hover:text-slate-200'
                                     }`}
                                 >
                                     {f.label}
@@ -1657,13 +1657,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         {/* Right: Sort & Search */}
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                             <div className="relative flex-1 sm:w-44">
-                                <Search className="absolute left-2.5 top-2 text-[#6b7a90]" size={13} />
+                                <Search className="absolute left-2.5 top-2 text-slate-500" size={13} />
                                 <input
                                     type="text"
                                     value={targetSearch}
                                     onChange={(e) => setTargetSearch(e.target.value)}
                                     placeholder="이름 검색..."
-                                    className="w-full pl-8 pr-3 py-1 bg-white border border-[#c3cdda] rounded-lg text-xs text-[#2b3648] placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                                    className="w-full pl-8 pr-3 py-1 bg-[#0c1324] border border-white/10 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
                                 />
                             </div>
 
@@ -1675,9 +1675,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         return 'custom';
                                     });
                                 }}
-                                className="px-2.5 py-1 bg-white border border-[#c3cdda] rounded-lg text-xs font-bold text-[#3d4b61] hover:text-cyan-700 flex items-center gap-1 whitespace-nowrap shrink-0"
+                                className="px-2.5 py-1 bg-[#0c1324] border border-white/10 rounded-lg text-xs font-bold text-slate-300 hover:text-cyan-300 flex items-center gap-1 whitespace-nowrap shrink-0"
                             >
-                                <ArrowUpDown size={12} className="text-cyan-700" />
+                                <ArrowUpDown size={12} className="text-cyan-400" />
                                 <span>
                                     {targetSort === 'custom' ? '커스텀 우선' : targetSort === 'level' ? '레벨순' : '이름순'}
                                 </span>
@@ -1688,7 +1688,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* Target Cards Scroll Row */}
                     <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar py-0.5 max-w-full">
                         {filteredTargets.length === 0 ? (
-                            <span className="text-xs text-[#6b7a90] py-1">검색 조건에 맞는 대상이 없습니다.</span>
+                            <span className="text-xs text-slate-500 py-1">검색 조건에 맞는 대상이 없습니다.</span>
                         ) : (
                             filteredTargets.map(target => {
                                 const isSelected = targetId === target.id;
@@ -1699,18 +1699,18 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                                             isSelected 
                                                 ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/40 ring-1 ring-cyan-400' 
-                                                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]'
                                         }`}
                                     >
                                         {typeof target.avatar === 'string' && target.avatar && !target.avatar.startsWith('imgref:') ? (
-                                            <img src={target.avatar} alt={target.name} className="w-5 h-5 rounded-full object-cover border border-[#c3cdda] bg-[#eef1f6]" />
+                                            <img src={target.avatar} alt={target.name} className="w-5 h-5 rounded-full object-cover border border-amber-200/15 bg-[#070b16]" />
                                         ) : (
-                                            <span className="w-5 h-5 rounded-full border border-[#c3cdda] bg-[#eef1f6] inline-block" />
+                                            <span className="w-5 h-5 rounded-full border border-amber-200/15 bg-[#070b16] inline-block" />
                                         )}
                                         <span>{target.name}</span>
                                         <span className="text-xs opacity-75 font-mono">Lv.{target.level}</span>
                                         {target.isCustom && (
-                                            <span className="text-xs px-1 py-0.2 rounded bg-pink-100 text-pink-700 border border-pink-400">
+                                            <span className="text-xs px-1 py-0.2 rounded bg-pink-950 text-pink-300 border border-pink-500/30">
                                                 커스텀
                                             </span>
                                         )}
@@ -1721,19 +1721,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     </div>
 
                     {/* Resource Status & Custom Eligibility Banner */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#c3cdda] text-xs">
-                        <div className="flex items-center gap-3 text-[#5b6a82]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#0c1324] text-xs">
+                        <div className="flex items-center gap-3 text-slate-400">
                             <span>
-                                개조 소모: <strong className="text-purple-700">마정석 5개</strong>
+                                개조 소모: <strong className="text-purple-300">마정석 5개</strong>
                             </span>
-                            <span className="hidden sm:inline text-[#8d99ab]">|</span>
+                            <span className="hidden sm:inline text-slate-600">|</span>
                             <span>
-                                보유: 마정석 <strong className="text-purple-700 font-mono">{currentMana}개</strong>
+                                보유: 마정석 <strong className="text-purple-400 font-mono">{currentMana}개</strong>
                             </span>
                         </div>
 
                         {!isAllowedToCustomize && (
-                            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-amber-100 border border-amber-400 rounded text-amber-700 text-xs font-bold">
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-amber-950/60 border border-amber-500/50 rounded text-amber-300 text-xs font-bold">
                                 <AlertTriangle size={12} className="shrink-0" />
                                 <span>일반 동료는 커스텀 개조 승격 후 이펙트 편집이 가능합니다.</span>
                             </div>
@@ -1744,19 +1744,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                 </>)}
 
                 {/* Tab Navigation with Facility Level Locks */}
-                <div className="bg-[#eef1f6] border-b border-[#c3cdda] px-2 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 shrink-0">
+                <div className="bg-[#070b16]/95 border-b border-white/10 px-2 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 shrink-0">
                     {/* Tab 1: Skill Effect Theme (Lv.1) */}
                     <button
                         onClick={() => setActiveTab('vfx')}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             activeTab === 'vfx'
                                 ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30 ring-1 ring-cyan-400'
-                                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        <Sparkles size={15} className="text-cyan-700" />
+                        <Sparkles size={15} className="text-cyan-400" />
                         <span>스킬 이펙트 변경</span>
-                        <span className="text-xs px-1.5 py-0.2 rounded bg-[#e3e8ef] text-cyan-700 border border-cyan-400">Lv.1</span>
+                        <span className="text-xs px-1.5 py-0.2 rounded bg-[#16203a] text-cyan-300 border border-cyan-500/30">Lv.1</span>
                     </button>
 
                     {/* Tab 1-2: Skill Icon (Lv.1) */}
@@ -1765,12 +1765,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             activeTab === 'icon'
                                 ? 'bg-amber-600 text-white shadow-lg shadow-amber-900/30 ring-1 ring-amber-400'
-                                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        <ImageIcon size={15} className="text-amber-700" />
+                        <ImageIcon size={15} className="text-amber-400" />
                         <span>스킬 아이콘</span>
-                        <span className="text-xs px-1.5 py-0.2 rounded bg-[#e3e8ef] text-amber-700 border border-amber-400">Lv.1</span>
+                        <span className="text-xs px-1.5 py-0.2 rounded bg-[#16203a] text-amber-300 border border-amber-500/30">Lv.1</span>
                     </button>
 
                     {/* Tab 2: Skill Cut-in (Lv.2) */}
@@ -1784,15 +1784,15 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             !isCutinUnlocked
-                                ? 'bg-[#eef1f6] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed opacity-75'
+                                ? 'bg-[#070b16]/60 text-slate-600 border border-white/10 cursor-not-allowed opacity-75'
                                 : activeTab === 'cutin'
                                     ? 'bg-rose-600 text-white shadow-lg shadow-rose-900/30 ring-1 ring-rose-400'
-                                    : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                    : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        {isCutinUnlocked ? <Crown size={15} className="text-rose-700" /> : <Lock size={15} className="text-[#6b7a90]" />}
+                        {isCutinUnlocked ? <Crown size={15} className="text-rose-400" /> : <Lock size={15} className="text-slate-500" />}
                         <span>스킬 컷신</span>
-                        <span className={`text-xs px-1.5 py-0.2 rounded ${isCutinUnlocked ? 'bg-[#e3e8ef] text-rose-700 border border-rose-400' : 'bg-red-100 text-red-700 border border-red-300'}`}>
+                        <span className={`text-xs px-1.5 py-0.2 rounded ${isCutinUnlocked ? 'bg-[#16203a] text-rose-300 border border-rose-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
                             Lv.2 {isCutinUnlocked ? '해금' : '필요'}
                         </span>
                     </button>
@@ -1808,15 +1808,15 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             !isFrameVfxUnlocked
-                                ? 'bg-[#eef1f6] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed opacity-75'
+                                ? 'bg-[#070b16]/60 text-slate-600 border border-white/10 cursor-not-allowed opacity-75'
                                 : activeTab === 'frame_vfx'
                                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/30 ring-1 ring-indigo-400'
-                                    : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                    : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        {isFrameVfxUnlocked ? <Film size={15} className="text-indigo-700" /> : <Lock size={15} className="text-[#6b7a90]" />}
+                        {isFrameVfxUnlocked ? <Film size={15} className="text-indigo-400" /> : <Lock size={15} className="text-slate-500" />}
                         <span>프레임 이펙트 제작</span>
-                        <span className={`text-xs px-1.5 py-0.2 rounded ${isFrameVfxUnlocked ? 'bg-[#e3e8ef] text-indigo-700 border border-indigo-400' : 'bg-red-100 text-red-700 border border-red-300'}`}>
+                        <span className={`text-xs px-1.5 py-0.2 rounded ${isFrameVfxUnlocked ? 'bg-[#16203a] text-indigo-300 border border-indigo-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
                             Lv.3 {isFrameVfxUnlocked ? '해금' : '필요'}
                         </span>
                     </button>
@@ -1827,10 +1827,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             activeTab === 'cast_pose'
                                 ? 'bg-fuchsia-600 text-white shadow-lg shadow-fuchsia-900/30 ring-1 ring-fuchsia-400'
-                                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        <Sword size={15} className="text-fuchsia-700" />
+                        <Sword size={15} className="text-fuchsia-400" />
                         <span>시전 동작</span>
                     </button>
 
@@ -1840,7 +1840,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             activeTab === 'perform'
                                 ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30 ring-1 ring-cyan-400'
-                                : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
                         <span>🎬</span>
@@ -1858,15 +1858,15 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap min-h-[42px] ${
                             !isVideoUnlocked
-                                ? 'bg-[#eef1f6] text-[#8d99ab] border border-[#c3cdda] cursor-not-allowed opacity-75'
+                                ? 'bg-[#070b16]/60 text-slate-600 border border-white/10 cursor-not-allowed opacity-75'
                                 : activeTab === 'video'
                                     ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/30 ring-1 ring-purple-400'
-                                    : 'bg-white text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                                    : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 hover:bg-[#16203a]/60'
                         }`}
                     >
-                        {isVideoUnlocked ? <Video size={15} className="text-purple-700" /> : <Lock size={15} className="text-[#6b7a90]" />}
+                        {isVideoUnlocked ? <Video size={15} className="text-purple-400" /> : <Lock size={15} className="text-slate-500" />}
                         <span>이펙트 영상</span>
-                        <span className={`text-xs px-1.5 py-0.2 rounded ${isVideoUnlocked ? 'bg-[#e3e8ef] text-purple-700 border border-purple-400' : 'bg-red-100 text-red-700 border border-red-300'}`}>
+                        <span className={`text-xs px-1.5 py-0.2 rounded ${isVideoUnlocked ? 'bg-[#16203a] text-purple-300 border border-purple-500/30' : 'bg-red-950/80 text-red-400 border border-red-800/40'}`}>
                             Lv.5 {isVideoUnlocked ? '해금' : '필요'}
                         </span>
                     </button>
@@ -1875,7 +1875,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                             <select
                                 value={targetId}
                                 onChange={e => setTargetId(e.target.value)}
-                                className="px-2 py-1.5 rounded-lg bg-white border border-cyan-400 text-xs font-bold text-cyan-700 max-w-[200px]"
+                                className="px-2 py-1.5 rounded-lg bg-[#0c1324] border border-cyan-500/40 text-xs font-bold text-cyan-100 max-w-[200px]"
                                 title="개조할 대상"
                             >
                                 {filteredTargets.map(t => (
@@ -1886,7 +1886,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                         <button
                             type="button"
                             onClick={() => setShowGuide(true)}
-                            className="px-3 py-2 rounded-xl text-xs font-black border bg-white border-[#c3cdda] text-[#3d4b61] hover:text-[#2b3648] hover:border-cyan-400 whitespace-nowrap transition-all active:scale-95"
+                            className="px-3 py-2 rounded-xl text-xs font-black border bg-[#0c1324] border-white/15 text-slate-300 hover:text-white hover:border-cyan-400/50 whitespace-nowrap transition-all active:scale-95"
                             title="스킬 꾸미기 도움말을 다시 봅니다"
                         >
                             ❓ 도움말
@@ -1895,7 +1895,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                             type="button"
                             onClick={toggleWideMode}
                             className={`px-3 py-2 rounded-xl text-xs font-black border flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
-                                wideMode ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:text-[#2b3648] hover:border-cyan-400'
+                                wideMode ? 'bg-amber-900/60 border-amber-300/60 text-amber-100' : 'bg-[#0c1324] border-white/15 text-slate-300 hover:text-white hover:border-cyan-400/50'
                             }`}
                             title={wideMode ? '위쪽 안내와 대상 목록을 다시 펼칩니다' : '위쪽 안내와 대상 목록을 접고 편집 영역을 넓힙니다'}
                         >
@@ -1906,7 +1906,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                 {/* 현재 탭 설명 */}
                 {!wideMode && (
-                <div className="px-3 sm:px-5 py-2 bg-[#e3e8ef] border-b border-[#c3cdda] text-xs sm:text-sm text-[#3d4b61] leading-relaxed shrink-0">
+                <div className="px-3 sm:px-5 py-2 bg-[#0a1020] border-b border-white/5 text-xs sm:text-sm text-slate-300 leading-relaxed shrink-0">
                     {activeTab === 'vfx' && '스킬을 쓸 때 나오는 기본 이펙트의 모양·색·크기를 바꿉니다.'}
                     {activeTab === 'icon' && '스킬 슬롯에 표시되는 아이콘을 바꿉니다.'}
                     {activeTab === 'cutin' && '라스트·파이널 스킬을 쓸 때 나오는 컷신 일러스트를 등록합니다.'}
@@ -1925,8 +1925,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {activeTab === 'vfx' && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full">
                             {/* Left: Skill Selection Column */}
-                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
-                                <span className="text-xs font-bold text-[#5b6a82]">스킬 선택 ({targetSkills.length})</span>
+                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                                <span className="text-xs font-bold text-slate-400">스킬 선택 ({targetSkills.length})</span>
                                 {targetSkills.map((skill, idx) => {
                                     const isSelected = (currentSelectedSkill?.name === skill.name);
                                     return (
@@ -1935,20 +1935,20 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             onClick={() => selectSkillForCustomization(skill)}
                                             className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all shrink-0 ${
                                                 isSelected
-                                                    ? 'bg-cyan-100 border-cyan-500 text-cyan-700 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                    ? 'bg-cyan-950/60 border-cyan-500 text-cyan-100 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                                                    : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                             }`}
                                         >
-                                            <div className="w-8 h-8 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-lg bg-[#070b16] border border-amber-200/15 flex items-center justify-center shrink-0">
                                                 {(() => {
                                                     const found = BASE_ICONS.find(b => b.name === skill.icon);
                                                     const IconC = found ? found.icon : Sword;
-                                                    return <IconC size={16} className="text-cyan-700" />;
+                                                    return <IconC size={16} className="text-cyan-400" />;
                                                 })()}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-xs font-bold truncate">{skill.name}</div>
-                                                <div className="text-xs text-[#6b7a90] font-mono truncate">
+                                                <div className="text-xs text-slate-500 font-mono truncate">
                                                     {(skill as any).vfxTheme ? `테마: ${(skill as any).vfxTheme}` : '기본 신력 이펙트'}
                                                 </div>
                                             </div>
@@ -1960,13 +1960,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                             {/* Right: VFX Theme Selector & Live Preview Arena */}
                             <div className="lg:col-span-8 flex flex-col space-y-4 overflow-y-auto custom-scrollbar">
                                 {/* Auto Caster Illustration Cut-in Global Setting */}
-                                <div className="space-y-2 bg-gradient-to-r from-rose-50 via-white to-indigo-50 p-3.5 rounded-2xl border border-rose-400">
+                                <div className="space-y-2 bg-gradient-to-r from-rose-950/50 via-[#0c1324]/90 to-indigo-950/50 p-3.5 rounded-2xl border border-rose-500/40">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-1.5">
-                                            <Crown size={14} className="text-rose-700" />
-                                            <span className="text-xs font-bold text-rose-700">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
+                                            <Crown size={14} className="text-rose-400" />
+                                            <span className="text-xs font-bold text-rose-200">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
                                         </div>
-                                        <span className="text-xs text-rose-700 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
+                                        <span className="text-xs text-rose-300/80 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
                                     </div>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                         {[
@@ -1981,12 +1981,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => handleChangeAutoCutinMode(opt.id)}
                                                 className={`p-2 rounded-xl border text-left transition-all ${
                                                     autoCasterCutinMode === opt.id
-                                                        ? 'bg-rose-100 border-rose-400 text-rose-700 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-rose-950/80 border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                                                        : 'bg-[#070b16]/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="text-xs font-bold truncate">{opt.label}</div>
-                                                <div className="text-xs text-[#5b6a82] truncate mt-0.5">{opt.desc}</div>
+                                                <div className="text-xs text-slate-400 truncate mt-0.5">{opt.desc}</div>
                                             </button>
                                         ))}
                                     </div>
@@ -1995,12 +1995,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                 {currentSelectedSkill ? (
                                     <>
                                         {/* Skill Target Info Header */}
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                        <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10 flex items-center justify-between">
                                             <div>
-                                                <span className="text-xs text-cyan-700 font-bold">선택된 스킬</span>
-                                                <h4 className="text-sm sm:text-base font-bold text-[#2b3648] flex items-center gap-2">
+                                                <span className="text-xs text-cyan-400 font-bold">선택된 스킬</span>
+                                                <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                                     {currentSelectedSkill.name}
-                                                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#eef1f6] text-[#5b6a82] border border-[#c3cdda]">
+                                                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#070b16] text-slate-400 border border-white/10">
                                                         Lv.{currentSelectedSkill.level}
                                                     </span>
                                                 </h4>
@@ -2012,7 +2012,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg active:scale-95 ${
                                                         isAllowedToCustomize 
                                                             ? 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white' 
-                                                            : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
+                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                     }`}
                                                 >
                                                     <CheckCircle2 size={14} />
@@ -2022,9 +2022,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Live VFX Animation Preview Arena */}
-                                        <div className="relative rounded-2xl bg-gradient-to-b from-white via-white to-[#eef1f6] border border-cyan-400 p-4 sm:p-6 overflow-hidden flex flex-col items-center justify-between min-h-[240px] shadow-2xl">
-                                            <div className="absolute top-2 left-3 text-xs sm:text-xs text-[#5b6a82] font-mono flex items-center gap-1 z-10">
-                                                <Eye size={13} className="text-cyan-700 animate-pulse" /> 
+                                        <div className="relative rounded-2xl bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16] border border-cyan-500/40 p-4 sm:p-6 overflow-hidden flex flex-col items-center justify-between min-h-[240px] shadow-2xl">
+                                            <div className="absolute top-2 left-3 text-xs sm:text-xs text-slate-400 font-mono flex items-center gap-1 z-10">
+                                                <Eye size={13} className="text-cyan-400 animate-pulse" /> 
                                                 <span>안티그래비티 60FPS 하이퍼 캔버스 시뮬레이션</span>
                                             </div>
 
@@ -2048,7 +2048,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 </div>
                                             </div>
 
-                                            <div className="flex justify-center items-center gap-3 text-xs text-[#5b6a82] font-serif opacity-70 z-10">
+                                            <div className="flex justify-center items-center gap-3 text-xs text-slate-400 font-serif opacity-70 z-10">
                                                 {activePreviewPreset.runes.map((rune: string, rIdx: number) => (
                                                     <span key={rIdx} className="tracking-widest drop-shadow">{rune}</span>
                                                 ))}
@@ -2056,18 +2056,18 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Effect Scale Multiplier */}
-                                        <div className="space-y-2 bg-white p-3.5 rounded-2xl border border-[#c3cdda]">
+                                        <div className="space-y-2 bg-[#0c1324]/80 p-3.5 rounded-2xl border border-white/10">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <Sliders size={14} className="text-cyan-700" />
-                                                    <span className="text-xs font-bold text-[#2b3648]">이펙트 크기 배율</span>
+                                                    <Sliders size={14} className="text-cyan-400" />
+                                                    <span className="text-xs font-bold text-slate-200">이펙트 크기 배율</span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-bold text-cyan-700 font-mono">{editVfxScale.toFixed(1)}배</span>
+                                                    <span className="text-xs font-bold text-cyan-300 font-mono">{editVfxScale.toFixed(1)}배</span>
                                                     {editVfxScale !== 1.0 && (
                                                         <button
                                                             onClick={() => { setEditVfxScale(1.0); setVfxLoopKey(prev => prev + 1); }}
-                                                            className="text-xs text-[#5b6a82] hover:text-[#2b3648] bg-[#e3e8ef] px-1.5 py-0.5 rounded border border-[#c3cdda]"
+                                                            className="text-xs text-slate-400 hover:text-slate-200 bg-[#16203a] px-1.5 py-0.5 rounded border border-amber-200/15"
                                                         >
                                                             기본값
                                                         </button>
@@ -2075,7 +2075,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-3">
-                                                <span className="text-xs text-[#6b7a90] font-mono">0.5배</span>
+                                                <span className="text-xs text-slate-500 font-mono">0.5배</span>
                                                 <input
                                                     type="range"
                                                     min="0.5"
@@ -2086,9 +2086,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                         setEditVfxScale(Number(e.target.value));
                                                         setVfxLoopKey(prev => prev + 1);
                                                     }}
-                                                    className="flex-1 accent-cyan-400 h-1.5 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                                    className="flex-1 accent-cyan-400 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                                 />
-                                                <span className="text-xs text-cyan-700 font-mono font-bold">5.0배 (초거대)</span>
+                                                <span className="text-xs text-cyan-400 font-mono font-bold">5.0배 (초거대)</span>
                                             </div>
                                             <div className="flex flex-wrap gap-1.5 pt-1">
                                                 {[0.8, 1.0, 1.5, 2.0, 3.0, 5.0].map(s => (
@@ -2097,8 +2097,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                         onClick={() => { setEditVfxScale(s); setVfxLoopKey(prev => prev + 1); }}
                                                         className={`flex-1 min-w-[48px] py-1 rounded-lg text-xs font-bold border transition-all ${
                                                             editVfxScale === s
-                                                                ? 'bg-cyan-100 border-cyan-400 text-cyan-700 shadow-sm'
-                                                                : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                                ? 'bg-cyan-950 border-cyan-400 text-cyan-300 shadow-sm'
+                                                                : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                         }`}
                                                     >
                                                         {s}배
@@ -2109,19 +2109,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                                         {/* 개별 스킬 이펙트 구글 드라이브 관리 카드 */}
                                         {driveToken && (
-                                            <div className="space-y-3 bg-white p-3.5 rounded-2xl border border-indigo-400 animate-in slide-in-from-top-2">
+                                            <div className="space-y-3 bg-[#0c1324]/80 p-3.5 rounded-2xl border border-indigo-500/30 animate-in slide-in-from-top-2">
                                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                                                     <div className="flex items-center gap-1.5">
-                                                        <Link size={14} className="text-indigo-700" />
-                                                        <span className="text-xs font-black text-[#2b3648]">[{selectedSkillName}] 스킬 이펙트 구글 드라이브</span>
+                                                        <Link size={14} className="text-indigo-400" />
+                                                        <span className="text-xs font-black text-slate-200">[{selectedSkillName}] 스킬 이펙트 구글 드라이브</span>
                                                     </div>
                                                     {driveSkillMetaTime && (
-                                                        <span className="text-xs text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full border border-indigo-300 font-bold">
+                                                        <span className="text-xs text-indigo-300 bg-indigo-950/60 px-2 py-0.5 rounded-full border border-indigo-800/40 font-bold">
                                                             최근 저장: {driveSkillMetaTime}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="text-xs text-[#5b6a82] leading-normal">
+                                                <p className="text-xs text-slate-400 leading-normal">
                                                     현재 편집 중인 [{selectedSkillName}] 스킬의 커스텀 이펙트를 구글 드라이브에 저장(기존 파일 삭제 후 최신본 저장)하거나, 저장된 이펙트를 원터치로 불러올 수 있습니다.
                                                 </p>
                                                 
@@ -2147,8 +2147,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 </div>
                                                 
                                                 {driveSkillShareLink && (
-                                                    <div className="flex items-center gap-1.5 bg-[#eef1f6] px-2.5 py-1.5 rounded-xl border border-indigo-400 min-w-0">
-                                                        <span className="text-xs text-[#5b6a82] font-mono truncate select-all flex-1">{driveSkillShareLink}</span>
+                                                    <div className="flex items-center gap-1.5 bg-[#070b16] px-2.5 py-1.5 rounded-xl border border-indigo-500/40 min-w-0">
+                                                        <span className="text-xs text-slate-400 font-mono truncate select-all flex-1">{driveSkillShareLink}</span>
                                                         <button
                                                             type="button"
                                                             onClick={() => {
@@ -2156,7 +2156,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                 setDriveSkillCopyFeedback(true);
                                                                 setTimeout(() => setDriveSkillCopyFeedback(false), 2000);
                                                             }}
-                                                            className="px-2 py-1 bg-indigo-100 hover:bg-indigo-100 text-indigo-700 text-xs rounded-lg font-bold shrink-0 cursor-pointer"
+                                                            className="px-2 py-1 bg-indigo-950 hover:bg-indigo-900 text-indigo-400 text-xs rounded-lg font-bold shrink-0 cursor-pointer"
                                                         >
                                                             {driveSkillCopyFeedback ? '복사 완료!' : '공유 링크 복사'}
                                                         </button>
@@ -2169,13 +2169,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                         value={driveSkillImportInput}
                                                         onChange={(e) => setDriveSkillImportInput(e.target.value)}
                                                         placeholder="상대방의 개별 이펙트 공유 링크 입력..."
-                                                        className="flex-1 bg-[#eef1f6] border border-[#c3cdda] rounded-xl px-2.5 py-2 text-xs text-indigo-700 outline-none focus:border-indigo-400 min-w-0"
+                                                        className="flex-1 bg-[#070b16] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-indigo-300 outline-none focus:border-indigo-500/50 min-w-0"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDownloadSkillFromDrive(false)}
                                                         disabled={isProcessingDrive}
-                                                        className="px-3 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] text-xs font-bold rounded-xl shrink-0 cursor-pointer"
+                                                        className="px-3 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 border border-amber-200/15 text-xs font-bold rounded-xl shrink-0 cursor-pointer"
                                                     >
                                                         링크로 불러오기
                                                     </button>
@@ -2184,18 +2184,18 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         )}
 
                                         {/* Effect Shape Options Grid */}
-                                        <div className="space-y-2.5 bg-white p-3.5 rounded-2xl border border-[#c3cdda]">
+                                        <div className="space-y-2.5 bg-[#0c1324]/80 p-3.5 rounded-2xl border border-white/10">
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
-                                                    <Sparkles size={14} className="text-cyan-700" />
-                                                    <span className="text-xs font-bold text-[#2b3648]">이펙트 모양 설정</span>
-                                                    <span className="text-xs text-[#6b7a90] font-mono">({filteredVfxShapes.length}개)</span>
+                                                    <Sparkles size={14} className="text-cyan-400" />
+                                                    <span className="text-xs font-bold text-slate-200">이펙트 모양 설정</span>
+                                                    <span className="text-xs text-slate-500 font-mono">({filteredVfxShapes.length}개)</span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded font-bold">
+                                                    <span className="text-xs text-amber-300 bg-amber-950/50 border border-amber-800/60 px-2 py-0.5 rounded font-bold">
                                                         스킬 등급({currentSelectedSkill.tier || '1차'}) 이하 이펙트만 선택 가능
                                                     </span>
-                                                    <span className="text-xs text-cyan-700 font-mono truncate hidden md:inline">
+                                                    <span className="text-xs text-cyan-400 font-mono truncate hidden md:inline">
                                                         선택: {VFX_SHAPE_OPTIONS.find(s => s.id === editVfxShape)?.name || '기본 타격'}
                                                     </span>
                                                 </div>
@@ -2216,8 +2216,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             onClick={() => setShapeTierFilter(tab.key as any)}
                                                             className={`px-2 py-0.8 rounded-lg text-xs font-bold whitespace-nowrap transition-all border ${
                                                                 shapeTierFilter === tab.key
-                                                                    ? 'bg-cyan-100 border-cyan-400 text-cyan-700'
-                                                                    : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                                    ? 'bg-cyan-950 border-cyan-400 text-cyan-300'
+                                                                    : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                             }`}
                                                         >
                                                             {tab.label}
@@ -2230,12 +2230,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                         value={shapeSearch}
                                                         onChange={(e) => setShapeSearch(e.target.value)}
                                                         placeholder="이펙트 모양 검색..."
-                                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-2.5 py-1 text-xs text-[#2b3648] placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+                                                        className="w-full bg-[#070b16] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-500"
                                                     />
                                                     {shapeSearch && (
                                                         <button 
                                                             onClick={() => setShapeSearch('')}
-                                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[#6b7a90] hover:text-[#3d4b61]"
+                                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-300"
                                                         >
                                                             ✕
                                                         </button>
@@ -2262,28 +2262,28 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             }}
                                                             className={`p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between ${
                                                                 isTierLocked
-                                                                    ? 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] cursor-not-allowed opacity-60'
+                                                                    ? 'bg-[#070b16]/80 border-[#0c1324] text-slate-600 cursor-not-allowed opacity-60'
                                                                     : isSelected
-                                                                        ? 'bg-cyan-100 border-cyan-400 text-[#2b3648] shadow-[0_0_10px_rgba(6,182,212,0.3)] ring-1 ring-cyan-400/50'
-                                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                                        ? 'bg-cyan-950/70 border-cyan-400 text-white shadow-[0_0_10px_rgba(6,182,212,0.3)] ring-1 ring-cyan-400/50'
+                                                                        : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                             }`}
                                                         >
                                                             <div className="flex items-center justify-between mb-1 gap-1">
-                                                                <span className={`text-xs font-bold truncate ${isTierLocked ? 'text-[#6b7a90]' : 'text-[#2b3648]'}`}>{shape.name}</span>
+                                                                <span className={`text-xs font-bold truncate ${isTierLocked ? 'text-slate-500' : 'text-slate-100'}`}>{shape.name}</span>
                                                                 {isTierLocked ? (
-                                                                    <span className="text-xs px-1 py-0.2 rounded bg-red-100 text-red-700 border border-red-300 shrink-0 font-bold flex items-center gap-0.5">
+                                                                    <span className="text-xs px-1 py-0.2 rounded bg-red-950/80 text-red-400 border border-red-900/60 shrink-0 font-bold flex items-center gap-0.5">
                                                                         <Lock size={9} />
                                                                         <span>{shape.tierName}</span>
                                                                     </span>
                                                                 ) : isSelected ? (
-                                                                    <Check size={12} className="text-cyan-700 shrink-0" />
+                                                                    <Check size={12} className="text-cyan-400 shrink-0" />
                                                                 ) : shape.tierName ? (
-                                                                    <span className="text-xs px-1 py-0.2 rounded bg-white text-[#6b7a90] border border-[#c3cdda] shrink-0 font-mono">
+                                                                    <span className="text-xs px-1 py-0.2 rounded bg-[#0c1324] text-slate-500 border border-white/10 shrink-0 font-mono">
                                                                         {shape.tierName}
                                                                     </span>
                                                                 ) : null}
                                                             </div>
-                                                            <div className="text-xs text-[#6b7a90] line-clamp-1 leading-snug">
+                                                            <div className="text-xs text-slate-500 line-clamp-1 leading-snug">
                                                                 {isTierLocked ? `클래스 등급 부족 (${shape.tierName} 이상)` : shape.desc}
                                                             </div>
                                                         </button>
@@ -2293,30 +2293,30 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Theme Preset Grid */}
-                                        <div className="space-y-2 bg-white p-3.5 rounded-2xl border border-[#c3cdda]">
+                                        <div className="space-y-2 bg-[#0c1324]/80 p-3.5 rounded-2xl border border-white/10">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <Palette size={14} className="text-cyan-700" /> 이펙트 테마 프리셋
+                                                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <Palette size={14} className="text-cyan-400" /> 이펙트 테마 프리셋
                                                 </span>
-                                                <span className="text-xs text-[#5b6a82]">
+                                                <span className="text-xs text-slate-400">
                                                     신력 원소 및 특수 커스텀 오라
                                                 </span>
                                             </div>
 
                                             {/* Elemental Themes */}
                                             <div className="space-y-1">
-                                                <span className="text-xs font-bold text-[#5b6a82]">14대 신력 원소 계열</span>
+                                                <span className="text-xs font-bold text-slate-400">14대 신력 원소 계열</span>
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 max-h-[140px] overflow-y-auto custom-scrollbar pr-1">
                                                     <button
                                                         onClick={() => { setEditVfxTheme('default'); setEditVfxColor(''); setVfxLoopKey(prev => prev + 1); }}
                                                         className={`p-2 rounded-xl border text-left transition-all ${
                                                             editVfxTheme === 'default'
-                                                                ? 'bg-[#e3e8ef] border-cyan-400 text-[#2b3648] shadow-md ring-1 ring-cyan-400/40'
-                                                                : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                                ? 'bg-[#16203a] border-cyan-400 text-white shadow-md ring-1 ring-cyan-400/40'
+                                                                : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                         }`}
                                                     >
                                                         <div className="text-xs font-bold">기본 신력</div>
-                                                        <div className="text-xs text-[#6b7a90] truncate">{(activeTarget as any).element || activeTarget.shinryokuType || '화염계'}</div>
+                                                        <div className="text-xs text-slate-500 truncate">{(activeTarget as any).element || activeTarget.shinryokuType || '화염계'}</div>
                                                     </button>
 
                                                     {Object.entries(SHINRYOKU_THEMES).map(([elemKey, elemTheme]) => {
@@ -2332,8 +2332,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                 }}
                                                                 className={`p-2 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                                                                     isSelected
-                                                                        ? 'bg-[#e3e8ef] border-cyan-400 text-[#2b3648] shadow-[0_0_10px_rgba(6,182,212,0.3)] ring-1 ring-cyan-400/40'
-                                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                                        ? 'bg-[#16203a] border-cyan-400 text-white shadow-[0_0_10px_rgba(6,182,212,0.3)] ring-1 ring-cyan-400/40'
+                                                                        : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-center justify-between mb-1">
@@ -2351,8 +2351,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             </div>
 
                                             {/* Special Custom Presets */}
-                                            <div className="space-y-1 pt-2 border-t border-[#c3cdda]">
-                                                <span className="text-xs font-bold text-[#5b6a82]">특수 커스텀 오라 테마</span>
+                                            <div className="space-y-1 pt-2 border-t border-white/10">
+                                                <span className="text-xs font-bold text-slate-400">특수 커스텀 오라 테마</span>
                                                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-[150px] overflow-y-auto custom-scrollbar pr-1">
                                                     {Object.entries(CUSTOM_VFX_PRESETS).map(([key, preset]) => {
                                                         const isSelected = editVfxTheme === key;
@@ -2367,8 +2367,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                 }}
                                                                 className={`p-2 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                                                                     isSelected
-                                                                        ? 'bg-white border-cyan-400 text-[#2b3648] shadow-[0_0_12px_rgba(6,182,212,0.3)] scale-[1.01] ring-1 ring-cyan-400/40'
-                                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                                        ? 'bg-[#0c1324] border-cyan-400 text-white shadow-[0_0_12px_rgba(6,182,212,0.3)] scale-[1.01] ring-1 ring-cyan-400/40'
+                                                                        : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-center justify-between mb-1">
@@ -2379,7 +2379,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                     />
                                                                 </div>
                                                                 <div className="text-xs font-bold truncate">{preset.name}</div>
-                                                                <div className="text-xs text-[#6b7a90] line-clamp-1 mt-0.5">{preset.description}</div>
+                                                                <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">{preset.description}</div>
                                                             </button>
                                                         );
                                                     })}
@@ -2388,26 +2388,26 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Color & Gradient Configurator */}
-                                        <div className="p-3.5 bg-white rounded-2xl border border-[#c3cdda] space-y-3 shadow-lg">
-                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-[#c3cdda] pb-2.5">
+                                        <div className="p-3.5 bg-[#0c1324]/90 rounded-2xl border border-white/10 space-y-3 shadow-lg">
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                                                 <div>
-                                                    <h5 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center gap-2">
-                                                        <Palette size={15} className="text-cyan-700" /> 커스텀 타격 오라 색상 & 그라데이션
+                                                    <h5 className="text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2">
+                                                        <Palette size={15} className="text-cyan-400" /> 커스텀 타격 오라 색상 & 그라데이션
                                                     </h5>
-                                                    <p className="text-xs text-[#5b6a82]">
+                                                    <p className="text-xs text-slate-400">
                                                         단색 타격 오라 또는 다채로운 그라데이션 오라를 직접 지정합니다.
-                                                        {currentSelectedSkill?.type === SkillType.TELEPORT && <span className="block text-cyan-700 mt-0.5">이 색은 지도와 전투의 돌진·순간이동 효과에도 적용됩니다. 비워 두면 신력 계통 색을 씁니다.</span>}
+                                                        {currentSelectedSkill?.type === SkillType.TELEPORT && <span className="block text-cyan-300 mt-0.5">이 색은 지도와 전투의 돌진·순간이동 효과에도 적용됩니다. 비워 두면 신력 계통 색을 씁니다.</span>}
                                                     </p>
                                                 </div>
 
-                                                <div className="flex items-center gap-1.5 bg-[#eef1f6] p-1 rounded-xl border border-[#c3cdda]">
+                                                <div className="flex items-center gap-1.5 bg-[#070b16] p-1 rounded-xl border border-white/10">
                                                     <button
                                                         onClick={() => {
                                                             setColorMode('solid');
                                                             if (editVfxColor.includes('gradient')) setEditVfxColor('#00f5ff');
                                                         }}
                                                         className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                                                            colorMode === 'solid' ? 'bg-cyan-600 text-white shadow-md' : 'text-[#5b6a82] hover:text-white'
+                                                            colorMode === 'solid' ? 'bg-cyan-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
                                                         }`}
                                                     >
                                                         <Palette size={12} />
@@ -2422,7 +2422,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             }
                                                         }}
                                                         className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                                                            colorMode === 'gradient' ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white shadow-md' : 'text-[#5b6a82] hover:text-white'
+                                                            colorMode === 'gradient' ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white shadow-md' : 'text-slate-400 hover:text-white'
                                                         }`}
                                                     >
                                                         <Sparkles size={12} />
@@ -2432,26 +2432,26 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             </div>
 
                                             {colorMode === 'solid' ? (
-                                                <div className="flex items-center justify-between gap-3 bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda]">
-                                                    <span className="text-xs font-bold text-[#3d4b61]">단색 색상:</span>
+                                                <div className="flex items-center justify-between gap-3 bg-[#070b16]/60 p-2.5 rounded-xl border border-white/10">
+                                                    <span className="text-xs font-bold text-slate-300">단색 색상:</span>
                                                     <div className="flex items-center gap-2">
                                                         <input 
                                                             type="color" 
                                                             value={editVfxColor.startsWith('#') ? editVfxColor : previewPrimaryColor}
                                                             onChange={(e) => setEditVfxColor(e.target.value)}
-                                                            className="w-8 h-8 rounded-lg border border-[#c3cdda] bg-transparent cursor-pointer shrink-0"
+                                                            className="w-8 h-8 rounded-lg border border-amber-200/15 bg-transparent cursor-pointer shrink-0"
                                                         />
                                                         <input 
                                                             type="text" 
                                                             placeholder="#00f5ff"
                                                             value={editVfxColor}
                                                             onChange={(e) => setEditVfxColor(e.target.value)}
-                                                            className="px-2.5 py-1 text-xs font-mono bg-[#eef1f6] border border-[#c3cdda] rounded-lg text-[#2b3648] w-28 focus:outline-none focus:border-cyan-500"
+                                                            className="px-2.5 py-1 text-xs font-mono bg-[#070b16] border border-white/10 rounded-lg text-slate-200 w-28 focus:outline-none focus:border-cyan-500"
                                                         />
                                                         {editVfxColor && (
                                                             <button
                                                                 onClick={() => setEditVfxColor('')}
-                                                                className="text-xs px-2 py-1 bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648] rounded border border-[#c3cdda]"
+                                                                className="text-xs px-2 py-1 bg-[#16203a] text-slate-400 hover:text-white rounded border border-amber-200/15"
                                                             >
                                                                 초기화
                                                             </button>
@@ -2459,10 +2459,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     </div>
                                                 </div>
                                             ) : (
-                                                <div className="space-y-3 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
+                                                <div className="space-y-3 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
                                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                                        <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                                            <span className="text-xs text-[#5b6a82] font-bold">시작:</span>
+                                                        <div className="flex items-center gap-2 bg-[#0c1324] p-2 rounded-lg border border-white/10">
+                                                            <span className="text-xs text-slate-400 font-bold">시작:</span>
                                                             <input 
                                                                 type="color" 
                                                                 value={gradColor1}
@@ -2471,11 +2471,11 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                     const newGrad = `linear-gradient(${gradAngle}, ${e.target.value}${useGradColor3 ? `, ${gradColor3}` : ''}, ${gradColor2})`;
                                                                     setEditVfxColor(newGrad);
                                                                 }}
-                                                                className="w-7 h-7 rounded border border-[#c3cdda] bg-transparent cursor-pointer shrink-0"
+                                                                className="w-7 h-7 rounded border border-amber-200/15 bg-transparent cursor-pointer shrink-0"
                                                             />
                                                         </div>
-                                                        <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                                            <span className="text-xs text-[#5b6a82] font-bold">끝:</span>
+                                                        <div className="flex items-center gap-2 bg-[#0c1324] p-2 rounded-lg border border-white/10">
+                                                            <span className="text-xs text-slate-400 font-bold">끝:</span>
                                                             <input 
                                                                 type="color" 
                                                                 value={gradColor2}
@@ -2484,11 +2484,11 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                     const newGrad = `linear-gradient(${gradAngle}, ${gradColor1}${useGradColor3 ? `, ${gradColor3}` : ''}, ${e.target.value})`;
                                                                     setEditVfxColor(newGrad);
                                                                 }}
-                                                                className="w-7 h-7 rounded border border-[#c3cdda] bg-transparent cursor-pointer shrink-0"
+                                                                className="w-7 h-7 rounded border border-amber-200/15 bg-transparent cursor-pointer shrink-0"
                                                             />
                                                         </div>
-                                                        <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-[#c3cdda]">
-                                                            <span className="text-xs text-[#5b6a82] font-bold">방향:</span>
+                                                        <div className="flex items-center gap-2 bg-[#0c1324] p-2 rounded-lg border border-white/10">
+                                                            <span className="text-xs text-slate-400 font-bold">방향:</span>
                                                             <select
                                                                 value={gradAngle}
                                                                 onChange={(e) => {
@@ -2496,7 +2496,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                     const newGrad = `linear-gradient(${e.target.value}, ${gradColor1}${useGradColor3 ? `, ${gradColor3}` : ''}, ${gradColor2})`;
                                                                     setEditVfxColor(newGrad);
                                                                 }}
-                                                                className="w-full bg-[#eef1f6] text-[#2b3648] text-xs font-bold p-1 rounded border border-[#c3cdda] focus:outline-none"
+                                                                className="w-full bg-[#070b16] text-slate-200 text-xs font-bold p-1 rounded border border-white/10 focus:outline-none"
                                                             >
                                                                 <option value="135deg">대각선 (135°)</option>
                                                                 <option value="90deg">수평 (90°)</option>
@@ -2507,7 +2507,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     </div>
 
                                                     <div 
-                                                        className="w-full h-4 rounded-md border border-[#c3cdda] shadow-[0_0_10px_rgba(255,255,255,0.2)]"
+                                                        className="w-full h-4 rounded-md border border-white/30 shadow-[0_0_10px_rgba(255,255,255,0.2)]"
                                                         style={{ background: editVfxColor || `linear-gradient(135deg, ${gradColor1}, ${gradColor2})` }}
                                                     />
                                                 </div>
@@ -2515,7 +2515,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -2528,8 +2528,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* ================================================================ */}
                     {activeTab === 'icon' && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full">
-                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
-                                <span className="text-xs font-bold text-[#5b6a82]">스킬 선택 ({targetSkills.length})</span>
+                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                                <span className="text-xs font-bold text-slate-400">스킬 선택 ({targetSkills.length})</span>
                                 {targetSkills.map((skill, idx) => {
                                     const isSelected = (currentSelectedSkill?.name === skill.name);
                                     return (
@@ -2538,23 +2538,23 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             onClick={() => selectSkillForCustomization(skill)}
                                             className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all shrink-0 ${
                                                 isSelected
-                                                    ? 'bg-amber-100 border-amber-500 text-amber-700 shadow-[0_0_12px_rgba(245,158,11,0.3)]'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                    ? 'bg-amber-950/60 border-amber-500 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.3)]'
+                                                    : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                             }`}
                                         >
-                                            <div className="w-8 h-8 rounded-lg bg-[#eef1f6] border border-[#c3cdda] overflow-hidden flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-lg bg-[#070b16] border border-amber-200/15 overflow-hidden flex items-center justify-center shrink-0">
                                                 {typeof skill.imageUrl === 'string' && skill.imageUrl && !skill.imageUrl.startsWith('imgref:') ? (
                                                     <img src={skill.imageUrl} alt={skill.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                 ) : (
                                                     (() => {
                                                         const IconC = getSkillIconComponent(skill);
-                                                        return <IconC size={16} className="text-amber-700" />;
+                                                        return <IconC size={16} className="text-amber-400" />;
                                                     })()
                                                 )}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-xs font-bold truncate">{skill.name}</div>
-                                                <div className="text-xs text-[#6b7a90] font-mono truncate">
+                                                <div className="text-xs text-slate-500 font-mono truncate">
                                                     {skill.imageUrl ? '커스텀 썸네일' : `아이콘: ${skill.icon || 'Sword'}`}
                                                 </div>
                                             </div>
@@ -2565,13 +2565,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                             <div className="lg:col-span-8 flex flex-col space-y-4 overflow-y-auto custom-scrollbar">
                                 {/* Auto Caster Illustration Cut-in Global Setting */}
-                                <div className="space-y-2 bg-gradient-to-r from-rose-50 via-white to-indigo-50 p-3.5 rounded-2xl border border-rose-400">
+                                <div className="space-y-2 bg-gradient-to-r from-rose-950/50 via-[#0c1324]/90 to-indigo-950/50 p-3.5 rounded-2xl border border-rose-500/40">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-1.5">
-                                            <Crown size={14} className="text-rose-700" />
-                                            <span className="text-xs font-bold text-rose-700">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
+                                            <Crown size={14} className="text-rose-400" />
+                                            <span className="text-xs font-bold text-rose-200">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
                                         </div>
-                                        <span className="text-xs text-rose-700 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
+                                        <span className="text-xs text-rose-300/80 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
                                     </div>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                         {[
@@ -2586,12 +2586,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => handleChangeAutoCutinMode(opt.id)}
                                                 className={`p-2 rounded-xl border text-left transition-all ${
                                                     autoCasterCutinMode === opt.id
-                                                        ? 'bg-rose-100 border-rose-400 text-rose-700 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-rose-950/80 border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                                                        : 'bg-[#070b16]/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="text-xs font-bold truncate">{opt.label}</div>
-                                                <div className="text-xs text-[#5b6a82] truncate mt-0.5">{opt.desc}</div>
+                                                <div className="text-xs text-slate-400 truncate mt-0.5">{opt.desc}</div>
                                             </button>
                                         ))}
                                     </div>
@@ -2599,10 +2599,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                                 {currentSelectedSkill ? (
                                     <>
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                        <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10 flex items-center justify-between">
                                             <div>
-                                                <span className="text-xs text-amber-700 font-bold">선택된 스킬</span>
-                                                <h4 className="text-sm sm:text-base font-bold text-[#2b3648] flex items-center gap-2">
+                                                <span className="text-xs text-amber-400 font-bold">선택된 스킬</span>
+                                                <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                                     {currentSelectedSkill.name}
                                                 </h4>
                                             </div>
@@ -2612,7 +2612,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg active:scale-95 ${
                                                     isAllowedToCustomize
                                                         ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-white'
-                                                        : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
+                                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <CheckCircle2 size={14} />
@@ -2621,27 +2621,27 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Thumbnail Preview Card */}
-                                        <div className="p-3.5 bg-white rounded-2xl border border-[#c3cdda] flex items-center gap-4">
-                                            <div className="w-16 h-16 rounded-xl bg-[#eef1f6] border-2 border-amber-400 overflow-hidden flex items-center justify-center shrink-0 shadow-lg relative">
+                                        <div className="p-3.5 bg-[#0c1324]/60 rounded-2xl border border-white/10 flex items-center gap-4">
+                                            <div className="w-16 h-16 rounded-xl bg-[#070b16] border-2 border-amber-500/60 overflow-hidden flex items-center justify-center shrink-0 shadow-lg relative">
                                                 {editImageUrl ? (
                                                     <img src={editImageUrl} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                                 ) : (
                                                     (() => {
                                                         const found = BASE_ICONS.find(b => b.name === editIcon);
                                                         const IconC = found ? found.icon : Sword;
-                                                        return <IconC size={28} className="text-amber-700" />;
+                                                        return <IconC size={28} className="text-amber-400" />;
                                                     })()
                                                 )}
                                             </div>
                                             <div>
-                                                <div className="text-xs font-bold text-[#2b3648]">현재 스킬 썸네일 미리보기</div>
-                                                <p className="text-xs text-[#5b6a82] mt-0.5">
+                                                <div className="text-xs font-bold text-slate-200">현재 스킬 썸네일 미리보기</div>
+                                                <p className="text-xs text-slate-400 mt-0.5">
                                                     전투 인터페이스 및 스킬북 목록에서 표시될 썸네일입니다.
                                                 </p>
                                                 {editImageUrl && (
                                                     <button
                                                         onClick={() => setEditImageUrl('')}
-                                                        className="mt-1.5 text-xs px-2 py-0.5 bg-red-100 border border-red-300 text-red-700 rounded hover:bg-red-100"
+                                                        className="mt-1.5 text-xs px-2 py-0.5 bg-red-950/60 border border-red-800 text-red-300 rounded hover:bg-red-900"
                                                     >
                                                         커스텀 이미지 제거 (기본 아이콘 사용)
                                                     </button>
@@ -2650,10 +2650,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Base Icons (53 Fantasy RPG Vector Icons with Category Filter) */}
-                                        <div className="space-y-2 p-3 bg-white rounded-xl border border-[#c3cdda]">
+                                        <div className="space-y-2 p-3 bg-[#0c1324]/70 rounded-xl border border-white/10">
                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <Sparkles size={13} className="text-amber-700" />
+                                                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <Sparkles size={13} className="text-amber-400" />
                                                     1. 판타지 RPG 전용 벡터 아이콘 ({BASE_ICONS.length}종 · 무료)
                                                 </span>
                                                 <div className="flex flex-wrap gap-1">
@@ -2670,8 +2670,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             onClick={() => setIconCategoryFilter(cat.id)}
                                                             className={`px-2 py-0.5 rounded-lg text-xs font-bold border transition-all ${
                                                                 iconCategoryFilter === cat.id
-                                                                    ? 'bg-amber-100 border-amber-400 text-amber-700'
-                                                                    : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                                    ? 'bg-amber-950/80 border-amber-400 text-amber-200'
+                                                                    : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200'
                                                             }`}
                                                         >
                                                             {cat.label}
@@ -2693,8 +2693,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             }}
                                                             className={`p-2 rounded-xl border flex flex-col items-center justify-center transition-all ${
                                                                 isSelected
-                                                                    ? 'bg-amber-100 border-amber-500 text-amber-700 shadow-md scale-105'
-                                                                    : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                                    ? 'bg-amber-950/60 border-amber-500 text-amber-400 shadow-md scale-105'
+                                                                    : 'bg-[#070b16] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                             }`}
                                                             title={bi.label}
                                                         >
@@ -2707,13 +2707,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Full-Color RPG Skill Emblem Presets */}
-                                        <div className="space-y-2 p-3 bg-white rounded-xl border border-[#c3cdda]">
+                                        <div className="space-y-2 p-3 bg-[#0c1324]/70 rounded-xl border border-white/10">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <Palette size={13} className="text-cyan-700" />
+                                                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <Palette size={13} className="text-cyan-400" />
                                                     2. 고화질 컬러 RPG 엠블럼 스탬프 (무료 즉시 적용)
                                                 </span>
-                                                <span className="text-xs text-cyan-700 font-mono">마정석 소모 없음</span>
+                                                <span className="text-xs text-cyan-300/80 font-mono">마정석 소모 없음</span>
                                             </div>
                                             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                                                 {SKILL_EMBLEM_PRESETS.map(preset => {
@@ -2726,8 +2726,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             onClick={() => setEditImageUrl(uri)}
                                                             className={`p-1.5 rounded-xl border flex flex-col items-center gap-1 transition-all ${
                                                                 isSelected
-                                                                    ? 'bg-cyan-100 border-cyan-400 text-cyan-700 shadow-lg scale-105'
-                                                                    : 'bg-[#eef1f6] border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
+                                                                    ? 'bg-cyan-950/70 border-cyan-400 text-cyan-200 shadow-lg scale-105'
+                                                                    : 'bg-[#070b16] border-white/10 text-slate-300 hover:border-amber-200/25'
                                                             }`}
                                                         >
                                                             <img src={uri} alt={preset.name} className="w-10 h-10 rounded-lg object-cover" />
@@ -2739,13 +2739,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Open-Source Game-Icons.net Search & Emblem Compositor */}
-                                        <div className="space-y-2.5 p-3 bg-white rounded-xl border border-indigo-400">
+                                        <div className="space-y-2.5 p-3 bg-[#0c1324]/70 rounded-xl border border-indigo-500/30">
                                             <div className="flex flex-wrap items-center justify-between gap-1">
-                                                <span className="text-xs font-bold text-indigo-700 flex items-center gap-1.5">
-                                                    <Wand2 size={13} className="text-indigo-700" />
+                                                <span className="text-xs font-bold text-indigo-200 flex items-center gap-1.5">
+                                                    <Wand2 size={13} className="text-indigo-400" />
                                                     3. 오픈소스 Game-Icons 4,000종 검색 & 엠블럼 합성 (무료)
                                                 </span>
-                                                <div className="flex items-center gap-2 text-xs text-[#5b6a82]">
+                                                <div className="flex items-center gap-2 text-xs text-slate-400">
                                                     <label className="flex items-center gap-1 cursor-pointer">
                                                         <span>아이콘색</span>
                                                         <input
@@ -2774,7 +2774,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     value={gameIconSearchQuery}
                                                     onChange={e => setGameIconSearchQuery(e.target.value)}
                                                     onKeyDown={e => { if (e.key === 'Enter') handleSearchGameIcons(); }}
-                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-[#2b3648] focus:outline-none focus:border-indigo-500"
+                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#070b16] border border-white/10 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500"
                                                 />
                                                 <button
                                                     type="button"
@@ -2795,7 +2795,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             setGameIconSearchQuery(kw);
                                                             handleSearchGameIcons(kw);
                                                         }}
-                                                        className="px-2 py-0.5 rounded-md bg-[#eef1f6] border border-[#c3cdda] hover:border-indigo-400 text-xs text-[#3d4b61]"
+                                                        className="px-2 py-0.5 rounded-md bg-[#070b16] border border-white/10 hover:border-indigo-500/60 text-xs text-slate-300"
                                                     >
                                                         #{kw}
                                                     </button>
@@ -2812,11 +2812,11 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                                 key={iconName}
                                                                 type="button"
                                                                 onClick={() => handleSelectOpenSourceGameIcon(iconName)}
-                                                                className="p-1.5 rounded-xl border border-[#c3cdda] hover:border-indigo-400 bg-[#eef1f6] flex flex-col items-center justify-center gap-1 transition-all hover:scale-105"
+                                                                className="p-1.5 rounded-xl border border-white/10 hover:border-indigo-400 bg-[#070b16] flex flex-col items-center justify-center gap-1 transition-all hover:scale-105"
                                                                 title={clean}
                                                             >
                                                                 <img src={previewUrl} alt={clean} className="w-7 h-7 object-contain" />
-                                                                <span className="text-[8px] text-[#5b6a82] truncate max-w-full">{clean}</span>
+                                                                <span className="text-[8px] text-slate-400 truncate max-w-full">{clean}</span>
                                                             </button>
                                                         );
                                                     })}
@@ -2825,13 +2825,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Custom Image Upload (Preserved 100%) */}
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] space-y-3">
+                                        <div className="p-3 bg-[#0c1324]/80 rounded-xl border border-white/10 space-y-3">
                                             <div className="flex items-center justify-between">
-                                                <h5 className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <ImageIcon size={14} className="text-amber-700" /> 4. 내 커스텀 이미지 직접 등록 (마정석 5개)
+                                                <h5 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <ImageIcon size={14} className="text-amber-400" /> 4. 내 커스텀 이미지 직접 등록 (마정석 5개)
                                                 </h5>
-                                                <span className="text-xs text-[#6b7a90]">
-                                                    보유 마정석: <strong className="text-purple-700">{character.base?.resources?.manaCrystal || 0}</strong>개
+                                                <span className="text-xs text-slate-500">
+                                                    보유 마정석: <strong className="text-purple-400">{character.base?.resources?.manaCrystal || 0}</strong>개
                                                 </span>
                                             </div>
 
@@ -2841,7 +2841,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     placeholder="https://... 이미지 URL을 입력하세요"
                                                     value={editImageUrl}
                                                     onChange={(e) => setEditImageUrl(e.target.value)}
-                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-[#2b3648] focus:outline-none focus:border-amber-500"
+                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#070b16] border border-white/10 rounded-xl text-slate-200 focus:outline-none focus:border-amber-500"
                                                 />
                                                 <input
                                                     type="file"
@@ -2853,7 +2853,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => fileInputRef.current?.click()}
-                                                    className="px-3 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold border border-[#c3cdda] flex items-center justify-center gap-1 shrink-0"
+                                                    className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-amber-200/15 flex items-center justify-center gap-1 shrink-0"
                                                 >
                                                     <Upload size={13} />
                                                     <span>파일 선택</span>
@@ -2862,7 +2862,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -2875,8 +2875,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* ================================================================ */}
                     {activeTab === 'cutin' && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full">
-                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
-                                <span className="text-xs font-bold text-[#5b6a82]">스킬 선택 ({targetSkills.length})</span>
+                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                                <span className="text-xs font-bold text-slate-400">스킬 선택 ({targetSkills.length})</span>
                                 {targetSkills.map((skill, idx) => {
                                     const isSelected = (currentSelectedSkill?.name === skill.name);
                                     const isEligible = skill.tier === ClassTier.FINAL || skill.tier === ClassTier.BOND || (skill as any).isBond || skill.isBondSkill || skill.tier === ClassTier.LAST;
@@ -2887,23 +2887,23 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             onClick={() => selectSkillForCustomization(skill)}
                                             className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all shrink-0 ${
                                                 isSelected
-                                                    ? 'bg-rose-100 border-rose-500 text-rose-700 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                    ? 'bg-rose-950/60 border-rose-500 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                                                    : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                             }`}
                                         >
-                                            <div className="w-8 h-8 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-lg bg-[#070b16] border border-amber-200/15 flex items-center justify-center shrink-0">
                                                 {(() => {
                                                     const found = BASE_ICONS.find(b => b.name === skill.icon);
                                                     const IconC = found ? found.icon : Crown;
-                                                    return <IconC size={16} className="text-rose-700" />;
+                                                    return <IconC size={16} className="text-rose-400" />;
                                                 })()}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-xs font-bold truncate flex items-center gap-1.5">
                                                     <span>{skill.name}</span>
-                                                    {isEligible && <span className="text-xs text-amber-700 font-mono">★</span>}
+                                                    {isEligible && <span className="text-xs text-amber-400 font-mono">★</span>}
                                                 </div>
-                                                <div className="text-xs text-[#6b7a90] font-mono truncate">
+                                                <div className="text-xs text-slate-500 font-mono truncate">
                                                     {skill.illustrationUrl ? '컷신 등록됨' : isEligible ? '컷신 미등록' : '일반 스킬 (등록불가)'}
                                                 </div>
                                             </div>
@@ -2914,13 +2914,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                             <div className="lg:col-span-8 flex flex-col space-y-4 overflow-y-auto custom-scrollbar">
                                 {/* Auto Caster Illustration Cut-in Global Setting */}
-                                <div className="space-y-2 bg-gradient-to-r from-rose-50 via-white to-indigo-50 p-3.5 rounded-2xl border border-rose-400">
+                                <div className="space-y-2 bg-gradient-to-r from-rose-950/50 via-[#0c1324]/90 to-indigo-950/50 p-3.5 rounded-2xl border border-rose-500/40">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-1.5">
-                                            <Crown size={14} className="text-rose-700" />
-                                            <span className="text-xs font-bold text-rose-700">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
+                                            <Crown size={14} className="text-rose-400" />
+                                            <span className="text-xs font-bold text-rose-200">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
                                         </div>
-                                        <span className="text-xs text-rose-700 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
+                                        <span className="text-xs text-rose-300/80 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
                                     </div>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                         {[
@@ -2935,12 +2935,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => handleChangeAutoCutinMode(opt.id)}
                                                 className={`p-2 rounded-xl border text-left transition-all ${
                                                     autoCasterCutinMode === opt.id
-                                                        ? 'bg-rose-100 border-rose-400 text-rose-700 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-rose-950/80 border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                                                        : 'bg-[#070b16]/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="text-xs font-bold truncate">{opt.label}</div>
-                                                <div className="text-xs text-[#5b6a82] truncate mt-0.5">{opt.desc}</div>
+                                                <div className="text-xs text-slate-400 truncate mt-0.5">{opt.desc}</div>
                                             </button>
                                         ))}
                                     </div>
@@ -2949,21 +2949,21 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                 {currentSelectedSkill ? (
                                     <>
                                         {!isCutinEligible && (
-                                            <div className="p-3 bg-red-100 border border-red-300 rounded-xl flex items-center gap-2.5 text-xs text-red-700">
-                                                <AlertTriangle size={16} className="text-red-700 shrink-0" />
+                                            <div className="p-3 bg-red-950/50 border border-red-800/60 rounded-xl flex items-center gap-2.5 text-xs text-red-200">
+                                                <AlertTriangle size={16} className="text-red-400 shrink-0" />
                                                 <div>
                                                     <strong>스킬 등급 제한:</strong> 스킬 컷신은 <strong>라스트 클래스(3차)</strong> 또는 <strong>파이널 클래스(4차 / 인연 스킬)</strong> 등급 이상의 스킬만 등록 가능합니다.
-                                                    <span className="block text-xs text-red-700 mt-0.5">현재 스킬 등급: [{currentSelectedSkill.tier || '기본'}]</span>
+                                                    <span className="block text-xs text-red-300/80 mt-0.5">현재 스킬 등급: [{currentSelectedSkill.tier || '기본'}]</span>
                                                 </div>
                                             </div>
                                         )}
 
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                        <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10 flex items-center justify-between">
                                             <div>
-                                                <span className="text-xs text-rose-700 font-bold">선택된 스킬</span>
-                                                <h4 className="text-sm sm:text-base font-bold text-[#2b3648] flex items-center gap-2">
+                                                <span className="text-xs text-rose-400 font-bold">선택된 스킬</span>
+                                                <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                                     {currentSelectedSkill.name}
-                                                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#eef1f6] text-amber-700 border border-[#c3cdda]">
+                                                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#070b16] text-amber-400 border border-white/10">
                                                         {currentSelectedSkill.tier || '스페셜'}
                                                     </span>
                                                 </h4>
@@ -2974,7 +2974,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg active:scale-95 ${
                                                     isAllowedToCustomize && isCutinEligible
                                                         ? 'bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white'
-                                                        : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
+                                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <CheckCircle2 size={14} />
@@ -2986,18 +2986,18 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         {(() => {
                                             const isFinalPreview = currentSelectedSkill.tier === ClassTier.FINAL || currentSelectedSkill.tier === ClassTier.BOND || currentSelectedSkill.isBondSkill;
                                             return (
-                                                <div className="p-4 sm:p-6 bg-gradient-to-b from-white via-white to-[#eef1f6] rounded-2xl border border-rose-400 relative overflow-hidden flex flex-col justify-center min-h-[220px] shadow-2xl">
-                                                    <div className="absolute top-2 left-3 text-xs sm:text-xs text-[#5b6a82] font-mono flex items-center gap-1 z-10">
-                                                        <Eye size={13} className="text-rose-700" /> 
+                                                <div className="p-4 sm:p-6 bg-gradient-to-b from-[#070b16] via-[#0c1324] to-[#070b16] rounded-2xl border border-rose-500/40 relative overflow-hidden flex flex-col justify-center min-h-[220px] shadow-2xl">
+                                                    <div className="absolute top-2 left-3 text-xs sm:text-xs text-slate-400 font-mono flex items-center gap-1 z-10">
+                                                        <Eye size={13} className="text-rose-400" /> 
                                                         <span>전투 발동 컷신 프레임 미리보기 ({isFinalPreview ? '파이널 초대형' : '라스트 대형'})</span>
                                                     </div>
 
-                                                    <div className={`relative rounded-2xl bg-white border-amber-400 shadow-2xl flex items-center z-20 backdrop-blur-md ${
+                                                    <div className={`relative rounded-2xl bg-[#0c1324]/95 border-amber-400/90 shadow-2xl flex items-center z-20 backdrop-blur-md ${
                                                         isFinalPreview
                                                             ? 'py-3 sm:py-5 px-4 sm:px-6 border-y-2 gap-3.5 sm:gap-5'
                                                             : 'py-2.5 sm:py-3.5 px-3 sm:px-5 border-y gap-3 sm:gap-4'
                                                     }`}>
-                                                        <div className={`rounded-xl overflow-hidden border-amber-300 shadow-2xl shrink-0 bg-[#eef1f6] flex items-center justify-center ${
+                                                        <div className={`rounded-xl overflow-hidden border-amber-300 shadow-2xl shrink-0 bg-[#070b16] flex items-center justify-center ${
                                                             isFinalPreview
                                                                 ? 'w-24 h-24 sm:w-32 sm:h-32 border-3'
                                                                 : 'w-16 h-16 sm:w-20 sm:h-20 border-2'
@@ -3005,19 +3005,19 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                             {editIllustrationUrl ? (
                                                                 <img src={editIllustrationUrl} alt="Cutin" referrerPolicy="no-referrer" className="w-full h-full object-cover scale-105" />
                                                             ) : (
-                                                                <Crown size={isFinalPreview ? 36 : 28} className="text-rose-700" />
+                                                                <Crown size={isFinalPreview ? 36 : 28} className="text-rose-400/40" />
                                                             )}
                                                         </div>
 
                                                         <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                                            <span className="text-xs sm:text-xs font-black tracking-wider text-amber-700 uppercase flex items-center gap-1">
-                                                                <Sparkles size={12} className="text-amber-700 shrink-0" />
+                                                            <span className="text-xs sm:text-xs font-black tracking-wider text-amber-300 uppercase flex items-center gap-1">
+                                                                <Sparkles size={12} className="text-amber-400 shrink-0" />
                                                                 <span className="truncate">{activeTarget.name}</span>
                                                             </span>
-                                                            <h3 className="text-xs sm:text-sm md:text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-[#1d2c44] via-[#2f66a8] to-[#1d2c44] py-0.5 leading-snug break-words">
+                                                            <h3 className="text-xs sm:text-sm md:text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-200 to-amber-200 py-0.5 leading-snug break-words">
                                                                 {currentSelectedSkill.name}
                                                             </h3>
-                                                            <span className="text-xs sm:text-xs font-mono text-amber-700 mt-0.5 inline-block font-bold">
+                                                            <span className="text-xs sm:text-xs font-mono text-amber-200/90 mt-0.5 inline-block font-bold">
                                                                 {isFinalPreview ? `★ ${currentSelectedSkill.tier || '파이널 클래스 오의'} ★` : (currentSelectedSkill.tier || '라스트 클래스 오의')}
                                                             </span>
                                                         </div>
@@ -3027,13 +3027,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         })()}
 
                                         {/* Cutin Input */}
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] space-y-3">
+                                        <div className="p-3 bg-[#0c1324]/80 rounded-xl border border-white/10 space-y-3">
                                             <div className="flex items-center justify-between">
-                                                <h5 className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <ImageIcon size={14} className="text-rose-700" /> 컷신 일러스트 URL / 파일 등록 (마정석 5개)
+                                                <h5 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <ImageIcon size={14} className="text-rose-400" /> 컷신 일러스트 URL / 파일 등록 (마정석 5개)
                                                 </h5>
-                                                <span className="text-xs text-[#6b7a90]">
-                                                    보유 마정석: <strong className="text-purple-700">{character.base?.resources?.manaCrystal || 0}</strong>개
+                                                <span className="text-xs text-slate-500">
+                                                    보유 마정석: <strong className="text-purple-400">{character.base?.resources?.manaCrystal || 0}</strong>개
                                                 </span>
                                             </div>
 
@@ -3043,7 +3043,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     placeholder="https://... 일러스트/GIF URL을 입력하세요"
                                                     value={editIllustrationUrl}
                                                     onChange={(e) => setEditIllustrationUrl(e.target.value)}
-                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-[#2b3648] focus:outline-none focus:border-rose-500"
+                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#070b16] border border-white/10 rounded-xl text-slate-200 focus:outline-none focus:border-rose-500"
                                                 />
                                                 <input
                                                     type="file"
@@ -3055,7 +3055,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => cutinFileInputRef.current?.click()}
-                                                    className="px-3 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold border border-[#c3cdda] flex items-center justify-center gap-1 shrink-0"
+                                                    className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-amber-200/15 flex items-center justify-center gap-1 shrink-0"
                                                 >
                                                     <Upload size={13} />
                                                     <span>파일 선택</span>
@@ -3064,7 +3064,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     <button
                                                         type="button"
                                                         onClick={() => setEditIllustrationUrl('')}
-                                                        className="px-2.5 py-1.5 bg-red-100 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-300"
+                                                        className="px-2.5 py-1.5 bg-red-950/60 hover:bg-red-900 text-red-300 rounded-xl text-xs font-bold border border-red-800"
                                                     >
                                                         삭제
                                                     </button>
@@ -3073,7 +3073,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -3087,9 +3087,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {activeTab === 'frame_vfx' && (
                         <div className="flex flex-col h-full space-y-2.5">
                             {/* Compact Top Skill Selector Bar */}
-                            <div className="flex items-center gap-2 p-2 bg-[#eef1f6] rounded-xl border border-[#c3cdda] shrink-0 overflow-x-auto custom-scrollbar">
-                                <span className="text-xs font-bold text-[#5b6a82] shrink-0 flex items-center gap-1.5 pl-1">
-                                    <Film size={13} className="text-emerald-700" />
+                            <div className="flex items-center gap-2 p-2 bg-[#070b16]/80 rounded-xl border border-white/10 shrink-0 overflow-x-auto custom-scrollbar">
+                                <span className="text-xs font-bold text-slate-400 shrink-0 flex items-center gap-1.5 pl-1">
+                                    <Film size={13} className="text-emerald-400" />
                                     <span>개조할 스킬 선택:</span>
                                 </span>
                                 <div className="flex items-center gap-1.5 flex-nowrap">
@@ -3103,17 +3103,17 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => selectSkillForCustomization(skill)}
                                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
                                                     isSelected
-                                                        ? 'bg-emerald-100 border-emerald-400 text-emerald-700 shadow-sm ring-1 ring-emerald-400/40'
-                                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-emerald-950 border-emerald-400 text-emerald-200 shadow-sm ring-1 ring-emerald-400/40'
+                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <span>{skill.name}</span>
                                                 {hasFrameAnim ? (
-                                                    <span className="text-xs px-1 py-0.2 rounded bg-emerald-100 border border-emerald-400 text-emerald-700 font-mono">
+                                                    <span className="text-xs px-1 py-0.2 rounded bg-emerald-900/70 border border-emerald-600/60 text-emerald-300 font-mono">
                                                         {(skill as any).frameAnimation.frames.length}프레임
                                                     </span>
                                                 ) : (
-                                                    <span className="text-xs text-[#8d99ab] font-mono">
+                                                    <span className="text-xs text-slate-600 font-mono">
                                                         미등록
                                                     </span>
                                                 )}
@@ -3138,7 +3138,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         isBatchReducing={isBatchReducing}
                                     />
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -3151,9 +3151,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* ================================================================ */}
                     {activeTab === 'cast_pose' && (
                         <div className="flex flex-col h-full space-y-2.5">
-                            <div className="flex items-center gap-2 p-2 bg-[#eef1f6] rounded-xl border border-[#c3cdda] shrink-0 overflow-x-auto custom-scrollbar">
-                                <span className="text-xs font-bold text-[#5b6a82] shrink-0 flex items-center gap-1.5 pl-1">
-                                    <Sword size={13} className="text-fuchsia-700" />
+                            <div className="flex items-center gap-2 p-2 bg-[#070b16]/80 rounded-xl border border-white/10 shrink-0 overflow-x-auto custom-scrollbar">
+                                <span className="text-xs font-bold text-slate-400 shrink-0 flex items-center gap-1.5 pl-1">
+                                    <Sword size={13} className="text-fuchsia-400" />
                                     <span>동작을 바꿀 스킬:</span>
                                 </span>
                                 <div className="flex items-center gap-1.5 flex-nowrap">
@@ -3166,12 +3166,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => selectSkillForCustomization(skill)}
                                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
                                                     isSelected
-                                                        ? 'bg-fuchsia-100 border-fuchsia-400 text-fuchsia-700 ring-1 ring-fuchsia-400/40'
-                                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-fuchsia-950 border-fuchsia-400 text-fuchsia-200 ring-1 ring-fuchsia-400/40'
+                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <span>{skill.name}</span>
-                                                <span className={`text-xs font-mono ${hasPose ? 'text-fuchsia-700' : 'text-[#8d99ab]'}`}>{hasPose ? '등록' : '기본'}</span>
+                                                <span className={`text-xs font-mono ${hasPose ? 'text-fuchsia-300' : 'text-slate-600'}`}>{hasPose ? '등록' : '기본'}</span>
                                             </button>
                                         );
                                     })}
@@ -3191,7 +3191,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         onChange={handleSaveCastPose}
                                     />
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -3204,8 +3204,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* ================================================================ */}
                     {activeTab === 'perform' && (
                         <div className="flex flex-col h-full space-y-2.5">
-                            <div className="flex items-center gap-2 p-2 bg-[#eef1f6] rounded-xl border border-[#c3cdda] shrink-0 overflow-x-auto custom-scrollbar">
-                                <span className="text-xs font-bold text-[#5b6a82] shrink-0 pl-1">합쳐 볼 스킬:</span>
+                            <div className="flex items-center gap-2 p-2 bg-[#070b16]/80 rounded-xl border border-white/10 shrink-0 overflow-x-auto custom-scrollbar">
+                                <span className="text-xs font-bold text-slate-400 shrink-0 pl-1">합쳐 볼 스킬:</span>
                                 <div className="flex items-center gap-1.5 flex-nowrap">
                                     {targetSkills.map((skill, idx) => {
                                         const isSelected = (currentSelectedSkill?.name === skill.name);
@@ -3217,13 +3217,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => selectSkillForCustomization(skill)}
                                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
                                                     isSelected
-                                                        ? 'bg-cyan-100 border-cyan-400 text-cyan-700 ring-1 ring-cyan-400/40'
-                                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-cyan-950 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/40'
+                                                        : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <span>{skill.name}</span>
-                                                <span className={`text-xs font-mono ${hasPose ? 'text-fuchsia-700' : 'text-[#8d99ab]'}`}>동작{hasPose ? '●' : '○'}</span>
-                                                <span className={`text-xs font-mono ${hasFx ? 'text-cyan-700' : 'text-[#8d99ab]'}`}>이펙트{hasFx ? '●' : '○'}</span>
+                                                <span className={`text-xs font-mono ${hasPose ? 'text-fuchsia-300' : 'text-slate-600'}`}>동작{hasPose ? '●' : '○'}</span>
+                                                <span className={`text-xs font-mono ${hasFx ? 'text-cyan-300' : 'text-slate-600'}`}>이펙트{hasFx ? '●' : '○'}</span>
                                             </button>
                                         );
                                     })}
@@ -3252,7 +3252,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         onChangePlacement={handleSaveFxPlacement}
                                     />
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -3265,8 +3265,8 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                     {/* ================================================================ */}
                     {activeTab === 'video' && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full">
-                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
-                                <span className="text-xs font-bold text-[#5b6a82]">스킬 선택 ({targetSkills.length})</span>
+                            <div className="lg:col-span-4 flex flex-col space-y-1.5 max-h-[180px] lg:max-h-[580px] overflow-y-auto custom-scrollbar pr-1 bg-[#070b16]/60 p-3 rounded-xl border border-white/10">
+                                <span className="text-xs font-bold text-slate-400">스킬 선택 ({targetSkills.length})</span>
                                 {targetSkills.map((skill, idx) => {
                                     const isSelected = (currentSelectedSkill?.name === skill.name);
                                     const hasVideo = !!((skill as any).videoUrl);
@@ -3277,27 +3277,27 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                             onClick={() => selectSkillForCustomization(skill)}
                                             className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all shrink-0 ${
                                                 isSelected
-                                                    ? 'bg-purple-100 border-purple-500 text-purple-700 shadow-[0_0_12px_rgba(168,85,247,0.3)]'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                    ? 'bg-purple-950/60 border-purple-500 text-purple-100 shadow-[0_0_12px_rgba(168,85,247,0.3)]'
+                                                    : 'bg-[#0c1324]/60 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                             }`}
                                         >
-                                            <div className="w-8 h-8 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-lg bg-[#070b16] border border-amber-200/15 flex items-center justify-center shrink-0">
                                                 {hasVideo ? (
-                                                    <Play size={16} className="text-purple-700 fill-purple-400/40" />
+                                                    <Play size={16} className="text-purple-400 fill-purple-400/40" />
                                                 ) : (
-                                                    <Film size={16} className="text-[#6b7a90]" />
+                                                    <Film size={16} className="text-slate-500" />
                                                 )}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-xs font-bold truncate flex items-center gap-1.5">
                                                     <span>{skill.name}</span>
                                                     {hasVideo && (
-                                                        <span className="text-xs px-1 py-0.2 rounded bg-purple-100 border border-purple-700 text-purple-700 font-mono">
+                                                        <span className="text-xs px-1 py-0.2 rounded bg-purple-950 border border-purple-700 text-purple-300 font-mono">
                                                             동영상
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="text-xs text-[#6b7a90] font-mono truncate">
+                                                <div className="text-xs text-slate-500 font-mono truncate">
                                                     {hasVideo ? '전투 영상 등록됨' : '영상 미등록'}
                                                 </div>
                                             </div>
@@ -3308,13 +3308,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                             <div className="lg:col-span-8 flex flex-col space-y-4 overflow-y-auto custom-scrollbar">
                                 {/* Auto Caster Illustration Cut-in Global Setting */}
-                                <div className="space-y-2 bg-gradient-to-r from-rose-50 via-white to-indigo-50 p-3.5 rounded-2xl border border-rose-400">
+                                <div className="space-y-2 bg-gradient-to-r from-rose-950/50 via-[#0c1324]/90 to-indigo-950/50 p-3.5 rounded-2xl border border-rose-500/40">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-1.5">
-                                            <Crown size={14} className="text-rose-700" />
-                                            <span className="text-xs font-bold text-rose-700">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
+                                            <Crown size={14} className="text-rose-400" />
+                                            <span className="text-xs font-bold text-rose-200">⚡ 시전자 일러스트 자동 대각선 컷인 설정 (라스트 이상 기본 적용)</span>
                                         </div>
-                                        <span className="text-xs text-rose-700 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
+                                        <span className="text-xs text-rose-300/80 font-mono">전용 컷신 미등록 시 시전자 일러스트 자동 활용</span>
                                     </div>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                         {[
@@ -3329,12 +3329,12 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 onClick={() => handleChangeAutoCutinMode(opt.id)}
                                                 className={`p-2 rounded-xl border text-left transition-all ${
                                                     autoCasterCutinMode === opt.id
-                                                        ? 'bg-rose-100 border-rose-400 text-rose-700 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                                                        : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648] hover:border-[#c3cdda]'
+                                                        ? 'bg-rose-950/80 border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                                                        : 'bg-[#070b16]/70 border-white/10 text-slate-400 hover:text-slate-200 hover:border-amber-200/15'
                                                 }`}
                                             >
                                                 <div className="text-xs font-bold truncate">{opt.label}</div>
-                                                <div className="text-xs text-[#5b6a82] truncate mt-0.5">{opt.desc}</div>
+                                                <div className="text-xs text-slate-400 truncate mt-0.5">{opt.desc}</div>
                                             </button>
                                         ))}
                                     </div>
@@ -3342,10 +3342,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
 
                                 {currentSelectedSkill ? (
                                     <>
-                                        <div className="p-3 bg-white rounded-xl border border-[#c3cdda] flex items-center justify-between">
+                                        <div className="p-3 bg-[#0c1324] rounded-xl border border-white/10 flex items-center justify-between">
                                             <div>
-                                                <span className="text-xs text-purple-700 font-bold">선택된 스킬</span>
-                                                <h4 className="text-sm sm:text-base font-bold text-[#2b3648] flex items-center gap-2">
+                                                <span className="text-xs text-purple-400 font-bold">선택된 스킬</span>
+                                                <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                                     {currentSelectedSkill.name}
                                                 </h4>
                                             </div>
@@ -3355,7 +3355,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg active:scale-95 ${
                                                     isAllowedToCustomize
                                                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white'
-                                                        : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
+                                                        : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <CheckCircle2 size={14} />
@@ -3364,9 +3364,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Video Live Preview Arena */}
-                                        <div className="relative aspect-video max-h-[220px] sm:max-h-[260px] w-full rounded-2xl bg-black border border-purple-400 overflow-hidden flex items-center justify-center shadow-2xl">
-                                            <div className="absolute top-2 left-3 text-xs text-[#5b6a82] font-mono flex items-center gap-1 z-10 bg-[#eef1f6] px-2 py-0.5 rounded backdrop-blur-sm">
-                                                <Eye size={12} className="text-purple-700" /> 전투 발동 이펙트 영상 미리보기
+                                        <div className="relative aspect-video max-h-[220px] sm:max-h-[260px] w-full rounded-2xl bg-black border border-purple-500/40 overflow-hidden flex items-center justify-center shadow-2xl">
+                                            <div className="absolute top-2 left-3 text-xs text-slate-400 font-mono flex items-center gap-1 z-10 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
+                                                <Eye size={12} className="text-purple-400" /> 전투 발동 이펙트 영상 미리보기
                                             </div>
 
                                             {editVideoUrl ? (
@@ -3385,10 +3385,10 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     />
                                                 )
                                             ) : (
-                                                <div className="flex flex-col items-center justify-center text-[#6b7a90] gap-2 p-4 text-center">
-                                                    <Film size={36} className="text-purple-700 animate-pulse" />
+                                                <div className="flex flex-col items-center justify-center text-slate-500 gap-2 p-4 text-center">
+                                                    <Film size={36} className="text-purple-400/40 animate-pulse" />
                                                     <span className="text-xs">등록된 이펙트 영상이 없습니다.</span>
-                                                    <span className="text-xs text-[#8d99ab]">
+                                                    <span className="text-xs text-slate-600">
                                                         유튜브 링크, Shorts, 또는 MP4/WebM 비디오 파일을 등록하세요.
                                                     </span>
                                                 </div>
@@ -3396,13 +3396,13 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
 
                                         {/* Video Input */}
-                                        <div className="p-3.5 bg-white rounded-xl border border-[#c3cdda] space-y-3">
+                                        <div className="p-3.5 bg-[#0c1324]/80 rounded-xl border border-white/10 space-y-3">
                                             <div className="flex items-center justify-between">
-                                                <h5 className="text-xs font-bold text-[#2b3648] flex items-center gap-1.5">
-                                                    <Video size={14} className="text-purple-700" /> 이펙트 영상 URL / 파일 등록 (마정석 5개)
+                                                <h5 className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                                    <Video size={14} className="text-purple-400" /> 이펙트 영상 URL / 파일 등록 (마정석 5개)
                                                 </h5>
-                                                <span className="text-xs text-[#6b7a90]">
-                                                    보유 마정석: <strong className="text-purple-700">{character.base?.resources?.manaCrystal || 0}</strong>개
+                                                <span className="text-xs text-slate-500">
+                                                    보유 마정석: <strong className="text-purple-400">{character.base?.resources?.manaCrystal || 0}</strong>개
                                                 </span>
                                             </div>
 
@@ -3412,7 +3412,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     placeholder="YouTube 링크 / Shorts / MP4 파일 URL을 입력하세요"
                                                     value={editVideoUrl}
                                                     onChange={(e) => setEditVideoUrl(e.target.value)}
-                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#eef1f6] border border-[#c3cdda] rounded-xl text-[#2b3648] focus:outline-none focus:border-purple-500"
+                                                    className="flex-1 px-3 py-1.5 text-xs bg-[#070b16] border border-white/10 rounded-xl text-slate-200 focus:outline-none focus:border-purple-500"
                                                 />
                                                 <input
                                                     type="file"
@@ -3424,7 +3424,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => videoFileInputRef.current?.click()}
-                                                    className="px-3 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold border border-[#c3cdda] flex items-center justify-center gap-1 shrink-0"
+                                                    className="px-3 py-1.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-amber-200/15 flex items-center justify-center gap-1 shrink-0"
                                                 >
                                                     <Upload size={13} />
                                                     <span>영상 파일 선택</span>
@@ -3433,7 +3433,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                                     <button
                                                         type="button"
                                                         onClick={() => setEditVideoUrl('')}
-                                                        className="px-2.5 py-1.5 bg-red-100 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-300 flex items-center gap-1"
+                                                        className="px-2.5 py-1.5 bg-red-950/60 hover:bg-red-900 text-red-300 rounded-xl text-xs font-bold border border-red-800 flex items-center gap-1"
                                                     >
                                                         <Trash2 size={12} />
                                                         <span>제거</span>
@@ -3443,7 +3443,7 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="h-64 flex flex-col items-center justify-center text-[#6b7a90] text-xs italic">
+                                    <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs italic">
                                         스킬을 선택하세요.
                                     </div>
                                 )}
@@ -3454,14 +3454,14 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                 </div>
 
                 {/* Mobile Bottom Quick Close Bar */}
-                <div className="sm:hidden bg-[#eef1f6] px-3 py-2 border-t border-[#c3cdda] flex items-center justify-between shrink-0">
-                    <span className="text-xs text-[#5b6a82] font-bold truncate">
+                <div className="sm:hidden bg-[#070b16] px-3 py-2 border-t border-white/10 flex items-center justify-between shrink-0">
+                    <span className="text-xs text-slate-400 font-bold truncate">
                         이펙트 개조실 Lv.{facilityLevel}
                     </span>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-400 text-xs font-black flex items-center gap-1.5 shadow-md active:scale-95"
+                        className="px-4 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-600/60 text-xs font-black flex items-center gap-1.5 shadow-md active:scale-95"
                     >
                         <X size={15} className="stroke-[2.5]" />
                         <span>개조실 닫기</span>
@@ -3472,9 +3472,9 @@ export const SkillVfxCustomLabModal: React.FC<SkillVfxCustomLabModalProps> = ({
                 {toastMessage && (
                     <div className="absolute bottom-4 right-4 z-50 animate-in slide-in-from-bottom-5">
                         <div className={`px-4 py-2.5 rounded-xl border shadow-2xl flex items-center gap-2 text-xs font-bold ${
-                            toastMessage.type === 'success' ? 'bg-emerald-100 border-emerald-500 text-emerald-700' :
-                            toastMessage.type === 'warning' ? 'bg-amber-100 border-amber-500 text-amber-700' :
-                            'bg-cyan-100 border-cyan-500 text-cyan-700'
+                            toastMessage.type === 'success' ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200' :
+                            toastMessage.type === 'warning' ? 'bg-amber-950/90 border-amber-500 text-amber-200' :
+                            'bg-cyan-950/90 border-cyan-500 text-cyan-200'
                         }`}>
                             <Sparkles size={14} />
                             <span>{toastMessage.text}</span>

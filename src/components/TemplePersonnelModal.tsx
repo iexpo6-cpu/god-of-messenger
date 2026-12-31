@@ -255,36 +255,36 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
         const dynamicMax = (role.id === 'Knight' && templeLevel === 1) ? 1 : role.max;
 
         return (
-            <div key={role.id} className={`bg-[#eef1f6] p-4 rounded-2xl border transition-all ${isLocked ? 'border-[#c3cdda] opacity-50' : 'border-[#c3cdda]'} space-y-4 relative overflow-hidden`}>
+            <div key={role.id} className={`bg-[#070b16] p-4 rounded-2xl border transition-all ${isLocked ? 'border-white/10 opacity-50' : 'border-white/10'} space-y-4 relative overflow-hidden`}>
                 {isLocked && (
-                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-10 flex flex-col items-center justify-center backdrop-blur-[1px]">
-                        <Lock size={20} className="text-[#8d99ab] mb-1"/>
-                        <span className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-tighter">집무실 Lv.{role.minLevel} 필요</span>
+                    <div className="game-page absolute inset-0 bg-black/40 z-10 flex flex-col items-center justify-center backdrop-blur-[1px]">
+                        <Lock size={20} className="text-slate-600 mb-1"/>
+                        <span className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">집무실 Lv.{role.minLevel} 필요</span>
                     </div>
                 )}
                 
                 <div className="flex justify-between items-start">
                     <div>
-                        <h4 className={`font-bold flex items-center ${isLocked ? 'text-[#8d99ab]' : 'text-indigo-700'}`}>
+                        <h4 className={`font-bold flex items-center ${isLocked ? 'text-slate-600' : 'text-indigo-400'}`}>
                             {role.label} 
                             {!isLocked && (
-                                <span className="ml-2 text-[10px] text-[#6b7a90] font-mono">
+                                <span className="ml-2 text-[10px] text-slate-500 font-mono">
                                     ({assignedList.length} / {dynamicMax === 999 ? '∞' : dynamicMax})
                                 </span>
                             )}
                         </h4>
-                        <p className="text-[10px] text-[#6b7a90] mt-0.5">{role.effectDesc}</p>
+                        <p className="text-[10px] text-slate-500 mt-0.5">{role.effectDesc}</p>
                         {role.id === 'Butler' && !isLocked && (
-                            <p className="text-[9px] text-blue-700 mt-1 flex items-center gap-1"><Shield size={10}/> 접견실 전투 시 플레이어 능력치 +15%</p>
+                            <p className="text-[9px] text-blue-400 mt-1 flex items-center gap-1"><Shield size={10}/> 접견실 전투 시 플레이어 능력치 +15%</p>
                         )}
                         {role.id === 'Maid' && !isLocked && (
-                            <p className="text-[9px] text-pink-700 mt-1 flex items-center gap-1"><Sparkles size={10}/> 접견실 교류 신앙심 2배 & 영입 성공률 +20%</p>
+                            <p className="text-[9px] text-pink-400 mt-1 flex items-center gap-1"><Sparkles size={10}/> 접견실 교류 신앙심 2배 & 영입 성공률 +20%</p>
                         )}
                     </div>
                     {!isLocked && assignedList.length < dynamicMax && (
                         <button 
                             onClick={() => setSelectedRole(role.id)}
-                            className="p-1.5 bg-indigo-100 text-indigo-700 rounded border border-indigo-700 hover:bg-indigo-100 transition-colors"
+                            className="p-1.5 bg-indigo-900/30 text-indigo-400 rounded border border-indigo-700 hover:bg-indigo-800 transition-colors"
                             title="배치하기"
                         >
                             <UserPlus size={14}/>
@@ -296,19 +296,19 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                     {assignedList.map(mid => {
                         const m = allComps.find(c => c.id === mid);
                         return (
-                            <div key={mid} className="flex justify-between items-center p-2 bg-white rounded-lg border border-[#c3cdda] group hover:border-red-400 transition-all">
+                            <div key={mid} className="flex justify-between items-center p-2 bg-[#0c1324] rounded-lg border border-white/10 group hover:border-red-500/50 transition-all">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-[#e3e8ef] flex items-center justify-center">
-                                        <Users size={16} className="text-[#6b7a90]"/>
+                                    <div className="w-8 h-8 rounded-full bg-[#16203a] flex items-center justify-center">
+                                        <Users size={16} className="text-slate-500"/>
                                     </div>
                                     <div>
-                                        <div className="text-xs font-bold text-[#2b3648]">{m?.name || "알 수 없음"}</div>
-                                        <div className="text-[9px] text-[#6b7a90]">Lv.{m?.level} • {m?.shinryokuType}</div>
+                                        <div className="text-xs font-bold text-slate-200">{m?.name || "알 수 없음"}</div>
+                                        <div className="text-[9px] text-slate-500">Lv.{m?.level} • {m?.shinryokuType}</div>
                                     </div>
                                 </div>
                                 <button 
                                     onClick={() => handleDismiss(role.id, mid)}
-                                    className="p-1.5 text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="p-1.5 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                                     title="해임하기"
                                 >
                                     <UserMinus size={14}/>
@@ -316,7 +316,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                             </div>
                         );
                     })}
-                    {assignedList.length === 0 && !isLocked && <p className="text-[10px] text-[#9aa6b8] italic text-center py-2">공석</p>}
+                    {assignedList.length === 0 && !isLocked && <p className="text-[10px] text-slate-700 italic text-center py-2">공석</p>}
                 </div>
             </div>
         );
@@ -367,26 +367,26 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
 
                 return (
                     <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 md:p-4">
-                        <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl p-4 md:p-6 w-full max-w-md  animate-in zoom-in-95 flex flex-col max-h-[85vh]">
-                            <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex justify-between items-start mb-3 pb-3  ">
+                        <div className="bg-[#0c1324] border border-indigo-500/80 rounded-2xl p-4 md:p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] animate-in zoom-in-95 flex flex-col max-h-[85vh]">
+                            <div className="flex justify-between items-start mb-3 pb-3 border-b border-white/10">
                                 <div>
-                                    <h3 className="font-bold text-white [text-shadow:0_1px_0_#173a66] text-base md:text-lg flex items-center gap-2">
+                                    <h3 className="font-bold text-white text-base md:text-lg flex items-center gap-2">
                                         <span>인원 선발:</span>
-                                        <span className="text-white [text-shadow:0_1px_0_#173a66]">{roleConfig?.label}</span>
+                                        <span className="text-indigo-400">{roleConfig?.label}</span>
                                     </h3>
                                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                         {requiredElement && (
-                                            <span className="text-[11px] px-2 py-0.5 rounded bg-indigo-100 border border-indigo-400 text-indigo-700 font-medium">
+                                            <span className="text-[11px] px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 font-medium">
                                                 요구 신력: {requiredElement}
                                             </span>
                                         )}
                                         {selectedRole === 'Butler' && (
-                                            <span className="text-[11px] px-2 py-0.5 rounded bg-blue-100 border border-blue-400 text-blue-700 font-medium">
+                                            <span className="text-[11px] px-2 py-0.5 rounded bg-blue-950/80 border border-blue-700/60 text-blue-300 font-medium">
                                                 남성 전용
                                             </span>
                                         )}
                                         {selectedRole === 'Maid' && (
-                                            <span className="text-[11px] px-2 py-0.5 rounded bg-rose-100 border border-rose-400 text-rose-700 font-medium">
+                                            <span className="text-[11px] px-2 py-0.5 rounded bg-rose-950/80 border border-rose-700/60 text-rose-300 font-medium">
                                                 여성 전용
                                             </span>
                                         )}
@@ -394,7 +394,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                 </div>
                                 <button 
                                     onClick={() => setSelectedRole(null)} 
-                                    className="p-1 rounded-lg hover:bg-[#e3e8ef] text-[#5b6a82] hover:text-[#2b3648] transition-colors"
+                                    className="p-1 rounded-lg hover:bg-[#16203a] text-slate-400 hover:text-white transition-colors"
                                 >
                                     <X size={20} />
                                 </button>
@@ -407,7 +407,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                     className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all ${
                                         showOnlyEligible
                                             ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                                            : 'bg-[#e3e8ef] text-[#5b6a82] hover:bg-[#e3e8ef]'
+                                            : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a]'
                                     }`}
                                 >
                                     배치 가능만 ({eligibleComps.length}명)
@@ -417,7 +417,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                     className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all ${
                                         !showOnlyEligible
                                             ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                                            : 'bg-[#e3e8ef] text-[#5b6a82] hover:bg-[#e3e8ef]'
+                                            : 'bg-[#16203a]/80 text-slate-400 hover:bg-[#16203a]'
                                     }`}
                                 >
                                     전체 동료 ({allComps.length}명)
@@ -439,25 +439,25 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                             onClick={() => handleAssign(c.id)}
                                             className={`w-full p-3 rounded-xl border text-left flex justify-between items-center transition-all ${
                                                 isTarget 
-                                                    ? 'bg-[#e3e8ef] border-[#c3cdda] hover:border-indigo-500 hover:bg-[#e3e8ef] cursor-pointer shadow-sm active:scale-[0.99]' 
-                                                    : 'opacity-35 grayscale cursor-not-allowed border-[#c3cdda] bg-[#eef1f6]'
+                                                    ? 'bg-[#16203a]/90 border-amber-200/15 hover:border-indigo-500 hover:bg-[#16203a] cursor-pointer shadow-sm active:scale-[0.99]' 
+                                                    : 'opacity-35 grayscale cursor-not-allowed border-[#0c1324] bg-[#070b16]/40'
                                             }`}
                                         >
                                             <div className="flex-1 min-w-0 mr-2">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-sm font-bold text-[#2b3648] truncate">{c.name}</span>
-                                                    <span className="text-[11px] font-semibold text-amber-700">Lv.{c.level || 1}</span>
+                                                    <span className="text-sm font-bold text-slate-100 truncate">{c.name}</span>
+                                                    <span className="text-[11px] font-semibold text-amber-400">Lv.{c.level || 1}</span>
                                                 </div>
-                                                <div className="text-[11px] text-[#5b6a82] flex flex-wrap gap-x-2 mt-0.5">
+                                                <div className="text-[11px] text-slate-400 flex flex-wrap gap-x-2 mt-0.5">
                                                     <span>{c.gender}</span>
                                                     <span>•</span>
-                                                    <span className={c.shinryokuType === requiredElement ? 'text-indigo-700 font-semibold' : 'text-[#5b6a82]'}>
+                                                    <span className={c.shinryokuType === requiredElement ? 'text-indigo-300 font-semibold' : 'text-slate-400'}>
                                                         신력: {c.shinryokuType || '무속성'}
                                                     </span>
                                                     {((c as any).combatClass || c.classType || c.job) && (
                                                         <>
                                                             <span>•</span>
-                                                            <span className="text-[#3d4b61]">{(c as any).combatClass || c.classType || c.job}</span>
+                                                            <span className="text-slate-300">{(c as any).combatClass || c.classType || c.job}</span>
                                                         </>
                                                     )}
                                                 </div>
@@ -470,9 +470,9 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                                     </span>
                                                 ) : (
                                                     <>
-                                                        {busy && <span className="text-[10px] bg-red-100 border border-red-300 text-red-700 px-1.5 py-0.5 rounded">업무 중</span>}
-                                                        {!allowed && !busy && <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#6b7a90] px-1.5 py-0.5 rounded" title={reason}>신력 불일치</span>}
-                                                        {!genderOk && !busy && allowed && <span className="text-[10px] bg-[#e3e8ef] border border-[#c3cdda] text-[#6b7a90] px-1.5 py-0.5 rounded">성별 부적합</span>}
+                                                        {busy && <span className="text-[10px] bg-red-950/80 border border-red-800/60 text-red-400 px-1.5 py-0.5 rounded">업무 중</span>}
+                                                        {!allowed && !busy && <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-500 px-1.5 py-0.5 rounded" title={reason}>신력 불일치</span>}
+                                                        {!genderOk && !busy && allowed && <span className="text-[10px] bg-[#16203a] border border-amber-200/15 text-slate-500 px-1.5 py-0.5 rounded">성별 부적합</span>}
                                                     </>
                                                 )}
                                             </div>
@@ -481,13 +481,13 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                                 })}
 
                                 {displayComps.length === 0 && (
-                                    <div className="text-center py-8 px-4 rounded-xl border border-dashed border-[#c3cdda] bg-[#eef1f6]">
-                                        <p className="text-sm text-[#3d4b61] font-semibold mb-1">
+                                    <div className="text-center py-8 px-4 rounded-xl border border-dashed border-white/10 bg-[#070b16]/30">
+                                        <p className="text-sm text-slate-300 font-semibold mb-1">
                                             {showOnlyEligible ? '배치 가능한 동료가 없습니다' : '보유한 동료가 없습니다'}
                                         </p>
-                                        <p className="text-xs text-[#6b7a90] leading-relaxed">
+                                        <p className="text-xs text-slate-500 leading-relaxed">
                                             {showOnlyEligible && requiredElement ? (
-                                                <>해당 보직은 <span className="text-indigo-700 font-medium">[{requiredElement}]</span> 신력을 지닌 미배치 동료만 임명할 수 있습니다.</>
+                                                <>해당 보직은 <span className="text-indigo-400 font-medium">[{requiredElement}]</span> 신력을 지닌 미배치 동료만 임명할 수 있습니다.</>
                                             ) : (
                                                 '동료를 영입하거나 다른 임무에서 복귀시킨 후 다시 시도해 주세요.'
                                             )}
@@ -498,7 +498,7 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
 
                             <button 
                                 onClick={() => setSelectedRole(null)} 
-                                className="w-full mt-4 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold transition-colors"
+                                className="w-full mt-4 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors"
                             >
                                 닫기
                             </button>
@@ -507,70 +507,70 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                 );
             })()}
 
-            <div className="bg-white border border-indigo-500 w-full max-w-4xl h-[92vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
-                <div className="p-4 md:p-6 border-b border-indigo-300 bg-indigo-100 flex flex-col md:flex-row md:justify-between md:items-center shrink-0">
+            <div className="bg-[#0c1324] border border-indigo-500 w-full max-w-4xl h-[92vh] md:h-[85vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 md:p-6 border-b border-indigo-900/50 bg-indigo-950/20 flex flex-col md:flex-row md:justify-between md:items-center shrink-0">
                     <div className="flex items-center">
-                        <Users size={24} className="text-indigo-700 mr-3 md:size-7" />
+                        <Users size={24} className="text-indigo-400 mr-3 md:size-7" />
                         <div>
-                            <h2 className="text-lg md:text-xl font-bold text-[#2b3648] font-cinzel">성전 인사관리</h2>
-                            <p className="text-[10px] md:text-xs text-[#5b6a82]">집무실 레벨: <span className="text-indigo-700 font-bold">Lv.{templeLevel}</span> | 보직 관리</p>
+                            <h2 className="text-lg md:text-xl font-bold text-white font-cinzel">성전 인사관리</h2>
+                            <p className="text-[10px] md:text-xs text-slate-400">집무실 레벨: <span className="text-indigo-400 font-bold">Lv.{templeLevel}</span> | 보직 관리</p>
                         </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 md:gap-2 mt-3 md:mt-0">
                         <button 
                             onClick={() => setIsDefenseModalOpen(true)}
-                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-blue-100 hover:bg-blue-100 text-blue-700 border border-blue-400 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg"
+                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-blue-900/40 hover:bg-blue-900/60 text-blue-400 border border-blue-500/50 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg"
                         >
                             <ShieldCheck size={14} className="md:size-4"/>
                             성전 안보
                         </button>
                         <button 
                             onClick={() => setIsRitualModalOpen(true)}
-                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-purple-100 hover:bg-purple-100 text-purple-700 border border-purple-400 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg"
+                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-purple-900/40 hover:bg-purple-900/60 text-purple-400 border border-purple-500/50 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg"
                         >
                             <Flame size={14} className="md:size-4"/>
                             신성 의식
                         </button>
                         <button 
                             onClick={() => setIsResourceModalOpen(true)}
-                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg animate-pulse"
+                            className="px-2.5 md:px-4 py-1.5 md:py-2 bg-amber-900/40 hover:bg-amber-900/60 text-amber-400 border border-amber-500/50 rounded-xl font-bold text-[10px] md:text-xs flex items-center gap-1.5 transition-all shadow-lg animate-pulse"
                         >
                             <TrendingUp size={14} className="md:size-4"/>
                             자원 관리
                         </button>
-                        <button onClick={onClose} className="text-[#6b7a90] hover:text-[#2b3648] p-1.5 md:p-2 rounded-full hover:bg-[#e3e8ef] transition-colors ml-auto md:ml-0"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
+                        <button onClick={onClose} className="text-slate-500 hover:text-white p-1.5 md:p-2 rounded-full hover:bg-[#16203a] transition-colors ml-auto md:ml-0"><X className="w-5 h-5 md:w-6 md:h-6" /></button>
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-white custom-scrollbar overscroll-contain">
+                <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-[#0c1324] custom-scrollbar overscroll-contain">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {TEMPLE_ROLES.map(role => renderRoleSection(role))}
                     </div>
 
-                    <div className="mt-8 bg-[#eef1f6] p-6 rounded-2xl border border-[#c3cdda]">
-                        <h4 className="text-sm font-bold text-[#5b6a82] mb-4 flex items-center uppercase tracking-widest">
-                            <Info size={16} className="mr-2 text-indigo-700"/> 집무실 단계별 권한 안내
+                    <div className="mt-8 bg-[#070b16]/50 p-6 rounded-2xl border border-white/10">
+                        <h4 className="text-sm font-bold text-slate-400 mb-4 flex items-center uppercase tracking-widest">
+                            <Info size={16} className="mr-2 text-indigo-400"/> 집무실 단계별 권한 안내
                         </h4>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className={`p-3 rounded-xl border ${templeLevel >= 1 ? 'border-indigo-400 bg-indigo-100' : 'border-[#c3cdda] opacity-40'}`}>
-                                <div className="text-xs font-bold text-indigo-700 mb-1">레벨 1 (초급)</div>
-                                <ul className="text-[10px] text-[#6b7a90] space-y-1">
+                            <div className={`p-3 rounded-xl border ${templeLevel >= 1 ? 'border-indigo-500/30 bg-indigo-900/10' : 'border-white/10 opacity-40'}`}>
+                                <div className="text-xs font-bold text-indigo-300 mb-1">레벨 1 (초급)</div>
+                                <ul className="text-[10px] text-slate-500 space-y-1">
                                     <li>• 성전 인사 시스템 해금</li>
                                     <li>• 신관 1명 선임 가능</li>
                                     <li>• 수호기사 1명 선임 가능</li>
                                 </ul>
                             </div>
-                            <div className={`p-3 rounded-xl border ${templeLevel >= 2 ? 'border-indigo-400 bg-indigo-100' : 'border-[#c3cdda] opacity-40'}`}>
-                                <div className="text-xs font-bold text-indigo-700 mb-1">레벨 2 (중급)</div>
-                                <ul className="text-[10px] text-[#6b7a90] space-y-1">
+                            <div className={`p-3 rounded-xl border ${templeLevel >= 2 ? 'border-indigo-500/30 bg-indigo-900/10' : 'border-white/10 opacity-40'}`}>
+                                <div className="text-xs font-bold text-indigo-300 mb-1">레벨 2 (중급)</div>
+                                <ul className="text-[10px] text-slate-500 space-y-1">
                                     <li>• 부사제 1명 선임 가능</li>
                                     <li>• 수호기사 2명까지 선임 가능</li>
                                     <li>• 성전 장비 관리실 해금</li>
                                 </ul>
                             </div>
-                            <div className={`p-3 rounded-xl border ${templeLevel >= 3 ? 'border-indigo-400 bg-indigo-100' : 'border-[#c3cdda] opacity-40'}`}>
-                                <div className="text-xs font-bold text-indigo-700 mb-1">레벨 3 (고급)</div>
-                                <ul className="text-[10px] text-[#6b7a90] space-y-1">
+                            <div className={`p-3 rounded-xl border ${templeLevel >= 3 ? 'border-indigo-500/30 bg-indigo-900/10' : 'border-white/10 opacity-40'}`}>
+                                <div className="text-xs font-bold text-indigo-300 mb-1">레벨 3 (고급)</div>
+                                <ul className="text-[10px] text-slate-500 space-y-1">
                                     <li>• 집사 및 메이드 선임 가능</li>
                                     <li>• 신의 권능 강화 기능 해금</li>
                                     <li>• 성전 접견실 보좌 시스템 활성화</li>
@@ -580,8 +580,8 @@ const TemplePersonnelModal: React.FC<Props> = ({ character, templeCity, templeLe
                     </div>
                 </div>
                 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-end shrink-0">
-                    <button onClick={onClose} className="px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg font-bold text-sm">닫기</button>
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex justify-end shrink-0">
+                    <button onClick={onClose} className="px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-sm">닫기</button>
                 </div>
             </div>
         </div>

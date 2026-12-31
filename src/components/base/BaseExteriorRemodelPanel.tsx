@@ -113,14 +113,14 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
         : BASE_BUILDING_SKIN_OPTIONS.find(o => o.packKey === defaultPack);
 
     return (
-        <div className="bg-[#eef1f6] rounded-xl border border-indigo-400 overflow-hidden shadow-lg">
+        <div className="bg-[#070b16]/90 rounded-xl border border-indigo-500/30 overflow-hidden shadow-lg">
             <button
                 type="button"
                 onClick={() => setIsOpen(v => !v)}
-                className="w-full px-4 py-3 flex items-center justify-between bg-gradient-to-r from-indigo-50 via-white to-[#eef1f6] hover:from-indigo-50 transition-colors text-left"
+                className="w-full px-4 py-3 flex items-center justify-between bg-gradient-to-r from-indigo-950/70 via-[#0c1324] to-[#0c1324] hover:from-indigo-900/60 transition-colors text-left"
             >
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-lg bg-white border border-indigo-400 flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[#0c1324] border border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
                         <img
                             src={getBaseBuildingSpriteUrl(currentPack, baseLevel)}
                             alt="현재 기지 외형"
@@ -129,46 +129,46 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                     </div>
                     <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-black text-indigo-700 flex items-center gap-1.5">
-                                <Paintbrush size={14} className="text-indigo-700" />
+                            <span className="text-sm font-black text-indigo-200 flex items-center gap-1.5">
+                                <Paintbrush size={14} className="text-indigo-400" />
                                 기지 외형 개축 공사
                             </span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 border border-indigo-400 text-indigo-700">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-950 border border-indigo-500/40 text-indigo-300">
                                 Lv.{baseLevel} 전용
                             </span>
                             {isRemodeling && (
-                                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-700 flex items-center gap-1 animate-pulse">
+                                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-950 border border-amber-500/60 text-amber-300 flex items-center gap-1 animate-pulse">
                                     <Hammer size={10} /> 개축 공사 중
                                 </span>
                             )}
                         </div>
-                        <p className="text-[11px] text-[#5b6a82] truncate mt-0.5">
-                            현재 외형: <span className="text-[#2b3648] font-semibold">{currentOpt?.label || currentPack}</span>
+                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                            현재 외형: <span className="text-white font-semibold">{currentOpt?.label || currentPack}</span>
                             {base.customBuildingPack ? ' (커스텀 개축)' : ' (지역 기본)'}
                         </p>
                     </div>
                 </div>
-                <div className="text-[#5b6a82] shrink-0 ml-2">
+                <div className="text-slate-400 shrink-0 ml-2">
                     {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </div>
             </button>
 
             {isOpen && (
-                <div className="p-4 space-y-4 border-t border-[#c3cdda]">
-                    <div className="text-xs text-[#3d4b61] bg-white border border-[#c3cdda] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-4 space-y-4 border-t border-white/10">
+                    <div className="text-xs text-slate-300 bg-[#0c1324]/80 border border-white/10 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                         <span>
-                            ※ 현재 기지 레벨(<strong className="text-amber-700">Lv.{baseLevel}</strong>)과{' '}
-                            <strong className="text-indigo-700">동일한 레벨</strong>의 타 지역·성전 외형으로만 개축 공사가 가능합니다.
+                            ※ 현재 기지 레벨(<strong className="text-amber-300">Lv.{baseLevel}</strong>)과{' '}
+                            <strong className="text-indigo-300">동일한 레벨</strong>의 타 지역·성전 외형으로만 개축 공사가 가능합니다.
                         </span>
-                        <span className="text-[11px] text-[#5b6a82] flex items-center gap-1">
-                            <Clock size={12} className="text-amber-700" />
-                            공사 기간: <strong className="text-amber-700">{Math.round(durationMinutes / 60)}시간</strong>
+                        <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                            <Clock size={12} className="text-amber-400" />
+                            공사 기간: <strong className="text-amber-300">{Math.round(durationMinutes / 60)}시간</strong>
                         </span>
                     </div>
 
                     {isRemodeling && (
-                        <div className="p-3 rounded-xl bg-amber-100 border border-amber-400 flex items-center gap-3">
-                            <div className="w-14 h-14 rounded-lg bg-white border border-amber-400 flex items-center justify-center shrink-0">
+                        <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 flex items-center gap-3">
+                            <div className="w-14 h-14 rounded-lg bg-[#0c1324] border border-amber-400/50 flex items-center justify-center shrink-0">
                                 <img
                                     src={getBaseBuildingSpriteUrl(base.targetBuildingPack || defaultPack, baseLevel)}
                                     alt="목표 기지 외형"
@@ -176,14 +176,14 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                 />
                             </div>
                             <div className="flex-1 min-w-0 text-xs space-y-1">
-                                <div className="font-black text-amber-700 flex items-center gap-1.5">
+                                <div className="font-black text-amber-300 flex items-center gap-1.5">
                                     <Hammer size={13} />
                                     외형 개축 공사 진행 중 → {targetOpt?.label || base.targetBuildingPack || '지역 기본'} (Lv.{baseLevel})
                                 </div>
-                                <div className="text-[#3d4b61]">
-                                    완공 예정: <span className="font-mono text-[#2b3648]">{base.exteriorRemodelCompletionDate} {base.exteriorRemodelCompletionTime}</span>
+                                <div className="text-slate-300">
+                                    완공 예정: <span className="font-mono text-white">{base.exteriorRemodelCompletionDate} {base.exteriorRemodelCompletionTime}</span>
                                     {remainingInfo && !remainingInfo.isCompleted && (
-                                        <span className="ml-2 text-amber-700 font-bold">({remainingInfo.text} 남음)</span>
+                                        <span className="ml-2 text-amber-200 font-bold">({remainingInfo.text} 남음)</span>
                                     )}
                                 </div>
                             </div>
@@ -201,7 +201,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                                         category === cat
                                             ? 'bg-indigo-600 text-white shadow'
-                                            : 'bg-white text-[#5b6a82] hover:text-white border border-[#c3cdda]'
+                                            : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                     }`}
                                 >
                                     {cat}
@@ -213,7 +213,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                 type="button"
                                 disabled={isRemodeling || !canAfford}
                                 onClick={() => startRemodelConstruction(undefined, '지역 기본 양식')}
-                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#e3e8ef] hover:bg-[#e3e8ef] disabled:opacity-40 text-[#2b3648] border border-[#c3cdda] flex items-center gap-1"
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#16203a] hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-amber-200/15 flex items-center gap-1"
                             >
                                 <RotateCcw size={12} /> 지역 기본 양식으로 복원 공사
                             </button>
@@ -232,8 +232,8 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     onClick={() => setSelectedPack(opt.packKey)}
                                     className={`p-2 rounded-xl border text-left transition-all flex flex-col items-center gap-1.5 relative ${
                                         isSelected
-                                            ? 'bg-indigo-100 border-indigo-400 ring-1 ring-indigo-400/60'
-                                            : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                            ? 'bg-indigo-950/70 border-indigo-400 ring-1 ring-indigo-400/60'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                                     }`}
                                 >
                                     {isCurrent && (
@@ -249,25 +249,25 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                             loading="lazy"
                                         />
                                     </div>
-                                    <div className="text-[11px] font-bold text-[#2b3648] text-center leading-tight">
+                                    <div className="text-[11px] font-bold text-slate-200 text-center leading-tight">
                                         {opt.label}
                                     </div>
-                                    <div className="text-[10px] text-[#5b6a82] font-mono">Lv.{baseLevel}</div>
+                                    <div className="text-[10px] text-slate-400 font-mono">Lv.{baseLevel}</div>
                                 </button>
                             );
                         })}
                     </div>
 
                     {/* 공사 비용 및 착공 버튼 */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#c3cdda]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
                         <div className="flex flex-wrap gap-3 text-xs">
-                            <span className={curGold >= goldCost ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold'}>
+                            <span className={curGold >= goldCost ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                                 골드: {goldCost.toLocaleString()} G
                             </span>
-                            <span className={curWood >= woodCost ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>
+                            <span className={curWood >= woodCost ? 'text-emerald-300 font-bold' : 'text-rose-400 font-bold'}>
                                 목재: {woodCost} (보유 {curWood})
                             </span>
-                            <span className={curStone >= stoneCost ? 'text-sky-700 font-bold' : 'text-rose-700 font-bold'}>
+                            <span className={curStone >= stoneCost ? 'text-sky-300 font-bold' : 'text-rose-400 font-bold'}>
                                 석재: {stoneCost} (보유 {curStone})
                             </span>
                         </div>
@@ -280,7 +280,7 @@ export const BaseExteriorRemodelPanel: React.FC<BaseExteriorRemodelPanelProps> =
                                     selectedOpt?.label || activeSelection
                                 )
                             }
-                            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all shrink-0"
+                            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all shrink-0"
                         >
                             <Hammer size={14} />
                             {isRemodeling

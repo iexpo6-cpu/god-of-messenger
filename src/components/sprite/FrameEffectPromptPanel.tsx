@@ -24,23 +24,23 @@ const FrameEffectPromptPanel: React.FC = () => {
         }
     };
     return (
-        <details className="bg-[#eef1f6] border border-indigo-400 rounded-2xl">
-            <summary className="cursor-pointer select-none px-4 py-2.5 text-sm font-black text-indigo-700">
+        <details className="bg-[#070b16]/75 border border-indigo-500/30 rounded-2xl">
+            <summary className="cursor-pointer select-none px-4 py-2.5 text-sm font-black text-indigo-300">
                 ✨ 추천 프롬프트 (그림 생성 도구에 붙여 넣어 프레임 이펙트 시트를 만드세요)
             </summary>
             <div className="px-4 pb-4 space-y-2">
-                <p className="text-xs text-[#5b6a82] leading-relaxed">
+                <p className="text-xs text-slate-400 leading-relaxed">
                     생성한 시트는 아래 &quot;스프라이트 시트&quot; 기능으로 칸 수를 맞춰 프레임으로 나눌 수 있습니다. 배경이 마젠타(#FF00FF)이므로 배경 투명화를 함께 쓰세요.
                 </p>
                 {FRAME_EFFECT_PROMPTS.map(p => (
-                    <div key={p.id} className="bg-white border border-[#c3cdda] rounded-xl p-2.5">
+                    <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-xs font-bold text-amber-700">{p.label}</span>
+                            <span className="text-xs font-bold text-amber-200">{p.label}</span>
                             <button type="button" onClick={() => copy(p.id, p.text)} className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-black flex items-center gap-1">
                                 {copied === p.id ? <Check size={12} /> : <Copy size={12} />} {copied === p.id ? '복사됨' : '복사'}
                             </button>
                         </div>
-                        <p className="text-xs leading-relaxed text-[#5b6a82] select-text max-h-16 overflow-y-auto">{p.text}</p>
+                        <p className="text-xs leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
                     </div>
                 ))}
             </div>

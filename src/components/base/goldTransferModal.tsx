@@ -38,25 +38,25 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
 
                     return (
                         <div className="game-overlay fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-                            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl p-5 max-w-md w-full  flex flex-col gap-4 text-slate-100 relative">
+                            <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl p-5 max-w-md w-full shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col gap-4 text-slate-100 relative">
                                 {/* 헤더 */}
-                                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between pb-3   shrink-0">
+                                <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
                                     <div className="flex items-center gap-2.5">
-                                        <div className={`p-2 rounded-xl ${isDeposit ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                        <div className={`p-2 rounded-xl ${isDeposit ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
                                             <Coins size={22} />
                                         </div>
                                         <div>
-                                            <h3 className="text-base font-extrabold text-white [text-shadow:0_1px_0_#173a66]">
+                                            <h3 className="text-base font-extrabold text-white">
                                                 {isDeposit ? '기지 창고에 골드 맡기기' : '기지 창고에서 골드 찾기'}
                                             </h3>
-                                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">
+                                            <p className="text-[11px] text-slate-400">
                                                 {isDeposit ? '소지한 골드를 창고 금고에 안전하게 보관합니다.' : '창고 금고에 보관된 골드를 가방으로 인출합니다.'}
                                             </p>
                                         </div>
                                     </div>
                                     <button 
                                         onClick={() => setGoldTransferModal({ isOpen: false, mode: 'deposit', amount: '' })}
-                                        className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-full hover:bg-[#e3e8ef] transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                                        className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
                                         aria-label="닫기"
                                     >
                                         <X size={20} />
@@ -64,24 +64,24 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                 </div>
 
                                 {/* 골드 잔액 현황 카드 */}
-                                <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] space-y-2">
+                                <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10 space-y-2">
                                     <div className="flex justify-between items-center text-xs">
-                                        <span className="text-[#5b6a82]">현재 소지 골드</span>
-                                        <span className="font-mono font-bold text-amber-700">
+                                        <span className="text-slate-400">현재 소지 골드</span>
+                                        <span className="font-mono font-bold text-amber-300">
                                             {(character.money || 0).toLocaleString()} 골드
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center text-xs">
-                                        <span className="text-[#5b6a82]">창고 보관 골드</span>
-                                        <span className="font-mono font-bold text-emerald-700">
+                                        <span className="text-slate-400">창고 보관 골드</span>
+                                        <span className="font-mono font-bold text-emerald-400">
                                             {(character.base?.resources?.gold || 0).toLocaleString()} 골드
                                         </span>
                                     </div>
-                                    <div className="border-t border-[#c3cdda] pt-2 flex justify-between items-center text-xs">
-                                        <span className="text-[#6b7a90] font-semibold">
+                                    <div className="border-t border-white/10 pt-2 flex justify-between items-center text-xs">
+                                        <span className="text-slate-500 font-semibold">
                                             {isDeposit ? '최대 보관 가능' : '최대 인출 가능'}
                                         </span>
-                                        <span className="font-mono font-bold text-[#2b3648]">
+                                        <span className="font-mono font-bold text-slate-200">
                                             {maxAmount.toLocaleString()} 골드
                                         </span>
                                     </div>
@@ -90,7 +90,7 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                 {/* 금액 입력 폼 */}
                                 <form onSubmit={handleGoldTransferSubmit} className="space-y-3">
                                     <div>
-                                        <label className="block text-xs font-bold text-[#3d4b61] mb-1.5">
+                                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
                                             {isDeposit ? '보관할 골드 입력' : '찾을 골드 입력'}
                                         </label>
                                         <div className="relative">
@@ -101,9 +101,9 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                                 value={goldTransferModal.amount}
                                                 onChange={(e) => setGoldTransferModal(prev => ({ ...prev, amount: e.target.value }))}
                                                 placeholder="금액을 입력하세요"
-                                                className="w-full bg-[#eef1f6] border border-[#c3cdda] focus:border-amber-500 rounded-xl px-4 py-3 text-sm font-mono text-amber-700 placeholder:text-[#8d99ab] focus:outline-none min-h-[46px]"
+                                                className="w-full bg-[#070b16] border border-amber-200/15 focus:border-amber-500 rounded-xl px-4 py-3 text-sm font-mono text-amber-300 placeholder:text-slate-600 focus:outline-none min-h-[46px]"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6b7a90] pointer-events-none">
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">
                                                 골드
                                             </span>
                                         </div>
@@ -114,42 +114,42 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                         <button
                                             type="button"
                                             onClick={() => addAmount(100000)}
-                                            className="min-h-[42px] px-2 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#2b3648] rounded-lg text-[11px] font-bold border border-[#c3cdda] transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 rounded-lg text-[11px] font-bold border border-amber-200/15 transition-all text-center"
                                         >
                                             +10만
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => addAmount(1000000)}
-                                            className="min-h-[42px] px-2 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#2b3648] rounded-lg text-[11px] font-bold border border-[#c3cdda] transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 rounded-lg text-[11px] font-bold border border-amber-200/15 transition-all text-center"
                                         >
                                             +100만
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => addAmount(10000000)}
-                                            className="min-h-[42px] px-2 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#2b3648] rounded-lg text-[11px] font-bold border border-[#c3cdda] transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 rounded-lg text-[11px] font-bold border border-amber-200/15 transition-all text-center"
                                         >
                                             +1000만
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => addAmount(100000000)}
-                                            className="min-h-[42px] px-2 py-1.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#2b3648] rounded-lg text-[11px] font-bold border border-[#c3cdda] transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-[#16203a] hover:bg-slate-700 active:scale-95 text-slate-200 rounded-lg text-[11px] font-bold border border-amber-200/15 transition-all text-center"
                                         >
                                             +1억
                                         </button>
                                         <button
                                             type="button"
                                             onClick={setMax}
-                                            className="min-h-[42px] px-2 py-1.5 bg-amber-100 hover:bg-amber-100 active:scale-95 text-amber-700 rounded-lg text-[11px] font-black border border-amber-400 transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-amber-950/60 hover:bg-amber-900/80 active:scale-95 text-amber-300 rounded-lg text-[11px] font-black border border-amber-500/50 transition-all text-center"
                                         >
                                             전액
                                         </button>
                                         <button
                                             type="button"
                                             onClick={clearAmount}
-                                            className="min-h-[42px] px-2 py-1.5 bg-[#eef1f6] hover:bg-white active:scale-95 text-[#5b6a82] rounded-lg text-[11px] font-bold border border-[#c3cdda] transition-all text-center"
+                                            className="min-h-[42px] px-2 py-1.5 bg-[#070b16] hover:bg-[#0c1324] active:scale-95 text-slate-400 rounded-lg text-[11px] font-bold border border-white/10 transition-all text-center"
                                         >
                                             초기화
                                         </button>
@@ -160,7 +160,7 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                         <button
                                             type="button"
                                             onClick={() => setGoldTransferModal({ isOpen: false, mode: 'deposit', amount: '' })}
-                                            className="flex-1 py-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:scale-95 text-[#3d4b61] rounded-xl font-bold text-xs transition-all min-h-[46px]"
+                                            className="flex-1 py-3 bg-[#16203a] hover:bg-slate-750 active:scale-95 text-slate-300 rounded-xl font-bold text-xs transition-all min-h-[46px]"
                                         >
                                             취소
                                         </button>
@@ -169,7 +169,7 @@ export function renderGoldTransferModal(ctx: RenderGoldTransferModalContext) {
                                             disabled={currentAmt <= 0 || currentAmt > maxAmount}
                                             className={`flex-1 py-3 rounded-xl font-extrabold text-xs transition-all active:scale-95 min-h-[46px] shadow-lg flex items-center justify-center gap-1.5 ${
                                                 currentAmt <= 0 || currentAmt > maxAmount
-                                                    ? 'bg-[#e3e8ef] text-[#8d99ab] cursor-not-allowed'
+                                                    ? 'bg-[#16203a] text-slate-600 cursor-not-allowed'
                                                     : isDeposit
                                                         ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
                                                         : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20'

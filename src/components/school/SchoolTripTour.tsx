@@ -129,18 +129,18 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
 
     return (
         <div className="fixed inset-0 z-[1080] bg-[#0b1220] flex flex-col">
-            <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-amber-400">
-                <span className="text-[11px] sm:text-xs font-black text-amber-700 truncate">
+            <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-[#0c1324] border-b border-amber-400/20">
+                <span className="text-[11px] sm:text-xs font-black text-amber-100 truncate">
                     ✈ 수학여행 · {dest.nation} {dest.city}{inDistrict ? ` · ${DISTRICT_NAME[inDistrict] || inDistrict}` : ''}
                 </span>
                 <div className="shrink-0 flex items-center gap-1.5">
-                    <button onClick={() => setShowList(v => !v)} className="px-2.5 py-1.5 rounded-lg bg-[#e3e8ef] border border-amber-400 text-amber-700 text-[11px] font-black">
+                    <button onClick={() => setShowList(v => !v)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-400/40 text-amber-100 text-[11px] font-black">
                         📋 견문 {insight}/7 {showList ? '▴' : '▾'}
                     </button>
                     <button
                         onClick={() => (inDistrict ? showToast('기념사진은 도시 거리(구역 밖)에서 찍을 수 있어요.') : takePhoto())}
                         disabled={photo}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black ${photo ? 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90]' : 'bg-sky-500 text-white'}`}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black ${photo ? 'bg-slate-800 text-slate-500' : 'bg-sky-500 text-white'}`}
                     >
                         {photo ? '📸 완료' : '📸 기념사진'}
                     </button>
@@ -174,16 +174,16 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                 />
 
                 {/* 수학여행 체크리스트 */}
-                {showList && <div className="absolute top-2 right-2 z-[60] w-56 bg-[#e3e8ef] border border-amber-400 rounded-xl p-2.5 text-[11px] space-y-1 shadow-xl">
-                    <div className="font-black text-amber-700">✈ {dest.city} 견학 · 견문 {insight}/7</div>
+                {showList && <div className="absolute top-2 right-2 z-[60] w-56 bg-slate-950/88 border border-amber-400/30 rounded-xl p-2.5 text-[11px] space-y-1 shadow-xl">
+                    <div className="font-black text-amber-200">✈ {dest.city} 견학 · 견문 {insight}/7</div>
                     {checklist.map((c, i) => (
-                        <div key={i} className={c.done ? 'text-emerald-700' : 'text-[#3d4b61]'}>{c.done ? '✅' : '⬜'} {c.text}</div>
+                        <div key={i} className={c.done ? 'text-emerald-300' : 'text-slate-300'}>{c.done ? '✅' : '⬜'} {c.text}</div>
                     ))}
-                    <button onClick={() => setShowList(false)} className="mt-1 w-full py-1 rounded-lg bg-[#e3e8ef] text-[#3d4b61] font-bold">닫기</button>
+                    <button onClick={() => setShowList(false)} className="mt-1 w-full py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">닫기</button>
                 </div>}
 
                 {toast && (
-                    <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[70] max-w-[90%] px-4 py-2 rounded-xl bg-[#e3e8ef] border border-amber-400 text-xs font-bold text-amber-700 shadow-xl text-center">
+                    <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[70] max-w-[90%] px-4 py-2 rounded-xl bg-slate-900/95 border border-amber-400/40 text-xs font-bold text-amber-100 shadow-xl text-center">
                         {toast}
                     </div>
                 )}
@@ -201,12 +201,12 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                 )}
 
                 {event && (
-                    <div className="absolute inset-0 z-[90] flex items-center justify-center bg-[#eef1f6] p-4">
-                        <div className="w-full max-w-md bg-white border border-amber-400 rounded-2xl p-5 shadow-2xl space-y-3">
+                    <div className="absolute inset-0 z-[90] flex items-center justify-center bg-black/55 p-4">
+                        <div className="w-full max-w-md bg-[#0c1324]/95 border border-amber-400/40 rounded-2xl p-5 shadow-2xl space-y-3">
                             {event === 'market' && (
                                 <>
-                                    <div className="text-lg font-black text-amber-700 text-center">🏪 {dest.city} 상업지구 · 특산품 거리</div>
-                                    <p className="text-xs text-[#3d4b61] text-center">"수학여행 왔구나! 하나씩 맛보고 가렴." 상인들이 특산품을 내밉니다. (최대 3개)</p>
+                                    <div className="text-lg font-black text-amber-200 text-center">🏪 {dest.city} 상업지구 · 특산품 거리</div>
+                                    <p className="text-xs text-slate-300 text-center">"수학여행 왔구나! 하나씩 맛보고 가렴." 상인들이 특산품을 내밉니다. (최대 3개)</p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {dest.specialties.map(sp => {
                                             const on = pickSouvenir.includes(sp.name);
@@ -214,11 +214,11 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                                                 <button
                                                     key={sp.name}
                                                     onClick={() => setPickSouvenir(p => (on ? p.filter(x => x !== sp.name) : p.length >= 3 ? p : [...p, sp.name]))}
-                                                    className={`p-2.5 rounded-xl border text-left text-xs ${on ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-white border-[#c3cdda] text-[#3d4b61]'}`}
+                                                    className={`p-2.5 rounded-xl border text-left text-xs ${on ? 'bg-amber-500/20 border-amber-400 text-amber-50' : 'bg-white/5 border-white/10 text-slate-300'}`}
                                                 >
                                                     <img src={specialtyArt(sp.name)} alt="" className="w-16 h-16 mx-auto object-contain drop-shadow" />
                                                     <div className="font-bold">{sp.name}{on ? ' ✓' : ''}</div>
-                                                    <div className="text-[10px] text-[#5b6a82]">{sp.desc}</div>
+                                                    <div className="text-[10px] text-slate-400">{sp.desc}</div>
                                                 </button>
                                             );
                                         })}
@@ -233,14 +233,14 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                             )}
                             {event === 'local' && (
                                 <>
-                                    <div className="text-lg font-black text-sky-700 text-center">🏠 {dest.city} 거주지구</div>
-                                    <div className="p-3 rounded-xl bg-white border border-[#c3cdda] text-xs text-[#2b3648] space-y-1.5">
-                                        <div><b className="text-sky-700">{local.name}</b>: "{dest.greeting} 혹시 {homeLoc?.nation || '이웃 나라'}에서 수학여행 온 학생이야?"</div>
-                                        <div><b className="text-amber-700">{character.name}</b>: "응, {homeLoc?.city || '우리 도시'}에서 왔어. 여기 사람들은 어떻게 지내?"</div>
-                                        <div><b className="text-sky-700">{local.name}</b>: "이 골목이 우리 동네야. 저녁엔 다들 광장에 나와서 놀아. 다음에 또 오면 내가 안내해 줄게!"</div>
+                                    <div className="text-lg font-black text-sky-200 text-center">🏠 {dest.city} 거주지구</div>
+                                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 space-y-1.5">
+                                        <div><b className="text-sky-200">{local.name}</b>: "{dest.greeting} 혹시 {homeLoc?.nation || '이웃 나라'}에서 수학여행 온 학생이야?"</div>
+                                        <div><b className="text-amber-200">{character.name}</b>: "응, {homeLoc?.city || '우리 도시'}에서 왔어. 여기 사람들은 어떻게 지내?"</div>
+                                        <div><b className="text-sky-200">{local.name}</b>: "이 골목이 우리 동네야. 저녁엔 다들 광장에 나와서 놀아. 다음에 또 오면 내가 안내해 줄게!"</div>
                                     </div>
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setEvent(null); showToast(`${local.name}에게 손을 흔들고 헤어졌다.`); }} className="flex-1 py-2.5 rounded-xl bg-[#e3e8ef] text-[#2b3648] font-bold text-xs">
+                                        <button onClick={() => { setEvent(null); showToast(`${local.name}에게 손을 흔들고 헤어졌다.`); }} className="flex-1 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-xs">
                                             인사만 하고 헤어지기
                                         </button>
                                         <button
@@ -254,34 +254,34 @@ const SchoolTripTour: React.FC<Props> = ({ character, dest, onUpdateCharacter, o
                             )}
                             {event === 'school' && (
                                 <>
-                                    <div className="text-lg font-black text-emerald-700 text-center">🏫 {dest.city} 레귤러스 학교 지구</div>
-                                    <div className="p-3 rounded-xl bg-white border border-[#c3cdda] text-xs text-[#2b3648] space-y-1.5">
-                                        <div><b className="text-emerald-700">안내 위원</b>: "{homeLoc?.nation || '이웃 나라'}에서 온 수학여행단이죠? 환영합니다! 오늘은 고급학교를 자유롭게 둘러보셔도 돼요."</div>
-                                        <div><b className="text-amber-700">담임 선생님</b>: "수업 중인 교실엔 함부로 들어가지 말고, 구경만 하는 거다. 우리 학교랑 뭐가 다른지 잘 봐 둬!"</div>
+                                    <div className="text-lg font-black text-emerald-200 text-center">🏫 {dest.city} 레귤러스 학교 지구</div>
+                                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 space-y-1.5">
+                                        <div><b className="text-emerald-200">안내 위원</b>: "{homeLoc?.nation || '이웃 나라'}에서 온 수학여행단이죠? 환영합니다! 오늘은 고급학교를 자유롭게 둘러보셔도 돼요."</div>
+                                        <div><b className="text-amber-200">담임 선생님</b>: "수업 중인 교실엔 함부로 들어가지 말고, 구경만 하는 거다. 우리 학교랑 뭐가 다른지 잘 봐 둬!"</div>
                                     </div>
-                                    <div className="text-[11px] text-[#5b6a82] text-center">고급학교 건물로 들어가 교정을 둘러보세요. 견학 중이라 수업·동아리 활동은 할 수 없습니다.</div>
+                                    <div className="text-[11px] text-slate-400 text-center">고급학교 건물로 들어가 교정을 둘러보세요. 견학 중이라 수업·동아리 활동은 할 수 없습니다.</div>
                                     <button onClick={() => setEvent(null)} className="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">견학 시작</button>
                                 </>
                             )}
                             {event === 'photo' && (
                                 <>
-                                    <div className="text-lg font-black text-sky-700 text-center">{photoGood === true ? '📸 인생 사진!' : photoGood === false ? '📸 엉망이지만 재밌는 사진' : '📸 찰칵!'}</div>
-                                    <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50 to-amber-50 border-4 border-[#c3cdda] text-center space-y-1">
+                                    <div className="text-lg font-black text-sky-200 text-center">{photoGood === true ? '📸 인생 사진!' : photoGood === false ? '📸 엉망이지만 재밌는 사진' : '📸 찰칵!'}</div>
+                                    <div className="p-4 rounded-xl bg-gradient-to-br from-sky-900/60 to-amber-900/40 border-4 border-white/80 text-center space-y-1">
                                         <div className="text-3xl">🏙</div>
                                         <div className="text-sm font-black text-white">{dest.city} · {dest.landmark}</div>
-                                        <div className="text-[11px] text-[#2b3648]">{[character.name, ...mates, '담임 선생님'].join(' · ')}</div>
-                                        <div className="text-[10px] text-[#5b6a82]">{character.currentDate} 고급학교 수학여행</div>
+                                        <div className="text-[11px] text-slate-200">{[character.name, ...mates, '담임 선생님'].join(' · ')}</div>
+                                        <div className="text-[10px] text-slate-400">{character.currentDate} 고급학교 수학여행</div>
                                     </div>
                                     <button onClick={() => setEvent(null)} className="w-full py-2.5 rounded-xl bg-sky-500 text-white font-black text-sm">계속 둘러보기</button>
                                 </>
                             )}
                             {event === 'gather' && (
                                 <>
-                                    <div className="text-lg font-black text-yellow-700 text-center">🚌 버스 집합</div>
-                                    <p className="text-xs text-[#3d4b61] text-center">선생님: "자, 다들 버스 앞으로 모여! 수학여행을 마치고 돌아간다."</p>
-                                    <div className="text-[11px] text-[#5b6a82] text-center">현재 견문 {insight}/7 · 집합하면 다시 돌아올 수 없습니다.</div>
+                                    <div className="text-lg font-black text-yellow-200 text-center">🚌 버스 집합</div>
+                                    <p className="text-xs text-slate-300 text-center">선생님: "자, 다들 버스 앞으로 모여! 수학여행을 마치고 돌아간다."</p>
+                                    <div className="text-[11px] text-slate-400 text-center">현재 견문 {insight}/7 · 집합하면 다시 돌아올 수 없습니다.</div>
                                     <div className="flex gap-2">
-                                        <button onClick={() => setEvent(null)} className="flex-1 py-2.5 rounded-xl bg-[#e3e8ef] text-[#2b3648] font-bold text-xs">조금 더 둘러보기</button>
+                                        <button onClick={() => setEvent(null)} className="flex-1 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-xs">조금 더 둘러보기</button>
                                         <button onClick={() => { setEvent(null); setScene('bus'); }} className="flex-1 py-2.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs">집합해서 돌아가기</button>
                                     </div>
                                 </>

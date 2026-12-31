@@ -43,18 +43,18 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                     {renderHeader()}
                     
                     {/* Top Control Banner */}
-                    <div className="p-4 bg-gradient-to-r from-white via-white to-amber-50 rounded-2xl border border-amber-300 shadow-lg flex flex-wrap justify-between items-center gap-3">
+                    <div className="p-4 bg-gradient-to-r from-[#070b16] via-[#0c1324] to-amber-950/40 rounded-2xl border border-amber-900/50 shadow-lg flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <div className="flex items-center gap-2 mb-1">
-                                <h3 className="text-base font-bold text-amber-700 flex items-center gap-1.5">
-                                    <Home size={18} className="text-amber-700" /> 주택 단지 & 숙소 관리 시스템
+                                <h3 className="text-base font-bold text-amber-200 flex items-center gap-1.5">
+                                    <Home size={18} className="text-amber-400" /> 주택 단지 & 숙소 관리 시스템
                                 </h3>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300 font-mono font-bold">
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800 font-mono font-bold">
                                     총 {housingInstances.length}채
                                 </span>
                             </div>
-                            <p className="text-xs text-[#5b6a82]">
-                                거주 인원: <span className="text-amber-700 font-bold">{character.inactiveCompanions?.length || 0}</span> / {housingCapacity}명 
+                            <p className="text-xs text-slate-400">
+                                거주 인원: <span className="text-amber-300 font-bold">{character.inactiveCompanions?.length || 0}</span> / {housingCapacity}명 
                                 (주택 신축, 증축, 거주 동거인 지정, 대규모 관리가 가능합니다)
                             </p>
                         </div>
@@ -62,41 +62,41 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                         <div className="flex flex-wrap items-center gap-2">
                             <button 
                               onClick={() => setIsHousingModalOpen(true)}
-                              className="px-4 py-2 bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white font-bold text-xs rounded-xl shadow-md border border-amber-400 flex items-center gap-1.5 transition-all active:scale-95 animate-pulse"
+                              className="px-4 py-2 bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white font-bold text-xs rounded-xl shadow-md border border-amber-400/50 flex items-center gap-1.5 transition-all active:scale-95 animate-pulse"
                             >
                                 <Building2 size={16} /> 🏘️ 통합 숙소 단지 관리
                             </button>
                             <button 
                               onClick={() => { setPartySelection([]); setIsPartyModalOpen(true); }}
-                              className="px-3 py-2 bg-pink-100 hover:bg-pink-100 text-pink-700 text-xs rounded-xl border border-pink-400 flex items-center gap-1 transition-colors"
+                              className="px-3 py-2 bg-pink-900/50 hover:bg-pink-800 text-pink-200 text-xs rounded-xl border border-pink-700/80 flex items-center gap-1 transition-colors"
                             >
-                                <Sparkles size={14} className="fill-pink-400 text-pink-700"/> 파티 주최
+                                <Sparkles size={14} className="fill-pink-400 text-pink-400"/> 파티 주최
                             </button>
                             <button 
                               onClick={() => setIsMyHomeOpen(true)}
-                              className="px-3 py-2 bg-rose-100 hover:bg-rose-100 text-rose-700 text-xs rounded-xl border border-rose-400 flex items-center gap-1 transition-colors"
+                              className="px-3 py-2 bg-rose-900/50 hover:bg-rose-800 text-rose-200 text-xs rounded-xl border border-rose-700/80 flex items-center gap-1 transition-colors"
                             >
-                                <Home size={14} className="text-rose-700"/> 나의 집
+                                <Home size={14} className="text-rose-400"/> 나의 집
                             </button>
                         </div>
                     </div>
 
                     {/* Residents Search, Filter & Sort Bar */}
-                    <div className="bg-[#eef1f6] p-3 rounded-2xl border border-[#c3cdda] space-y-2.5">
+                    <div className="bg-[#070b16] p-3 rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex flex-col sm:flex-row items-center gap-2">
                             <input
                                 type="text"
                                 value={residentSearchQuery}
                                 onChange={(e) => setResidentSearchQuery(e.target.value)}
                                 placeholder="거주민/몬스터 이름, 직업 검색..."
-                                className="flex-1 w-full bg-white border border-[#c3cdda] rounded-xl px-3 py-1.5 text-xs text-[#2b3648] focus:outline-none focus:border-amber-500 placeholder:text-[#8d99ab]"
+                                className="flex-1 w-full bg-[#0c1324] border border-amber-200/15 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500 placeholder:text-slate-600"
                             />
                             <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                                <span className="text-[11px] text-[#5b6a82] font-bold shrink-0">정렬:</span>
+                                <span className="text-[11px] text-slate-400 font-bold shrink-0">정렬:</span>
                                 <select
                                     value={residentSortOption}
                                     onChange={(e) => setResidentSortOption(e.target.value as any)}
-                                    className="bg-white border border-[#c3cdda] rounded-xl px-2.5 py-1.5 text-xs text-[#2b3648] focus:outline-none focus:border-amber-500"
+                                    className="bg-[#0c1324] border border-amber-200/15 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                                 >
                                     <option value="name">이름순</option>
                                     <option value="custom">커스텀순</option>
@@ -114,7 +114,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'all'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-white text-[#5b6a82] hover:text-white border border-[#c3cdda]'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 전체 ({character.inactiveCompanions?.length || 0})
@@ -124,7 +124,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'human'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-white text-[#5b6a82] hover:text-white border border-[#c3cdda]'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 인간 동료 ({character.inactiveCompanions?.filter(c => !c.isMonster && !c.isCustomMonster && c.race !== '몬스터').length || 0})
@@ -134,7 +134,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'monster'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-white text-[#5b6a82] hover:text-white border border-[#c3cdda]'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 몬스터 ({character.inactiveCompanions?.filter(c => c.isMonster || c.isCustomMonster || c.race === '몬스터').length || 0})
@@ -144,7 +144,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                 className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all shrink-0 ${
                                     residentTypeFilter === 'custom'
                                         ? 'bg-amber-500 text-slate-950 shadow'
-                                        : 'bg-white text-[#5b6a82] hover:text-white border border-[#c3cdda]'
+                                        : 'bg-[#0c1324] text-slate-400 hover:text-white border border-white/10'
                                 }`}
                             >
                                 커스텀 ({character.inactiveCompanions?.filter(c => c.isCustom).length || 0})
@@ -193,30 +193,30 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                     : '미배치 (노숙)';
 
                                 return (
-                                    <div key={comp.id || idx} className={`bg-[#eef1f6] p-3 rounded-2xl border flex justify-between items-center group transition-all ${isBusy ? 'border-amber-300 opacity-60' : 'border-[#c3cdda] hover:border-amber-400'}`}>
+                                    <div key={comp.id || idx} className={`bg-[#070b16]/90 p-3 rounded-2xl border flex justify-between items-center group transition-all ${isBusy ? 'border-amber-900/30 opacity-60' : 'border-white/10 hover:border-amber-500/50'}`}>
                                         <div className="flex-1 mr-2 min-w-0">
-                                            <div className="text-sm font-bold text-[#2b3648] flex items-center gap-1 truncate">
+                                            <div className="text-sm font-bold text-slate-200 flex items-center gap-1 truncate">
                                                 <span className="truncate">{comp.name}</span>
-                                                {comp.isLover && <Heart size={11} className="text-pink-700 fill-pink-500 shrink-0"/>}
-                                                {comp.isCustom && <span className="text-[9px] bg-purple-100 text-purple-700 border border-purple-300 px-1 rounded shrink-0">커스텀</span>}
-                                                {comp.isMonster && <span className="text-[9px] bg-red-100 text-red-700 border border-red-300 px-1 rounded shrink-0">몬스터</span>}
-                                                {isBusy && <span className="text-[9px] bg-amber-100 text-amber-700 px-1 py-0.5 rounded border border-amber-300 flex items-center ml-1 shrink-0"><Clock size={9} className="mr-0.5"/> 업무 중</span>}
+                                                {comp.isLover && <Heart size={11} className="text-pink-500 fill-pink-500 shrink-0"/>}
+                                                {comp.isCustom && <span className="text-[9px] bg-purple-950 text-purple-300 border border-purple-800 px-1 rounded shrink-0">커스텀</span>}
+                                                {comp.isMonster && <span className="text-[9px] bg-red-950 text-red-300 border border-red-800 px-1 rounded shrink-0">몬스터</span>}
+                                                {isBusy && <span className="text-[9px] bg-amber-950 text-amber-500 px-1 py-0.5 rounded border border-amber-900 flex items-center ml-1 shrink-0"><Clock size={9} className="mr-0.5"/> 업무 중</span>}
                                                 {(() => {
                                                     const routine = getCompanionRoutine(character, comp.id);
                                                     if (routine.statusText === '취침 중') {
-                                                        return <span className="text-[9px] bg-white text-[#5b6a82] px-1.5 py-0.5 rounded border border-[#c3cdda] flex items-center ml-1 shrink-0">🛌 취침 중</span>;
+                                                        return <span className="text-[9px] bg-[#0c1324] text-slate-400 px-1.5 py-0.5 rounded border border-white/10 flex items-center ml-1 shrink-0">🛌 취침 중</span>;
                                                     }
                                                     if (routine.statusText === '식사 중') {
-                                                        return <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded border border-amber-300 flex items-center ml-1 shrink-0">🥣 식사 중</span>;
+                                                        return <span className="text-[9px] bg-amber-950/40 text-amber-400 px-1.5 py-0.5 rounded border border-amber-900/40 flex items-center ml-1 shrink-0">🥣 식사 중</span>;
                                                     }
                                                     return null;
                                                 })()}
                                             </div>
-                                            <div className="text-[11px] text-[#5b6a82] mt-0.5 truncate">
+                                            <div className="text-[11px] text-slate-400 mt-0.5 truncate">
                                                 Lv.{comp.level} HP:{comp.stats.hp}/{comp.stats.maxHp} ({displayAge})
                                             </div>
                                             <div className="mt-1 truncate">
-                                                <span className={`inline-block text-[10px] px-2 py-0.5 rounded-lg border font-semibold ${assignedHouseObj ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-rose-100 border-rose-300 text-rose-700'}`}>
+                                                <span className={`inline-block text-[10px] px-2 py-0.5 rounded-lg border font-semibold ${assignedHouseObj ? 'bg-amber-950/60 border-amber-800/80 text-amber-300' : 'bg-rose-950/40 border-rose-900 text-rose-400'}`}>
                                                     🏠 {houseName}
                                                 </span>
                                             </div>
@@ -224,7 +224,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                                         <button 
                                           onClick={() => handleInteractClick(comp)}
                                           disabled={isBusy}
-                                          className={`p-2 rounded-xl border transition-colors shrink-0 ${isBusy ? 'bg-[#eef1f6] text-slate-800 border-[#c3cdda] cursor-not-allowed' : 'bg-white hover:bg-amber-100 text-[#5b6a82] hover:text-amber-700 border-[#c3cdda] hover:border-amber-600'}`}
+                                          className={`p-2 rounded-xl border transition-colors shrink-0 ${isBusy ? 'bg-[#070b16] text-slate-800 border-[#0c1324] cursor-not-allowed' : 'bg-[#0c1324] hover:bg-amber-900/40 text-slate-400 hover:text-amber-300 border-white/10 hover:border-amber-600'}`}
                                           title={isBusy ? "업무 중에는 교류할 수 없습니다." : "교류하기"}
                                         >
                                             <MessageCircle size={16}/>
@@ -234,7 +234,7 @@ export function renderHousingPanel(ctx: RenderHousingPanelContext) {
                             });
                         })()}
                         {(!character.inactiveCompanions || character.inactiveCompanions.length === 0) && (
-                            <p className="col-span-full text-center text-[#6b7a90] py-12">거주 중인 동료가 없습니다.</p>
+                            <p className="col-span-full text-center text-slate-500 py-12">거주 중인 동료가 없습니다.</p>
                         )}
                     </div>
                 </div>

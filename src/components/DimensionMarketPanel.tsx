@@ -526,11 +526,11 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
     return (
         <div className="space-y-3">
             {!supabaseReady && (
-                <div className="p-3 bg-amber-100 border border-amber-400 rounded-xl text-[11px] text-amber-700 flex items-start gap-2">
-                    <AlertTriangle size={16} className="text-amber-700 shrink-0 mt-0.5" />
+                <div className="p-3 bg-amber-950/40 border border-amber-600/50 rounded-xl text-[11px] text-amber-200 flex items-start gap-2">
+                    <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
                     <div>
                         <p className="font-bold">Supabase 경매장 미연결 (.env 설정 필요)</p>
-                        <p className="text-[#5b6a82] mt-0.5">
+                        <p className="text-slate-400 mt-0.5">
                             현재 환경변수(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`)가 설정되지 않아 실시간 경매장이 비활성화되어 있습니다. 기존 숏코드 탭은 정상 이용 가능합니다.
                         </p>
                     </div>
@@ -538,42 +538,42 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
             )}
 
             {/* 보유 재화 및 서브 탭 */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda]">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#070b16]/80 p-2.5 rounded-xl border border-white/10">
                 <div className="flex items-center gap-3 text-xs font-bold">
-                    <span className="text-amber-700 flex items-center gap-1">
+                    <span className="text-amber-400 flex items-center gap-1">
                         <Coins size={14} /> {character.money.toLocaleString()}G
                     </span>
-                    <span className="text-cyan-700 flex items-center gap-1">
+                    <span className="text-cyan-400 flex items-center gap-1">
                         <Sparkles size={14} /> 마정석 {myManaCrystal.toLocaleString()}
                     </span>
                 </div>
                 <button
                     onClick={loadMarketData}
                     disabled={isLoading || !supabaseReady}
-                    className="text-[11px] px-2.5 py-1 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-lg flex items-center gap-1 disabled:opacity-40"
+                    className="text-[11px] px-2.5 py-1 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-lg flex items-center gap-1 disabled:opacity-40"
                 >
                     <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} /> 새로고침
                 </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 bg-[#eef1f6] p-1 rounded-xl border border-[#c3cdda]">
+            <div className="grid grid-cols-3 gap-1.5 bg-[#070b16] p-1 rounded-xl border border-white/10">
                 <button
                     onClick={() => setSubTab('browse')}
-                    className={`py-2 rounded-lg text-[11px] font-bold transition-all ${subTab === 'browse' ? 'bg-amber-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                    className={`py-2 rounded-lg text-[11px] font-bold transition-all ${subTab === 'browse' ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                 >
                     <Store size={12} className="inline mr-1" />
                     매물 목록 ({listings.length})
                 </button>
                 <button
                     onClick={() => setSubTab('sell')}
-                    className={`py-2 rounded-lg text-[11px] font-bold transition-all ${subTab === 'sell' ? 'bg-indigo-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                    className={`py-2 rounded-lg text-[11px] font-bold transition-all ${subTab === 'sell' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                 >
                     <Tag size={12} className="inline mr-1" />
                     {mode === 'item' ? '아이템 출품' : '동료 등록'}
                 </button>
                 <button
                     onClick={() => setSubTab('settlement')}
-                    className={`py-2 rounded-lg text-[11px] font-bold transition-all relative ${subTab === 'settlement' ? 'bg-emerald-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                    className={`py-2 rounded-lg text-[11px] font-bold transition-all relative ${subTab === 'settlement' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                 >
                     <Wallet size={12} className="inline mr-1" />
                     정산함 ({myListings.length + settlements.length})
@@ -581,8 +581,8 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
             </div>
 
             {!isLoggedIn && supabaseReady && (
-                <div className="p-2.5 bg-indigo-100 border border-indigo-400 rounded-xl text-[11px] text-indigo-700 flex items-center gap-2">
-                    <AlertTriangle size={14} className="text-indigo-700 shrink-0" />
+                <div className="p-2.5 bg-indigo-950/40 border border-indigo-500/40 rounded-xl text-[11px] text-indigo-200 flex items-center gap-2">
+                    <AlertTriangle size={14} className="text-indigo-400 shrink-0" />
                     <span>매물 조회는 가능하지만, <strong>출품·구매·정산</strong>은 Google 로그인 후 이용 가능합니다.</span>
                 </div>
             )}
@@ -592,19 +592,19 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                 <div className="space-y-2.5">
                     <div className="flex flex-wrap gap-1.5">
                         <div className="relative flex-1 min-w-[140px]">
-                            <Search size={14} className="absolute left-2.5 top-2.5 text-[#6b7a90]" />
+                            <Search size={14} className="absolute left-2.5 top-2.5 text-slate-500" />
                             <input
                                 type="text"
                                 value={searchText}
                                 onChange={(e) => setSearchText(e.target.value)}
                                 placeholder={mode === 'item' ? '아이템명 또는 판매자 검색...' : '동료 이름 또는 등록자 검색...'}
-                                className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#2b3648] outline-none focus:border-amber-500"
+                                className="w-full bg-[#070b16] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 outline-none focus:border-amber-500"
                             />
                         </div>
                         <select
                             value={rarityFilter}
                             onChange={(e) => setRarityFilter(e.target.value)}
-                            className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-2 py-1.5 text-xs text-[#3d4b61] outline-none"
+                            className="bg-[#070b16] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-300 outline-none"
                         >
                             <option value="ALL">전체 등급</option>
                             {mode === 'item' ? (
@@ -618,7 +618,7 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value as any)}
-                            className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-2 py-1.5 text-xs text-[#3d4b61] outline-none"
+                            className="bg-[#070b16] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-300 outline-none"
                             title="정렬 기준"
                         >
                             <option value="latest">최신순</option>
@@ -631,12 +631,12 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
 
                     <div className="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
                         {isLoading ? (
-                            <div className="py-10 text-center text-[#5b6a82] text-xs flex flex-col items-center gap-2">
-                                <Loader2 size={20} className="animate-spin text-amber-700" />
+                            <div className="py-10 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
+                                <Loader2 size={20} className="animate-spin text-amber-400" />
                                 <span>차원 경매장 목록 불러오는 중...</span>
                             </div>
                         ) : filteredListings.length === 0 ? (
-                            <div className="py-10 text-center bg-[#eef1f6] rounded-xl border border-[#c3cdda] text-xs text-[#6b7a90]">
+                            <div className="py-10 text-center bg-[#070b16]/50 rounded-xl border border-white/10 text-xs text-slate-500">
                                 현재 등록된 매물이 없습니다.
                             </div>
                         ) : (
@@ -645,32 +645,32 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                 const canAfford = isLoggedIn && character.money >= listing.price_gold && myManaCrystal >= listing.price_mana_crystal;
                                 const isExpanded = previewListing?.id === listing.id;
                                 return (
-                                    <div key={listing.id} className={`bg-[#eef1f6] border rounded-xl transition-all ${isExpanded ? 'border-amber-400 shadow-lg shadow-amber-950/30' : 'border-[#c3cdda] hover:border-[#c3cdda]'}`}>
+                                    <div key={listing.id} className={`bg-[#070b16]/80 border rounded-xl transition-all ${isExpanded ? 'border-amber-500/70 shadow-lg shadow-amber-950/30' : 'border-white/10 hover:border-amber-200/15'}`}>
                                         <div
                                             onClick={() => handleTogglePreview(listing)}
                                             className="p-3 flex items-center justify-between gap-3 cursor-pointer"
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#e3e8ef] text-amber-700 font-bold shrink-0">
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-amber-300 font-bold shrink-0">
                                                         {listing.rarity_or_tier}
                                                     </span>
-                                                    <span className="text-xs font-bold text-[#2b3648] truncate">{listing.title}</span>
-                                                    <span className="text-[10px] text-[#6b7a90] flex items-center gap-0.5 shrink-0">
-                                                        <Eye size={11} className={isExpanded ? 'text-amber-700' : 'text-[#6b7a90]'} />
+                                                    <span className="text-xs font-bold text-white truncate">{listing.title}</span>
+                                                    <span className="text-[10px] text-slate-500 flex items-center gap-0.5 shrink-0">
+                                                        <Eye size={11} className={isExpanded ? 'text-amber-400' : 'text-slate-500'} />
                                                     </span>
                                                 </div>
-                                                <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] text-[#5b6a82]">
+                                                <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] text-slate-400">
                                                     <span>판매자: {listing.seller_name}</span>
                                                     {mode === 'companion' && <span>Lv.{listing.level_or_cp}</span>}
-                                                    <span className="text-amber-700 font-bold">{listing.price_gold.toLocaleString()}G</span>
+                                                    <span className="text-amber-400 font-bold">{listing.price_gold.toLocaleString()}G</span>
                                                     {listing.price_mana_crystal > 0 && (
-                                                        <span className="text-cyan-700 font-bold">+ 마정석 {listing.price_mana_crystal.toLocaleString()}</span>
+                                                        <span className="text-cyan-400 font-bold">+ 마정석 {listing.price_mana_crystal.toLocaleString()}</span>
                                                     )}
                                                 </div>
                                             </div>
                                             {isMine ? (
-                                                <span className="text-[10px] px-2.5 py-1.5 rounded-lg bg-[#e3e8ef] text-[#5b6a82] font-bold shrink-0">내 매물</span>
+                                                <span className="text-[10px] px-2.5 py-1.5 rounded-lg bg-[#16203a] text-slate-400 font-bold shrink-0">내 매물</span>
                                             ) : (
                                                 <button
                                                     onClick={(e) => {
@@ -681,7 +681,7 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all ${
                                                         canAfford
                                                             ? 'bg-amber-600 hover:bg-amber-500 text-white shadow active:scale-95'
-                                                            : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed'
+                                                            : 'bg-[#16203a] text-slate-500 cursor-not-allowed'
                                                     }`}
                                                 >
                                                     구매하기
@@ -691,14 +691,14 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
 
                                         {/* 게임 아이템/동료 툴팁 스타일 인라인 상세 프리뷰 */}
                                         {isExpanded && (
-                                            <div className="px-3 pb-3 pt-2 border-t border-[#c3cdda] bg-white rounded-b-xl text-[11px] space-y-2 animate-in fade-in slide-in-from-top-1">
+                                            <div className="px-3 pb-3 pt-2 border-t border-white/10 bg-[#0c1324]/80 rounded-b-xl text-[11px] space-y-2 animate-in fade-in slide-in-from-top-1">
                                                 {previewLoading ? (
-                                                    <div className="py-3 flex items-center justify-center gap-2 text-[#5b6a82] text-[11px]">
-                                                        <Loader2 size={13} className="animate-spin text-amber-700" />
+                                                    <div className="py-3 flex items-center justify-center gap-2 text-slate-400 text-[11px]">
+                                                        <Loader2 size={13} className="animate-spin text-amber-400" />
                                                         <span>상세 옵션 불러오는 중...</span>
                                                     </div>
                                                 ) : !previewData ? (
-                                                    <div className="py-2 text-center text-[#6b7a90] text-[11px]">
+                                                    <div className="py-2 text-center text-slate-500 text-[11px]">
                                                         상세 정보를 불러올 수 없습니다.
                                                     </div>
                                                 ) : mode === 'item' ? (
@@ -714,16 +714,16 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                             <div className="space-y-1.5">
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                                        <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-700 font-bold text-[10px]">
+                                                                        <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[10px]">
                                                                             {it.rarity || listing.rarity_or_tier}
                                                                         </span>
                                                                         {it.type && (
-                                                                            <span className="px-1.5 py-0.5 rounded bg-[#e3e8ef] text-[#3d4b61] text-[10px]">
+                                                                            <span className="px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300 text-[10px]">
                                                                                 {it.type}{it.weaponType ? ` · ${it.weaponType}` : ''}
                                                                             </span>
                                                                         )}
                                                                         {it.enhancement ? (
-                                                                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-400 text-emerald-700 font-bold text-[10px]">
+                                                                            <span className="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold text-[10px]">
                                                                                 +{it.enhancement}강
                                                                             </span>
                                                                         ) : null}
@@ -731,7 +731,7 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => { setPreviewListing(null); setPreviewData(null); }}
-                                                                        className="text-[#6b7a90] hover:text-[#2b3648] p-0.5"
+                                                                        className="text-slate-500 hover:text-slate-200 p-0.5"
                                                                     >
                                                                         <X size={13} />
                                                                     </button>
@@ -740,7 +740,7 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                 {statEntries.length > 0 && (
                                                                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                                                                         {statEntries.map(([k, v]) => (
-                                                                            <span key={k} className="px-2 py-0.5 rounded bg-[#eef1f6] border border-[#c3cdda] text-sky-700 font-semibold text-[10px]">
+                                                                            <span key={k} className="px-2 py-0.5 rounded bg-[#070b16] border border-white/10 text-sky-300 font-semibold text-[10px]">
                                                                                 {statLabelMap[k] || k} {Number(v) > 0 ? `+${v}` : v}
                                                                             </span>
                                                                         ))}
@@ -748,10 +748,10 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                 )}
 
                                                                 {it.secondaryOptions && it.secondaryOptions.length > 0 && (
-                                                                    <div className="space-y-0.5 pt-1 border-t border-[#c3cdda]">
-                                                                        <div className="text-[10px] font-bold text-indigo-700">부옵션</div>
+                                                                    <div className="space-y-0.5 pt-1 border-t border-white/10">
+                                                                        <div className="text-[10px] font-bold text-indigo-300">부옵션</div>
                                                                         {it.secondaryOptions.map((opt: any, i: number) => (
-                                                                            <div key={i} className="text-[10.5px] text-indigo-700 pl-1.5">
+                                                                            <div key={i} className="text-[10.5px] text-indigo-200 pl-1.5">
                                                                                 • {typeof opt === 'string' ? opt : (opt?.description || opt?.name || JSON.stringify(opt))}
                                                                             </div>
                                                                         ))}
@@ -759,21 +759,21 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                 )}
 
                                                                 {it.mythicOption && (
-                                                                    <div className="p-1.5 rounded-lg bg-amber-100 border border-amber-400 text-[10.5px] text-amber-700">
-                                                                        <span className="font-bold text-amber-700">✦ 신화 옵션: </span>
+                                                                    <div className="p-1.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-[10.5px] text-amber-200">
+                                                                        <span className="font-bold text-amber-400">✦ 신화 옵션: </span>
                                                                         {typeof it.mythicOption === 'string' ? it.mythicOption : ((it.mythicOption as any)?.description || (it.mythicOption as any)?.type || JSON.stringify(it.mythicOption))}
                                                                     </div>
                                                                 )}
 
                                                                 {(it as any).magyeOption && (
-                                                                    <div className="p-1.5 rounded-lg bg-purple-100 border border-purple-400 text-[10.5px] text-purple-700">
-                                                                        <span className="font-bold text-purple-700">◈ 마계 옵션: </span>
+                                                                    <div className="p-1.5 rounded-lg bg-purple-950/40 border border-purple-500/40 text-[10.5px] text-purple-200">
+                                                                        <span className="font-bold text-purple-400">◈ 마계 옵션: </span>
                                                                         {typeof (it as any).magyeOption === 'string' ? (it as any).magyeOption : ((it as any).magyeOption?.description || (it as any).magyeOption?.type || JSON.stringify((it as any).magyeOption))}
                                                                     </div>
                                                                 )}
 
                                                                 {it.description && (
-                                                                    <p className="text-[10px] text-[#5b6a82] leading-relaxed pt-1 border-t border-[#c3cdda]">
+                                                                    <p className="text-[10px] text-slate-400 leading-relaxed pt-1 border-t border-white/10">
                                                                         {it.description}
                                                                     </p>
                                                                 )}
@@ -788,23 +788,23 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                 <div className="flex items-start justify-between gap-2">
                                                                     <div className="flex items-center gap-2.5">
                                                                         {comp.visualUrl && !comp.visualUrl.startsWith('imgref:') ? (
-                                                                            <img src={comp.visualUrl} alt={comp.name} className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] shrink-0" />
+                                                                            <img src={comp.visualUrl} alt={comp.name} className="w-10 h-10 rounded-lg object-cover border border-amber-200/15 shrink-0" />
                                                                         ) : (
-                                                                            <div className="w-10 h-10 rounded-lg bg-[#e3e8ef] border border-[#c3cdda] flex items-center justify-center text-[#5b6a82] shrink-0">
+                                                                            <div className="w-10 h-10 rounded-lg bg-[#16203a] border border-amber-200/15 flex items-center justify-center text-slate-400 shrink-0">
                                                                                 <Users size={16} />
                                                                             </div>
                                                                         )}
                                                                         <div>
                                                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                                                <span className="font-bold text-[#2b3648] text-xs">{comp.name}</span>
-                                                                                <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">
+                                                                                <span className="font-bold text-white text-xs">{comp.name}</span>
+                                                                                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
                                                                                     Lv.{comp.level || 1}
                                                                                 </span>
-                                                                                <span className="px-1.5 py-0.5 rounded bg-indigo-100 border border-indigo-400 text-indigo-700 text-[10px]">
+                                                                                <span className="px-1.5 py-0.5 rounded bg-indigo-950/70 border border-indigo-500/40 text-indigo-300 text-[10px]">
                                                                                     {comp.classTier || listing.rarity_or_tier}
                                                                                 </span>
                                                                             </div>
-                                                                            <div className="text-[10px] text-[#5b6a82] mt-0.5">
+                                                                            <div className="text-[10px] text-slate-400 mt-0.5">
                                                                                 {comp.shinryokuType || '무속성'} · {comp.battleRole || '전투원'}
                                                                             </div>
                                                                         </div>
@@ -812,7 +812,7 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => { setPreviewListing(null); setPreviewData(null); }}
-                                                                        className="text-[#6b7a90] hover:text-[#2b3648] p-0.5"
+                                                                        className="text-slate-500 hover:text-slate-200 p-0.5"
                                                                     >
                                                                         <X size={13} />
                                                                     </button>
@@ -820,44 +820,44 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
 
                                                                 {comp.stats && (
                                                                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 text-[10px]">
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">힘</span>
-                                                                            <span className="text-rose-700 font-bold">{comp.stats.str || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">힘</span>
+                                                                            <span className="text-rose-300 font-bold">{comp.stats.str || 0}</span>
                                                                         </div>
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">지능</span>
-                                                                            <span className="text-sky-700 font-bold">{comp.stats.int || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">지능</span>
+                                                                            <span className="text-sky-300 font-bold">{comp.stats.int || 0}</span>
                                                                         </div>
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">지혜</span>
-                                                                            <span className="text-emerald-700 font-bold">{comp.stats.wis || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">지혜</span>
+                                                                            <span className="text-emerald-300 font-bold">{comp.stats.wis || 0}</span>
                                                                         </div>
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">방어</span>
-                                                                            <span className="text-amber-700 font-bold">{comp.stats.def || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">방어</span>
+                                                                            <span className="text-amber-300 font-bold">{comp.stats.def || 0}</span>
                                                                         </div>
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">민첩</span>
-                                                                            <span className="text-lime-700 font-bold">{comp.stats.agi || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">민첩</span>
+                                                                            <span className="text-lime-300 font-bold">{comp.stats.agi || 0}</span>
                                                                         </div>
-                                                                        <div className="bg-[#eef1f6] px-1.5 py-1 rounded border border-[#c3cdda] text-center">
-                                                                            <span className="text-[#6b7a90] block text-[9px]">제어</span>
-                                                                            <span className="text-purple-700 font-bold">{comp.stats.ctrl || 0}</span>
+                                                                        <div className="bg-[#070b16] px-1.5 py-1 rounded border border-white/10 text-center">
+                                                                            <span className="text-slate-500 block text-[9px]">제어</span>
+                                                                            <span className="text-purple-300 font-bold">{comp.stats.ctrl || 0}</span>
                                                                         </div>
                                                                     </div>
                                                                 )}
 
                                                                 {comp.skills && comp.skills.length > 0 && (
-                                                                    <div className="pt-1 border-t border-[#c3cdda]">
-                                                                        <div className="text-[10px] font-bold text-cyan-700 mb-1">보유 스킬 ({comp.skills.length})</div>
+                                                                    <div className="pt-1 border-t border-white/10">
+                                                                        <div className="text-[10px] font-bold text-cyan-300 mb-1">보유 스킬 ({comp.skills.length})</div>
                                                                         <div className="flex flex-wrap gap-1">
                                                                             {comp.skills.slice(0, 8).map((sk: any, idx: number) => (
-                                                                                <span key={idx} className="px-1.5 py-0.5 rounded bg-cyan-100 border border-cyan-400 text-cyan-700 text-[10px]">
+                                                                                <span key={idx} className="px-1.5 py-0.5 rounded bg-cyan-950/50 border border-cyan-500/30 text-cyan-200 text-[10px]">
                                                                                     {sk.name}
                                                                                 </span>
                                                                             ))}
                                                                             {comp.skills.length > 8 && (
-                                                                                <span className="text-[10px] text-[#6b7a90]">+{comp.skills.length - 8}개</span>
+                                                                                <span className="text-[10px] text-slate-500">+{comp.skills.length - 8}개</span>
                                                                             )}
                                                                         </div>
                                                                     </div>
@@ -879,14 +879,14 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
             {/* 2. 출품하기 */}
             {subTab === 'sell' && (
                 <div className="space-y-3">
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-2.5 space-y-2">
-                        <span className="text-[11px] font-bold text-[#5b6a82] block">
+                    <div className="bg-[#070b16]/60 border border-white/10 rounded-xl p-2.5 space-y-2">
+                        <span className="text-[11px] font-bold text-slate-400 block">
                             {mode === 'item' ? '인벤토리 아이템 선택 (실물 차감)' : '보유 동료 선택 (실물 차감)'}
                         </span>
                         <div className="space-y-1 max-h-36 overflow-y-auto custom-scrollbar pr-1">
                             {mode === 'item' ? (
                                 character.inventory.length === 0 ? (
-                                    <p className="text-xs text-[#6b7a90] text-center py-4">보유한 아이템이 없습니다.</p>
+                                    <p className="text-xs text-slate-500 text-center py-4">보유한 아이템이 없습니다.</p>
                                 ) : (
                                     character.inventory.map((item, idx) => (
                                         <button
@@ -894,18 +894,18 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                             onClick={() => setSelectedItemIdx(idx)}
                                             className={`w-full p-2 rounded-lg border text-left flex items-center justify-between text-xs transition-all ${
                                                 selectedItemIdx === idx
-                                                    ? 'bg-indigo-100 border-indigo-400 text-[#2b3648] font-bold'
-                                                    : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
+                                                    ? 'bg-indigo-950/70 border-indigo-400 text-white font-bold'
+                                                    : 'bg-[#0c1324]/70 border-white/10 text-slate-300 hover:border-amber-200/15'
                                             }`}
                                         >
                                             <span className="truncate">{item.enhancement ? `+${item.enhancement} ` : ''}{item.name}</span>
-                                            <span className="text-[10px] text-amber-700 shrink-0">{item.rarity}</span>
+                                            <span className="text-[10px] text-amber-300 shrink-0">{item.rarity}</span>
                                         </button>
                                     ))
                                 )
                             ) : (
                                 allOwnedCompanions.length === 0 ? (
-                                    <p className="text-xs text-[#6b7a90] text-center py-4">보유한 동료가 없습니다.</p>
+                                    <p className="text-xs text-slate-500 text-center py-4">보유한 동료가 없습니다.</p>
                                 ) : (
                                     allOwnedCompanions.map(comp => (
                                         <button
@@ -913,12 +913,12 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                                             onClick={() => setSelectedCompId(comp.id)}
                                             className={`w-full p-2 rounded-lg border text-left flex items-center justify-between text-xs transition-all ${
                                                 selectedCompId === comp.id
-                                                    ? 'bg-indigo-100 border-indigo-400 text-[#2b3648] font-bold'
-                                                    : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'
+                                                    ? 'bg-indigo-950/70 border-indigo-400 text-white font-bold'
+                                                    : 'bg-[#0c1324]/70 border-white/10 text-slate-300 hover:border-amber-200/15'
                                             }`}
                                         >
                                             <span className="truncate">{comp.name} (Lv.{comp.level})</span>
-                                            <span className="text-[10px] text-cyan-700 shrink-0">{comp.classTier}</span>
+                                            <span className="text-[10px] text-cyan-300 shrink-0">{comp.classTier}</span>
                                         </button>
                                     ))
                                 )
@@ -927,48 +927,48 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                     </div>
 
                     {/* 가격 입력 + 추천 가격 버튼 */}
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 space-y-2.5">
+                    <div className="bg-[#070b16]/80 border border-white/10 rounded-xl p-3 space-y-2.5">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#3d4b61]">판매 희망 가격 설정</span>
+                            <span className="text-xs font-bold text-slate-300">판매 희망 가격 설정</span>
                             <button
                                 type="button"
                                 onClick={handleApplyRecommendedPrice}
                                 disabled={mode === 'item' ? selectedItemIdx === null : !selectedCompId}
-                                className="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-100 text-cyan-700 border border-cyan-400 font-bold disabled:opacity-40"
+                                className="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 text-cyan-300 border border-cyan-700/60 font-bold disabled:opacity-40"
                             >
                                 ✨ 추천 가격 입력
                             </button>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <div>
-                                <label className="text-[10px] text-amber-700 font-bold block mb-1">골드 (G)</label>
+                                <label className="text-[10px] text-amber-400 font-bold block mb-1">골드 (G)</label>
                                 <input
                                     type="number"
                                     min="0"
                                     value={priceGold}
                                     onChange={(e) => setPriceGold(e.target.value)}
-                                    className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-[#2b3648] font-mono outline-none focus:border-amber-500"
+                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none focus:border-amber-500"
                                 />
                             </div>
                             <div>
-                                <label className="text-[10px] text-cyan-700 font-bold block mb-1">마정석 (개)</label>
+                                <label className="text-[10px] text-cyan-400 font-bold block mb-1">마정석 (개)</label>
                                 <input
                                     type="number"
                                     min="0"
                                     value={priceCrystal}
                                     onChange={(e) => setPriceCrystal(e.target.value)}
-                                    className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-[#2b3648] font-mono outline-none focus:border-cyan-500"
+                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none focus:border-cyan-500"
                                 />
                             </div>
                         </div>
-                        <div className="text-[11px] bg-white border border-[#c3cdda] rounded-lg px-2.5 py-2 flex items-center justify-between text-[#5b6a82]">
+                        <div className="text-[11px] bg-[#0c1324]/90 border border-white/10 rounded-lg px-2.5 py-2 flex items-center justify-between text-slate-400">
                             <span>예상 정산금 (수수료 10% 차감):</span>
-                            <span className="font-bold text-emerald-700">
+                            <span className="font-bold text-emerald-400">
                                 {Math.floor((parseInt(priceGold || '0', 10) || 0) * 0.9).toLocaleString()}G
                                 {(parseInt(priceCrystal || '0', 10) || 0) > 0 ? ` / 마정석 ${Math.floor((parseInt(priceCrystal || '0', 10) || 0) * 0.9).toLocaleString()}개` : ''}
                             </span>
                         </div>
-                        <p className="text-[10px] text-[#6b7a90]">
+                        <p className="text-[10px] text-slate-500">
                             * 출품 시 실물이 즉시 차감되며 세이브 슬롯에 자동 동기화됩니다.
                         </p>
                         <button
@@ -987,9 +987,9 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
             {subTab === 'settlement' && (
                 <div className="space-y-3">
                     {/* 판매 완료 정산금 */}
-                    <div className="bg-emerald-100 border border-emerald-400 rounded-xl p-3 space-y-2">
+                    <div className="bg-emerald-950/20 border border-emerald-700/40 rounded-xl p-3 space-y-2">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-emerald-700">수령 가능한 판매 대금 ({settlements.length}건)</span>
+                            <span className="text-xs font-bold text-emerald-300">수령 가능한 판매 대금 ({settlements.length}건)</span>
                             {settlements.length > 0 && (
                                 <button
                                     onClick={handleClaimAllSettlements}
@@ -1001,13 +1001,13 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                             )}
                         </div>
                         {settlements.length === 0 ? (
-                            <p className="text-[11px] text-[#6b7a90]">정산 대기 중인 판매 대금이 없습니다.</p>
+                            <p className="text-[11px] text-slate-500">정산 대기 중인 판매 대금이 없습니다.</p>
                         ) : (
                             <div className="space-y-1 max-h-28 overflow-y-auto custom-scrollbar">
                                 {settlements.map(st => (
-                                    <div key={st.id} className="flex justify-between text-[11px] bg-[#eef1f6] px-2.5 py-1.5 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#2b3648] truncate">{st.title}</span>
-                                        <span className="text-emerald-700 font-bold shrink-0">
+                                    <div key={st.id} className="flex justify-between text-[11px] bg-[#070b16]/70 px-2.5 py-1.5 rounded-lg border border-white/10">
+                                        <span className="text-slate-200 truncate">{st.title}</span>
+                                        <span className="text-emerald-400 font-bold shrink-0">
                                             +{Number(st.gold_amount).toLocaleString()}G {Number(st.mana_crystal_amount) > 0 ? `/ +${st.mana_crystal_amount} 마정석` : ''}
                                         </span>
                                     </div>
@@ -1017,24 +1017,24 @@ export const DimensionMarketPanel: React.FC<DimensionMarketPanelProps> = ({
                     </div>
 
                     {/* 내 활성 매물 */}
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 space-y-2">
-                        <span className="text-xs font-bold text-[#3d4b61] block">내 판매 대기 매물 ({myListings.length}건)</span>
+                    <div className="bg-[#070b16]/60 border border-white/10 rounded-xl p-3 space-y-2">
+                        <span className="text-xs font-bold text-slate-300 block">내 판매 대기 매물 ({myListings.length}건)</span>
                         {myListings.length === 0 ? (
-                            <p className="text-[11px] text-[#6b7a90]">등록 중인 매물이 없습니다.</p>
+                            <p className="text-[11px] text-slate-500">등록 중인 매물이 없습니다.</p>
                         ) : (
                             <div className="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
                                 {myListings.map(ml => (
-                                    <div key={ml.id} className="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-lg border border-[#c3cdda] text-xs">
+                                    <div key={ml.id} className="flex items-center justify-between gap-2 bg-[#0c1324]/80 px-2.5 py-2 rounded-lg border border-white/10 text-xs">
                                         <div className="min-w-0">
-                                            <p className="font-bold text-[#2b3648] truncate">{ml.title}</p>
-                                            <p className="text-[10px] text-amber-700">
+                                            <p className="font-bold text-white truncate">{ml.title}</p>
+                                            <p className="text-[10px] text-amber-400">
                                                 {ml.price_gold.toLocaleString()}G {ml.price_mana_crystal > 0 ? `/ 마정석 ${ml.price_mana_crystal}` : ''}
                                             </p>
                                         </div>
                                         <button
                                             onClick={() => handleCancelListing(ml)}
                                             disabled={isLoading}
-                                            className="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-400 text-[10px] font-bold flex items-center gap-1 shrink-0"
+                                            className="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-700/50 text-[10px] font-bold flex items-center gap-1 shrink-0"
                                         >
                                             <RotateCcw size={11} /> 등록 취소
                                         </button>

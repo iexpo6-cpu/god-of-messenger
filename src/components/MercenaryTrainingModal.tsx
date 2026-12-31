@@ -13,9 +13,9 @@ interface Props {
 type TrainingIntensity = 'Low' | 'Medium' | 'High';
 
 const INTENSITY_CONFIG = {
-    Low: { label: '저강도 훈련', costMult: 1000, statGain: 1, success: 100, icon: Smile, color: 'text-green-700', bg: 'bg-green-100' },
-    Medium: { label: '중강도 훈련', costMult: 3000, statGain: 2, success: 50, icon: Activity, color: 'text-blue-700', bg: 'bg-blue-100' },
-    High: { label: '고강도 훈련', costMult: 10000, statGain: 5, success: 25, icon: Flame, color: 'text-red-700', bg: 'bg-red-100' }
+    Low: { label: '저강도 훈련', costMult: 1000, statGain: 1, success: 100, icon: Smile, color: 'text-green-400', bg: 'bg-green-950/20' },
+    Medium: { label: '중강도 훈련', costMult: 3000, statGain: 2, success: 50, icon: Activity, color: 'text-blue-400', bg: 'bg-blue-950/20' },
+    High: { label: '고강도 훈련', costMult: 10000, statGain: 5, success: 25, icon: Flame, color: 'text-red-500', bg: 'bg-red-950/20' }
 };
 
 const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter }) => {
@@ -134,52 +134,52 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
         <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); if(resultData.type !== 'warning') onClose(); }} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-md max-h-[90vh] rounded-2xl sm:rounded-3xl  flex flex-col overflow-hidden relative">
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-6  border-rose-950/40     flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-red-500/40 w-full max-w-md max-h-[90vh] rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-955/30 via-[#0c1324] to-amber-955/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-400 mr-3">
-                            <Dumbbell size={22} className="text-rose-700" />
+                        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 mr-3">
+                            <Dumbbell size={22} className="text-rose-400" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">용병단 합동 훈련</h2>
-                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">단원들의 신체 및 전투 능력 육성</p>
+                            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">용병단 합동 훈련</h2>
+                            <p className="text-xs text-slate-400 mt-0.5">단원들의 신체 및 전투 능력 육성</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-2 rounded-xl hover:bg-[#e3e8ef] transition-colors"><X size={20}/></button>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors"><X size={20}/></button>
                 </div>
 
                 <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar space-y-5">
                     {isTrainedThisMonth ? (
-                        <div className="bg-[#eef1f6] border border-[#c3cdda] p-5 rounded-2xl flex flex-col items-center text-center space-y-2.5">
-                            <div className="p-3 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-700">
+                        <div className="bg-[#070b16]/80 border border-white/10 p-5 rounded-2xl flex flex-col items-center text-center space-y-2.5">
+                            <div className="p-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                                 <CheckCircle size={32} />
                             </div>
-                            <h3 className="font-bold text-[#2b3648] text-base">이번 달 훈련 일정 완료</h3>
-                            <p className="text-xs text-[#5b6a82] leading-relaxed">단원들이 재정비 및 휴식을 취하고 있습니다. 다음 달에 다시 훈련을 시작할 수 있습니다.</p>
+                            <h3 className="font-bold text-white text-base">이번 달 훈련 일정 완료</h3>
+                            <p className="text-xs text-slate-400 leading-relaxed">단원들이 재정비 및 휴식을 취하고 있습니다. 다음 달에 다시 훈련을 시작할 수 있습니다.</p>
                         </div>
                     ) : (
                         <>
                             <div className="space-y-2.5">
-                                <label className="text-xs text-[#5b6a82] font-bold px-1">훈련 강도 설정</label>
+                                <label className="text-xs text-slate-400 font-bold px-1">훈련 강도 설정</label>
                                 <div className="grid grid-cols-1 gap-2">
                                     {(Object.entries(INTENSITY_CONFIG) as [TrainingIntensity, any][]).map(([key, cfg]) => (
                                         <button 
                                             key={key}
                                             onClick={() => setIntensity(key)}
-                                            className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between group ${intensity === key ? 'bg-rose-100 border-rose-400 ring-1 ring-rose-500/40' : 'bg-[#eef1f6] border-[#c3cdda] hover:border-[#c3cdda]'}`}
+                                            className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between group ${intensity === key ? 'bg-rose-955/30 border-rose-500/60 ring-1 ring-rose-500/40' : 'bg-[#070b16]/80 border-white/10 hover:border-amber-200/15'}`}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className={`p-2 rounded-lg bg-white border border-[#c3cdda] ${intensity === key ? cfg.color : 'text-[#6b7a90]'}`}>
+                                                <div className={`p-2 rounded-lg bg-[#0c1324] border border-white/10 ${intensity === key ? cfg.color : 'text-slate-500'}`}>
                                                     <cfg.icon size={18}/>
                                                 </div>
                                                 <div>
-                                                    <div className={`text-sm font-bold ${intensity === key ? 'text-[#2b3648]' : 'text-[#3d4b61]'}`}>{cfg.label}</div>
-                                                    <div className="text-[11px] text-[#5b6a82] mt-0.5">성공률 {cfg.success}% • 능력치 +{cfg.statGain}</div>
+                                                    <div className={`text-sm font-bold ${intensity === key ? 'text-white' : 'text-slate-300'}`}>{cfg.label}</div>
+                                                    <div className="text-[11px] text-slate-400 mt-0.5">성공률 {cfg.success}% • 능력치 +{cfg.statGain}</div>
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <div className="text-xs font-mono text-amber-700 font-bold">{(cfg.costMult * totalTrainees).toLocaleString()} 골드</div>
-                                                <div className="text-[10px] text-[#5b6a82]">1인당 {cfg.costMult.toLocaleString()} 골드</div>
+                                                <div className="text-xs font-mono text-amber-400 font-bold">{(cfg.costMult * totalTrainees).toLocaleString()} 골드</div>
+                                                <div className="text-[10px] text-slate-400">1인당 {cfg.costMult.toLocaleString()} 골드</div>
                                             </div>
                                         </button>
                                     ))}
@@ -187,53 +187,53 @@ const MercenaryTrainingModal: React.FC<Props> = ({ character, onClose, onUpdateC
                             </div>
 
                             <div className="space-y-2.5">
-                                <label className="text-xs text-[#5b6a82] font-bold px-1">집중 훈련 항목</label>
+                                <label className="text-xs text-slate-400 font-bold px-1">집중 훈련 항목</label>
                                 <div className="grid grid-cols-3 gap-2">
                                     {[
-                                        { k: 'str', l: '근력', i: Sword, c: 'text-rose-700' },
-                                        { k: 'int', l: '지력', i: Zap, c: 'text-purple-700' },
-                                        { k: 'def', l: '방어', i: Shield, c: 'text-emerald-700' },
-                                        { k: 'agi', l: '민첩', i: Activity, c: 'text-amber-700' },
-                                        { k: 'wis', l: '지혜', i: Brain, c: 'text-sky-700' },
-                                        { k: 'ctrl', l: '제어', i: Target, c: 'text-cyan-700' }
+                                        { k: 'str', l: '근력', i: Sword, c: 'text-rose-400' },
+                                        { k: 'int', l: '지력', i: Zap, c: 'text-purple-400' },
+                                        { k: 'def', l: '방어', i: Shield, c: 'text-emerald-400' },
+                                        { k: 'agi', l: '민첩', i: Activity, c: 'text-amber-400' },
+                                        { k: 'wis', l: '지혜', i: Brain, c: 'text-sky-400' },
+                                        { k: 'ctrl', l: '제어', i: Target, c: 'text-cyan-400' }
                                     ].map(s => (
                                         <button 
                                             key={s.k}
                                             onClick={() => setTargetStat(s.k as any)}
-                                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all active:scale-95 ${targetStat === s.k ? 'bg-rose-100 border-rose-400 text-[#2b3648] shadow-sm' : 'bg-[#eef1f6] border-[#c3cdda] text-[#5b6a82] hover:border-[#c3cdda]'}`}
+                                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all active:scale-95 ${targetStat === s.k ? 'bg-rose-955/40 border-rose-500/70 text-white shadow-sm' : 'bg-[#070b16]/80 border-white/10 text-slate-400 hover:border-amber-200/15'}`}
                                         >
                                             <s.i size={18} className={targetStat === s.k ? s.c : 'opacity-40'} />
-                                            <span className={`text-xs font-bold ${targetStat === s.k ? 'text-[#2b3648]' : 'text-[#3d4b61]'}`}>{s.l}</span>
+                                            <span className={`text-xs font-bold ${targetStat === s.k ? 'text-white' : 'text-slate-300'}`}>{s.l}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
 
-                            <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda]">
-                                <h4 className="text-xs text-[#5b6a82] font-bold mb-2.5 flex items-center"><Users size={14} className="mr-1.5 text-rose-700"/> 참여 인원 ({totalTrainees}명)</h4>
+                            <div className="bg-[#070b16]/80 p-3.5 rounded-xl border border-white/10">
+                                <h4 className="text-xs text-slate-400 font-bold mb-2.5 flex items-center"><Users size={14} className="mr-1.5 text-rose-400"/> 참여 인원 ({totalTrainees}명)</h4>
                                 <div className="flex flex-wrap gap-1.5">
-                                    <span className="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-md border border-rose-300 font-medium">나 (단장)</span>
+                                    <span className="text-xs bg-rose-950/50 text-rose-300 px-2.5 py-1 rounded-md border border-rose-800/60 font-medium">나 (단장)</span>
                                     {groupMembers.map(c => (
-                                        <span key={c.id} className="text-xs bg-white text-[#3d4b61] px-2.5 py-1 rounded-md border border-[#c3cdda] font-medium">{c.name}</span>
+                                        <span key={c.id} className="text-xs bg-[#0c1324] text-slate-300 px-2.5 py-1 rounded-md border border-white/10 font-medium">{c.name}</span>
                                     ))}
                                 </div>
                             </div>
 
                             {intensity === 'High' && (
-                                <div className="p-3 bg-rose-100 border border-rose-400 rounded-xl flex gap-2.5 items-start">
-                                    <AlertTriangle size={16} className="text-rose-700 shrink-0 mt-0.5"/>
-                                    <p className="text-xs text-rose-700 leading-relaxed">주의: 고강도 훈련은 단원들에게 심한 피로감을 주어 호감도가 다소 하락할 수 있습니다.</p>
+                                <div className="p-3 bg-rose-955/20 border border-rose-500/40 rounded-xl flex gap-2.5 items-start">
+                                    <AlertTriangle size={16} className="text-rose-400 shrink-0 mt-0.5"/>
+                                    <p className="text-xs text-rose-300 leading-relaxed">주의: 고강도 훈련은 단원들에게 심한 피로감을 주어 호감도가 다소 하락할 수 있습니다.</p>
                                 </div>
                             )}
                         </>
                     )}
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda]">
+                <div className="p-4 bg-[#070b16]/90 border-t border-white/10">
                     <button 
                         onClick={handleStartTraining}
                         disabled={isTrainedThisMonth || isProcessing}
-                        className={`w-full py-3 sm:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 text-sm ${isTrainedThisMonth ? 'bg-white !text-[#6b7a90] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white'}`}
+                        className={`w-full py-3 sm:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 text-sm ${isTrainedThisMonth ? 'bg-[#0c1324] text-slate-500 border border-white/10 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-600 text-white'}`}
                     >
                         {isProcessing ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18}/>}
                         {isTrainedThisMonth ? '훈련 완료 상태' : '훈련 실시'}

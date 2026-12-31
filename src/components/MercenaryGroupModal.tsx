@@ -473,93 +473,93 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
             {/* [ADDED] Training Modal */}
             {isTrainingModalOpen && <MercenaryTrainingModal character={character} onClose={() => setIsTrainingModalOpen(false)} onUpdateCharacter={onUpdateCharacter} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-4xl h-[85vh] rounded-2xl  flex flex-col overflow-hidden relative">
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-6  border-rose-950/40     flex justify-between items-center shrink-0">
+            <div className="bg-[#0c1324] border border-red-500/50 w-full max-w-4xl h-[85vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+                <div className="p-4 sm:p-6 border-b border-rose-950/40 bg-gradient-to-r from-rose-950/40 via-[#0c1324] to-amber-950/30 flex justify-between items-center shrink-0">
                     <div className="flex items-center">
-                        <div className="p-2.5 rounded-xl bg-amber-100 border border-amber-400 mr-3 sm:mr-4">
-                            <Crown size={26} className="text-amber-700" />
+                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 mr-3 sm:mr-4">
+                            <Crown size={26} className="text-amber-400" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-2xl font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">
+                            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
                                 {isOwner ? `${mData?.groupName}` : "용병단 창설"}
                             </h2>
-                            <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">
+                            <p className="text-xs text-slate-400 mt-0.5">
                                 {isOwner ? `${currentGroupMembers.length}명의 정예 단원을 보유 중` : "S등급 이상의 용병만 용병단을 창설할 수 있습니다."}
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                    <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#16203a] transition-colors">
                         <X size={20} />
                     </button>
                 </div>
 
                 {!isOwner ? (
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-white custom-scrollbar flex flex-col">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-[#0c1324] custom-scrollbar flex flex-col">
                         {!canCreate ? (
                             <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 py-12">
-                                <div className="p-4 rounded-2xl bg-rose-100 border border-rose-300 mb-2">
-                                    <Lock size={48} className="text-rose-700" />
+                                <div className="p-4 rounded-2xl bg-rose-950/30 border border-rose-900/30 mb-2">
+                                    <Lock size={48} className="text-rose-500/70" />
                                 </div>
-                                <h3 className="text-lg sm:text-xl font-bold text-rose-700">창설 자격 부족</h3>
-                                <p className="text-[#3d4b61] text-sm">용병단 창설은 용병 등급 <span className="text-amber-700 font-bold">S등급 이상</span>만 가능합니다.</p>
-                                <p className="text-xs text-[#6b7a90] mt-1">현재 등급: {currentRank}등급</p>
+                                <h3 className="text-lg sm:text-xl font-bold text-rose-400">창설 자격 부족</h3>
+                                <p className="text-slate-300 text-sm">용병단 창설은 용병 등급 <span className="text-amber-400 font-bold">S등급 이상</span>만 가능합니다.</p>
+                                <p className="text-xs text-slate-500 mt-1">현재 등급: {currentRank}등급</p>
                             </div>
                         ) : (
                             <div className="max-w-2xl mx-auto w-full space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-amber-700 tracking-wider block">용병단 명칭</label>
+                                    <label className="text-xs font-bold text-amber-400 tracking-wider block">용병단 명칭</label>
                                     <input 
                                         type="text" 
                                         value={groupNameInput}
                                         onChange={(e) => setGroupNameInput(e.target.value)}
-                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3.5 text-[#2b3648] text-base sm:text-lg font-bold focus:border-amber-500 outline-none transition-colors"
+                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl p-3.5 text-white text-base sm:text-lg font-bold focus:border-amber-500 outline-none transition-colors"
                                         placeholder="용병단의 이름을 입력하세요"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <label className="text-xs font-bold text-[#3d4b61] tracking-wider block">창립 단원 (용병 직업 필수, 최소 5명)</label>
-                                        <span className={`text-xs font-bold ${selectedMemberIds.length >= 5 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                        <label className="text-xs font-bold text-slate-300 tracking-wider block">창립 단원 (용병 직업 필수, 최소 5명)</label>
+                                        <span className={`text-xs font-bold ${selectedMemberIds.length >= 5 ? 'text-emerald-400' : 'text-rose-400'}`}>
                                             선택됨: {selectedMemberIds.length}명
                                         </span>
                                     </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto custom-scrollbar p-2.5 bg-[#eef1f6] rounded-xl border border-[#c3cdda]">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto custom-scrollbar p-2.5 bg-[#070b16] rounded-xl border border-white/10">
                                         {allPotentialMercenaries.map(comp => {
                                             const isSelected = selectedMemberIds.includes(comp.id);
                                             return (
                                                 <button
                                                     key={comp.id}
                                                     onClick={() => toggleMemberSelection(comp.id)}
-                                                    className={`p-3 rounded-lg border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-amber-100 border-amber-500 text-[#2b3648]' : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:border-[#c3cdda]'}`}
+                                                    className={`p-3 rounded-lg border text-left flex justify-between items-center transition-all ${isSelected ? 'bg-amber-950/30 border-amber-500 text-white' : 'bg-[#0c1324] border-white/10 text-slate-300 hover:border-amber-200/15'}`}
                                                 >
                                                     <div>
-                                                        <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{comp.name} {character.companions.some(pc => pc.id === comp.id) && <span className="text-[10px] text-amber-700 font-normal">(파티 중)</span>}</div>
-                                                        <div className="text-[10px] text-[#5b6a82]">{comp.mercenaryRank}등급 • 레벨 {comp.level}</div>
+                                                        <div className="font-bold text-xs sm:text-sm text-slate-200">{comp.name} {character.companions.some(pc => pc.id === comp.id) && <span className="text-[10px] text-amber-400 font-normal">(파티 중)</span>}</div>
+                                                        <div className="text-[10px] text-slate-400">{comp.mercenaryRank}등급 • 레벨 {comp.level}</div>
                                                     </div>
-                                                    {isSelected && <CheckCircle size={16} className="text-amber-700"/>}
+                                                    {isSelected && <CheckCircle size={16} className="text-amber-400"/>}
                                                 </button>
                                             );
                                         })}
                                         {allPotentialMercenaries.length === 0 && (
-                                            <p className="col-span-2 py-8 text-center text-xs text-[#6b7a90]">선택 가능한 '용병' 직업 동료가 없습니다.</p>
+                                            <p className="col-span-2 py-8 text-center text-xs text-slate-500">선택 가능한 '용병' 직업 동료가 없습니다.</p>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-[#c3cdda] space-y-2">
+                                <div className="bg-[#070b16]/90 p-4 sm:p-5 rounded-2xl border border-white/10 space-y-2">
                                     <div className="flex justify-between text-xs sm:text-sm">
-                                        <span className="text-[#5b6a82]">기본 창설 비용</span>
-                                        <span className="text-[#2b3648] font-mono font-bold">50,000 골드</span>
+                                        <span className="text-slate-400">기본 창설 비용</span>
+                                        <span className="text-white font-mono font-bold">50,000 골드</span>
                                     </div>
                                     <div className="flex justify-between text-xs sm:text-sm">
-                                        <span className="text-[#5b6a82]">단원 초기 활동비</span>
-                                        <span className="text-[#2b3648] font-mono font-bold">{(selectedMemberIds.length * 10000).toLocaleString()} 골드</span>
+                                        <span className="text-slate-400">단원 초기 활동비</span>
+                                        <span className="text-white font-mono font-bold">{(selectedMemberIds.length * 10000).toLocaleString()} 골드</span>
                                     </div>
-                                    <div className="h-px bg-[#e3e8ef] my-2"></div>
+                                    <div className="h-px bg-[#16203a] my-2"></div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-sm sm:text-base font-bold text-[#2b3648]">총 필요 자금</span>
-                                        <span className={`text-xl sm:text-2xl font-bold font-mono ${character.money >= (50000 + selectedMemberIds.length * 10000) ? 'text-amber-700' : 'text-rose-700'}`}>
+                                        <span className="text-sm sm:text-base font-bold text-slate-200">총 필요 자금</span>
+                                        <span className={`text-xl sm:text-2xl font-bold font-mono ${character.money >= (50000 + selectedMemberIds.length * 10000) ? 'text-amber-400' : 'text-rose-400'}`}>
                                             {(50000 + selectedMemberIds.length * 10000).toLocaleString()} 골드
                                         </span>
                                     </div>
@@ -568,7 +568,7 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <button 
                                     onClick={handleCreateGroup}
                                     disabled={selectedMemberIds.length < 5 || !groupNameInput.trim() || character.money < (50000 + selectedMemberIds.length * 10000)}
-                                    className="w-full py-4 bg-gradient-to-r from-rose-700 to-amber-600 hover:from-rose-600 hover:to-amber-500 disabled:from-white disabled:to-[#eef1f6] disabled:text-[#6b7a90] text-white font-bold rounded-xl shadow-lg transition-all active:scale-95"
+                                    className="w-full py-4 bg-gradient-to-r from-rose-700 to-amber-600 hover:from-rose-600 hover:to-amber-500 disabled:from-[#16203a] disabled:to-[#16203a] disabled:text-slate-500 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95"
                                 >
                                     정식 용병단 창설
                                 </button>
@@ -577,24 +577,24 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                     </div>
                 ) : (
                     <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-                        <div className="w-full md:w-48 bg-[#eef1f6] border-b md:border-b-0 md:border-r border-[#c3cdda] flex flex-row md:flex-col shrink-0 overflow-x-auto p-1 md:p-2 gap-1">
+                        <div className="w-full md:w-48 bg-[#070b16] border-b md:border-b-0 md:border-r border-white/10 flex flex-row md:flex-col shrink-0 overflow-x-auto p-1 md:p-2 gap-1">
                             <button 
                                 onClick={() => setActiveTab('manage')}
-                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'manage' ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'text-[#5b6a82] hover:bg-white hover:text-[#2b3648]'}`}
+                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'manage' ? 'bg-rose-950/40 text-rose-300 border border-rose-800/60' : 'text-slate-400 hover:bg-[#0c1324] hover:text-slate-200'}`}
                             >
-                                <Users size={16} className="mr-1.5 md:mr-2.5 text-rose-700"/> <span>단원 관리</span>
+                                <Users size={16} className="mr-1.5 md:mr-2.5 text-rose-400"/> <span>단원 관리</span>
                             </button>
                             <button 
                                 onClick={() => setActiveTab('recruit')}
-                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'recruit' ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'text-[#5b6a82] hover:bg-white hover:text-[#2b3648]'}`}
+                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'recruit' ? 'bg-rose-950/40 text-rose-300 border border-rose-800/60' : 'text-slate-400 hover:bg-[#0c1324] hover:text-slate-200'}`}
                             >
-                                <UserPlus size={16} className="mr-1.5 md:mr-2.5 text-rose-700"/> <span>신입 모집</span>
+                                <UserPlus size={16} className="mr-1.5 md:mr-2.5 text-rose-400"/> <span>신입 모집</span>
                             </button>
                             <button 
                                 onClick={() => setActiveTab('dispatch')}
-                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'dispatch' ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'text-[#5b6a82] hover:bg-white hover:text-[#2b3648]'}`}
+                                className={`flex-1 md:flex-none p-3 rounded-xl font-bold flex items-center justify-center md:justify-start transition-all text-xs sm:text-sm ${activeTab === 'dispatch' ? 'bg-rose-950/40 text-rose-300 border border-rose-800/60' : 'text-slate-400 hover:bg-[#0c1324] hover:text-slate-200'}`}
                             >
-                                <Send size={16} className="mr-1.5 md:mr-2.5 text-rose-700"/> <span>분대 파견</span>
+                                <Send size={16} className="mr-1.5 md:mr-2.5 text-rose-400"/> <span>분대 파견</span>
                             </button>
                         </div>
 
@@ -602,8 +602,8 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             {activeTab === 'manage' && (
                                 <div className="space-y-8">
                                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                                        <h3 className="text-base sm:text-lg font-bold text-[#2b3648] flex items-center">
-                                            <Users size={20} className="mr-2 text-rose-700"/> 소속 단원 ({currentGroupMembers.length}명)
+                                        <h3 className="text-base sm:text-lg font-bold text-white flex items-center">
+                                            <Users size={20} className="mr-2 text-rose-400"/> 소속 단원 ({currentGroupMembers.length}명)
                                         </h3>
                                         <button 
                                             onClick={() => setIsTrainingModalOpen(true)}
@@ -619,21 +619,21 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             const isDispatched = activeMissions.some(m => m.memberIds.includes(mid));
 
                                             return (
-                                                <div key={mid} className="bg-[#eef1f6] p-3.5 sm:p-4 rounded-xl border border-[#c3cdda] flex gap-3.5 hover:border-rose-400 transition-all">
+                                                <div key={mid} className="bg-[#070b16]/80 p-3.5 sm:p-4 rounded-xl border border-white/10 flex gap-3.5 hover:border-rose-500/40 transition-all">
                                                     <img 
                                                         src={member.visualUrl || generateDefaultVisualUrl(member.name, member.nation || '아시아', member.race, member.gender)} 
                                                         alt={member.name}
-                                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-[#c3cdda] shrink-0"
+                                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-white/10 shrink-0"
                                                         referrerPolicy="no-referrer"
                                                     />
                                                     <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                                        <h4 className="font-bold text-[#2b3648] truncate text-sm sm:text-base">{member.name}</h4>
-                                                        <div className="text-[11px] text-rose-700 font-bold uppercase mt-0.5">{member.mercenaryRank}등급 • 레벨 {member.level}</div>
+                                                        <h4 className="font-bold text-slate-200 truncate text-sm sm:text-base">{member.name}</h4>
+                                                        <div className="text-[11px] text-rose-400 font-bold uppercase mt-0.5">{member.mercenaryRank}등급 • 레벨 {member.level}</div>
                                                         <div className="mt-1.5">
                                                             {isDispatched ? (
-                                                                <span className="text-[10px] text-amber-700 font-medium inline-flex items-center bg-amber-100 px-2 py-0.5 rounded border border-amber-300"><Clock size={11} className="mr-1"/> 임무 수행 중</span>
+                                                                <span className="text-[10px] text-amber-400 font-medium inline-flex items-center bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40"><Clock size={11} className="mr-1"/> 임무 수행 중</span>
                                                             ) : (
-                                                                <span className="text-[10px] text-emerald-700 font-medium inline-flex items-center bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300"><CheckCircle size={11} className="mr-1"/> 기지 대기 중</span>
+                                                                <span className="text-[10px] text-emerald-400 font-medium inline-flex items-center bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-800/40"><CheckCircle size={11} className="mr-1"/> 기지 대기 중</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -644,28 +644,28 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
 
                                     {/* 기존 동료 중 등록되지 않은 용병 목록 */}
                                     {allPotentialMercenaries.filter(c => !currentGroupMembers.includes(c.id)).length > 0 && (
-                                        <div className="space-y-4 pt-4 border-t border-[#c3cdda]">
-                                            <h3 className="text-xs sm:text-sm font-bold text-amber-700 uppercase flex items-center"><UserPlus size={16} className="mr-2"/> 단원 등록 가능 동료</h3>
+                                        <div className="space-y-4 pt-4 border-t border-white/10">
+                                            <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase flex items-center"><UserPlus size={16} className="mr-2"/> 단원 등록 가능 동료</h3>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 {allPotentialMercenaries
                                                     .filter(c => !currentGroupMembers.includes(c.id))
                                                     .map(comp => (
-                                                        <div key={comp.id} className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] flex justify-between items-center hover:border-amber-400 transition-all">
+                                                        <div key={comp.id} className="bg-[#070b16]/60 p-3 rounded-xl border border-white/10 flex justify-between items-center hover:border-amber-500/40 transition-all">
                                                             <div className="flex items-center gap-3 min-w-0">
                                                                 <img 
                                                                     src={comp.visualUrl || generateDefaultVisualUrl(comp.name, comp.nation || '아시아', comp.race, comp.gender)} 
                                                                     alt={comp.name}
-                                                                    className="w-10 h-10 rounded-lg object-cover border border-[#c3cdda] shrink-0"
+                                                                    className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
                                                                     referrerPolicy="no-referrer"
                                                                 />
                                                                 <div className="min-w-0">
-                                                                    <div className="text-xs sm:text-sm font-bold text-[#2b3648] truncate">{comp.name}</div>
-                                                                    <div className="text-[10px] text-[#5b6a82] font-bold">{comp.mercenaryRank}등급 • 레벨 {comp.level}</div>
+                                                                    <div className="text-xs sm:text-sm font-bold text-slate-200 truncate">{comp.name}</div>
+                                                                    <div className="text-[10px] text-slate-400 font-bold">{comp.mercenaryRank}등급 • 레벨 {comp.level}</div>
                                                                 </div>
                                                             </div>
                                                             <button 
                                                                 onClick={() => handleAddExistingMember(comp.id)}
-                                                                className="px-3 py-1.5 bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 rounded-lg text-xs font-bold flex items-center shrink-0 transition-all active:scale-95"
+                                                                className="px-3 py-1.5 bg-amber-900/30 hover:bg-amber-800/40 text-amber-300 border border-amber-700/50 rounded-lg text-xs font-bold flex items-center shrink-0 transition-all active:scale-95"
                                                             >
                                                                 <PlusCircle size={13} className="mr-1"/> 단원 등록
                                                             </button>
@@ -681,49 +681,49 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                             {activeTab === 'recruit' && (
                                 <div className="space-y-6">
                                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
-                                        <h3 className="text-base sm:text-lg font-bold text-[#2b3648] flex items-center">
-                                            <UserPlus size={20} className="mr-2 text-rose-700"/> 지원자 명단 (용병 전용)
+                                        <h3 className="text-base sm:text-lg font-bold text-white flex items-center">
+                                            <UserPlus size={20} className="mr-2 text-rose-400"/> 지원자 명단 (용병 전용)
                                         </h3>
-                                        <button onClick={handleRefreshRecruits} disabled={isRecruitLoading} className="text-xs text-[#5b6a82] hover:text-amber-700 flex items-center bg-[#eef1f6] px-3 py-1.5 rounded-lg border border-[#c3cdda] transition-colors">
-                                            {isRecruitLoading ? <Loader2 size={13} className="animate-spin mr-1.5 text-rose-700"/> : <RefreshCw size={13} className="mr-1.5"/>} 지원자 갱신 (10,000 골드)
+                                        <button onClick={handleRefreshRecruits} disabled={isRecruitLoading} className="text-xs text-slate-400 hover:text-amber-400 flex items-center bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10 transition-colors">
+                                            {isRecruitLoading ? <Loader2 size={13} className="animate-spin mr-1.5 text-rose-400"/> : <RefreshCw size={13} className="mr-1.5"/>} 지원자 갱신 (10,000 골드)
                                         </button>
                                     </div>
                                     
                                     {isRecruitLoading ? (
-                                        <div className="flex flex-col items-center justify-center py-16 sm:py-20 text-[#6b7a90] space-y-4">
-                                            <Loader2 size={40} className="animate-spin text-rose-700"/>
-                                            <p className="text-xs sm:text-sm animate-pulse text-[#5b6a82]">우수한 용병들을 검토 중입니다...</p>
+                                        <div className="flex flex-col items-center justify-center py-16 sm:py-20 text-slate-500 space-y-4">
+                                            <Loader2 size={40} className="animate-spin text-rose-500/70"/>
+                                            <p className="text-xs sm:text-sm animate-pulse text-slate-400">우수한 용병들을 검토 중입니다...</p>
                                         </div>
                                     ) : recruits.length > 0 ? (
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                             {recruits.map(merc => {
                                                 const hireCost = (RANK_ORDER.indexOf(merc.mercenaryRank!) + 1) * 15000;
                                                 return (
-                                                    <div key={merc.id} className="bg-[#eef1f6] p-3.5 sm:p-4 rounded-xl border border-[#c3cdda] hover:border-rose-400 transition-all flex flex-col justify-between">
+                                                    <div key={merc.id} className="bg-[#070b16]/80 p-3.5 sm:p-4 rounded-xl border border-white/10 hover:border-rose-500/40 transition-all flex flex-col justify-between">
                                                         <div className="flex gap-3.5 mb-3">
                                                             <img 
                                                                 src={merc.visualUrl || generateDefaultVisualUrl(merc.name, merc.nation || '아시아', merc.race, merc.gender)} 
                                                                 alt={merc.name}
-                                                                className="w-14 h-14 rounded-xl object-cover border border-[#c3cdda] shrink-0"
+                                                                className="w-14 h-14 rounded-xl object-cover border border-white/10 shrink-0"
                                                                 referrerPolicy="no-referrer"
                                                             />
                                                             <div className="flex-1 min-w-0">
-                                                                <h4 className="font-bold text-[#2b3648] truncate text-sm sm:text-base">{merc.name}</h4>
-                                                                <span className="text-[11px] text-rose-700 font-bold">{merc.mercenaryRank}등급 용병</span>
+                                                                <h4 className="font-bold text-slate-200 truncate text-sm sm:text-base">{merc.name}</h4>
+                                                                <span className="text-[11px] text-rose-400 font-bold">{merc.mercenaryRank}등급 용병</span>
                                                                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                                    <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">레벨 {merc.level}</span>
+                                                                    <span className="text-[10px] text-amber-400 font-bold bg-amber-950/30 px-1.5 py-0.5 rounded border border-amber-900/40">레벨 {merc.level}</span>
                                                                     {merc.combatStyle && COMBAT_STYLE_CONFIG[merc.combatStyle] && (
                                                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${COMBAT_STYLE_CONFIG[merc.combatStyle].bgColor} ${COMBAT_STYLE_CONFIG[merc.combatStyle].borderColor} ${COMBAT_STYLE_CONFIG[merc.combatStyle].color}`} title={`특화 무기: ${COMBAT_STYLE_CONFIG[merc.combatStyle].specialtyText}`}>⚔️ {COMBAT_STYLE_CONFIG[merc.combatStyle].label}</span>
                                                                     )}
                                                                 </div>
-                                                                <p className="text-[10px] text-[#5b6a82] mt-1 line-clamp-1">{merc.personality}</p>
+                                                                <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">{merc.personality}</p>
                                                             </div>
                                                         </div>
-                                                        <div className="mt-auto pt-3 border-t border-[#c3cdda] flex justify-between items-center">
-                                                            <span className="text-xs sm:text-sm text-amber-700 font-mono font-bold">{hireCost.toLocaleString()} 골드</span>
+                                                        <div className="mt-auto pt-3 border-t border-white/10 flex justify-between items-center">
+                                                            <span className="text-xs sm:text-sm text-amber-400 font-mono font-bold">{hireCost.toLocaleString()} 골드</span>
                                                             <button 
                                                                 onClick={() => handleHireMember(merc)}
-                                                                className="px-3.5 py-1.5 bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-400 rounded-lg text-xs font-bold transition-all active:scale-95"
+                                                                className="px-3.5 py-1.5 bg-rose-900/30 hover:bg-rose-800/50 text-rose-300 border border-rose-700/60 rounded-lg text-xs font-bold transition-all active:scale-95"
                                                             >
                                                                 단원 영입
                                                             </button>
@@ -733,10 +733,10 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             })}
                                         </div>
                                     ) : (
-                                        <div className="flex flex-col items-center justify-center py-16 text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-2xl">
-                                            <Search size={40} className="mb-3 opacity-30 text-[#5b6a82]"/>
-                                            <p className="text-sm font-bold text-[#5b6a82]">현재 지원자가 없습니다.</p>
-                                            <p className="text-xs text-[#6b7a90] mt-1">상단의 '지원자 갱신' 버튼을 눌러 모집을 시작하세요.</p>
+                                        <div className="flex flex-col items-center justify-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl">
+                                            <Search size={40} className="mb-3 opacity-30 text-slate-400"/>
+                                            <p className="text-sm font-bold text-slate-400">현재 지원자가 없습니다.</p>
+                                            <p className="text-xs text-slate-500 mt-1">상단의 '지원자 갱신' 버튼을 눌러 모집을 시작하세요.</p>
                                         </div>
                                     )}
                                 </div>
@@ -746,20 +746,20 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                 <div className="space-y-6">
                                     {activeMissions.length > 0 && (
                                         <div className="space-y-3">
-                                            <h3 className="text-xs sm:text-sm font-bold text-amber-700 uppercase tracking-wider flex items-center"><Clock size={16} className="mr-2"/> 활성 분대 임무 ({activeMissions.length}건)</h3>
+                                            <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center"><Clock size={16} className="mr-2"/> 활성 분대 임무 ({activeMissions.length}건)</h3>
                                             <div className="grid grid-cols-1 gap-3">
                                                 {activeMissions.map(mission => {
                                                     const isDone = character.currentDate! >= mission.returnDate;
                                                     return (
-                                                        <div key={mission.id} className={`p-4 rounded-xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isDone ? 'bg-emerald-100 border-emerald-400' : 'bg-[#eef1f6] border-[#c3cdda]'}`}>
+                                                        <div key={mission.id} className={`p-4 rounded-xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isDone ? 'bg-emerald-950/30 border-emerald-500/60' : 'bg-[#070b16] border-white/10'}`}>
                                                             <div>
-                                                                <div className="font-bold text-[#2b3648] text-sm sm:text-base">{mission.title}</div>
-                                                                <div className="text-xs text-[#5b6a82] mt-0.5">인원: {mission.memberIds.length}명 • 복귀일: {mission.returnDate}</div>
+                                                                <div className="font-bold text-slate-200 text-sm sm:text-base">{mission.title}</div>
+                                                                <div className="text-xs text-slate-400 mt-0.5">인원: {mission.memberIds.length}명 • 복귀일: {mission.returnDate}</div>
                                                             </div>
                                                             {isDone ? (
                                                                 <button onClick={() => handleCompleteMission(mission)} className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-xs shadow-md animate-pulse transition-all">완료 보고</button>
                                                             ) : (
-                                                                <span className="text-xs text-[#5b6a82] bg-white px-2.5 py-1 rounded border border-[#c3cdda]">임무 수행 중</span>
+                                                                <span className="text-xs text-slate-400 bg-[#0c1324] px-2.5 py-1 rounded border border-white/10">임무 수행 중</span>
                                                             )}
                                                         </div>
                                                     );
@@ -768,13 +768,13 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                         </div>
                                     )}
 
-                                    <div className="bg-[#eef1f6] p-4 sm:p-6 rounded-2xl border border-rose-300">
-                                        <h3 className="text-base sm:text-lg font-bold text-rose-700 mb-4 sm:mb-6 flex items-center"><Send size={20} className="mr-2"/> 분대 파견 (최대 3명)</h3>
+                                    <div className="bg-[#070b16]/90 p-4 sm:p-6 rounded-2xl border border-rose-900/30">
+                                        <h3 className="text-base sm:text-lg font-bold text-rose-400 mb-4 sm:mb-6 flex items-center"><Send size={20} className="mr-2"/> 분대 파견 (최대 3명)</h3>
                                         
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                             <div className="space-y-2.5">
-                                                <label className="text-xs text-[#5b6a82] font-bold">파견 분대원 선택 ({dispatchMemberIds.length}/3명)</label>
-                                                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar p-2 bg-white rounded-xl border border-[#c3cdda]">
+                                                <label className="text-xs text-slate-400 font-bold">파견 분대원 선택 ({dispatchMemberIds.length}/3명)</label>
+                                                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar p-2 bg-[#0c1324] rounded-xl border border-white/10">
                                                     {currentGroupMembers.map(mid => {
                                                         const member = allPotentialMercenaries.find(c => c.id === mid);
                                                         if (!member) return null;
@@ -786,10 +786,10 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                                                 key={mid}
                                                                 disabled={isBusy || (!isSelected && dispatchMemberIds.length >= 3)}
                                                                 onClick={() => toggleDispatchMemberSelection(mid)}
-                                                                className={`w-full p-2.5 rounded-lg text-left flex justify-between items-center text-xs transition-all ${isSelected ? 'bg-rose-100 border border-rose-500 text-[#2b3648] font-bold' : isBusy ? 'opacity-30 grayscale cursor-not-allowed bg-[#eef1f6]' : 'bg-[#eef1f6] border border-transparent text-[#3d4b61] hover:border-[#c3cdda]'}`}
+                                                                className={`w-full p-2.5 rounded-lg text-left flex justify-between items-center text-xs transition-all ${isSelected ? 'bg-rose-900/40 border border-rose-500 text-white font-bold' : isBusy ? 'opacity-30 grayscale cursor-not-allowed bg-[#070b16]' : 'bg-[#070b16]/60 border border-transparent text-slate-300 hover:border-amber-200/15'}`}
                                                             >
                                                                 <span>{member.name} ({member.mercenaryRank}등급, 레벨 {member.level})</span>
-                                                                {isSelected && <CheckCircle size={14} className="text-rose-700"/>}
+                                                                {isSelected && <CheckCircle size={14} className="text-rose-400"/>}
                                                             </button>
                                                         );
                                                     })}
@@ -797,37 +797,37 @@ const MercenaryGroupModal: React.FC<Props> = ({ character, onClose, onUpdateChar
                                             </div>
 
                                             <div className="space-y-2.5">
-                                                <label className="text-xs text-[#5b6a82] font-bold">대상 의뢰 선택</label>
-                                                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar p-2 bg-white rounded-xl border border-[#c3cdda]">
+                                                <label className="text-xs text-slate-400 font-bold">대상 의뢰 선택</label>
+                                                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar p-2 bg-[#0c1324] rounded-xl border border-white/10">
                                                     {availableQuests.map(quest => (
                                                         <button 
                                                             key={quest.id}
                                                             onClick={() => setDispatchQuestId(quest.id)}
-                                                            className={`w-full p-2.5 rounded-lg text-left flex justify-between items-center text-xs transition-all ${dispatchQuestId === quest.id ? 'bg-amber-100 border border-amber-500 text-[#2b3648] font-bold' : 'bg-[#eef1f6] border border-transparent text-[#3d4b61] hover:border-[#c3cdda]'}`}
+                                                            className={`w-full p-2.5 rounded-lg text-left flex justify-between items-center text-xs transition-all ${dispatchQuestId === quest.id ? 'bg-amber-900/40 border border-amber-500 text-white font-bold' : 'bg-[#070b16]/60 border border-transparent text-slate-300 hover:border-amber-200/15'}`}
                                                         >
                                                             <span className="truncate pr-2">{quest.title} ({quest.rank}등급)</span>
-                                                            <span className="font-mono text-amber-700 shrink-0">{quest.rewardGold.toLocaleString()} 골드</span>
+                                                            <span className="font-mono text-amber-400 shrink-0">{quest.rewardGold.toLocaleString()} 골드</span>
                                                         </button>
                                                     ))}
                                                     {availableQuests.length === 0 && (
-                                                        <div className="p-4 text-center text-xs text-[#6b7a90]">수행 가능한 의뢰가 없습니다.</div>
+                                                        <div className="p-4 text-center text-xs text-slate-500">수행 가능한 의뢰가 없습니다.</div>
                                                     )}
                                                 </div>
                                             </div>
                                         </div>
 
                                         {metrics && (
-                                            <div className="mt-6 bg-white p-4 rounded-xl border border-[#c3cdda] flex flex-col sm:flex-row justify-between items-center gap-4">
+                                            <div className="mt-6 bg-[#0c1324]/90 p-4 rounded-xl border border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
                                                 <div className="flex gap-6 sm:gap-8 w-full sm:w-auto justify-around">
                                                     <div className="text-center">
-                                                        <span className="text-[11px] text-[#5b6a82] font-bold">예상 성공률</span>
-                                                        <p className={`text-lg sm:text-xl font-bold font-mono ${metrics.success >= 80 ? 'text-emerald-700' : metrics.success >= 50 ? 'text-amber-700' : 'text-rose-700'}`}>
+                                                        <span className="text-[11px] text-slate-400 font-bold">예상 성공률</span>
+                                                        <p className={`text-lg sm:text-xl font-bold font-mono ${metrics.success >= 80 ? 'text-emerald-400' : metrics.success >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
                                                             {metrics.success}%
                                                         </p>
                                                     </div>
                                                     <div className="text-center">
-                                                        <span className="text-[11px] text-[#5b6a82] font-bold">소요 기간</span>
-                                                        <p className="text-lg sm:text-xl font-bold font-mono text-cyan-700">
+                                                        <span className="text-[11px] text-slate-400 font-bold">소요 기간</span>
+                                                        <p className="text-lg sm:text-xl font-bold font-mono text-cyan-400">
                                                             {metrics.days}일
                                                         </p>
                                                     </div>

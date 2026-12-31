@@ -44,25 +44,25 @@ const MonsterMotionPreview: React.FC<{ id: string; name: string }> = ({ id, name
     const url = `${(import.meta as any).env?.BASE_URL || './'}assets/visuals/monster_motion/${id}.webp`;
     const tabs: ['idle' | 'walk' | 'attack' | 'hurt', string][] = [['idle', '대기'], ['walk', '걷기'], ['attack', '공격'], ['hurt', '피격']];
     return (
-        <div className="bg-[#eef1f6] border border-amber-400 rounded-xl p-3 flex items-center gap-4">
+        <div className="bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-3 flex items-center gap-4">
             <div
-                className="w-28 h-28 shrink-0 rounded-lg border border-[#c3cdda] bg-white"
+                className="w-28 h-28 shrink-0 rounded-lg border border-amber-200/15 bg-[#0c1324]"
                 style={{ backgroundImage: `url(${url})`, backgroundRepeat: 'no-repeat', backgroundSize: '1200% 100%', backgroundPosition: `${(frame / 11) * 100}% 0` }}
             />
             <div className="space-y-2 min-w-0">
-                <div className="text-xs font-black text-amber-700 truncate">{name} 동작 미리보기</div>
+                <div className="text-xs font-black text-amber-300 truncate">{name} 동작 미리보기</div>
                 <div className="flex gap-1.5 flex-wrap">
                     {tabs.map(([k, label]) => (
                         <button
                             key={k}
                             onClick={() => { setMotion(k); setTick(0); }}
-                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${motion === k ? 'bg-amber-600 text-white border-amber-400' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#3d4b61] border-[#c3cdda]'}`}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${motion === k ? 'bg-amber-600 text-white border-amber-400' : 'bg-[#16203a] text-slate-300 border-white/10'}`}
                         >
                             {label}
                         </button>
                     ))}
                 </div>
-                <p className="text-[10px] text-[#5b6a82]">전투에서도 공격할 때 공격 동작, 맞을 때 피격 동작이 이 그림으로 나옵니다.</p>
+                <p className="text-[10px] text-slate-400">전투에서도 공격할 때 공격 동작, 맞을 때 피격 동작이 이 그림으로 나옵니다.</p>
             </div>
         </div>
     );
@@ -351,9 +351,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
     return (
         <div className="space-y-4">
             {/* 대상 선택 + 실시간 미리보기 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#eef1f6] border border-purple-400 rounded-2xl p-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#070b16]/75 border border-purple-500/30 rounded-2xl p-4">
                 <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="w-24 h-24 rounded-2xl bg-white border-2 border-purple-400 flex items-center justify-center shadow-inner">
+                    <div className="w-24 h-24 rounded-2xl bg-[#0c1324] border-2 border-purple-400/60 flex items-center justify-center shadow-inner">
                         <canvas ref={canvasRef} width={96} height={96} className="w-24 h-24" />
                     </div>
                     <div className="flex items-center gap-1">
@@ -365,7 +365,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                                     previewDir === d
                                         ? 'bg-purple-600 border-purple-400 text-white'
-                                        : 'bg-white border-[#c3cdda] text-[#5b6a82]'
+                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                                 }`}
                             >
                                 {d === 'down' ? '앞' : d === 'left' ? '좌' : d === 'right' ? '우' : '뒤'}
@@ -375,7 +375,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     <button
                         type="button"
                         onClick={handleDownloadCurrent}
-                        className="text-[10px] font-bold text-cyan-700 hover:text-cyan-700 flex items-center gap-1"
+                        className="text-[10px] font-bold text-cyan-300 hover:text-cyan-200 flex items-center gap-1"
                     >
                         <Download size={11} /> 현재 스프라이트 PNG 저장
                     </button>
@@ -383,13 +383,13 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
                 <div className="md:col-span-2 space-y-3">
                     <div>
-                        <label className="text-xs font-black text-purple-700 flex items-center gap-1.5 mb-1.5">
+                        <label className="text-xs font-black text-purple-300 flex items-center gap-1.5 mb-1.5">
                             <Users size={13} /> 변환 대상 선택 (플레이어 또는 동료)
                         </label>
                         <select
                             value={targetId}
                             onChange={e => setTargetId(e.target.value)}
-                            className="w-full bg-white border border-[#c3cdda] rounded-xl px-3 py-2 text-xs font-bold text-[#2b3648] focus:border-purple-400 outline-none"
+                            className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl px-3 py-2 text-xs font-bold text-white focus:border-purple-400 outline-none"
                         >
                             <option value="player">👤 [플레이어] {character.name}</option>
                             {allCompanions.map(c => (
@@ -401,7 +401,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                     </div>
 
                     <div className="flex items-center gap-1.5 text-[11px]">
-                        <span className="text-[#5b6a82] font-bold">외형 방식:</span>
+                        <span className="text-slate-400 font-bold">외형 방식:</span>
                         {[
                             { id: 'official' as const, label: '공식 스프라이트 / 업로드' },
                             { id: 'lpc' as const, label: 'LPC 파츠 커스텀' }
@@ -413,7 +413,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                 className={`px-2.5 py-1 rounded-lg font-bold border ${
                                     mode === opt.id
                                         ? 'bg-purple-600 border-purple-400 text-white'
-                                        : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:text-white'
+                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-300 hover:text-white'
                                 }`}
                             >
                                 {opt.label}
@@ -423,9 +423,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
                     {/* 직접 스프라이트 PNG 업로드 + 배경색 스포이드/직접 추출 (공식 모드 전용) */}
                     {mode === 'official' && (
-                    <div className="bg-white border border-[#c3cdda] rounded-xl p-3 space-y-2.5">
+                    <div className="bg-[#0c1324]/90 border border-amber-200/15 rounded-xl p-3 space-y-2.5">
                         <div className="flex items-center justify-between flex-wrap gap-2">
-                            <span className="text-xs font-black text-amber-700 flex items-center gap-1.5">
+                            <span className="text-xs font-black text-amber-300 flex items-center gap-1.5">
                                 <Upload size={13} /> 직접 3×4 쯔꾸르 스프라이트 업로드 (PNG)
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -446,7 +446,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                         setSelectedPresetKey('');
                                         setRecolorRules([]);
                                     }}
-                                    className="px-2.5 py-1 rounded-lg bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-[11px] font-bold flex items-center gap-1"
+                                    className="px-2.5 py-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1"
                                 >
                                     <RotateCcw size={11} /> 초기화
                                 </button>
@@ -454,9 +454,9 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                         </div>
 
                         {/* 배경 투명화 옵션 (자동 모서리 / 직접 색추출 스포이드 / 마젠타 / 제거 안 함) */}
-                        <div className="space-y-2 pt-1.5 border-t border-[#c3cdda]">
+                        <div className="space-y-2 pt-1.5 border-t border-white/10">
                             <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-                                <span className="text-[#5b6a82] font-bold">배경 투명화:</span>
+                                <span className="text-slate-400 font-bold">배경 투명화:</span>
                                 {[
                                     { id: 'auto' as const, label: '자동(모서리 색)' },
                                     { id: 'custom' as const, label: '직접 색추출' },
@@ -470,7 +470,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                         className={`px-2 py-0.5 rounded-md font-bold border transition-colors ${
                                             bgMode === opt.id
                                                 ? 'bg-amber-600 border-amber-400 text-white'
-                                                : 'bg-[#eef1f6] border-[#c3cdda] text-[#3d4b61] hover:text-white'
+                                                : 'bg-[#070b16] border-amber-200/15 text-slate-300 hover:text-white'
                                         }`}
                                     >
                                         {opt.label}
@@ -480,8 +480,8 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
                             {bgMode !== 'none' && (
                                 <div className="flex items-center gap-3 flex-wrap text-[11px]">
-                                    <label className="flex items-center gap-1.5 text-[#3d4b61] font-bold cursor-pointer">
-                                        <Pipette size={12} className="text-amber-700" />
+                                    <label className="flex items-center gap-1.5 text-slate-300 font-bold cursor-pointer">
+                                        <Pipette size={12} className="text-amber-300" />
                                         <span>제거 색상:</span>
                                         <input
                                             type="color"
@@ -490,13 +490,13 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                                 setBgMode('custom');
                                                 setBgColorHex(e.target.value);
                                             }}
-                                            className="w-6 h-6 rounded border border-[#c3cdda] bg-transparent cursor-pointer"
+                                            className="w-6 h-6 rounded border border-amber-200/25 bg-transparent cursor-pointer"
                                         />
-                                        <span className="font-mono text-[10px] text-amber-700 uppercase">
+                                        <span className="font-mono text-[10px] text-amber-200 uppercase">
                                             {bgMode === 'magenta' ? '#FF00FF' : bgColorHex}
                                         </span>
                                     </label>
-                                    <label className="flex items-center gap-1.5 text-[#3d4b61] font-bold">
+                                    <label className="flex items-center gap-1.5 text-slate-300 font-bold">
                                         <span>허용 오차:</span>
                                         <input
                                             type="range"
@@ -506,34 +506,34 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                             onChange={e => setBgTolerance(Number(e.target.value))}
                                             className="w-24 accent-amber-500"
                                         />
-                                        <span className="font-mono text-[10px] text-cyan-700 w-6">{bgTolerance}</span>
+                                        <span className="font-mono text-[10px] text-cyan-300 w-6">{bgTolerance}</span>
                                     </label>
                                 </div>
                             )}
 
                             {/* 스포이드 원본 클릭 캔버스 */}
                             {rawUploadedUrl && (
-                                <div className="flex items-center gap-3 bg-[#eef1f6] border border-amber-400 rounded-xl p-2">
+                                <div className="flex items-center gap-3 bg-[#070b16]/90 border border-amber-500/40 rounded-xl p-2">
                                     <canvas
                                         ref={pickerCanvasRef}
                                         width={96}
                                         height={128}
                                         onClick={handleEyedropperClick}
-                                        className="w-20 h-[106px] rounded-lg border border-[#c3cdda] cursor-crosshair shrink-0"
+                                        className="w-20 h-[106px] rounded-lg border border-amber-200/15 cursor-crosshair shrink-0"
                                         title="클릭한 위치의 배경색을 직접 추출해 투명화합니다!"
                                     />
-                                    <div className="text-[11px] text-[#3d4b61] space-y-1">
-                                        <div className="font-black text-amber-700 flex items-center gap-1">
+                                    <div className="text-[11px] text-slate-300 space-y-1">
+                                        <div className="font-black text-amber-300 flex items-center gap-1">
                                             <Pipette size={12} /> 스포이드 직접 색추출 활성화됨
                                         </div>
-                                        <p className="text-[10px] text-[#5b6a82] leading-relaxed">
+                                        <p className="text-[10px] text-slate-400 leading-relaxed">
                                             좌측 원본 이미지에서 <strong>투명화할 배경 부분을 클릭</strong>하면 해당 색상이 즉시 추출되어 미리보기에 실시간 반영됩니다.
                                         </p>
                                     </div>
                                 </div>
                             )}
                         </div>
-                        {uploadError && <p className="text-[11px] text-rose-700 font-bold">{uploadError}</p>}
+                        {uploadError && <p className="text-[11px] text-rose-400 font-bold">{uploadError}</p>}
                     </div>
                     )}
                 </div>
@@ -572,10 +572,10 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
             {/* 지역별 공식 프리셋 카탈로그 */}
             {mode === 'official' && (
-            <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-2xl p-4 space-y-3">
+            <div className="bg-[#070b16]/75 border border-white/10 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black text-[#2b3648] flex items-center gap-1.5">
-                        <Sparkles size={13} className="text-amber-700" /> 지역별 공식 스프라이트 선택 ({RPG_SPRITE_CATALOG.length}종)
+                    <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
+                        <Sparkles size={13} className="text-amber-400" /> 지역별 공식 스프라이트 선택 ({RPG_SPRITE_CATALOG.length}종)
                     </span>
                     <div className="flex items-center gap-1 flex-wrap">
                         {tags.map(t => (
@@ -586,7 +586,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
                                     tagFilter === t
                                         ? 'bg-purple-600 border-purple-400 text-white'
-                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-white'
+                                        : 'bg-[#0c1324] border-amber-200/15 text-slate-400 hover:text-white'
                                 }`}
                             >
                                 {t}
@@ -610,12 +610,12 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                 }}
                                 className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all ${
                                     active
-                                        ? 'bg-purple-100 border-amber-400 shadow-lg'
-                                        : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                        ? 'bg-purple-600/25 border-amber-400 shadow-lg'
+                                        : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                                 }`}
                             >
                                 <div
-                                    className="w-12 h-12 rounded-lg bg-[#eef1f6]"
+                                    className="w-12 h-12 rounded-lg bg-[#070b16]/70"
                                     style={{
                                         backgroundImage: `url(${getRpgSpriteUrlByKey(item.key)})`,
                                         backgroundPosition: '-48px 0px',
@@ -623,7 +623,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                         imageRendering: 'pixelated'
                                     }}
                                 />
-                                <span className="text-[10px] font-bold text-[#2b3648] truncate w-full text-center">
+                                <span className="text-[10px] font-bold text-slate-200 truncate w-full text-center">
                                     {item.label}
                                 </span>
                             </button>
@@ -635,12 +635,12 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
             {/* 몬스터 외형 */}
             {mode === 'official' && (
-                <div className="bg-[#eef1f6] border border-emerald-400 rounded-2xl p-4 space-y-3">
-                    <span className="text-xs font-black text-[#2b3648] flex items-center gap-1.5">
-                        <Sparkles size={13} className="text-emerald-700" /> 몬스터 외형 ({monsterLooks.length}종)
+                <div className="bg-[#070b16]/75 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                    <span className="text-xs font-black text-slate-200 flex items-center gap-1.5">
+                        <Sparkles size={13} className="text-emerald-400" /> 몬스터 외형 ({monsterLooks.length}종)
                     </span>
                     {monsterLooks.length === 0 ? (
-                        <p className="text-[11px] text-[#5b6a82]">몬스터 도감에서 100회 이상 처치한 몬스터가 여기에 열립니다.</p>
+                        <p className="text-[11px] text-slate-400">몬스터 도감에서 100회 이상 처치한 몬스터가 여기에 열립니다.</p>
                     ) : (
                         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-64 overflow-y-auto pr-1">
                             {monsterLooks.map(m => (
@@ -655,20 +655,20 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
                                     }}
                                     className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all ${
                                         uploadedDataUrl === MONSTER_LOOK + m.id
-                                            ? 'bg-emerald-100 border-amber-400 shadow-lg'
-                                            : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                            ? 'bg-emerald-600/25 border-amber-400 shadow-lg'
+                                            : 'bg-[#0c1324]/80 border-white/10 hover:border-amber-200/25'
                                     }`}
                                 >
                                     {/* 띠의 첫 칸만 보여 준다 */}
                                     <div
-                                        className="w-14 h-14 rounded-lg bg-[#eef1f6]"
+                                        className="w-14 h-14 rounded-lg bg-[#070b16]/70"
                                         style={{
                                             backgroundImage: `url(${(import.meta as any).env?.BASE_URL || './'}${m.sheet.slice(1)})`,
                                             backgroundSize: '1200% 100%',
                                             backgroundPosition: '0% 0%'
                                         }}
                                     />
-                                    <span className="text-[10px] font-bold text-[#2b3648] truncate w-full text-center">{m.name}</span>
+                                    <span className="text-[10px] font-bold text-slate-200 truncate w-full text-center">{m.name}</span>
                                 </button>
                             ))}
                         </div>
@@ -678,7 +678,7 @@ const SpriteTransmutePanel: React.FC<Props> = ({ character, onUpdateCharacter, o
 
             {/* LPC 파츠 조합 커스텀 */}
             {mode === 'lpc' && (
-                <div className="bg-[#eef1f6] border border-cyan-400 rounded-2xl p-4">
+                <div className="bg-[#070b16]/75 border border-cyan-500/30 rounded-2xl p-4">
                     <LpcCustomizerSection
                         key={targetId}
                         appearance={lpcDraft}

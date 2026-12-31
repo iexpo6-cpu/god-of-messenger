@@ -151,16 +151,16 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
     };
 
     return (
-        <div className="bg-[#eef1f6] border border-amber-400 rounded-2xl p-4 space-y-3">
+        <div className="bg-[#070b16]/75 border border-amber-500/30 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-sm font-black text-amber-700">⚔️ 공격·피격 동작 그림</span>
-                <span className="text-[11px] text-[#5b6a82]">외형을 먼저 적용한 뒤 올리세요. 외형을 바꾸면 올린 동작 그림은 지워집니다.</span>
+                <span className="text-sm font-black text-amber-300">⚔️ 공격·피격 동작 그림</span>
+                <span className="text-[11px] text-slate-400">외형을 먼저 적용한 뒤 올리세요. 외형을 바꾸면 올린 동작 그림은 지워집니다.</span>
             </div>
 
             <div className="flex justify-center">
                 <div className="text-center">
-                    <canvas ref={canvasRef} width={320} height={120} className="w-80 max-w-full rounded-xl bg-white" />
-                    <div className="flex justify-around text-xs font-bold text-[#3d4b61] mt-1">
+                    <canvas ref={canvasRef} width={320} height={120} className="w-80 max-w-full rounded-xl bg-[#0c1324]" />
+                    <div className="flex justify-around text-xs font-bold text-slate-300 mt-1">
                         <span>공격{pose?.attack ? ' (올린 그림)' : ''}</span>
                         <span>피격{pose?.hurt ? ' (올린 그림)' : ''}</span>
                     </div>
@@ -170,15 +170,15 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
             <div className="flex items-center gap-1.5 flex-wrap">
                 {(['attack', 'hurt', ...WEAPON_POSES.map(w => w.kind)] as Kind[]).map(k => (
                     <button key={k} type="button" onClick={() => setSlot(k)}
-                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${slot === k ? 'bg-amber-600 border-amber-400 text-white' : 'bg-white !text-[#6b7a90] border-[#c3cdda] text-[#3d4b61]'}`}>
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${slot === k ? 'bg-amber-600 border-amber-400 text-white' : 'bg-[#0c1324] border-amber-200/15 text-slate-300'}`}>
                         {slotLabel(k)}{uploadedOf(k) ? ` ✓${pose?.frames?.[k] || 4}` : ''}
                     </button>
                 ))}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-                <label className="text-xs font-bold text-[#3d4b61] flex items-center gap-1.5">
+                <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                     칸 수
-                    <select value={count} onChange={e => setCount(Number(e.target.value))} className="bg-white border border-[#c3cdda] rounded-lg px-2 py-1 text-[#2b3648]">
+                    <select value={count} onChange={e => setCount(Number(e.target.value))} className="bg-[#0c1324] border border-amber-200/25 rounded-lg px-2 py-1 text-white">
                         {COUNTS.map(n => <option key={n} value={n}>{n}칸</option>)}
                     </select>
                 </label>
@@ -188,24 +188,24 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                         onChange={e => { upload(slot, e.target.files?.[0]); e.target.value = ''; }} />
                 </label>
                 {(pose?.attack || pose?.hurt || pose?.kinds || pose?.weapons) && (
-                    <button type="button" onClick={() => onChange(undefined, '')} className="px-3 py-1.5 rounded-lg bg-[#e3e8ef] text-[#3d4b61] text-xs font-bold flex items-center gap-1">
+                    <button type="button" onClick={() => onChange(undefined, '')} className="px-3 py-1.5 rounded-lg bg-[#16203a] text-slate-300 text-xs font-bold flex items-center gap-1">
                         <Trash2 size={12} /> 동작 그림 지우기
                     </button>
                 )}
             </div>
-            {slot !== 'attack' && slot !== 'hurt' && <p className="text-[11px] text-[#5b6a82]">무기 그림은 손에 무기까지 그려서 올립니다. 올린 무기는 게임 무기를 덧그리지 않습니다.</p>}
+            {slot !== 'attack' && slot !== 'hurt' && <p className="text-[11px] text-slate-400">무기 그림은 손에 무기까지 그려서 올립니다. 올린 무기는 게임 무기를 덧그리지 않습니다.</p>}
             {pose?.kinds && (
-                <p className="text-[11px] text-emerald-700 font-bold">
+                <p className="text-[11px] text-emerald-300 font-bold">
                     무기별 동작 적용됨: {POSE_KINDS.filter(k => pose.kinds?.[k]).map(k => POSE_KIND_LABELS[k]).join(' · ')} (그 외 무기는 위의 공격 그림)
                 </p>
             )}
-            {busy && <p className="text-xs text-cyan-700 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
-            {error && <p className="text-xs text-rose-700 font-bold">{error}</p>}
+            {busy && <p className="text-xs text-cyan-300 font-bold">배경을 지우고 크기를 맞추는 중입니다.</p>}
+            {error && <p className="text-xs text-rose-400 font-bold">{error}</p>}
 
-            <div className="space-y-2 border-t border-[#c3cdda] pt-3">
+            <div className="space-y-2 border-t border-white/10 pt-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black text-[#2b3648]">추천 프롬프트 (참고 그림을 첨부하고 붙여 넣으세요)</span>
-                    <button type="button" onClick={saveReference} className="text-xs font-bold text-cyan-700 flex items-center gap-1">
+                    <span className="text-xs font-black text-slate-200">추천 프롬프트 (참고 그림을 첨부하고 붙여 넣으세요)</span>
+                    <button type="button" onClick={saveReference} className="text-xs font-bold text-cyan-300 flex items-center gap-1">
                         <Download size={12} /> 참고 그림 저장
                     </button>
                 </div>
@@ -214,14 +214,14 @@ const PoseUploadSection: React.FC<Props> = ({ name, spriteUrl, pose, onChange })
                     label: `${slotLabel(slot)} · ${count}칸`,
                     text: slot === 'attack' ? attackPrompt(count) : slot === 'hurt' ? hurtPrompt(count) : weaponPrompt(slot, count)
                 }].map(p => (
-                    <div key={p.id} className="bg-white border border-[#c3cdda] rounded-xl p-2.5">
+                    <div key={p.id} className="bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-xs font-bold text-amber-700">{p.label}</span>
+                            <span className="text-xs font-bold text-amber-200">{p.label}</span>
                             <button type="button" onClick={() => copy(p.id, p.text)} className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs font-black flex items-center gap-1">
                                 {copied === p.id ? <Check size={12} /> : <Copy size={12} />} {copied === p.id ? '복사됨' : '복사'}
                             </button>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-[#5b6a82] select-text max-h-16 overflow-y-auto">{p.text}</p>
+                        <p className="text-[11px] leading-relaxed text-slate-400 select-text max-h-16 overflow-y-auto">{p.text}</p>
                     </div>
                 ))}
             </div>

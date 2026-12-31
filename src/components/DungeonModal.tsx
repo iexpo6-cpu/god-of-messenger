@@ -961,42 +961,42 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
 
     return (
         <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-0 bg-black/95 backdrop-blur-md">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-screen h-[100dvh] max-w-none rounded-none flex flex-col overflow-hidden">
+            <div className="bg-[#0c1324] w-screen h-[100dvh] max-w-none rounded-none flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-3 py-2 sm:p-4   flex justify-between items-center gap-2  shrink-0">
+                <div className="px-3 py-2 sm:p-4 border-b border-white/10 flex justify-between items-center gap-2 bg-[#070b16]/70 shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <div className="p-1.5 sm:p-2.5 bg-rose-100 border border-rose-300 rounded-lg sm:rounded-xl text-rose-700 shrink-0">
+                        <div className="p-1.5 sm:p-2.5 bg-rose-950/60 border border-rose-800/80 rounded-lg sm:rounded-xl text-rose-400 shrink-0">
                             {isSeasonalBoss ? <Crown size={18} className="animate-pulse sm:w-6 sm:h-6" /> : <Map size={18} className="sm:w-6 sm:h-6" />}
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                <h2 className="text-sm sm:text-xl font-bold text-white [text-shadow:0_1px_0_#173a66] truncate">
+                                <h2 className="text-sm sm:text-xl font-bold text-slate-100 truncate">
                                     {city} {isSeasonalBoss ? '시즌 신화 대미궁' : '지하 미궁'}
                                 </h2>
-                                <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isSeasonalBoss ? 'bg-amber-100 text-amber-700 border border-amber-400' : 'bg-[#e3e8ef] text-[#3d4b61]'}`}>
+                                <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isSeasonalBoss ? 'bg-amber-950/80 text-amber-300 border border-amber-700/60' : 'bg-[#16203a] text-slate-300'}`}>
                                     {gridState ? `지하 ${gridState.currentFloor + 1}F / ${gridState.maxFloors}F` : '지하 미궁'}
                                 </span>
                                 {gridState && gridState.currentFloor > 0 && (
                                     <button
                                         onClick={() => changeDungeonFloor(gridState.currentFloor - 1)}
-                                        className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-100 text-amber-700 border border-amber-400 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                                        className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-700/60 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                                         title="이전 층으로 이동"
                                     >
                                         <span>⬆️ {gridState.currentFloor}F 복귀</span>
                                     </button>
                                 )}
                             </div>
-                            <p className="text-[10px] sm:text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5 truncate">
+                            <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 truncate">
                                 {isSeasonalBoss ? `[신화 보스: ${bossInfo?.name || '신화적 존재'}] 광활한 5층 심연 미궁` : `[던전 보스: ${bossInfo?.name || '미궁 군주'}] 격자 타일 탐색`}
                             </p>
                         </div>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold font-mono text-amber-700 bg-amber-100 border border-amber-300 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl shadow-sm">
-                            <Clock size={12} className="text-amber-700" />
+                        <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold font-mono text-amber-300 bg-amber-950/60 border border-amber-800/70 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl shadow-sm">
+                            <Clock size={12} className="text-amber-400" />
                             <span>{character.currentTime || '12:00'}</span>
                         </div>
-                        <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer" title="던전 나가기">
+                        <button onClick={onClose} className="p-1.5 sm:p-2 hover:bg-[#16203a] rounded-lg sm:rounded-xl text-slate-400 hover:text-white transition-colors cursor-pointer" title="던전 나가기">
                             <X size={18} />
                         </button>
                     </div>
@@ -1005,23 +1005,23 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                 {/* 오늘 이미 클리어한 경우 */}
                 {isAlreadyClearedToday && !gridState ? (
                     <div className="p-8 text-center flex flex-col items-center justify-center space-y-4 my-auto">
-                        <Trophy size={48} className="text-amber-700" />
-                        <h3 className="text-xl font-bold text-[#2b3648]">오늘의 던전 정복 완료</h3>
-                        <p className="text-sm text-[#5b6a82] max-w-md">
+                        <Trophy size={48} className="text-amber-400" />
+                        <h3 className="text-xl font-bold text-white">오늘의 던전 정복 완료</h3>
+                        <p className="text-sm text-slate-400 max-w-md">
                             오늘 {city}의 미궁을 이미 완전히 정복했습니다. 내일 다시 도전하거나 다른 도시의 미궁을 탐험해 보세요.
                         </p>
-                        <button onClick={onClose} className="px-6 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-sm font-bold">
+                        <button onClick={onClose} className="px-6 py-2.5 bg-[#16203a] hover:bg-slate-700 text-white rounded-xl text-sm font-bold">
                             확인 및 닫기
                         </button>
                     </div>
                 ) : !gridState ? (
                     <div className="p-12 text-center flex flex-col items-center justify-center space-y-4 my-auto">
-                        <Loader2 size={36} className="animate-spin text-rose-700" />
-                        <p className="text-[#3d4b61] font-bold text-sm">미궁의 지형을 탐색하여 타일 지도를 구축하고 있습니다...</p>
+                        <Loader2 size={36} className="animate-spin text-rose-500" />
+                        <p className="text-slate-300 font-bold text-sm">미궁의 지형을 탐색하여 타일 지도를 구축하고 있습니다...</p>
                     </div>
                 ) : (
                     /* 메인 탐험 인터페이스 (전체 화면 2.5D 캔버스 + 캔버스 위 플로팅 HUD) */
-                    <div className="flex-1 relative min-h-0 overflow-hidden bg-[#eef1f6]">
+                    <div className="flex-1 relative min-h-0 overflow-hidden bg-[#070b16]">
                         {/* 전체 화면 2.5D 캔버스 */}
                         <div className="absolute inset-0 w-full h-full">
                             <DungeonRpgCanvas
@@ -1041,25 +1041,25 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
 
                         {/* 좌측 하단 플로팅 상태 배지 (횃불 시야 · 정찰 · 봉인석) */}
                         <div className="pointer-events-none absolute left-2 sm:left-3 bottom-2 sm:bottom-3 z-20 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                            <span className="pointer-events-auto flex items-center gap-1 text-amber-700 bg-white backdrop-blur-md border border-amber-400 px-2.5 py-1 rounded-lg shadow-lg">
+                            <span className="pointer-events-auto flex items-center gap-1 text-amber-300 bg-[#0c1324]/85 backdrop-blur-md border border-amber-500/30 px-2.5 py-1 rounded-lg shadow-lg">
                                 <Flame size={13} /> 횃불 시야: {gridState.torchRadius}칸
                             </span>
                             {character.scoutedDungeons?.includes(currentCity) && (
-                                <span className="pointer-events-auto flex items-center gap-1 text-emerald-700 bg-emerald-100 backdrop-blur-md border border-emerald-400 px-2 py-1 rounded-lg shadow-lg">
+                                <span className="pointer-events-auto flex items-center gap-1 text-emerald-300 bg-emerald-950/85 backdrop-blur-md border border-emerald-700/60 px-2 py-1 rounded-lg shadow-lg">
                                     🗺️ 정찰 완료
                                 </span>
                             )}
                             {gridState.totalRunesRequired > 0 && (
-                                <span className="pointer-events-auto flex items-center gap-1 text-rose-700 bg-rose-100 backdrop-blur-md border border-rose-400 px-2 py-1 rounded-lg shadow-lg">
+                                <span className="pointer-events-auto flex items-center gap-1 text-rose-300 bg-rose-950/85 backdrop-blur-md border border-rose-700/60 px-2 py-1 rounded-lg shadow-lg">
                                     <Lock size={11} /> 봉인석: {gridState.activeRunesCount}/{gridState.totalRunesRequired}
                                 </span>
                             )}
                         </div>
 
                         {gimmickToast && (
-                            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-xl bg-amber-100 backdrop-blur-md border border-amber-400 text-amber-700 text-xs font-bold flex items-center gap-2 shadow-xl">
+                            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-xl bg-amber-950/90 backdrop-blur-md border border-amber-600/70 text-amber-200 text-xs font-bold flex items-center gap-2 shadow-xl">
                                 <span className="truncate">✨ {gimmickToast}</span>
-                                <button onClick={() => setGimmickToast(null)} className="text-amber-700 hover:text-[#2b3648] text-[10px] shrink-0 cursor-pointer">닫기</button>
+                                <button onClick={() => setGimmickToast(null)} className="text-amber-400 hover:text-white text-[10px] shrink-0 cursor-pointer">닫기</button>
                             </div>
                         )}
 
@@ -1067,17 +1067,17 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                         <div className="pointer-events-none absolute right-2 sm:right-3 bottom-2 sm:bottom-3 z-20 flex flex-col items-end gap-1.5 max-h-[calc(100%-178px)] w-[calc(100%-16px)] sm:w-80">
                             <button
                                 onClick={() => setHudCollapsed(c => !c)}
-                                className="pointer-events-auto px-2.5 py-1 rounded-lg bg-white hover:bg-[#e3e8ef] backdrop-blur-md border border-[#c3cdda] text-[11px] font-bold text-[#3d4b61] shadow-lg cursor-pointer"
+                                className="pointer-events-auto px-2.5 py-1 rounded-lg bg-[#0c1324]/88 hover:bg-[#16203a] backdrop-blur-md border border-white/15 text-[11px] font-bold text-slate-300 shadow-lg cursor-pointer"
                             >
                                 {hudCollapsed ? '🧭 탐험 패널 열기' : '✕ 패널 접기'}
                             </button>
                             {!hudCollapsed && (
-                                <div className="pointer-events-auto w-full max-h-[42dvh] sm:max-h-[calc(100vh-240px)] p-2.5 sm:p-3.5 flex flex-col justify-between bg-white backdrop-blur-md border border-[#c3cdda] rounded-2xl shadow-2xl overflow-y-auto">
+                                <div className="pointer-events-auto w-full max-h-[42dvh] sm:max-h-[calc(100vh-240px)] p-2.5 sm:p-3.5 flex flex-col justify-between bg-[#0c1324]/85 backdrop-blur-md border border-white/15 rounded-2xl shadow-2xl overflow-y-auto">
                             <div className="grid grid-cols-12 gap-2 lg:flex lg:flex-col lg:space-y-4 items-stretch">
                                 {/* 현재 위치 타일 정보 카드 */}
-                                <div className="col-span-7 lg:w-full bg-[#eef1f6] border border-[#c3cdda] p-2.5 sm:p-4 rounded-xl flex flex-col justify-between">
+                                <div className="col-span-7 lg:w-full bg-[#070b16]/70 border border-white/10 p-2.5 sm:p-4 rounded-xl flex flex-col justify-between">
                                     <div>
-                                        <span className="text-[9px] sm:text-[10px] font-bold text-[#6b7a90] uppercase tracking-wider block mb-1">
+                                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                                             CURRENT TILE FOCUS
                                         </span>
                                         <div className="flex items-center gap-2">
@@ -1110,14 +1110,14 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                                         (isSeasonalBoss ? 'tile_floor_mythic' : 'tile_floor_stone')
                                                     )}
                                                     alt="타일 아이콘"
-                                                    className="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-lg bg-white border border-[#c3cdda] p-1 shrink-0"
+                                                    className="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-lg bg-[#0c1324]/90 border border-white/10 p-1 shrink-0"
                                                 />
                                             )}
-                                            <h4 className="text-xs sm:text-base font-bold text-[#2b3648] truncate">
+                                            <h4 className="text-xs sm:text-base font-bold text-white truncate">
                                                 {selectedTile?.name || (selectedTile?.type === 'wall' ? '단단한 석벽' : '미궁 복도')}
                                             </h4>
                                         </div>
-                                        <p className="text-[11px] sm:text-xs text-[#5b6a82] mt-1 sm:mt-1.5 leading-snug sm:leading-relaxed line-clamp-2 lg:line-clamp-none">
+                                        <p className="text-[11px] sm:text-xs text-slate-400 mt-1 sm:mt-1.5 leading-snug sm:leading-relaxed line-clamp-2 lg:line-clamp-none">
                                             {selectedTile?.description || '미궁의 어두운 바닥입니다. 발걸음을 옮겨 시야를 넓힐 수 있습니다.'}
                                         </p>
                                     </div>
@@ -1125,17 +1125,17 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                     <div>
                                         {/* 타일 상태 태그 */}
                                         {selectedTile && (
-                                            <div className="flex flex-wrap gap-1 mt-1.5 sm:mt-3 pt-1.5 sm:pt-2.5 border-t border-[#c3cdda]">
-                                                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e3e8ef] text-[#3d4b61]">
+                                            <div className="flex flex-wrap gap-1 mt-1.5 sm:mt-3 pt-1.5 sm:pt-2.5 border-t border-[#0c1324]">
+                                                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#16203a] text-slate-300">
                                                     좌표: ({selectedTile.x}, {selectedTile.y})
                                                 </span>
                                                 {selectedTile.isCleared && (
-                                                    <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-300">
+                                                    <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-900">
                                                         소탕/해제
                                                     </span>
                                                 )}
                                                 {selectedTile.content && !selectedTile.isCleared && selectedTile.isIdentified && (
-                                                    <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-700 border border-cyan-300">
+                                                    <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800">
                                                         식별됨
                                                     </span>
                                                 )}
@@ -1144,11 +1144,11 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
 
                                         {/* 계단 및 입구 인터랙션 액션 버튼 */}
                                         {selectedTile && gridState && (selectedTile.type === 'stairs' || selectedTile.type === 'stairs_up' || selectedTile.type === 'entrance') && (
-                                            <div className="mt-1.5 sm:mt-3 pt-1.5 sm:pt-2.5 border-t border-[#c3cdda]">
+                                            <div className="mt-1.5 sm:mt-3 pt-1.5 sm:pt-2.5 border-t border-[#0c1324]/80">
                                                 {selectedTile.type === 'stairs' && (
                                                     <button
                                                         onClick={() => changeDungeonFloor(gridState.currentFloor + 1)}
-                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-cyan-100 hover:bg-cyan-100 border border-cyan-400 rounded-xl text-cyan-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
+                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-cyan-900/60 hover:bg-cyan-800 border border-cyan-600/80 rounded-xl text-cyan-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
                                                     >
                                                         <span>🪜 지하 {gridState.currentFloor + 2}F 이동</span>
                                                         <ChevronRight size={13} />
@@ -1157,7 +1157,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                                 {selectedTile.type === 'stairs_up' && (
                                                     <button
                                                         onClick={() => changeDungeonFloor(gridState.currentFloor - 1)}
-                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-amber-100 hover:bg-amber-100 border border-amber-400 rounded-xl text-amber-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
+                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-amber-900/60 hover:bg-amber-800 border border-amber-600/80 rounded-xl text-amber-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
                                                     >
                                                         <ChevronLeft size={13} />
                                                         <span>🪜 지하 {gridState.currentFloor}F 복귀</span>
@@ -1166,7 +1166,7 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                                 {selectedTile.type === 'entrance' && (
                                                     <button
                                                         onClick={handleExitDungeon}
-                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-emerald-100 hover:bg-emerald-100 border border-emerald-400 rounded-xl text-emerald-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
+                                                        className="w-full py-1.5 sm:py-2 px-2 sm:px-3 bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-600/80 rounded-xl text-emerald-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-lg cursor-pointer"
                                                     >
                                                         <LogOut size={13} />
                                                         <span>🚪 지상 퇴각</span>
@@ -1178,28 +1178,28 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                 </div>
 
                                 {/* D-Pad 한 손 방향키 및 키보드 컨트롤러 */}
-                                <div className="col-span-5 lg:w-full bg-[#eef1f6] border border-[#c3cdda] p-2 sm:p-3 rounded-xl flex flex-col items-center justify-center">
-                                    <span className="text-[9px] sm:text-[10px] font-bold text-amber-700 mb-0.5 text-center">방향키 / WASD</span>
+                                <div className="col-span-5 lg:w-full bg-[#070b16]/50 border border-white/10 p-2 sm:p-3 rounded-xl flex flex-col items-center justify-center">
+                                    <span className="text-[9px] sm:text-[10px] font-bold text-amber-400 mb-0.5 text-center">방향키 / WASD</span>
                                     <span className="text-[8px] sm:text-[9px] text-[#6b7a90] mb-1 sm:mb-2 hidden sm:block">동그라미를 끌거나 키보드로 이동</span>
                                     <Joystick onVector={handleStick} className="relative w-24 h-24 sm:w-36 sm:h-36" />
                                 </div>
                             </div>
 
                             {/* 하단 파티 상태 및 퇴각 버튼 */}
-                            <div className="pt-2 sm:pt-4 border-t border-[#c3cdda] space-y-1.5 sm:space-y-2.5 mt-2 sm:mt-4">
+                            <div className="pt-2 sm:pt-4 border-t border-white/10 space-y-1.5 sm:space-y-2.5 mt-2 sm:mt-4">
                                 {/* 1. 파티 자원 바 (HP & MP를 2열 분리하여 숫자가 커져도 절대 짤리지 않음) */}
-                                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold bg-[#eef1f6] p-1.5 sm:p-2 rounded-xl border border-[#c3cdda]">
-                                    <div className="flex items-center text-red-700 bg-red-100 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg border border-red-300">
+                                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold bg-[#070b16]/80 p-1.5 sm:p-2 rounded-xl border border-white/10">
+                                    <div className="flex items-center text-red-400 bg-red-950/30 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg border border-red-900/40">
                                         <Heart size={13} className="mr-1.5 shrink-0" />
                                         <div className="flex flex-col min-w-0">
-                                            <span className="text-[9px] sm:text-[10px] text-[#6b7a90] font-semibold leading-none">체력 (HP)</span>
+                                            <span className="text-[9px] sm:text-[10px] text-slate-500 font-semibold leading-none">체력 (HP)</span>
                                             <span className="truncate font-mono">{character.stats.hp} / {playerFinalStats.maxHp}</span>
                                         </div>
                                     </div>
-                                    <div className="flex items-center text-blue-700 bg-blue-100 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg border border-blue-300">
+                                    <div className="flex items-center text-blue-400 bg-blue-950/30 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg border border-blue-900/40">
                                         <Zap size={13} className="mr-1.5 shrink-0" />
                                         <div className="flex flex-col min-w-0">
-                                            <span className="text-[9px] sm:text-[10px] text-[#6b7a90] font-semibold leading-none">마나 (MP)</span>
+                                            <span className="text-[9px] sm:text-[10px] text-slate-500 font-semibold leading-none">마나 (MP)</span>
                                             <span className="truncate font-mono">{character.stats.mp} / {playerFinalStats.maxMp}</span>
                                         </div>
                                     </div>
@@ -1207,20 +1207,20 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
 
                                 {/* 2. 미궁 탐험 시간 & 퇴각 버튼 (모바일에서는 한 줄에 컴팩트 배치) */}
                                 <div className="flex items-center gap-1.5 sm:flex-col sm:items-stretch sm:gap-2">
-                                    <div className="hidden sm:flex items-center justify-between text-xs font-bold bg-[#eef1f6] px-3.5 py-2 rounded-xl border border-amber-300 shadow-sm">
-                                        <div className="flex items-center gap-1.5 text-[#3d4b61]">
-                                            <Calendar size={13} className="text-[#6b7a90] shrink-0" />
-                                            <span className="text-[11px] text-[#5b6a82] font-semibold">{character.currentDate || '1일차'}</span>
+                                    <div className="hidden sm:flex items-center justify-between text-xs font-bold bg-[#070b16]/90 px-3.5 py-2 rounded-xl border border-amber-950/50 shadow-sm">
+                                        <div className="flex items-center gap-1.5 text-slate-300">
+                                            <Calendar size={13} className="text-slate-500 shrink-0" />
+                                            <span className="text-[11px] text-slate-400 font-semibold">{character.currentDate || '1일차'}</span>
                                         </div>
-                                        <div className="flex items-center gap-1.5 text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300 font-mono">
-                                            <Clock size={13} className="text-amber-700 shrink-0" />
+                                        <div className="flex items-center gap-1.5 text-amber-300 bg-amber-950/60 px-2.5 py-0.5 rounded-lg border border-amber-800/60 font-mono">
+                                            <Clock size={13} className="text-amber-400 shrink-0" />
                                             <span>현재 시각 {character.currentTime || '12:00'}</span>
                                         </div>
                                     </div>
 
                                     <button
                                         onClick={handleExitDungeon}
-                                        className="w-full py-1.5 sm:py-2.5 bg-[#e3e8ef] hover:bg-red-100 hover:border-red-300 hover:text-red-700 text-[#5b6a82] rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 border border-[#c3cdda] cursor-pointer"
+                                        className="w-full py-1.5 sm:py-2.5 bg-[#16203a]/80 hover:bg-red-950/60 hover:border-red-800 hover:text-red-300 text-slate-400 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 border border-amber-200/15 cursor-pointer"
                                     >
                                         <LogOut size={13} /> 던전 탐험 중단 및 지상 퇴각
                                     </button>
@@ -1236,16 +1236,16 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
             {/* 이벤트 / 보물 알림 모달 */}
             {eventNotice && (
                 <div className="game-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   p-6 rounded-2xl max-w-sm w-full text-center space-y-4 ">
-                        <Sparkles size={36} className="text-amber-700 mx-auto animate-bounce" />
-                        <h3 className="text-lg font-bold text-[#2b3648]">{eventNotice.title}</h3>
-                        <p className="text-xs text-[#3d4b61] leading-relaxed">{eventNotice.desc}</p>
+                    <div className="bg-[#0c1324] border border-amber-200/15 p-6 rounded-2xl max-w-sm w-full text-center space-y-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                        <Sparkles size={36} className="text-amber-400 mx-auto animate-bounce" />
+                        <h3 className="text-lg font-bold text-white">{eventNotice.title}</h3>
+                        <p className="text-xs text-slate-300 leading-relaxed">{eventNotice.desc}</p>
                         {eventNotice.items && (
-                            <div className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] space-y-1">
+                            <div className="bg-[#070b16]/70 p-3 rounded-xl border border-white/10 space-y-1">
                                 {eventNotice.items.map((it, idx) => (
                                     <div key={idx} className="flex justify-between text-xs">
-                                        <span className="text-[#5b6a82]">{it.label}</span>
-                                        <span className="font-bold text-amber-700">{it.value}</span>
+                                        <span className="text-slate-400">{it.label}</span>
+                                        <span className="font-bold text-amber-400">{it.value}</span>
                                     </div>
                                 ))}
                             </div>

@@ -27,20 +27,20 @@ interface Props {
 type InvTabType = 'all' | 'equip' | 'consumable' | 'etc' | 'favorite';
 
 const RARITY_SLOTS: Record<string, string> = {
-  [ItemRarity.NORMAL]: 'border-[#9aa3b1] bg-gradient-to-b from-[#e3e6ec] to-[#f6f7f9]',
-  [ItemRarity.MAGIC]: 'border-[#2f7fe0] bg-gradient-to-b from-[#c4dcfa] to-[#eaf3ff]',
-  [ItemRarity.RARE]: 'border-[#d9a300] bg-gradient-to-b from-[#fbe9a6] to-[#fff8dc]',
-  [ItemRarity.EPIC]: 'border-[#8a46d6] bg-gradient-to-b from-[#dcc4f7] to-[#f3eaff]',
-  [ItemRarity.UNIQUE]: 'border-[#e0479a] bg-gradient-to-b from-[#f9c4e0] to-[#ffecf6]',
-  [ItemRarity.LEGENDARY]: 'border-[#ef7a00] bg-gradient-to-b from-[#ffd39a] to-[#fff0da]',
-  [ItemRarity.MYTHTIC]: 'border-[#e0261b] bg-gradient-to-b from-[#ffb5ab] to-[#ffe6e2]',
+  [ItemRarity.NORMAL]: 'border-[#6b7280] bg-gradient-to-b from-[#141b2b] to-[#0b1120]',
+  [ItemRarity.MAGIC]: 'border-[#2f7fe0] bg-gradient-to-b from-[#12335c] to-[#08162a]',
+  [ItemRarity.RARE]: 'border-[#d9a300] bg-gradient-to-b from-[#4a3a05] to-[#1f1802]',
+  [ItemRarity.EPIC]: 'border-[#8a46d6] bg-gradient-to-b from-[#32195a] to-[#150b28]',
+  [ItemRarity.UNIQUE]: 'border-[#e0479a] bg-gradient-to-b from-[#4a1634] to-[#1d0a16]',
+  [ItemRarity.LEGENDARY]: 'border-[#ef7a00] bg-gradient-to-b from-[#4d2a05] to-[#201102]',
+  [ItemRarity.MYTHTIC]: 'border-[#e0261b] bg-gradient-to-b from-[#55140f] to-[#210706]',
 };
 
 // 볼록한 버튼 모양
 const KEY = 'flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-black shadow-[inset_0_1px_0_rgba(255,255,255,.55),0_2px_0_rgba(0,0,0,.25)] active:translate-y-px cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 const KEY_ORANGE = 'border-[#a4560c] bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400]';
-const KEY_BLUE = 'border-[#1f4f8c] bg-gradient-to-b from-[#86bdf3] to-[#3575c2] text-white';
-const KEY_GREY = 'border-[#8796ab] bg-gradient-to-b from-white to-[#cdd5e0] text-[#3d4b61]';
+const KEY_BLUE = 'border-[#c9973f] bg-gradient-to-b from-[#3a4560] to-[#111827] text-white';
+const KEY_GREY = 'border-[#6b5229] bg-gradient-to-b from-[#2a3450] to-[#0f1626] text-slate-300';
 const KEY_RED = 'border-[#8c2318] bg-gradient-to-b from-[#ff9a86] to-[#d0432f] text-white';
 
 import { getItemImage } from '../services/rpgIconService';
@@ -492,7 +492,7 @@ export const InventoryModal: React.FC<Props> = memo(({
 
         {/* 퀵 슬롯 */}
         {onUpdateCharacter && (
-          <div className="shrink-0 mx-1.5 flex items-center gap-1.5 rounded-lg border border-[#2d3440] bg-gradient-to-b from-[#6b7482] to-[#454d5a] px-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
+          <div className="shrink-0 mx-1.5 flex items-center gap-1.5 rounded-lg border border-[#8a6a32] bg-gradient-to-b from-[#3a4560] to-[#1c2438] px-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
             <span className="shrink-0 flex items-center gap-0.5 text-[9px] font-black text-[#ffe08a]">
               <Zap size={10} className="fill-current" />퀵
             </span>
@@ -531,7 +531,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                     }}
                     title={hasValue ? `${displayName} (클릭 시 번호 변경 및 해제)` : `빈 슬롯 #${slotIdx + 1}`}
                     className={`relative w-[26px] h-[26px] shrink-0 flex items-center justify-center overflow-hidden rounded border ${
-                      hasValue ? 'border-[#ffd76a] bg-[#f4f1e8] cursor-pointer active:scale-95' : 'border-[#2d3440] bg-[#2f3643] shadow-[inset_0_2px_3px_rgba(0,0,0,.5)]'
+                      hasValue ? 'border-[#ffd76a] bg-[#141b2b] cursor-pointer active:scale-95' : 'border-[#8a6a32] bg-[#05080f] shadow-[inset_0_2px_3px_rgba(0,0,0,.5)]'
                     }`}
                   >
                     {hasValue && (
@@ -566,7 +566,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               className={`flex-1 shrink-0 whitespace-nowrap rounded-t-lg border border-b-0 px-2 text-[11px] font-black cursor-pointer ${
                 activeTab === key
                   ? 'py-1.5 border-[#a4560c] bg-gradient-to-b from-[#ffd27a] to-[#f59a2c] text-[#4a2400] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]'
-                  : 'py-1 border-[#8796ab] bg-gradient-to-b from-[#e3e8ef] to-[#aab6c8] text-[#46546a] hover:brightness-105'
+                  : 'py-1 border-[#6b5229] bg-gradient-to-b from-[#1b2336] to-[#0f1626] text-slate-300 hover:brightness-105'
               }`}
             >
               {key === 'favorite' && <Star size={9} className="inline -mt-0.5 mr-0.5 fill-current" />}
@@ -576,16 +576,16 @@ export const InventoryModal: React.FC<Props> = memo(({
         </div>
 
         {/* 아이템 격자 */}
-        <div className="flex-1 min-h-[150px] mx-1.5 flex flex-col rounded-b-lg border-2 border-[#f59a2c] bg-[#f7f8fa] overflow-hidden">
-          <div className="shrink-0 flex items-center gap-1.5 border-b border-[#d3dae4] bg-[#eef1f6] px-1.5 py-1">
+        <div className="flex-1 min-h-[150px] mx-1.5 flex flex-col rounded-b-lg border-2 border-[#f59a2c] bg-black/25 overflow-hidden">
+          <div className="shrink-0 flex items-center gap-1.5 border-b border-[#3a3320] bg-black/35 px-1.5 py-1">
             <div className="relative flex-1 min-w-0">
-              <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-[#7b889c]" />
+              <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder="아이템 이름/종류 검색..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-md border border-[#a9b5c6] bg-white py-0.5 pl-6 pr-2 text-[11px] text-[#2b3648] shadow-[inset_0_1px_2px_rgba(0,0,0,.15)] focus:outline-none focus:border-[#f59a2c]"
+                className="w-full rounded-md border border-[#6b5229] bg-[#0b1120] py-0.5 pl-6 pr-2 text-[11px] text-slate-100 shadow-[inset_0_1px_2px_rgba(0,0,0,.15)] focus:outline-none focus:border-[#f59a2c]"
               />
             </div>
             {activeTab === 'equip' && (
@@ -593,7 +593,7 @@ export const InventoryModal: React.FC<Props> = memo(({
                 value={equipSlotFilter}
                 onChange={(e) => setEquipSlotFilter(e.target.value as any)}
                 title="부위 정렬"
-                className="shrink-0 rounded-md border border-[#a9b5c6] bg-white py-0.5 px-1 text-[11px] font-bold text-[#2b3648] cursor-pointer"
+                className="shrink-0 rounded-md border border-[#6b5229] bg-[#0b1120] py-0.5 px-1 text-[11px] font-bold text-slate-100 cursor-pointer"
               >
                 {[['all', '모든 부위'], ['Weapon', '무기'], ['SubWeapon', '보조무기'], ['Body', '갑옷'], ['Accessory', '장신구'], ['Feets', '신발'], ['Head', '투구'], ['Hand', '장갑']].map(([k, l]) => (
                   <option key={k} value={k}>{l}</option>
@@ -652,7 +652,7 @@ export const InventoryModal: React.FC<Props> = memo(({
               {Array.from({ length: emptyCount }, (_, i) => (
                 <div
                   key={`empty-${i}`}
-                  className="aspect-square rounded-[5px] border-2 border-[#c3c9d3] bg-gradient-to-b from-[#dde1e8] to-[#eceff3] shadow-[inset_0_2px_3px_rgba(0,0,0,.14)]"
+                  className="aspect-square rounded-[5px] border-2 border-[#4a3d22] bg-gradient-to-b from-[#1b2336] to-[#0f1626] shadow-[inset_0_2px_3px_rgba(0,0,0,.14)]"
                 />
               ))}
             </div>
@@ -660,7 +660,7 @@ export const InventoryModal: React.FC<Props> = memo(({
         </div>
 
         {/* 고른 아이템 */}
-        <div className="shrink-0 max-h-[38%] overflow-y-auto custom-scrollbar mx-1.5 mt-1.5 rounded-lg border-2 border-[#8fa6c8] bg-[#16233f] px-2 py-1.5">
+        <div className="shrink-0 max-h-[38%] overflow-y-auto custom-scrollbar mx-1.5 mt-1.5 rounded-lg border-2 border-[#8a6a32] bg-[#060b16] px-2 py-1.5">
           {selectedItemInfo ? (() => {
             const { item, indices, count } = selectedItemInfo;
             const sellPrice = calculateItemPrice(item);
@@ -675,7 +675,7 @@ export const InventoryModal: React.FC<Props> = memo(({
             return (
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-11 h-11 shrink-0 rounded-md border-2 border-white/70 bg-[#e8ecf3] p-0.5">
+                  <div className="w-11 h-11 shrink-0 rounded-md border-2 border-[#8a6a32] bg-black/30 p-0.5">
                     <FastImage src={getItemImage(item)} className="w-full h-full object-contain" alt="" />
                   </div>
                   <div className="min-w-0">
@@ -775,11 +775,11 @@ export const InventoryModal: React.FC<Props> = memo(({
         {/* 자동 판매 + 돈 */}
         <div className="shrink-0 mx-1.5 my-1.5 flex flex-col gap-1">
           {onAutoSell && (
-            <div className="flex flex-wrap items-center gap-1 text-[11px] font-bold text-[#3d4b61]">
+            <div className="flex flex-wrap items-center gap-1 text-[11px] font-bold text-slate-300">
               <select
                 value={autoSellRarity}
                 onChange={(e) => setAutoSellRarity(e.target.value as ItemRarity)}
-                className="rounded-md border border-[#8796ab] bg-white px-1 py-0.5 text-[11px] font-bold text-[#2b3648] cursor-pointer"
+                className="rounded-md border border-[#6b5229] bg-[#0b1120] px-1 py-0.5 text-[11px] font-bold text-slate-100 cursor-pointer"
               >
                 <option value={ItemRarity.NORMAL}>일반 이하</option>
                 <option value={ItemRarity.MAGIC}>매직 이하</option>
@@ -803,12 +803,12 @@ export const InventoryModal: React.FC<Props> = memo(({
               </button>
             </div>
           )}
-          <div className="flex items-center gap-1.5 rounded-lg border border-[#8796ab] bg-white px-2 py-1 shadow-[inset_0_1px_3px_rgba(0,0,0,.18)]">
+          <div className="flex items-center gap-1.5 rounded-lg border border-[#6b5229] bg-[#0b1120] px-2 py-1 shadow-[inset_0_1px_3px_rgba(0,0,0,.18)]">
             <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#a8740b] bg-gradient-to-b from-[#ffe27a] to-[#f0a414]">
-              <Coins size={11} className="text-[#6b4600]" />
+              <Coins size={11} className="text-amber-200" />
             </span>
-            <span className="text-[11px] font-black text-[#6b7a90]">골드</span>
-            <span className="ml-auto font-mono text-[13px] font-black text-[#2b3648]">{character.money.toLocaleString()}</span>
+            <span className="text-[11px] font-black text-amber-200/80">골드</span>
+            <span className="ml-auto font-mono text-[13px] font-black text-slate-100">{character.money.toLocaleString()}</span>
           </div>
         </div>
 
@@ -866,7 +866,7 @@ export const InventoryModal: React.FC<Props> = memo(({
             className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-50 flex items-end justify-end pointer-events-auto"
             title="드래그하여 크기 조절"
           >
-            <svg width="10" height="10" viewBox="0 0 10 10" className="text-[#5b7aa8] fill-current m-0.5 pointer-events-none">
+            <svg width="10" height="10" viewBox="0 0 10 10" className="text-[#c9a96a] fill-current m-0.5 pointer-events-none">
               <path d="M10,0 L0,10 L10,10 Z" />
             </svg>
           </div>

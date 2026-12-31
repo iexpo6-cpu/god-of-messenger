@@ -321,26 +321,26 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
     const res = character.base?.resources || { stone: 0, iron: 0, wood: 0, manaCrystal: 0 };
 
     return (
-        <div className="w-full bg-white border border-emerald-400 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] mb-4 font-sans text-[#2b3648] backdrop-blur-md">
-            <div className="flex items-center justify-between pb-3 border-b border-[#c3cdda] mb-3">
+        <div className="w-full bg-[#0c1324]/95 border border-emerald-600/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] mb-4 font-sans text-slate-100 backdrop-blur-md">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                 <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-emerald-100 border border-emerald-500 text-emerald-700">
+                    <div className="p-2 rounded-lg bg-emerald-950 border border-emerald-500 text-emerald-400">
                         <Shield size={18} />
                     </div>
                     <div>
-                        <div className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                        <div className="text-xs font-bold text-emerald-400 flex items-center gap-1">
                             <span>군사 수락 의뢰 작전구역</span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 border border-emerald-600 font-extrabold">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-900 text-emerald-200 border border-emerald-600 font-extrabold">
                                 {militaryRank}
                             </span>
                         </div>
-                        <div className="text-sm font-black text-[#2b3648]">
+                        <div className="text-sm font-black text-white">
                             {loc.city} 수락 군대 임무 수행
                         </div>
                     </div>
                 </div>
                 {onClose && (
-                    <button onClick={onClose} className="p-1.5 text-[#5b6a82] hover:text-[#2b3648] rounded-lg hover:bg-[#e3e8ef]">
+                    <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a]">
                         <X size={16} />
                     </button>
                 )}
@@ -350,21 +350,21 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
             <div className="grid grid-cols-1 gap-3">
                 {/* 1. 국경 정찰 (MilitaryRecon) */}
                 {reconQuest && (
-                    <div className="p-3.5 rounded-xl border border-emerald-400 bg-emerald-100 flex flex-col gap-2">
+                    <div className="p-3.5 rounded-xl border border-emerald-500/80 bg-emerald-950/40 flex flex-col gap-2">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Flag size={18} className="text-emerald-700 shrink-0" />
-                                <span className="text-xs font-black text-[#2b3648]">{reconQuest.title}</span>
+                                <Flag size={18} className="text-emerald-400 shrink-0" />
+                                <span className="text-xs font-black text-white">{reconQuest.title}</span>
                                 <span className="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded font-extrabold">수락 진행 중</span>
                             </div>
-                            <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-mono">
+                            <div className="flex items-center gap-1 text-[11px] text-emerald-300 font-mono">
                                 <Clock size={12} />
                                 <span>3시간 소요</span>
                             </div>
                         </div>
-                        <p className="text-xs text-[#3d4b61]">{reconQuest.details}</p>
+                        <p className="text-xs text-slate-300">{reconQuest.details}</p>
                         <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
-                            <div className="text-[11px] text-amber-700 font-bold">
+                            <div className="text-[11px] text-amber-300 font-bold">
                                 보상: {reconQuest.rewardGold.toLocaleString()} 골드 | +{reconQuest.rewardExp.toLocaleString()} EXP | 공적치 +{reconQuest.rewardMerit || 20}
                             </div>
                             <button
@@ -385,29 +385,29 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                     const isAtTargetLocation = (!reqNation || reqNation === loc.nation) && (!reqCity || reqCity === loc.city);
 
                     return (
-                        <div className="p-3.5 rounded-xl border border-amber-400 bg-amber-100 flex flex-col gap-2">
+                        <div className="p-3.5 rounded-xl border border-amber-500/80 bg-amber-950/40 flex flex-col gap-2">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <Eye size={18} className="text-amber-700 shrink-0" />
+                                    <Eye size={18} className="text-amber-400 shrink-0" />
                                     <span className="text-xs font-black text-white">{infiltrationQuest.title}</span>
                                     <span className="text-[9px] bg-amber-600 text-white px-1.5 py-0.2 rounded font-extrabold">수락 진행 중</span>
                                 </div>
-                                <div className="flex items-center gap-1 text-[11px] text-amber-700 font-mono">
+                                <div className="flex items-center gap-1 text-[11px] text-amber-300 font-mono">
                                     <Clock size={12} />
                                     <span>4시간 소요</span>
                                 </div>
                             </div>
-                            <p className="text-xs text-[#3d4b61]">{infiltrationQuest.details}</p>
+                            <p className="text-xs text-slate-300">{infiltrationQuest.details}</p>
 
                             {!isAtTargetLocation && (
-                                <div className="p-2 rounded-lg bg-amber-100 border border-amber-400 text-[11px] text-amber-700 flex items-center gap-1.5 font-bold">
-                                    <MapPin size={14} className="text-amber-700 shrink-0" />
+                                <div className="p-2 rounded-lg bg-amber-950/80 border border-amber-600/50 text-[11px] text-amber-300 flex items-center gap-1.5 font-bold">
+                                    <MapPin size={14} className="text-amber-400 shrink-0" />
                                     <span>첩보 목표 위치: {reqNation} {reqCity} (지정 도시 진입 시 작전 가능)</span>
                                 </div>
                             )}
 
                             <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
-                                <div className="text-[11px] text-amber-700 font-bold">
+                                <div className="text-[11px] text-amber-300 font-bold">
                                     보상: {infiltrationQuest.rewardGold.toLocaleString()} 골드 | +{infiltrationQuest.rewardExp.toLocaleString()} EXP | 공적치 +{infiltrationQuest.rewardMerit || 40}
                                 </div>
                                 <button
@@ -416,7 +416,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                                     className={`px-4 py-2 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center gap-1.5 active:scale-95 ${
                                         isAtTargetLocation
                                             ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 shadow-amber-950/50'
-                                            : 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
+                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                     }`}
                                 >
                                     <Eye size={14} />
@@ -439,50 +439,50 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                     const canAfford = hasStone && hasIron && hasWood && hasMana;
 
                     return (
-                        <div className="p-3.5 rounded-xl border border-blue-400 bg-blue-100 flex flex-col gap-2">
+                        <div className="p-3.5 rounded-xl border border-blue-500/80 bg-blue-950/40 flex flex-col gap-2">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <Hammer size={18} className="text-blue-700 shrink-0" />
+                                    <Hammer size={18} className="text-blue-400 shrink-0" />
                                     <span className="text-xs font-black text-white">{wallRepairQuest.title}</span>
                                     <span className="text-[9px] bg-blue-600 text-white px-1.5 py-0.2 rounded font-extrabold">수락 진행 중</span>
                                 </div>
-                                <div className="flex items-center gap-1 text-[11px] text-blue-700 font-mono">
+                                <div className="flex items-center gap-1 text-[11px] text-blue-300 font-mono">
                                     <Clock size={12} />
                                     <span>4시간 소요</span>
                                 </div>
                             </div>
-                            <p className="text-xs text-[#3d4b61]">{wallRepairQuest.details}</p>
+                            <p className="text-xs text-slate-300">{wallRepairQuest.details}</p>
 
                             {/* 필요한 4가지 군수 자원 수량 비교 표시 */}
-                            <div className="p-2.5 rounded-xl bg-[#eef1f6] border border-[#c3cdda] grid grid-cols-2 sm:grid-cols-4 gap-2 my-1">
-                                <div className="text-[11px] flex items-center justify-between bg-white px-2 py-1 rounded-lg">
-                                    <span className="text-[#5b6a82]">석재</span>
-                                    <span className={hasStone ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                            <div className="p-2.5 rounded-xl bg-[#070b16]/80 border border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 my-1">
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
+                                    <span className="text-slate-400">석재</span>
+                                    <span className={hasStone ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.stone || 0} / {reqs.stone || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-white px-2 py-1 rounded-lg">
-                                    <span className="text-[#5b6a82]">철광석</span>
-                                    <span className={hasIron ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
+                                    <span className="text-slate-400">철광석</span>
+                                    <span className={hasIron ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.iron || 0} / {reqs.iron || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-white px-2 py-1 rounded-lg">
-                                    <span className="text-[#5b6a82]">목재</span>
-                                    <span className={hasWood ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
+                                    <span className="text-slate-400">목재</span>
+                                    <span className={hasWood ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.wood || 0} / {reqs.wood || 0}개
                                     </span>
                                 </div>
-                                <div className="text-[11px] flex items-center justify-between bg-white px-2 py-1 rounded-lg">
-                                    <span className="text-[#5b6a82]">마정석</span>
-                                    <span className={hasMana ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                                <div className="text-[11px] flex items-center justify-between bg-[#0c1324]/80 px-2 py-1 rounded-lg">
+                                    <span className="text-slate-400">마정석</span>
+                                    <span className={hasMana ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                                         {res.manaCrystal || 0} / {reqs.manaCrystal || 0}개
                                     </span>
                                 </div>
                             </div>
 
                             <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
-                                <div className="text-[11px] text-amber-700 font-bold">
+                                <div className="text-[11px] text-amber-300 font-bold">
                                     보상: {wallRepairQuest.rewardGold.toLocaleString()} 골드 | +{wallRepairQuest.rewardExp.toLocaleString()} EXP | 공적치 +{wallRepairQuest.rewardMerit || 30}
                                 </div>
                                 <button
@@ -491,7 +491,7 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
                                     className={`px-4 py-2 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center gap-1.5 active:scale-95 ${
                                         canAfford
                                             ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-950/50'
-                                            : 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
+                                            : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                     }`}
                                 >
                                     <PackageCheck size={14} />
@@ -504,19 +504,19 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
 
                 {/* 5. 심야 치안 유지 및 암시장 단속 (MilitaryNightPatrol) */}
                 {nightPatrolQuest && (
-                    <div className="p-3.5 rounded-xl border border-indigo-400 bg-indigo-100 flex flex-col gap-2">
+                    <div className="p-3.5 rounded-xl border border-indigo-500/80 bg-indigo-950/40 flex flex-col gap-2">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Moon size={18} className="text-indigo-700 shrink-0" />
-                                <span className="text-xs font-black text-[#2b3648]">{nightPatrolQuest.title}</span>
+                                <Moon size={18} className="text-indigo-400 shrink-0" />
+                                <span className="text-xs font-black text-white">{nightPatrolQuest.title}</span>
                                 <span className="text-[9px] bg-indigo-600 text-white px-1.5 py-0.2 rounded font-extrabold">수락 진행 중</span>
                             </div>
-                            <div className="flex items-center gap-1 text-[11px] text-indigo-700 font-mono">
+                            <div className="flex items-center gap-1 text-[11px] text-indigo-300 font-mono">
                                 <Clock size={12} />
                                 <span>3시간 소요</span>
                             </div>
                         </div>
-                        <p className="text-xs text-[#3d4b61]">{nightPatrolQuest.details}</p>
+                        <p className="text-xs text-slate-300">{nightPatrolQuest.details}</p>
                         <div className="flex gap-2 pt-1 flex-col sm:flex-row">
                             <button
                                 onClick={() => handleNightPatrolAction(false)}
@@ -537,12 +537,12 @@ export const MilitaryCityActionPanel: React.FC<Props> = ({
 
             {/* 처리 결과 메시지 팝업 */}
             {actionMessage && (
-                <div className="mt-3 p-2.5 rounded-xl bg-[#eef1f6] border border-emerald-400 text-xs text-emerald-700 flex items-center justify-between animate-in fade-in">
+                <div className="mt-3 p-2.5 rounded-xl bg-[#070b16] border border-emerald-500/80 text-xs text-emerald-300 flex items-center justify-between animate-in fade-in">
                     <div className="flex items-center gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
+                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
                         <span>{actionMessage}</span>
                     </div>
-                    <button onClick={() => setActionMessage(null)} className="text-[#6b7a90] hover:text-[#2b3648] text-[10px]">
+                    <button onClick={() => setActionMessage(null)} className="text-slate-500 hover:text-white text-[10px]">
                         닫기
                     </button>
                 </div>

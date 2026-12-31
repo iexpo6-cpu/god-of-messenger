@@ -231,16 +231,16 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
 
     return (
         <div className="game-overlay fixed inset-0 z-[110] flex items-center justify-center bg-black/85 backdrop-blur-sm p-2 sm:p-4">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-2xl max-h-[92vh] bg-[#cfd9e6]   rounded-3xl  flex flex-col overflow-hidden">
+            <div className="w-full max-w-2xl max-h-[92vh] bg-[#070b16] border border-cyan-500/50 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden">
                 {/* 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] px-5 py-3.5       flex items-center justify-between">
+                <div className="px-5 py-3.5 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 rounded-xl bg-cyan-100 border border-cyan-400 text-cyan-700">
+                        <div className="p-2 rounded-xl bg-cyan-600/20 border border-cyan-500/40 text-cyan-300">
                             <Share2 size={18} />
                         </div>
                         <div>
-                            <h3 className="text-sm sm:text-base font-black text-white [text-shadow:0_1px_0_#173a66]">차원 스프라이트 공유실</h3>
-                            <p className="text-[10px] text-white [text-shadow:0_1px_0_#173a66] font-bold">
+                            <h3 className="text-sm sm:text-base font-black text-white">차원 스프라이트 공유실</h3>
+                            <p className="text-[10px] text-cyan-300/80 font-bold">
                                 2D 쯔꾸르 스프라이트 파일(.png) 및 공유 코드 송수신
                             </p>
                         </div>
@@ -248,7 +248,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                     <button
                         type="button"
                         onClick={onClose}
-                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white"
                     >
                         <X size={18} />
                     </button>
@@ -262,7 +262,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                         className={`flex-1 py-2 rounded-xl text-xs font-black border transition-all ${
                             tab === 'export'
                                 ? 'bg-cyan-600 border-cyan-400 text-white shadow'
-                                : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-white'
+                                : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-white'
                         }`}
                     >
                         📤 스프라이트 내보내기 · 공유
@@ -273,7 +273,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                         className={`flex-1 py-2 rounded-xl text-xs font-black border transition-all ${
                             tab === 'import'
                                 ? 'bg-indigo-600 border-indigo-400 text-white shadow'
-                                : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-white'
+                                : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-white'
                         }`}
                     >
                         📥 공유 스프라이트 불러오기
@@ -283,9 +283,9 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                 {/* 본문 */}
                 <div className="p-5 overflow-y-auto space-y-4">
                     {/* 공통 미리보기 */}
-                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-white border border-[#c3cdda] rounded-2xl p-3.5">
+                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#0c1324]/60 border border-white/10 rounded-2xl p-3.5">
                         <div className="flex flex-col items-center gap-1.5 shrink-0">
-                            <div className="w-24 h-24 rounded-2xl bg-[#eef1f6] border-2 border-cyan-400 flex items-center justify-center">
+                            <div className="w-24 h-24 rounded-2xl bg-[#070b16] border-2 border-cyan-500/50 flex items-center justify-center">
                                 <canvas ref={canvasRef} width={96} height={96} className="w-24 h-24" />
                             </div>
                             <div className="flex gap-1">
@@ -297,7 +297,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                                             previewDir === d
                                                 ? 'bg-cyan-600 border-cyan-400 text-white'
-                                                : 'bg-white border-[#c3cdda] text-[#5b6a82]'
+                                                : 'bg-[#0c1324] border-amber-200/15 text-slate-400'
                                         }`}
                                     >
                                         {d === 'down' ? '앞' : d === 'left' ? '좌' : d === 'right' ? '우' : '뒤'}
@@ -309,11 +309,11 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                         <div className="flex-1 w-full space-y-2.5">
                             {tab === 'export' ? (
                                 <>
-                                    <label className="text-xs font-black text-cyan-700 block">공유할 캐릭터 선택</label>
+                                    <label className="text-xs font-black text-cyan-300 block">공유할 캐릭터 선택</label>
                                     <select
                                         value={exportTargetId}
                                         onChange={e => { setExportTargetId(e.target.value); setShareCode(''); }}
-                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-xl px-3 py-2 text-xs font-bold text-[#2b3648]"
+                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3 py-2 text-xs font-bold text-white"
                                     >
                                         <option value="player">👤 [플레이어] {character.name}</option>
                                         {allCompanions.map(c => (
@@ -333,7 +333,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         <button
                                             type="button"
                                             onClick={handleDownloadPng}
-                                            className="px-3.5 py-2 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-cyan-700 text-xs font-bold flex items-center gap-1.5"
+                                            className="px-3.5 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 border border-amber-200/25 text-cyan-200 text-xs font-bold flex items-center gap-1.5"
                                         >
                                             <Download size={13} /> PNG 파일로 저장
                                         </button>
@@ -341,11 +341,11 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                 </>
                             ) : (
                                 <>
-                                    <label className="text-xs font-black text-indigo-700 block">적용할 캐릭터 선택</label>
+                                    <label className="text-xs font-black text-indigo-300 block">적용할 캐릭터 선택</label>
                                     <select
                                         value={importTargetId}
                                         onChange={e => setImportTargetId(e.target.value)}
-                                        className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-xl px-3 py-2 text-xs font-bold text-[#2b3648]"
+                                        className="w-full bg-[#070b16] border border-amber-200/15 rounded-xl px-3 py-2 text-xs font-bold text-white"
                                     >
                                         <option value="player">👤 [플레이어] {character.name}</option>
                                         {allCompanions.map(c => (
@@ -355,7 +355,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         ))}
                                     </select>
                                     {importAuthor && (
-                                        <div className="text-[11px] font-bold text-emerald-700">
+                                        <div className="text-[11px] font-bold text-emerald-300">
                                             ✓ 수신 정보: {importAuthor}
                                         </div>
                                     )}
@@ -368,7 +368,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                         shareCode && (
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-[#3d4b61]">발급된 차원 스프라이트 공유 코드</span>
+                                    <span className="text-xs font-bold text-slate-300">발급된 차원 스프라이트 공유 코드</span>
                                     <button
                                         type="button"
                                         onClick={handleCopyCode}
@@ -382,14 +382,14 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     readOnly
                                     value={shareCode}
                                     rows={4}
-                                    className="w-full bg-white border border-[#c3cdda] rounded-xl p-2.5 text-[10px] font-mono text-cyan-700 break-all"
+                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5 text-[10px] font-mono text-cyan-200 break-all"
                                 />
                             </div>
                         )
                     ) : (
                         <div className="space-y-3">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-[#3d4b61] block">
+                                <label className="text-xs font-bold text-slate-300 block">
                                     방법 1) 공유받은 코드 붙여넣기
                                 </label>
                                 <textarea
@@ -397,11 +397,11 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                     onChange={e => handleParseShareCode(e.target.value)}
                                     placeholder="SPRITE_SHARE_V1:... 코드를 여기에 붙여넣으세요"
                                     rows={3}
-                                    className="w-full bg-white border border-[#c3cdda] rounded-xl p-2.5 text-[11px] font-mono text-[#2b3648] focus:border-indigo-400 outline-none"
+                                    className="w-full bg-[#0c1324] border border-amber-200/15 rounded-xl p-2.5 text-[11px] font-mono text-white focus:border-indigo-400 outline-none"
                                 />
                             </div>
 
-                            <div className="bg-white border border-[#c3cdda] rounded-xl p-3 flex items-center justify-between flex-wrap gap-2">
+                            <div className="bg-[#0c1324]/80 border border-white/10 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2">
                                 <div className="flex items-center gap-2">
                                     <label className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5">
                                         <Upload size={13} /> 방법 2) 공유받은 PNG 파일 열기
@@ -413,7 +413,7 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                                         />
                                     </label>
                                 </div>
-                                <label className="flex items-center gap-1.5 text-[11px] text-[#3d4b61] cursor-pointer">
+                                <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={removeMagenta}
@@ -436,12 +436,12 @@ const CommunicationSpriteModal: React.FC<Props> = ({ isOpen, onClose, character,
                     )}
 
                     {statusMsg && (
-                        <div className="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-400 rounded-xl px-3 py-2">
+                        <div className="text-xs font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-700/50 rounded-xl px-3 py-2">
                             {statusMsg}
                         </div>
                     )}
                     {errorMsg && (
-                        <div className="text-xs font-bold text-rose-700 bg-rose-100 border border-rose-400 rounded-xl px-3 py-2">
+                        <div className="text-xs font-bold text-rose-300 bg-rose-950/50 border border-rose-700/50 rounded-xl px-3 py-2">
                             {errorMsg}
                         </div>
                     )}

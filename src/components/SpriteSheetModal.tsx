@@ -396,26 +396,26 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
 
     return (
         <div className="game-overlay fixed inset-0 z-[300] bg-[#070b16]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-2xl rounded-2xl bg-[#cfd9e6]   p-4 sm:p-5  space-y-4 my-auto max-h-[95vh] overflow-y-auto custom-scrollbar">
+            <div className="w-full max-w-2xl rounded-2xl bg-[#0c1324] border border-indigo-500/50 p-4 sm:p-5 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] space-y-4 my-auto max-h-[95vh] overflow-y-auto custom-scrollbar">
                 {/* Header */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between   pb-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-100 border border-indigo-400 flex items-center justify-center text-indigo-700">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-950/80 border border-indigo-500/50 flex items-center justify-center text-indigo-400">
                             <Grid size={18} />
                         </div>
                         <div>
-                            <h4 className="text-sm sm:text-base font-bold text-white [text-shadow:0_1px_0_#173a66] flex items-center gap-1.5">
+                            <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-1.5">
                                 <span>스프라이트 시트 일괄 슬라이싱</span>
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold border border-indigo-300">1장으로 완성</span>
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 text-[10px] font-bold border border-indigo-800">1장으로 완성</span>
                             </h4>
-                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">
+                            <p className="text-[11px] text-slate-400">
                                 1장의 스프라이트 시트 이미지에서 프레임을 자동으로 분할하여 초고속으로 애니메이션을 완성합니다.
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                        className="p-1 rounded-lg bg-[#16203a] hover:bg-slate-700 text-slate-400 hover:text-white"
                     >
                         <X size={16} />
                     </button>
@@ -425,10 +425,10 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                 <div className="space-y-3">
                     <div>
                         <div className="flex justify-between items-center mb-1">
-                            <span className="text-xs font-bold text-[#3d4b61]">스프라이트 이미지 링크 또는 파일</span>
+                            <span className="text-xs font-bold text-slate-300">스프라이트 이미지 링크 또는 파일</span>
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                className="px-2 py-0.5 rounded bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[11px] font-bold text-indigo-700 border border-[#c3cdda]"
+                                className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[11px] font-bold text-indigo-300 border border-amber-200/15"
                             >
                                 내 기기에서 업로드
                             </button>
@@ -445,16 +445,16 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                             placeholder="https://... 스프라이트 시트 이미지 URL을 입력하세요"
                             value={imageUrl}
                             onChange={(e) => setImageUrl(e.target.value)}
-                            className="w-full bg-[#eef1f6] border border-[#c3cdda] rounded-xl px-3 py-2 text-xs text-[#2b3648] placeholder:text-[#8d99ab] focus:outline-none focus:border-indigo-500 font-mono"
+                            className="w-full bg-[#070b16] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500 font-mono"
                         />
                     </div>
 
                     {/* 원본 스프라이트 시트 미리보기 및 색상 추출 */}
                     {imageUrl.trim() && (
-                        <div className="space-y-1.5 p-3 rounded-xl bg-[#eef1f6] border border-[#c3cdda]">
+                        <div className="space-y-1.5 p-3 rounded-xl bg-[#070b16]/70 border border-white/10">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-[#5b6a82] font-bold flex items-center gap-1">
-                                    <Eye size={12} className="text-indigo-700" />
+                                <span className="text-[11px] text-slate-400 font-bold flex items-center gap-1">
+                                    <Eye size={12} className="text-indigo-400" />
                                     <span>원본 스프라이트 시트 (클릭하여 색상 추출 가능)</span>
                                 </span>
                                 <div className="flex items-center gap-1.5">
@@ -464,10 +464,10 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                         className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all flex items-center gap-1 ${
                                             eyedropperTarget === 'bg'
                                                 ? 'bg-emerald-600 border-emerald-400 text-white animate-pulse'
-                                                : 'bg-[#e3e8ef] hover:bg-[#e3e8ef] border-[#c3cdda] text-[#3d4b61]'
+                                                : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 text-slate-300'
                                         }`}
                                     >
-                                        <Pipette size={11} className={eyedropperTarget === 'bg' ? 'text-white' : 'text-emerald-700'} />
+                                        <Pipette size={11} className={eyedropperTarget === 'bg' ? 'text-white' : 'text-emerald-400'} />
                                         <span>{eyedropperTarget === 'bg' ? '배경 추출 중' : '배경색 추출'}</span>
                                     </button>
                                     <button
@@ -476,18 +476,18 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                         className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all flex items-center gap-1 ${
                                             eyedropperTarget === 'border'
                                                 ? 'bg-indigo-600 border-indigo-400 text-white animate-pulse'
-                                                : 'bg-[#e3e8ef] hover:bg-[#e3e8ef] border-[#c3cdda] text-[#3d4b61]'
+                                                : 'bg-[#16203a] hover:bg-slate-700 border-amber-200/15 text-slate-300'
                                         }`}
                                     >
-                                        <Pipette size={11} className={eyedropperTarget === 'border' ? 'text-white' : 'text-indigo-700'} />
+                                        <Pipette size={11} className={eyedropperTarget === 'border' ? 'text-white' : 'text-indigo-400'} />
                                         <span>{eyedropperTarget === 'border' ? '테두리 추출 중' : '테두리색 추출'}</span>
                                     </button>
                                 </div>
                             </div>
                             
                             <div 
-                                className={`relative w-full max-h-40 overflow-auto rounded-lg border bg-[#eef1f6] flex items-center justify-center p-2 select-none transition-all ${
-                                    eyedropperTarget ? 'border-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.2)]' : 'border-[#c3cdda]'
+                                className={`relative w-full max-h-40 overflow-auto rounded-lg border bg-[#070b16]/90 flex items-center justify-center p-2 select-none transition-all ${
+                                    eyedropperTarget ? 'border-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.2)]' : 'border-white/10'
                                 }`}
                                 style={{ cursor: eyedropperTarget ? 'crosshair' : 'default' }}
                             >
@@ -504,7 +504,7 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                 />
                             </div>
                             {eyedropperTarget && (
-                                <p className="text-[10px] text-indigo-700 font-medium">
+                                <p className="text-[10px] text-indigo-400 font-medium">
                                     💡 이미지 영역 내부에서 추출하고 싶은 {eyedropperTarget === 'bg' ? '배경' : '격자선이나 테두리'} 부분을 클릭하면 색상을 자동 감지합니다.
                                 </p>
                             )}
@@ -512,45 +512,45 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                     )}
 
                     {/* Grid Slicing Controls */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#070b16]/70 p-3 rounded-xl border border-white/10">
                         <div className="space-y-1">
-                            <span className="text-[11px] text-[#5b6a82] font-bold">가로 칸 수 (Cols)</span>
+                            <span className="text-[11px] text-slate-400 font-bold">가로 칸 수 (Cols)</span>
                             <input
                                 type="number"
                                 min={1}
                                 max={32}
                                 value={cols}
                                 onChange={(e) => setCols(Math.max(1, parseInt(e.target.value) || 1))}
-                                className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-[#2b3648] font-bold"
+                                className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <span className="text-[11px] text-[#5b6a82] font-bold">세로 줄 수 (Rows)</span>
+                            <span className="text-[11px] text-slate-400 font-bold">세로 줄 수 (Rows)</span>
                             <input
                                 type="number"
                                 min={1}
                                 max={32}
                                 value={rows}
                                 onChange={(e) => setRows(Math.max(1, parseInt(e.target.value) || 1))}
-                                className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-[#2b3648] font-bold"
+                                className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <span className="text-[11px] text-[#5b6a82] font-bold">총 프레임 수</span>
+                            <span className="text-[11px] text-slate-400 font-bold">총 프레임 수</span>
                             <input
                                 type="number"
                                 min={1}
                                 max={cols * rows}
                                 value={totalFrames}
                                 onChange={(e) => setTotalFrames(Math.max(1, Math.min(cols * rows, parseInt(e.target.value) || 1)))}
-                                className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-indigo-700 font-bold"
+                                className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-indigo-300 font-bold"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <span className="text-[11px] text-[#5b6a82] font-bold">프레임 속도 (ms)</span>
+                            <span className="text-[11px] text-slate-400 font-bold">프레임 속도 (ms)</span>
                             <input
                                 type="number"
                                 min={1}
@@ -558,21 +558,21 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                 step={5}
                                 value={frameDuration}
                                 onChange={(e) => setFrameDuration(Math.max(1, parseInt(e.target.value) || 1))}
-                                className="w-full bg-white border border-[#c3cdda] rounded-lg px-2.5 py-1.5 text-xs text-amber-700 font-bold"
+                                className="w-full bg-[#0c1324] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-bold"
                             />
                         </div>
                     </div>
 
                     {/* Auto Background Removal & Style Settings */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#070b16]/70 p-3 rounded-xl border border-white/10 text-xs">
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="flex items-center gap-1.5 cursor-pointer font-bold text-[#3d4b61]">
+                                <label className="flex items-center gap-1.5 cursor-pointer font-bold text-slate-300">
                                     <input
                                         type="checkbox"
                                         checked={autoRemoveBg}
                                         onChange={(e) => setAutoRemoveBg(e.target.checked)}
-                                        className="rounded bg-[#e3e8ef] border-[#c3cdda] text-indigo-600 focus:ring-0"
+                                        className="rounded bg-[#16203a] border-amber-200/15 text-indigo-600 focus:ring-0"
                                     />
                                     <span>자동 배경 투명화</span>
                                 </label>
@@ -580,7 +580,7 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                     disabled={!autoRemoveBg}
                                     value={bgMode}
                                     onChange={(e) => setBgMode(e.target.value as any)}
-                                    className="bg-white border border-[#c3cdda] rounded px-2 py-1 text-[11px] text-[#3d4b61] disabled:opacity-50 font-medium"
+                                    className="bg-[#0c1324] border border-white/10 rounded px-2 py-1 text-[11px] text-slate-300 disabled:opacity-50 font-medium"
                                 >
                                     <option value="black">검은색 배경 제거</option>
                                     <option value="white">흰색 배경 제거</option>
@@ -591,20 +591,20 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                             </div>
 
                             {autoRemoveBg && bgMode === 'custom' && (
-                                <div className="flex items-center justify-between p-1.5 rounded bg-white border border-[#c3cdda]">
-                                    <span className="text-[10px] text-[#5b6a82]">지정 배경색</span>
+                                <div className="flex items-center justify-between p-1.5 rounded bg-[#0c1324]/40 border border-white/10">
+                                    <span className="text-[10px] text-slate-400">지정 배경색</span>
                                     <div className="flex items-center gap-1.5">
                                         <input
                                             type="color"
                                             value={bgCustomColor}
                                             onChange={(e) => setBgCustomColor(e.target.value)}
-                                            className="w-5 h-5 rounded border border-[#c3cdda] bg-transparent cursor-pointer"
+                                            className="w-5 h-5 rounded border border-white/10 bg-transparent cursor-pointer"
                                         />
                                         <input
                                             type="text"
                                             value={bgCustomColor}
                                             onChange={(e) => setBgCustomColor(e.target.value)}
-                                            className="w-16 bg-[#eef1f6] border border-[#c3cdda] rounded px-1 py-0.5 text-[10px] text-[#3d4b61] font-mono"
+                                            className="w-16 bg-[#070b16] border border-white/10 rounded px-1 py-0.5 text-[10px] text-slate-300 font-mono"
                                         />
                                     </div>
                                 </div>
@@ -612,7 +612,7 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                             
                             {autoRemoveBg && (
                                 <div className="space-y-1">
-                                    <div className="flex justify-between text-[10px] text-[#5b6a82]">
+                                    <div className="flex justify-between text-[10px] text-slate-400">
                                         <span>투명화 허용 강도: {bgTolerance}%</span>
                                     </div>
                                     <input
@@ -621,20 +621,20 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                         max={70}
                                         value={bgTolerance}
                                         onChange={(e) => setBgTolerance(Number(e.target.value))}
-                                        className="w-full accent-indigo-500 h-1.5 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                        className="w-full accent-indigo-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                     />
                                 </div>
                             )}
 
                             {/* 추가 테두리 색상 제거 옵션 */}
-                            <div className="pt-2 border-t border-[#c3cdda] space-y-2">
+                            <div className="pt-2 border-t border-[#0c1324]/80 space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <label className="flex items-center gap-1.5 cursor-pointer font-bold text-[#3d4b61]">
+                                    <label className="flex items-center gap-1.5 cursor-pointer font-bold text-slate-300">
                                         <input
                                             type="checkbox"
                                             checked={removeBorder}
                                             onChange={(e) => setRemoveBorder(e.target.checked)}
-                                            className="rounded bg-[#e3e8ef] border-[#c3cdda] text-indigo-600 focus:ring-0"
+                                            className="rounded bg-[#16203a] border-amber-200/15 text-indigo-600 focus:ring-0"
                                         />
                                         <span>추가 테두리 색상 제거</span>
                                     </label>
@@ -644,20 +644,20 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                             value={borderColor}
                                             onChange={(e) => setBorderColor(e.target.value)}
                                             disabled={!removeBorder}
-                                            className="w-5 h-5 rounded border border-[#c3cdda] bg-transparent cursor-pointer disabled:opacity-50"
+                                            className="w-5 h-5 rounded border border-white/10 bg-transparent cursor-pointer disabled:opacity-50"
                                         />
                                         <input
                                             type="text"
                                             value={borderColor}
                                             onChange={(e) => setBorderColor(e.target.value)}
                                             disabled={!removeBorder}
-                                            className="w-14 bg-white border border-[#c3cdda] rounded px-1 py-0.5 text-[10px] text-[#3d4b61] disabled:opacity-50 font-mono"
+                                            className="w-14 bg-[#0c1324] border border-white/10 rounded px-1 py-0.5 text-[10px] text-slate-300 disabled:opacity-50 font-mono"
                                         />
                                     </div>
                                 </div>
                                 {removeBorder && (
                                     <div className="space-y-1">
-                                        <div className="flex justify-between text-[10px] text-[#5b6a82]">
+                                        <div className="flex justify-between text-[10px] text-slate-400">
                                             <span>테두리 제거 허용 강도: {borderTolerance}%</span>
                                         </div>
                                         <input
@@ -666,29 +666,29 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                             max={70}
                                             value={borderTolerance}
                                             onChange={(e) => setBorderTolerance(Number(e.target.value))}
-                                            className="w-full accent-indigo-500 h-1.5 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                            className="w-full accent-indigo-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                         />
                                     </div>
                                 )}
                             </div>
 
                             {/* 스마트 위치 정렬 보정 모드 */}
-                            <div className="pt-2 border-t border-[#c3cdda] space-y-1">
+                            <div className="pt-2 border-t border-[#0c1324]/80 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-bold text-[#3d4b61] text-xs">스마트 위치 정렬 보정</span>
-                                    <span className="text-[10px] text-indigo-700 font-mono">자동 위치 보정</span>
+                                    <span className="font-bold text-slate-300 text-xs">스마트 위치 정렬 보정</span>
+                                    <span className="text-[10px] text-indigo-400 font-mono">자동 위치 보정</span>
                                 </div>
                                 <select
                                     value={alignMode}
                                     onChange={(e) => setAlignMode(e.target.value as any)}
-                                    className="w-full bg-white border border-[#c3cdda] rounded px-2 py-1.5 text-xs text-indigo-700 font-bold focus:outline-none focus:border-indigo-500"
+                                    className="w-full bg-[#0c1324] border border-white/10 rounded px-2 py-1.5 text-xs text-indigo-200 font-bold focus:outline-none focus:border-indigo-500"
                                 >
                                     <option value="right_head">우측 창날 선두 기준 (불꽃창, 화살, 날아가는 투사체)</option>
                                     <option value="left_head">좌측 창날 선두 기준 (왼쪽 이동 투사체)</option>
                                     <option value="center">정중앙 배치 (폭발, 마법진, 구형 이펙트)</option>
                                     <option value="none">원본 위치 유지 (스프라이트 고정 좌표)</option>
                                 </select>
-                                <p className="text-[10px] text-[#6b7a90] leading-tight">
+                                <p className="text-[10px] text-slate-500 leading-tight">
                                     {alignMode === 'right_head' && '불꽃 꼬리가 길어져도 우측 창날 위치를 일정하게 고정하여 창이 뒤로 물러나지 않습니다.'}
                                     {alignMode === 'left_head' && '좌측 선두 끝부분을 기준으로 고정하여 슬라이스합니다.'}
                                     {alignMode === 'center' && '이펙트 그림의 가로/세로 중앙에 맞춰 캔버스 한가운데로 정렬합니다.'}
@@ -699,11 +699,11 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
 
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="font-bold text-[#3d4b61]">합성 방식</span>
+                                <span className="font-bold text-slate-300">합성 방식</span>
                                 <select
                                     value={blendMode}
                                     onChange={(e) => setBlendMode(e.target.value as any)}
-                                    className="bg-white border border-[#c3cdda] rounded px-2 py-1 text-[11px] text-indigo-700 font-bold"
+                                    className="bg-[#0c1324] border border-white/10 rounded px-2 py-1 text-[11px] text-indigo-300 font-bold"
                                 >
                                     <option value="screen">스크린 빛남</option>
                                     <option value="lighten">밝게</option>
@@ -713,7 +713,7 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between">
-                                <span className="font-bold text-[#3d4b61]">기본 배율: {scale}배</span>
+                                <span className="font-bold text-slate-300">기본 배율: {scale}배</span>
                                 <input
                                     type="range"
                                     min={0.5}
@@ -721,26 +721,26 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                     step={0.1}
                                     value={scale}
                                     onChange={(e) => setScale(Number(e.target.value))}
-                                    className="w-28 accent-indigo-500 h-1.5 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                    className="w-28 accent-indigo-500 h-1.5 bg-[#16203a] rounded-lg cursor-pointer"
                                 />
                             </div>
 
                             {/* 스마트 이동 궤적 시스템 */}
-                            <div className="pt-2 border-t border-[#c3cdda] space-y-1">
+                            <div className="pt-2 border-t border-[#0c1324]/80 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-bold text-[#3d4b61] text-xs">스마트 이동 궤적 모션</span>
-                                    <span className="text-[10px] text-amber-700 font-mono">자동 전진 계산</span>
+                                    <span className="font-bold text-slate-300 text-xs">스마트 이동 궤적 모션</span>
+                                    <span className="text-[10px] text-amber-400 font-mono">자동 전진 계산</span>
                                 </div>
                                 <select
                                     value={motionMode}
                                     onChange={(e) => setMotionMode(e.target.value as any)}
-                                    className="w-full bg-white border border-[#c3cdda] rounded px-2 py-1.5 text-xs text-amber-700 font-bold focus:outline-none focus:border-amber-500"
+                                    className="w-full bg-[#0c1324] border border-white/10 rounded px-2 py-1.5 text-xs text-amber-200 font-bold focus:outline-none focus:border-amber-500"
                                 >
                                     <option value="auto_forward">스마트 투사체 전진 (날아가는 궤적 자동 계산)</option>
                                     <option value="sprite_head">실제 창날 이동 추적 (픽셀 이동량 좌표 계산)</option>
                                     <option value="fixed">제자리 위치 고정 (이동 없이 동일 위치)</option>
                                 </select>
-                                <p className="text-[10px] text-[#6b7a90] leading-tight">
+                                <p className="text-[10px] text-slate-500 leading-tight">
                                     {motionMode === 'auto_forward' && '프레임 순서에 맞춰 투사체가 출발점에서 타격점까지 부드럽게 날아가도록 프레임별 이동 좌표를 자동 부여합니다.'}
                                     {motionMode === 'sprite_head' && '스프라이트 시트 안에서 이동하는 창날의 실제 픽셀 변화를 추적하여 상대 좌표를 자동 계산합니다.'}
                                     {motionMode === 'fixed' && '모든 프레임이 동일한 화면 중심 위치(0, 0)에서 재생됩니다.'}
@@ -771,15 +771,15 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
 
                 {/* Sliced Frames & Animation Preview */}
                 {slicedFrames.length > 0 && (
-                    <div className="space-y-2 pt-2 border-t border-[#c3cdda]">
+                    <div className="space-y-2 pt-2 border-t border-white/10">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                                 <Sparkles size={13} />
                                 <span>추출된 애니메이션 실시간 재생 (#{previewIndex + 1}/{slicedFrames.length})</span>
                             </span>
                             <button
                                 onClick={() => setIsPlaying(!isPlaying)}
-                                className="px-2 py-0.5 rounded bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[11px] text-[#3d4b61] flex items-center gap-1"
+                                className="px-2 py-0.5 rounded bg-[#16203a] hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1"
                             >
                                 <Play size={11} />
                                 <span>{isPlaying ? '일시정지' : '재생'}</span>
@@ -787,7 +787,7 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                         </div>
 
                         {/* Preview Box */}
-                        <div className="w-full h-44 rounded-xl border border-indigo-400 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px] bg-[#eef1f6] flex items-center justify-center relative overflow-hidden">
+                        <div className="w-full h-44 rounded-xl border border-indigo-500/40 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px] bg-[#070b16] flex items-center justify-center relative overflow-hidden">
                             {slicedFrames[previewIndex] && (
                                 <img
                                     src={slicedFrames[previewIndex].url}
@@ -810,13 +810,13 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                                         setPreviewIndex(i);
                                         setIsPlaying(false);
                                     }}
-                                    className={`w-11 h-11 shrink-0 rounded-lg border cursor-pointer p-0.5 bg-[#eef1f6] flex flex-col items-center justify-center transition-all relative ${
-                                        previewIndex === i ? 'border-indigo-400 bg-indigo-100 scale-105' : 'border-[#c3cdda] hover:border-[#c3cdda] opacity-70'
+                                    className={`w-11 h-11 shrink-0 rounded-lg border cursor-pointer p-0.5 bg-[#070b16] flex flex-col items-center justify-center transition-all relative ${
+                                        previewIndex === i ? 'border-indigo-400 bg-indigo-950/60 scale-105' : 'border-white/10 hover:border-amber-200/25 opacity-70'
                                     }`}
                                 >
                                     <img src={item.url} alt={`f_${i}`} className="max-w-full max-h-full object-contain" />
                                     {item.offsetX !== 0 && (
-                                        <span className="absolute bottom-0.5 right-0.5 bg-indigo-100 text-[8px] text-indigo-700 font-mono px-0.5 rounded">
+                                        <span className="absolute bottom-0.5 right-0.5 bg-indigo-900/90 text-[8px] text-indigo-300 font-mono px-0.5 rounded">
                                             {item.offsetX > 0 ? `+${item.offsetX}` : item.offsetX}
                                         </span>
                                     )}
@@ -827,10 +827,10 @@ export const SpriteSheetModal: React.FC<SpriteSheetModalProps> = ({
                 )}
 
                 {/* Footer Buttons */}
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#c3cdda]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] text-xs font-bold"
+                        className="px-4 py-2 rounded-xl bg-[#16203a] hover:bg-slate-700 text-slate-300 text-xs font-bold"
                     >
                         닫기
                     </button>

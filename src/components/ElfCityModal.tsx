@@ -607,22 +607,22 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
             {/* 수량 선택 오버레이 */}
             {selectedShopItem && (
                 <div className="game-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl w-full max-w-sm  p-5 sm:p-6">
+                    <div className="bg-[#0c1324] border border-emerald-500/50 rounded-3xl w-full max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-5 sm:p-6">
                         <div className="text-center mb-5">
-                            <h3 className="text-lg font-bold text-[#2b3648] mb-1">{selectedShopItem.name}</h3>
-                            <p className="text-xs text-emerald-700">구매할 수량을 선택하세요.</p>
+                            <h3 className="text-lg font-bold text-white mb-1">{selectedShopItem.name}</h3>
+                            <p className="text-xs text-emerald-400/80">구매할 수량을 선택하세요.</p>
                         </div>
 
                         <div className="flex items-center justify-center gap-6 mb-5">
                             <button 
                                 onClick={() => setShopQuantity(Math.max(1, shopQuantity - 1))}
-                                className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] rounded-2xl hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] active:scale-90 transition-all"
+                                className="w-11 h-11 flex items-center justify-center bg-[#16203a] rounded-2xl hover:bg-slate-700 text-white border border-amber-200/15 active:scale-90 transition-all"
                             >
                                 <Minus size={18} />
                             </button>
                             <div className="flex flex-col items-center min-w-[70px]">
-                                <span className="text-3xl font-black font-mono text-emerald-700">{shopQuantity}</span>
-                                <span className="text-[10px] text-[#5b6a82] font-bold uppercase tracking-widest">수량</span>
+                                <span className="text-3xl font-black font-mono text-emerald-400">{shopQuantity}</span>
+                                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">수량</span>
                             </div>
                             <button 
                                 onClick={() => {
@@ -631,25 +631,25 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                     const trueMax = Math.min(maxAffordable, spaceLimit, 99);
                                     if (shopQuantity < trueMax) setShopQuantity(shopQuantity + 1);
                                 }}
-                                className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] rounded-2xl hover:bg-[#e3e8ef] text-[#2b3648] border border-[#c3cdda] active:scale-90 transition-all"
+                                className="w-11 h-11 flex items-center justify-center bg-[#16203a] rounded-2xl hover:bg-slate-700 text-white border border-amber-200/15 active:scale-90 transition-all"
                             >
                                 <Plus size={18} />
                             </button>
                         </div>
 
-                        <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda] mb-5 space-y-1.5">
-                            <div className="flex justify-between items-center text-xs text-[#5b6a82]">
+                        <div className="bg-[#070b16] p-3.5 rounded-2xl border border-white/10 mb-5 space-y-1.5">
+                            <div className="flex justify-between items-center text-xs text-slate-400">
                                 <span>단가</span>
-                                <span className="font-mono text-[#2b3648]">{selectedShopItem.cost.toLocaleString()} G</span>
+                                <span className="font-mono text-slate-200">{selectedShopItem.cost.toLocaleString()} G</span>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold text-[#2b3648] pt-2 border-t border-[#c3cdda]">
+                            <div className="flex justify-between items-center text-sm font-bold text-white pt-2 border-t border-white/10">
                                 <span>총 결제 금액</span>
-                                <span className="text-emerald-700 font-mono">{(selectedShopItem.cost * shopQuantity).toLocaleString()} G</span>
+                                <span className="text-emerald-400 font-mono">{(selectedShopItem.cost * shopQuantity).toLocaleString()} G</span>
                             </div>
                         </div>
 
                         <div className="flex gap-2.5">
-                            <button onClick={() => setSelectedShopItem(null)} className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors">취소</button>
+                            <button onClick={() => setSelectedShopItem(null)} className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors">취소</button>
                             <button 
                                 onClick={() => handleBuyItem(selectedShopItem, shopQuantity)}
                                 className="flex-[2] py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/40 transition-all active:scale-95"
@@ -664,14 +664,14 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
             {/* 전수 대상 선택 오버레이 */}
             {skillTargetPicker && (
                 <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4">
-                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-5 sm:p-6 w-full max-w-sm ">
+                    <div className="bg-[#0c1324] border border-emerald-500/50 rounded-3xl p-5 sm:p-6 w-full max-w-sm shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="text-center mb-5">
-                            <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-400">
-                                <Sparkles size={28} className="text-emerald-700"/>
+                            <div className="w-14 h-14 bg-emerald-950/50 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-500/30">
+                                <Sparkles size={28} className="text-emerald-400"/>
                             </div>
-                            <h3 className="text-lg font-bold text-[#2b3648]">비기 전수 대상 선택</h3>
-                            <p className="text-xs text-[#5b6a82] mt-1 leading-relaxed">
-                                <span className="text-emerald-700 font-bold">'{skillTargetPicker.skillName}'</span> 기술을 전수받을 대상을 선택하세요.
+                            <h3 className="text-lg font-bold text-white">비기 전수 대상 선택</h3>
+                            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                                <span className="text-emerald-400 font-bold">'{skillTargetPicker.skillName}'</span> 기술을 전수받을 대상을 선택하세요.
                             </p>
                         </div>
 
@@ -679,18 +679,18 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                             {character.shinryokuType === "초화계" && (
                                 <button 
                                     onClick={() => confirmLearnElfSkill('player')}
-                                    className="w-full p-3.5 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] hover:border-emerald-500 flex justify-between items-center group transition-all active:scale-95"
+                                    className="w-full p-3.5 rounded-2xl bg-[#070b16] border border-white/10 hover:border-emerald-500 flex justify-between items-center group transition-all active:scale-95"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center border border-[#c3cdda] group-hover:border-emerald-400">
-                                            <User size={18} className="text-[#5b6a82] group-hover:text-emerald-700"/>
+                                        <div className="w-9 h-9 bg-[#0c1324] rounded-xl flex items-center justify-center border border-white/10 group-hover:border-emerald-500/50">
+                                            <User size={18} className="text-slate-400 group-hover:text-emerald-400"/>
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{character.name} (나)</div>
-                                            <div className="text-[10px] text-[#5b6a82]">{character.shinryokuType}</div>
+                                            <div className="font-bold text-xs sm:text-sm text-slate-200">{character.name} (나)</div>
+                                            <div className="text-[10px] text-slate-400">{character.shinryokuType}</div>
                                         </div>
                                     </div>
-                                    <ChevronRight size={15} className="text-[#6b7a90] group-hover:text-emerald-700"/>
+                                    <ChevronRight size={15} className="text-slate-500 group-hover:text-emerald-400"/>
                                 </button>
                             )}
 
@@ -698,30 +698,30 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                 <button 
                                     key={comp.id}
                                     onClick={() => confirmLearnElfSkill(comp.id)}
-                                    className="w-full p-3.5 rounded-2xl bg-[#eef1f6] border border-[#c3cdda] hover:border-emerald-500 flex justify-between items-center group transition-all active:scale-95"
+                                    className="w-full p-3.5 rounded-2xl bg-[#070b16] border border-white/10 hover:border-emerald-500 flex justify-between items-center group transition-all active:scale-95"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center border border-[#c3cdda] group-hover:border-emerald-400">
-                                            <Users size={18} className="text-[#5b6a82] group-hover:text-emerald-700"/>
+                                        <div className="w-9 h-9 bg-[#0c1324] rounded-xl flex items-center justify-center border border-white/10 group-hover:border-emerald-500/50">
+                                            <Users size={18} className="text-slate-400 group-hover:text-emerald-400"/>
                                         </div>
                                         <div className="text-left">
-                                            <div className="font-bold text-xs sm:text-sm text-[#2b3648]">{comp.name}</div>
-                                            <div className="text-[10px] text-[#5b6a82]">{comp.shinryokuType}</div>
+                                            <div className="font-bold text-xs sm:text-sm text-slate-200">{comp.name}</div>
+                                            <div className="text-[10px] text-slate-400">{comp.shinryokuType}</div>
                                         </div>
                                     </div>
-                                    <ChevronRight size={15} className="text-[#6b7a90] group-hover:text-emerald-700"/>
+                                    <ChevronRight size={15} className="text-slate-500 group-hover:text-emerald-400"/>
                                 </button>
                             ))}
                             
                             {character.shinryokuType !== "초화계" && 
                              character.companions.filter(c => c.shinryokuType === "초화계").length === 0 && (
-                                <div className="py-8 text-center text-[#5b6a82] text-xs italic">
+                                <div className="py-8 text-center text-slate-400 text-xs italic">
                                     전수 가능한 대상이 없습니다.
                                 </div>
                             )}
                         </div>
 
-                        <button onClick={() => setSkillTargetPicker(null)} className="w-full py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors active:scale-95">취소</button>
+                        <button onClick={() => setSkillTargetPicker(null)} className="w-full py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors active:scale-95">취소</button>
                     </div>
                 </div>
             )}
@@ -729,62 +729,62 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
             {/* 목재 공급 계약 설정 모달 */}
             {isWoodContractModalOpen && (
                 <div className="game-overlay fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-                    <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-3xl p-4 sm:p-6 w-full max-w-md  flex flex-col max-h-[92vh] overflow-y-auto custom-scrollbar">
+                    <div className="bg-[#0c1324] border border-emerald-500/50 rounded-3xl p-4 sm:p-6 w-full max-w-md shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col max-h-[92vh] overflow-y-auto custom-scrollbar">
                         {/* 모달 헤더 */}
-                        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center justify-between  border-emerald-900/40 pb-3 mb-4">
+                        <div className="flex items-center justify-between border-b border-emerald-900/40 pb-3 mb-4">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-2xl bg-emerald-100 border border-emerald-400 flex items-center justify-center text-emerald-700 shrink-0">
+                                <div className="w-9 h-9 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
                                     <Trees size={18} />
                                 </div>
                                 <div>
-                                    <h3 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66]">목재 독점 공급 계약</h3>
-                                    <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66]">엘프 성역 정기 목재 납품 계약</p>
+                                    <h3 className="text-base sm:text-lg font-bold text-white">목재 독점 공급 계약</h3>
+                                    <p className="text-[11px] text-emerald-300/80">엘프 성역 정기 목재 납품 계약</p>
                                 </div>
                             </div>
                             <button 
                                 onClick={() => setIsWoodContractModalOpen(false)}
-                                className="p-1.5 text-[#5b6a82] hover:text-white rounded-xl hover:bg-[#e3e8ef] transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-[#16203a] transition-colors"
                             >
                                 <X size={18} />
                             </button>
                         </div>
 
                         {/* 계약 안내 설명 */}
-                        <p className="text-xs text-[#3d4b61] leading-relaxed bg-emerald-100 p-3 rounded-2xl border border-emerald-300 mb-4">
-                            엘프 숲연합과 30일간의 목재 정기 공급 계약을 체결합니다. 기본 평판 30점 외에 <strong className="text-emerald-700">추가 평판</strong>을 투입하여 일일 공급량을 대폭 늘릴 수 있습니다.
+                        <p className="text-xs text-slate-300 leading-relaxed bg-emerald-950/40 p-3 rounded-2xl border border-emerald-900/40 mb-4">
+                            엘프 숲연합과 30일간의 목재 정기 공급 계약을 체결합니다. 기본 평판 30점 외에 <strong className="text-emerald-300">추가 평판</strong>을 투입하여 일일 공급량을 대폭 늘릴 수 있습니다.
                         </p>
 
                         {/* 평판 투입 설정 컨트롤 */}
-                        <div className="bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda] mb-4 space-y-3">
+                        <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 mb-4 space-y-3">
                             <div className="flex justify-between items-center text-xs">
-                                <span className="text-[#5b6a82] font-bold">추가 투입 평판</span>
-                                <span className="text-emerald-700 font-bold font-mono text-sm">+{extraReputation}점</span>
+                                <span className="text-slate-400 font-bold">추가 투입 평판</span>
+                                <span className="text-emerald-400 font-bold font-mono text-sm">+{extraReputation}점</span>
                             </div>
 
                             {/* 증감 버튼 및 입력 */}
                             <div className="flex items-center justify-center gap-2 sm:gap-3">
                                 <button
                                     onClick={() => setExtraReputation(prev => Math.max(0, prev - 10))}
-                                    className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-xs font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
+                                    className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
                                 >
                                     -10
                                 </button>
                                 <button
                                     onClick={() => setExtraReputation(prev => Math.max(0, prev - 1))}
-                                    className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-sm font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
+                                    className="w-11 h-11 flex items-center justify-center bg-[#16203a] hover:bg-slate-700 text-white rounded-xl text-sm font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
                                 >
                                     <Minus size={16} />
                                 </button>
-                                <div className="flex-1 text-center py-2 px-2 bg-white rounded-xl border border-emerald-400 min-h-[44px] flex flex-col justify-center">
-                                    <div className="text-xl sm:text-2xl font-black font-mono text-emerald-700">+{extraReputation}</div>
-                                    <div className="text-[10px] text-[#5b6a82] font-medium">추가분</div>
+                                <div className="flex-1 text-center py-2 px-2 bg-[#0c1324] rounded-xl border border-emerald-500/30 min-h-[44px] flex flex-col justify-center">
+                                    <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300">+{extraReputation}</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">추가분</div>
                                 </div>
                                 <button
                                     onClick={() => {
                                         const maxExtra = Math.max(0, elfRep - 30);
                                         setExtraReputation(prev => Math.min(maxExtra, prev + 1));
                                     }}
-                                    className="w-11 h-11 flex items-center justify-center bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-sm font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
+                                    className="w-11 h-11 flex items-center justify-center bg-[#16203a] hover:bg-slate-700 text-white rounded-xl text-sm font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -793,7 +793,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                         const maxExtra = Math.max(0, elfRep - 30);
                                         setExtraReputation(prev => Math.min(maxExtra, prev + 10));
                                     }}
-                                    className="px-2.5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl text-xs font-bold transition-all active:scale-95 border border-[#c3cdda] min-h-[44px]"
+                                    className="px-2.5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-all active:scale-95 border border-amber-200/15 min-h-[44px]"
                                 >
                                     +10
                                 </button>
@@ -807,21 +807,21 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                     max={Math.max(0, elfRep - 30)}
                                     value={extraReputation}
                                     onChange={(e) => setExtraReputation(Number(e.target.value))}
-                                    className="w-full accent-emerald-500 h-2 bg-[#e3e8ef] rounded-lg cursor-pointer"
+                                    className="w-full accent-emerald-500 h-2 bg-[#16203a] rounded-lg cursor-pointer"
                                 />
                                 <div className="flex justify-between items-center gap-2">
                                     <button
                                         onClick={() => setExtraReputation(0)}
-                                        className="px-2.5 py-1 text-[11px] bg-white hover:bg-[#e3e8ef] text-[#5b6a82] rounded-lg border border-[#c3cdda] transition-colors font-medium"
+                                        className="px-2.5 py-1 text-[11px] bg-[#0c1324] hover:bg-[#16203a] text-slate-400 rounded-lg border border-white/10 transition-colors font-medium"
                                     >
                                         기본 (0)
                                     </button>
-                                    <span className="text-[10px] text-[#5b6a82] font-mono">
+                                    <span className="text-[10px] text-slate-400 font-mono">
                                         보유 평판: {elfRep}점
                                     </span>
                                     <button
                                         onClick={() => setExtraReputation(Math.max(0, elfRep - 30))}
-                                        className="px-2.5 py-1 text-[11px] bg-emerald-100 hover:bg-emerald-100 text-emerald-700 rounded-lg border border-emerald-300 transition-colors font-bold"
+                                        className="px-2.5 py-1 text-[11px] bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 rounded-lg border border-emerald-800/40 transition-colors font-bold"
                                     >
                                         최대치 (+{Math.max(0, elfRep - 30)})
                                     </button>
@@ -830,25 +830,25 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                         </div>
 
                         {/* 계약 혜택 및 정산 미리보기 카드 */}
-                        <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-emerald-400 mb-5 space-y-2">
-                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
+                        <div className="bg-[#070b16] p-3.5 rounded-2xl border border-emerald-500/30 mb-5 space-y-2">
+                            <div className="flex justify-between items-center text-xs text-slate-300">
                                 <span>총 소모 평판</span>
-                                <span className="font-mono text-[#2b3648] font-bold">기본 30 + 추가 {extraReputation} = <span className="text-emerald-700">{30 + extraReputation}점</span></span>
+                                <span className="font-mono text-slate-100 font-bold">기본 30 + 추가 {extraReputation} = <span className="text-emerald-400">{30 + extraReputation}점</span></span>
                             </div>
-                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
+                            <div className="flex justify-between items-center text-xs text-slate-300">
                                 <span>계약 유지 기간</span>
-                                <span className="font-mono text-[#2b3648]">30일</span>
+                                <span className="font-mono text-slate-200">30일</span>
                             </div>
-                            <div className="flex justify-between items-center text-xs text-[#3d4b61]">
+                            <div className="flex justify-between items-center text-xs text-slate-300">
                                 <span>일일 기지 배송량</span>
-                                <span className="font-mono text-emerald-700 font-bold">매일 +{30 + extraReputation}개</span>
+                                <span className="font-mono text-emerald-400 font-bold">매일 +{30 + extraReputation}개</span>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold text-[#2b3648] pt-2 border-t border-[#c3cdda]">
+                            <div className="flex justify-between items-center text-sm font-bold text-white pt-2 border-t border-white/10">
                                 <span className="flex items-center gap-1.5">
-                                    <Trees size={15} className="text-emerald-700" />
+                                    <Trees size={15} className="text-emerald-400" />
                                     <span>30일간 총 공급량</span>
                                 </span>
-                                <span className="text-emerald-700 font-mono font-black text-base">
+                                <span className="text-emerald-400 font-mono font-black text-base">
                                     +{((30 + extraReputation) * 30).toLocaleString()}개
                                 </span>
                             </div>
@@ -858,14 +858,14 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                         <div className="flex gap-2.5">
                             <button
                                 onClick={() => setIsWoodContractModalOpen(false)}
-                                className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl text-xs font-bold hover:bg-[#e3e8ef] transition-colors min-h-[44px]"
+                                className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors min-h-[44px]"
                             >
                                 취소
                             </button>
                             <button
                                 onClick={handleConfirmWoodContract}
                                 disabled={elfRep < (30 + extraReputation)}
-                                className="flex-[2] py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/40 transform active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[44px]"
+                                className="flex-[2] py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#16203a] disabled:text-slate-500 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/40 transform active:scale-95 transition-all flex items-center justify-center gap-1.5 min-h-[44px]"
                             >
                                 <CheckCircle size={15} />
                                 <span>계약 체결하기</span>
@@ -875,73 +875,73 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                 </div>
             )}
 
-            <div className="bg-white border border-emerald-400 w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-emerald-500/40 w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-3xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col overflow-hidden relative">
                 
                 {/* 헤더 */}
-                <div className="p-3.5 sm:p-5 border-b border-emerald-300 bg-emerald-100 flex justify-between items-center shrink-0">
+                <div className="p-3.5 sm:p-5 border-b border-emerald-900/30 bg-emerald-950/30 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-100 border border-emerald-400 flex items-center justify-center shrink-0">
-                            <Trees size={22} className="text-emerald-700" />
+                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-900/40 border border-emerald-500/40 flex items-center justify-center shrink-0">
+                            <Trees size={22} className="text-emerald-400" />
                         </div>
                         <div>
-                            <h2 className="text-base sm:text-xl font-bold text-[#2b3648] tracking-wide">엘프 성역</h2>
-                            <p className="text-xs text-emerald-700">{loc.nation} • {loc.city}</p>
+                            <h2 className="text-base sm:text-xl font-bold text-white tracking-wide">엘프 성역</h2>
+                            <p className="text-xs text-emerald-300/80">{loc.nation} • {loc.city}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="bg-emerald-100 px-3 py-1 rounded-full border border-emerald-400 flex items-center gap-1.5">
-                            <Heart size={13} className={elfRep >= 0 ? "text-emerald-700 fill-emerald-400" : "text-[#5b6a82]"}/>
-                            <span className="text-xs font-bold text-emerald-700">평판: {elfRep}</span>
+                        <div className="bg-emerald-900/40 px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
+                            <Heart size={13} className={elfRep >= 0 ? "text-emerald-400 fill-emerald-400" : "text-slate-400"}/>
+                            <span className="text-xs font-bold text-emerald-100">평판: {elfRep}</span>
                         </div>
-                        <button onClick={onClose} className="text-[#5b6a82] hover:text-[#2b3648] p-1.5 rounded-xl hover:bg-[#e3e8ef] transition-colors"><X size={18} /></button>
+                        <button onClick={onClose} className="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-[#16203a] transition-colors"><X size={18} /></button>
                     </div>
                 </div>
 
                 {/* 탭 네비게이션 */}
                 {!singleTabOnly && (
-                <div className="grid grid-cols-4 border-b border-[#c3cdda] bg-[#eef1f6] shrink-0">
-                    <button onClick={() => setActiveTab('audience')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'audience' ? 'text-emerald-700 border-emerald-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
+                <div className="grid grid-cols-4 border-b border-white/10 bg-[#070b16] shrink-0">
+                    <button onClick={() => setActiveTab('audience')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'audience' ? 'text-emerald-400 border-emerald-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
                         <Crown size={14} className="mr-1 hidden sm:inline shrink-0"/> 알현 및 임무
                     </button>
-                    <button onClick={() => setActiveTab('recruits')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'recruits' ? 'text-emerald-700 border-emerald-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
+                    <button onClick={() => setActiveTab('recruits')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'recruits' ? 'text-emerald-400 border-emerald-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
                         <Users size={14} className="mr-1 hidden sm:inline shrink-0"/> 전사 영입
                     </button>
-                    <button onClick={() => setActiveTab('shop')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'shop' ? 'text-emerald-700 border-emerald-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
+                    <button onClick={() => setActiveTab('shop')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'shop' ? 'text-emerald-400 border-emerald-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
                         <ShoppingBag size={14} className="mr-1 hidden sm:inline shrink-0"/> 엘프 상점
                     </button>
-                    <button onClick={() => setActiveTab('skills')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'skills' ? 'text-emerald-700 border-emerald-500 bg-white' : 'text-[#5b6a82] border-transparent hover:text-[#2b3648]'}`}>
+                    <button onClick={() => setActiveTab('skills')} className={`py-3 text-xs font-bold flex items-center justify-center transition-all border-b-2 ${activeTab === 'skills' ? 'text-emerald-400 border-emerald-500 bg-[#0c1324]/80' : 'text-slate-400 border-transparent hover:text-slate-200'}`}>
                         <BookOpen size={14} className="mr-1 hidden sm:inline shrink-0"/> 숲의 비기
                     </button>
                 </div>
                 )}
 
                 {/* 메인 컨텐츠 영역 */}
-                <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-white custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c1324] custom-scrollbar">
                     {activeTab === 'audience' && (
                         <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
-                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-emerald-400 shadow-sm">
-                                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-emerald-100 border border-emerald-400 flex items-center justify-center shrink-0 p-2">
+                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center bg-[#070b16]/70 p-4 sm:p-5 rounded-2xl border border-emerald-500/20 shadow-sm">
+                                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-2xl bg-emerald-900/20 border border-emerald-500/40 flex items-center justify-center shrink-0 p-2">
                                     <span className="text-4xl sm:text-5xl">{isCapital ? '🧝‍♀️' : '🧙‍♂️'}</span>
                                 </div>
                                 <div className="text-center sm:text-left flex-1">
-                                    <h3 className="text-base sm:text-lg font-bold text-emerald-700 mb-1">{leaderTitle}</h3>
-                                    <p className="text-xs text-[#3d4b61] leading-relaxed mb-3">"그대의 영혼에 깃든 신성이 자연을 향해 있다면, 우리는 언제나 환영할 준비가 되어 있네."</p>
+                                    <h3 className="text-base sm:text-lg font-bold text-emerald-100 mb-1">{leaderTitle}</h3>
+                                    <p className="text-xs text-slate-300 leading-relaxed mb-3">"그대의 영혼에 깃든 신성이 자연을 향해 있다면, 우리는 언제나 환영할 준비가 되어 있네."</p>
                                     <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
-                                        <button onClick={handleDestroyNature} className="text-xs px-3 py-1.5 bg-red-100 text-red-700 border border-red-300 rounded-xl hover:bg-red-100 flex items-center transition-all active:scale-95">
-                                            <AlertTriangle size={13} className="mr-1 text-red-700"/> 숲 개간
+                                        <button onClick={handleDestroyNature} className="text-xs px-3 py-1.5 bg-red-950/40 text-red-300 border border-red-800/50 rounded-xl hover:bg-red-900/40 flex items-center transition-all active:scale-95">
+                                            <AlertTriangle size={13} className="mr-1 text-red-400"/> 숲 개간
                                         </button>
                                         <button 
                                             onClick={handleWoodContract} 
                                             className={`text-xs px-3 py-1.5 rounded-xl border flex items-center transition-all active:scale-95 ${
                                                 isWoodContractActive 
-                                                    ? 'bg-emerald-100 text-emerald-700 border-emerald-400' 
-                                                    : 'bg-emerald-100 text-emerald-700 border-emerald-400 hover:bg-emerald-100'
+                                                    ? 'bg-emerald-900/60 text-emerald-200 border-emerald-500/50' 
+                                                    : 'bg-emerald-900/40 text-emerald-200 border-emerald-700/50 hover:bg-emerald-800/40'
                                             }`}
                                         >
                                             {isWoodContractActive ? (
-                                                <><Clock size={13} className="mr-1 text-emerald-700"/> 목재 공급 계약 진행 중 (매일 +{character.elfWoodDailySupply || 30}개 | 만료: {character.elfWoodContractEndDate})</>
+                                                <><Clock size={13} className="mr-1 text-emerald-400"/> 목재 공급 계약 진행 중 (매일 +{character.elfWoodDailySupply || 30}개 | 만료: {character.elfWoodContractEndDate})</>
                                             ) : (
-                                                <><TreePine size={13} className="mr-1 text-emerald-700"/> 목재 정기 공급 계약 (평판 30+추가 투입)</>
+                                                <><TreePine size={13} className="mr-1 text-emerald-400"/> 목재 정기 공급 계약 (평판 30+추가 투입)</>
                                             )}
                                         </button>
                                     </div>
@@ -950,30 +950,30 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
 
                             <div className="space-y-3">
                                 <div className="flex justify-between items-center px-1">
-                                    <h4 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center">
-                                        <ScrollText size={15} className="mr-1.5 text-emerald-700"/> 성역 정화 임무
+                                    <h4 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center">
+                                        <ScrollText size={15} className="mr-1.5 text-emerald-400"/> 성역 정화 임무
                                     </h4>
-                                    <button onClick={() => handleRefreshQuests()} disabled={isQuestLoading} className="text-xs flex items-center gap-1 px-2.5 py-1.5 bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border border-emerald-400 rounded-xl transition-all">
+                                    <button onClick={() => handleRefreshQuests()} disabled={isQuestLoading} className="text-xs flex items-center gap-1 px-2.5 py-1.5 bg-emerald-950/50 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-700/40 rounded-xl transition-all">
                                         {isQuestLoading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} 목록 갱신
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {availableElfQuests.map(quest => (
-                                        <div key={quest.id} className="bg-[#eef1f6] p-4 rounded-2xl border border-emerald-300 hover:border-emerald-400 transition-all flex flex-col justify-between shadow-sm">
+                                        <div key={quest.id} className="bg-[#070b16]/80 p-4 rounded-2xl border border-emerald-900/40 hover:border-emerald-500/50 transition-all flex flex-col justify-between shadow-sm">
                                             <div>
                                                 <div className="flex justify-between items-start mb-1.5 gap-2">
-                                                    <h5 className="font-bold text-emerald-700 text-xs sm:text-sm">{quest.title}</h5>
-                                                    <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-300 px-2 py-0.5 rounded-full shrink-0 font-bold">정화</span>
+                                                    <h5 className="font-bold text-emerald-100 text-xs sm:text-sm">{quest.title}</h5>
+                                                    <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded-full shrink-0 font-bold">정화</span>
                                                 </div>
-                                                <p className="text-xs text-[#5b6a82] mb-2 line-clamp-2 leading-relaxed">{quest.details}</p>
-                                                <div className="bg-white p-2 rounded-xl mb-2 border border-[#c3cdda] text-xs text-emerald-700 font-bold flex items-center">
-                                                    <Sword size={12} className="mr-1.5 text-emerald-700 shrink-0"/> {quest.goal}
+                                                <p className="text-xs text-slate-400 mb-2 line-clamp-2 leading-relaxed">{quest.details}</p>
+                                                <div className="bg-[#0c1324] p-2 rounded-xl mb-2 border border-white/10 text-xs text-emerald-300 font-bold flex items-center">
+                                                    <Sword size={12} className="mr-1.5 text-emerald-400 shrink-0"/> {quest.goal}
                                                 </div>
                                             </div>
                                             <div>
-                                                <div className="flex justify-between text-xs text-[#5b6a82] mb-2 font-mono">
+                                                <div className="flex justify-between text-xs text-slate-400 mb-2 font-mono">
                                                     <span>평판: +{quest.rewardElfRep}</span>
-                                                    <span className="text-amber-700 font-bold">{quest.rewardGold.toLocaleString()} G</span>
+                                                    <span className="text-amber-400 font-bold">{quest.rewardGold.toLocaleString()} G</span>
                                                 </div>
                                                 <button onClick={() => handleAcceptQuest(quest)} className="w-full py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl font-bold text-xs transition-all active:scale-95 shadow-sm">
                                                     임무 수락
@@ -982,7 +982,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                         </div>
                                     ))}
                                     {availableElfQuests.length === 0 && (
-                                        <div className="col-span-full py-10 text-center text-[#5b6a82] text-xs border border-dashed border-[#c3cdda] rounded-2xl">
+                                        <div className="col-span-full py-10 text-center text-slate-400 text-xs border border-dashed border-white/10 rounded-2xl">
                                             현재 수주 가능한 성역 임무가 없습니다. [목록 갱신]을 눌러주세요.
                                         </div>
                                     )}
@@ -993,30 +993,30 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
 
                     {activeTab === 'recruits' && (
                         <div className="space-y-3 sm:space-y-4">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-[#eef1f6] p-3.5 rounded-2xl border border-emerald-300">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-[#070b16]/70 p-3.5 rounded-2xl border border-emerald-900/30">
                                 <div>
-                                    <h3 className="text-sm sm:text-base font-bold text-emerald-700 flex items-center">
-                                        <UserPlus size={16} className="mr-1.5 text-emerald-700"/> 숲의 전사 영입
+                                    <h3 className="text-sm sm:text-base font-bold text-emerald-100 flex items-center">
+                                        <UserPlus size={16} className="mr-1.5 text-emerald-400"/> 숲의 전사 영입
                                     </h3>
-                                    <p className="text-xs text-[#5b6a82] mt-0.5">엘프들은 당신의 헌신과 평판을 보고 합류를 결정합니다.</p>
+                                    <p className="text-xs text-slate-400 mt-0.5">엘프들은 당신의 헌신과 평판을 보고 합류를 결정합니다.</p>
                                 </div>
-                                <button onClick={() => generateElves()} disabled={isLoading} className="text-xs bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#3d4b61] hover:text-emerald-700 px-3 py-1.5 rounded-xl flex items-center transition-all shrink-0">
+                                <button onClick={() => generateElves()} disabled={isLoading} className="text-xs bg-[#16203a] hover:bg-slate-700 border border-amber-200/15 text-slate-300 hover:text-emerald-300 px-3 py-1.5 rounded-xl flex items-center transition-all shrink-0">
                                     <RefreshCw size={12} className={`mr-1.5 ${isLoading ? 'animate-spin' : ''}`}/> {lastRecruitRefresh === currentMonth ? '이번 달 갱신 완료' : '명단 갱신'}
                                 </button>
                             </div>
 
                             {isLoading ? (
-                                <div className="flex flex-col items-center justify-center py-16 text-emerald-700 space-y-2">
+                                <div className="flex flex-col items-center justify-center py-16 text-emerald-400 space-y-2">
                                     <Loader2 size={32} className="animate-spin"/>
-                                    <p className="font-mono text-xs text-[#5b6a82]">숲의 속삭임을 통해 인연을 찾는 중...</p>
+                                    <p className="font-mono text-xs text-slate-400">숲의 속삭임을 통해 인연을 찾는 중...</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {recruits.map(elf => (
-                                        <div key={elf.id} className="bg-[#eef1f6] p-4 rounded-2xl border border-emerald-300 hover:border-emerald-400 transition-all group flex flex-col justify-between shadow-sm">
+                                        <div key={elf.id} className="bg-[#070b16]/80 p-4 rounded-2xl border border-emerald-900/40 hover:border-emerald-500/50 transition-all group flex flex-col justify-between shadow-sm">
                                             <div>
                                                 <div className="flex items-center gap-3 mb-2.5">
-                                                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#c3cdda] flex items-center justify-center overflow-hidden shrink-0">
+                                                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0c1324] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                                                         {elf.visualUrl ? (
                                                             <img 
                                                                 src={elf.visualUrl} 
@@ -1029,11 +1029,11 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <h4 className="font-bold text-[#2b3648] text-sm sm:text-base group-hover:text-emerald-700 transition-colors">{elf.name}</h4>
+                                                        <h4 className="font-bold text-slate-100 text-sm sm:text-base group-hover:text-emerald-300 transition-colors">{elf.name}</h4>
                                                         <div className="flex gap-1 items-center mt-1 flex-wrap">
-                                                            <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">Lv.{elf.level}</span>
-                                                            <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300">{elf.classType}</span>
-                                                            <span className="text-[9px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300">{elf.nation || '미르탈 숲연합'}</span>
+                                                            <span className="text-[10px] text-amber-400 font-bold bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-800/40">Lv.{elf.level}</span>
+                                                            <span className="text-[10px] text-emerald-300 font-bold bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-800/50">{elf.classType}</span>
+                                                            <span className="text-[9px] text-emerald-400 font-bold bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-800/40">{elf.nation || '미르탈 숲연합'}</span>
                                                             {elf.combatStyle && COMBAT_STYLE_CONFIG[elf.combatStyle] && (
                                                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${COMBAT_STYLE_CONFIG[elf.combatStyle].bgColor} ${COMBAT_STYLE_CONFIG[elf.combatStyle].borderColor} ${COMBAT_STYLE_CONFIG[elf.combatStyle].color}`}>
                                                                     {COMBAT_STYLE_CONFIG[elf.combatStyle].label}
@@ -1042,19 +1042,19 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="bg-[#eef1f6] p-2.5 rounded-xl mb-2.5">
-                                                    <p className="text-xs text-[#5b6a82] italic line-clamp-2 leading-relaxed">"{elf.appearance}"</p>
+                                                <div className="bg-black/20 p-2.5 rounded-xl mb-2.5">
+                                                    <p className="text-xs text-slate-400 italic line-clamp-2 leading-relaxed">"{elf.appearance}"</p>
                                                 </div>
-                                                <div className="grid grid-cols-3 gap-1.5 mb-3 bg-white p-2 rounded-xl text-center border border-[#c3cdda]">
-                                                    <div className="flex flex-col"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">지능</span><span className="text-xs font-bold text-purple-700 font-mono">{elf.stats.int}</span></div>
-                                                    <div className="flex flex-col border-x border-[#c3cdda]"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">지혜</span><span className="text-xs font-bold text-blue-700 font-mono">{elf.stats.wis}</span></div>
-                                                    <div className="flex flex-col"><span className="text-[9px] text-[#5b6a82] font-bold uppercase">민첩</span><span className="text-xs font-bold text-yellow-700 font-mono">{elf.stats.agi}</span></div>
+                                                <div className="grid grid-cols-3 gap-1.5 mb-3 bg-[#0c1324] p-2 rounded-xl text-center border border-white/10">
+                                                    <div className="flex flex-col"><span className="text-[9px] text-slate-400 font-bold uppercase">지능</span><span className="text-xs font-bold text-purple-400 font-mono">{elf.stats.int}</span></div>
+                                                    <div className="flex flex-col border-x border-white/10"><span className="text-[9px] text-slate-400 font-bold uppercase">지혜</span><span className="text-xs font-bold text-blue-400 font-mono">{elf.stats.wis}</span></div>
+                                                    <div className="flex flex-col"><span className="text-[9px] text-slate-400 font-bold uppercase">민첩</span><span className="text-xs font-bold text-yellow-400 font-mono">{elf.stats.agi}</span></div>
                                                 </div>
                                             </div>
 
                                             <button 
                                                 onClick={() => handleRecruit(elf)}
-                                                className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 ${elfRep >= 30 ? 'bg-emerald-700 hover:bg-emerald-600 text-white' : 'bg-[#e3e8ef] !text-[#6b7a90] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'}`}
+                                                className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 ${elfRep >= 30 ? 'bg-emerald-700 hover:bg-emerald-600 text-white' : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'}`}
                                             >
                                                 {elfRep >= 30 ? "영입 제안" : "신뢰 부족 (평판 30 필요)"}
                                             </button>
@@ -1063,7 +1063,7 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                 </div>
                             )}
                             {recruits.length === 0 && !isLoading && (
-                                <div className="text-center py-12 text-[#5b6a82] border border-dashed border-[#c3cdda] rounded-2xl">
+                                <div className="text-center py-12 text-slate-400 border border-dashed border-white/10 rounded-2xl">
                                     <Users size={32} className="mx-auto mb-2 opacity-30"/>
                                     <p className="text-xs">현재 동행을 원하는 엘프가 없습니다.</p>
                                 </div>
@@ -1078,28 +1078,28 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                 return (
                                     <div 
                                         key={idx} 
-                                        className={`bg-[#eef1f6] rounded-2xl border transition-all flex flex-col overflow-hidden text-left group ${isLocked ? 'opacity-40 border-[#c3cdda] grayscale' : 'border-emerald-300 hover:border-emerald-400 shadow-sm'}`}
+                                        className={`bg-[#070b16]/80 rounded-2xl border transition-all flex flex-col overflow-hidden text-left group ${isLocked ? 'opacity-40 border-white/10 grayscale' : 'border-emerald-900/40 hover:border-emerald-500/50 shadow-sm'}`}
                                     >
-                                        <div className="h-28 w-full bg-white border-b border-[#c3cdda] relative overflow-hidden">
+                                        <div className="h-28 w-full bg-[#0c1324] border-b border-white/10 relative overflow-hidden">
                                             <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover opacity-70 group-hover:opacity-95 transition-opacity" />
                                             <div className="absolute top-2 left-2">
-                                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-400">{item.type}</span>
+                                                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/90 px-2 py-0.5 rounded-full border border-emerald-500/30">{item.type}</span>
                                             </div>
                                             {isLocked && (
-                                                <div className="absolute inset-0 bg-[#eef1f6] flex items-center justify-center">
-                                                    <Lock size={20} className="text-red-700" />
+                                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                                    <Lock size={20} className="text-red-400" />
                                                 </div>
                                             )}
                                         </div>
                                         <div className="p-3.5 flex flex-col flex-1">
-                                            <h4 className="font-bold text-[#2b3648] text-xs sm:text-sm mb-1">{item.name}</h4>
-                                            <p className="text-xs text-[#5b6a82] mb-3 flex-1 leading-relaxed">{item.desc}</p>
-                                            <div className="flex justify-between items-center pt-2.5 border-t border-[#c3cdda] mt-auto">
-                                                <span className="text-amber-700 font-mono text-xs font-bold">{item.cost.toLocaleString()} G</span>
+                                            <h4 className="font-bold text-slate-100 text-xs sm:text-sm mb-1">{item.name}</h4>
+                                            <p className="text-xs text-slate-400 mb-3 flex-1 leading-relaxed">{item.desc}</p>
+                                            <div className="flex justify-between items-center pt-2.5 border-t border-white/10 mt-auto">
+                                                <span className="text-amber-400 font-mono text-xs font-bold">{item.cost.toLocaleString()} G</span>
                                                 <button 
                                                     onClick={() => !isLocked && setSelectedShopItem(item)}
                                                     disabled={isLocked}
-                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isLocked ? 'bg-white !text-[#6b7a90] text-[#8d99ab]' : 'bg-emerald-700 text-white hover:bg-emerald-600 active:scale-95'}`}
+                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isLocked ? 'bg-[#0c1324] text-slate-600' : 'bg-emerald-700 text-white hover:bg-emerald-600 active:scale-95'}`}
                                                 >
                                                     {isLocked ? `평판 ${item.req}` : '구매'}
                                                 </button>
@@ -1114,9 +1114,9 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
 
                     {activeTab === 'skills' && (
                         <div className="max-w-2xl mx-auto space-y-4">
-                            <div className="bg-emerald-100 p-4 sm:p-5 rounded-2xl border border-emerald-400 text-center shadow-sm">
-                                <h3 className="text-sm sm:text-base font-bold text-emerald-700 mb-1">숲의 비기 전수</h3>
-                                <p className="text-xs text-[#3d4b61] leading-relaxed">
+                            <div className="bg-emerald-950/30 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 text-center shadow-sm">
+                                <h3 className="text-sm sm:text-base font-bold text-emerald-100 mb-1">숲의 비기 전수</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">
                                     엘프 성역에 전해지는 고대 정령의 기술을 전수받습니다.<br/>
                                     일행 중 '초화계' 신력 능력을 가진 자만 학습할 수 있습니다.
                                 </p>
@@ -1129,29 +1129,29 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                                 ].map((skill, idx) => {
                                     const isLocked = elfRep < skill.req;
                                     return (
-                                        <div key={idx} className={`p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isLocked ? 'bg-[#eef1f6] border-[#c3cdda] opacity-50' : 'bg-[#eef1f6] border-emerald-400 shadow-md hover:border-emerald-500'}`}>
+                                        <div key={idx} className={`p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all ${isLocked ? 'bg-[#070b16] border-white/10 opacity-50' : 'bg-[#070b16]/80 border-emerald-500/40 shadow-md hover:border-emerald-500'}`}>
                                             <div className="flex-1">
-                                                <h4 className="font-bold text-emerald-700 text-sm sm:text-base flex items-center gap-1.5">
+                                                <h4 className="font-bold text-emerald-300 text-sm sm:text-base flex items-center gap-1.5">
                                                     {skill.name}
-                                                    {!isLocked && <Sparkles size={13} className="text-amber-700"/>}
+                                                    {!isLocked && <Sparkles size={13} className="text-amber-400"/>}
                                                 </h4>
-                                                <p className="text-xs text-[#5b6a82] mt-0.5">{skill.desc}</p>
+                                                <p className="text-xs text-slate-400 mt-0.5">{skill.desc}</p>
                                             </div>
                                             <button 
                                                 onClick={() => handleOpenLearnPicker(skill.name, skill.desc)} 
                                                 disabled={isLocked} 
-                                                className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 flex flex-col items-center justify-center ${isLocked ? 'bg-white !text-[#6b7a90] text-[#8d99ab]' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}`}
+                                                className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all active:scale-95 flex flex-col items-center justify-center ${isLocked ? 'bg-[#0c1324] text-slate-600' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}`}
                                             >
                                                 <span>{isLocked ? `평판 ${skill.req} 필요` : "비기 전수"}</span>
-                                                {!isLocked && <span className="text-[10px] text-emerald-700 mt-0.5 opacity-80">(마정석 100 소모)</span>}
+                                                {!isLocked && <span className="text-[10px] text-emerald-200 mt-0.5 opacity-80">(마정석 100 소모)</span>}
                                             </button>
                                         </div>
                                     );
                                 })}
                             </div>
                             
-                            <div className="bg-[#eef1f6] p-3.5 rounded-2xl border border-[#c3cdda] text-xs text-[#5b6a82] text-center">
-                                <Info size={13} className="inline mr-1 text-emerald-700"/>
+                            <div className="bg-[#070b16]/70 p-3.5 rounded-2xl border border-white/10 text-xs text-slate-400 text-center">
+                                <Info size={13} className="inline mr-1 text-emerald-400"/>
                                 비기 전수에는 마정석 100개가 소모되며, 대상 대원의 신력 계통이 반드시 '초화계'여야 합니다.
                             </div>
                         </div>
@@ -1159,12 +1159,12 @@ const ElfCityModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter, 
                 </div>
                 
                 {/* 푸터 */}
-                <div className="p-3 sm:p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex justify-between items-center shrink-0">
+                <div className="p-3 sm:p-4 bg-[#070b16] border-t border-white/10 flex justify-between items-center shrink-0">
                     <div className="flex gap-4 sm:gap-6 text-xs font-mono">
-                        <div className="flex items-center text-amber-700"><Coins size={13} className="mr-1"/> {(character.money || 0).toLocaleString()} G</div>
-                        <div className="flex items-center text-purple-700"><Zap size={13} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
+                        <div className="flex items-center text-amber-400"><Coins size={13} className="mr-1"/> {(character.money || 0).toLocaleString()} G</div>
+                        <div className="flex items-center text-purple-400"><Zap size={13} className="mr-1"/> 마정석: {character.base?.resources.manaCrystal || 0}</div>
                     </div>
-                    <button onClick={onClose} className="px-5 sm:px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl font-bold text-xs transition-colors border border-[#c3cdda]">닫기</button>
+                    <button onClick={onClose} className="px-5 sm:px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl font-bold text-xs transition-colors border border-amber-200/15">닫기</button>
                 </div>
             </div>
         </div>

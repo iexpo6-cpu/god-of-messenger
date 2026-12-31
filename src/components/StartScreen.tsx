@@ -1,4 +1,5 @@
 
+import { Bg3MetalStyle } from './bg3/Bg3Hud';
 import { gameConfirm } from '../services/gameDialog';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Key, AlertCircle, ExternalLink, CheckCircle, Eye, EyeOff, Loader2, Trash2, Save as SaveIcon, User as UserIcon, LogOut, ChevronRight, X, Music, Cloud, Settings } from 'lucide-react';
@@ -337,6 +338,7 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                 </div>
 
                 {/* 메뉴 */}
+                <Bg3MetalStyle />
                 <nav className={`${GAME_PANEL} w-full max-w-[300px] mx-auto sm:mx-0 sm:ml-auto space-y-1.5 !p-2`} style={{ animation: 'title-menu-in .9s ease-out .35s both' }}>
                     {menu.map(item => {
                         const isFocused = focused === item.id;
@@ -346,11 +348,8 @@ const StartScreen: React.FC<Props> = ({ onNewGame, onContinue, onContinueSlot, c
                                 onMouseEnter={() => setFocused(item.id)}
                                 onFocus={() => setFocused(item.id)}
                                 onClick={() => activate(item.id)}
-                                className={`group w-full text-left rounded-md border px-3 py-2 flex items-center justify-between cursor-pointer outline-none shadow-[inset_0_1px_0_rgba(255,255,255,.7),0_1px_0_rgba(0,0,0,.2)] active:translate-y-px ${
-                                    isFocused
-                                        ? 'border-[#a4560c] bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] text-[#4a2400]'
-                                        : 'border-[#8796ab] bg-gradient-to-b from-white to-[#cdd5e0] text-[#3d4b61]'
-                                }`}
+                                data-on={isFocused}
+                                className="bg3m group w-full text-left !px-2 !py-1 flex items-center justify-between cursor-pointer outline-none"
                             >
                                 <span className="min-w-0">
                                     <span className="block text-base font-black tracking-tight">{item.label}</span>

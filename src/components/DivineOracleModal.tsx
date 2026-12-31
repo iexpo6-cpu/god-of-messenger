@@ -202,19 +202,19 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
             <TheaterFirst request={oracleScene} onDone={() => setOracleScene(null)} />
             {resultData && <ActionResultModal data={resultData} onClose={() => { setResultData(null); onClose(); }} />}
             
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-lg max-h-[92vh] rounded-3xl  flex flex-col overflow-hidden relative">
+            <div className="bg-[#0c1324] border border-amber-500/50 w-full max-w-lg max-h-[92vh] rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col overflow-hidden relative">
                 {/* 헤더 */}
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4 sm:p-5  border-amber-900/40 bg-amber-950/20 flex justify-between items-center shrink-0">
+                <div className="p-4 sm:p-5 border-b border-amber-900/40 bg-amber-950/20 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-2.5">
-                        <Sparkles size={22} className="text-amber-700" />
+                        <Sparkles size={22} className="text-amber-400" />
                         <div>
-                            <h2 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] tracking-tight">신의 신탁</h2>
-                            <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] font-medium">천상에서 하달되는 신성한 계시</p>
+                            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">신의 신탁</h2>
+                            <p className="text-[11px] text-amber-400/80 font-medium">천상에서 하달되는 신성한 계시</p>
                         </div>
                     </div>
                     <button 
                         onClick={onClose} 
-                        className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+                        className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-[#16203a] transition-colors"
                     >
                         <X size={20} />
                     </button>
@@ -224,61 +224,61 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 <div className="p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center space-y-5 overflow-y-auto custom-scrollbar overscroll-contain">
                     {isGodDefeated ? (
                         <div className="space-y-3.5 animate-in zoom-in-95 py-6">
-                            <div className="w-16 h-16 rounded-full bg-[#e3e8ef] border-2 border-rose-600 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(225,29,72,0.3)]">
-                                <Skull size={32} className="text-rose-700" />
+                            <div className="w-16 h-16 rounded-full bg-[#16203a] border-2 border-rose-600 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(225,29,72,0.3)]">
+                                <Skull size={32} className="text-rose-500" />
                             </div>
-                            <h3 className="text-lg font-bold text-rose-700">끊어진 하늘의 전언</h3>
-                            <p className="text-xs text-[#5b6a82] leading-relaxed max-w-xs mx-auto">
+                            <h3 className="text-lg font-bold text-rose-400">끊어진 하늘의 전언</h3>
+                            <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
                                 절대신 엘라가 당신의 손에 쓰러짐으로써,<br/>
                                 더 이상 신계로부터 내려오는 지시나 신탁은 존재하지 않습니다.<br/>
-                                <span className="text-[11px] text-[#6b7a90] mt-2 block font-medium">이제 당신의 의지가 곧 신의 뜻입니다.</span>
+                                <span className="text-[11px] text-slate-500 mt-2 block font-medium">이제 당신의 의지가 곧 신의 뜻입니다.</span>
                             </p>
                         </div>
                     ) : isAlreadyTaken ? (
                         <div className="space-y-3.5 py-6">
-                            <div className="w-16 h-16 rounded-full bg-[#e3e8ef] border-2 border-[#c3cdda] flex items-center justify-center mx-auto opacity-70">
-                                <CheckCircle size={32} className="text-[#5b6a82]" />
+                            <div className="w-16 h-16 rounded-full bg-[#16203a] border-2 border-amber-200/15 flex items-center justify-center mx-auto opacity-70">
+                                <CheckCircle size={32} className="text-slate-400" />
                             </div>
-                            <h3 className="text-lg font-bold text-[#2b3648]">올해의 사명 완수</h3>
-                            <p className="text-xs text-[#5b6a82] leading-relaxed max-w-xs mx-auto">
+                            <h3 className="text-lg font-bold text-slate-200">올해의 사명 완수</h3>
+                            <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
                                 {currentYear}년도에 하달된 신탁을 이미 수령했거나 완수했습니다.<br/>
                                 신의 명령은 매년 3월 2일에 새롭게 갱신됩니다.
                             </p>
-                            <div className="inline-block text-xs text-amber-700 font-bold bg-amber-100 px-3.5 py-1.5 rounded-full border border-amber-300">
+                            <div className="inline-block text-xs text-amber-400 font-bold bg-amber-950/40 px-3.5 py-1.5 rounded-full border border-amber-900/50">
                                 다음 신탁 가능: {currentYear + 1}년
                             </div>
                         </div>
                     ) : isGenerating ? (
                         <div className="flex flex-col items-center gap-3 py-12">
-                            <Loader2 size={40} className="animate-spin text-amber-700" />
-                            <p className="text-amber-700 text-sm font-medium animate-pulse">천상의 목소리를 경청하는 중...</p>
+                            <Loader2 size={40} className="animate-spin text-amber-500" />
+                            <p className="text-amber-200 text-sm font-medium animate-pulse">천상의 목소리를 경청하는 중...</p>
                         </div>
                     ) : availableOracle ? (
                         <div className="w-full space-y-4 animate-in zoom-in-95">
-                            <div className="bg-[#eef1f6] p-4 sm:p-5 rounded-2xl border border-amber-400 text-left relative overflow-hidden">
-                                <span className="text-[11px] font-bold text-amber-700 block mb-1">하달된 계시</span>
-                                <h3 className="text-lg font-bold text-[#2b3648] mb-1.5">{availableOracle.title}</h3>
-                                <p className="text-xs text-[#3d4b61] leading-relaxed mb-3 italic">"{availableOracle.details}"</p>
-                                <div className="flex items-center gap-2 text-rose-700 font-bold text-xs bg-rose-100 p-2.5 rounded-xl border border-rose-300">
+                            <div className="bg-[#070b16] p-4 sm:p-5 rounded-2xl border border-amber-500/30 text-left relative overflow-hidden">
+                                <span className="text-[11px] font-bold text-amber-400 block mb-1">하달된 계시</span>
+                                <h3 className="text-lg font-bold text-white mb-1.5">{availableOracle.title}</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed mb-3 italic">"{availableOracle.details}"</p>
+                                <div className="flex items-center gap-2 text-rose-400 font-bold text-xs bg-rose-950/20 p-2.5 rounded-xl border border-rose-900/30">
                                     <ShieldAlert size={15}/>
                                     <span>토벌 대상: {availableOracle.goal}</span>
                                 </div>
                             </div>
 
-                            <div className="bg-[#eef1f6] p-4 rounded-2xl border border-[#c3cdda] space-y-2.5">
-                                <h4 className="text-xs text-[#5b6a82] font-bold text-left">신성 하사 보상 (성전 대원 전체 배분)</h4>
+                            <div className="bg-[#070b16] p-4 rounded-2xl border border-white/10 space-y-2.5">
+                                <h4 className="text-xs text-slate-400 font-bold text-left">신성 하사 보상 (성전 대원 전체 배분)</h4>
                                 <div className="grid grid-cols-2 gap-2.5">
-                                    <div className="bg-white p-3 rounded-xl border border-[#c3cdda] flex flex-col items-center">
-                                        <span className="text-[10px] text-[#5b6a82]">경험치</span>
-                                        <span className="text-sm font-bold text-indigo-700 font-mono">+{availableOracle.rewardExp.toLocaleString()}</span>
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center">
+                                        <span className="text-[10px] text-slate-400">경험치</span>
+                                        <span className="text-sm font-bold text-indigo-400 font-mono">+{availableOracle.rewardExp.toLocaleString()}</span>
                                     </div>
-                                    <div className="bg-white p-3 rounded-xl border border-[#c3cdda] flex flex-col items-center">
-                                        <span className="text-[10px] text-[#5b6a82]">신앙심 획득</span>
-                                        <span className="text-sm font-bold text-amber-700 font-mono">+{availableOracle.rewardFaith}</span>
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center">
+                                        <span className="text-[10px] text-slate-400">신앙심 획득</span>
+                                        <span className="text-sm font-bold text-amber-400 font-mono">+{availableOracle.rewardFaith}</span>
                                     </div>
-                                    <div className="bg-white p-3 rounded-xl border border-[#c3cdda] flex flex-col items-center col-span-2">
-                                        <span className="text-[10px] text-[#5b6a82]">성전 금고 하사금</span>
-                                        <span className="text-base font-bold text-amber-700 font-mono">+{availableOracle.rewardGold.toLocaleString()} G</span>
+                                    <div className="bg-[#0c1324]/80 p-3 rounded-xl border border-white/10 flex flex-col items-center col-span-2">
+                                        <span className="text-[10px] text-slate-400">성전 금고 하사금</span>
+                                        <span className="text-base font-bold text-amber-300 font-mono">+{availableOracle.rewardGold.toLocaleString()} G</span>
                                     </div>
                                 </div>
                             </div>
@@ -286,7 +286,7 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                             <div className="flex gap-2.5 pt-1">
                                 <button 
                                     onClick={() => setAvailableOracle(null)} 
-                                    className="flex-1 py-3 bg-[#e3e8ef] text-[#3d4b61] rounded-xl hover:bg-[#e3e8ef] text-xs font-bold transition-colors min-h-[44px]"
+                                    className="flex-1 py-3 bg-[#16203a] text-slate-300 rounded-xl hover:bg-slate-700 text-xs font-bold transition-colors min-h-[44px]"
                                 >
                                     다시 생각하기
                                 </button>
@@ -300,10 +300,10 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                         </div>
                     ) : (
                         <div className="space-y-5 py-4">
-                            <div className="p-5 bg-amber-100 border border-amber-400 rounded-2xl max-w-sm mx-auto">
-                                <ScrollText size={40} className="text-amber-700 mx-auto mb-3" />
-                                <h3 className="text-base font-bold text-[#2b3648]">신의 계시 기다림</h3>
-                                <p className="text-xs text-[#3d4b61] mt-1.5 leading-relaxed">
+                            <div className="p-5 bg-amber-950/20 border border-amber-500/30 rounded-2xl max-w-sm mx-auto">
+                                <ScrollText size={40} className="text-amber-400 mx-auto mb-3" />
+                                <h3 className="text-base font-bold text-white">신의 계시 기다림</h3>
+                                <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
                                     성전의 제단 앞에 무릎을 꿇고 기도를 올리십시오.<br/>
                                     신께서 사자와 동료들에게 내리는 사명을 확인합니다.
                                 </p>
@@ -319,9 +319,9 @@ const DivineOracleModal: React.FC<Props> = ({ character, templeCity, messengerLe
                 </div>
 
                 {/* 하단 바 */}
-                <div className="p-3 bg-[#eef1f6] border-t border-[#c3cdda] flex items-center justify-center gap-1.5 shrink-0">
-                    <AlertTriangle size={13} className="text-amber-700" />
-                    <span className="text-[11px] text-[#5b6a82] font-medium">신탁 수령 제한: 1년에 단 1회 가능</span>
+                <div className="p-3 bg-[#070b16] border-t border-white/10 flex items-center justify-center gap-1.5 shrink-0">
+                    <AlertTriangle size={13} className="text-amber-500" />
+                    <span className="text-[11px] text-slate-400 font-medium">신탁 수령 제한: 1년에 단 1회 가능</span>
                 </div>
             </div>
         </div>

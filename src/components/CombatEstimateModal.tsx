@@ -527,51 +527,51 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
     }, [selectedMember, skillTypeFilter, skillSortBy, searchQuery]);
 
     const getRoleBadge = (role: BattleRole) => {
-        if (role === BattleRole.DEALER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 border border-red-400 text-red-700">딜러</span>;
-        if (role === BattleRole.TANKER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 border border-blue-400 text-blue-700">탱커</span>;
-        if (role === BattleRole.SUPPORTER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 border border-emerald-400 text-emerald-700">서포터</span>;
-        return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-[#c3cdda] text-[#5b6a82]">역할 없음</span>;
+        if (role === BattleRole.DEALER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-950/80 border border-red-700/80 text-red-300">딜러</span>;
+        if (role === BattleRole.TANKER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-950/80 border border-blue-700/80 text-blue-300">탱커</span>;
+        if (role === BattleRole.SUPPORTER) return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 border border-emerald-700/80 text-emerald-300">서포터</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0c1324] border border-amber-200/15 text-slate-400">역할 없음</span>;
     };
 
     return (
         <div className="game-overlay fixed inset-0 z-[1200] flex items-center justify-center bg-black/85 backdrop-blur-md p-1.5 sm:p-4 animate-in fade-in duration-200">
-            <div className={`${GAME_PANEL} w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden`}>
+            <div className="bg-[#070b16] border border-white/10 rounded-2xl w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden">
                 
                 {/* 상단 헤더 */}
-                <div className={`${GAME_HEAD} px-3 py-2 flex items-center justify-between shrink-0`}>
+                <div className="p-3 sm:p-4 bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] border-b border-white/10 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 bg-rose-100 border border-rose-400 rounded-xl text-rose-700">
+                        <div className="p-2 bg-rose-500/20 border border-rose-500/40 rounded-xl text-rose-400">
                             <BarChart2 size={20} />
                         </div>
                         <div>
-                            <h2 className="text-sm sm:text-base font-black text-[#fff] flex flex-wrap items-center gap-2">
+                            <h2 className="text-sm sm:text-base md:text-lg font-bold text-white flex flex-wrap items-center gap-2">
                                 <span>전투 통계 및 예상 분석기</span>
-                                <span className="text-[10px] sm:text-xs font-normal text-rose-700 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-full">
+                                <span className="text-[10px] sm:text-xs font-normal text-rose-300 bg-rose-950/80 border border-rose-800 px-2 py-0.5 rounded-full">
                                     실시간 시뮬레이션
                                 </span>
                             </h2>
-                            <p className="text-[10px] sm:text-xs text-[#fff]">
+                            <p className="text-[10px] sm:text-xs text-slate-400">
                                 억, 만, 천 단위 딜량 산출 · 속성 피해 및 저항 종합 평가 · 버프 적용 시 딜량 변화 실시간 비교
                             </p>
                         </div>
                     </div>
                     <button 
                         onClick={onClose}
-                        className={GAME_CLOSE}
+                        className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-lg hover:bg-[#16203a] transition-colors"
                         title="닫기"
                     >
-                        <X size={14} className="stroke-[4]" />
+                        <X size={20} />
                     </button>
                 </div>
 
                 {/* 가상 적 환경 설정 및 버프 시뮬레이션 컨트롤러 바 */}
-                <div className="bg-white border-b border-[#c3cdda] p-2.5 sm:p-3 space-y-2 shrink-0 text-xs">
+                <div className="bg-[#0c1324]/60 border-b border-white/10 p-2.5 sm:p-3 space-y-2 shrink-0 text-xs">
                     
                     {/* 가상 적 프리셋 선택 행 */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                            <span className="text-[#5b6a82] font-bold shrink-0 flex items-center gap-1 mr-1 text-[11px]">
-                                <Target size={13} className="text-rose-700" /> 가상 적 방어력:
+                            <span className="text-slate-400 font-bold shrink-0 flex items-center gap-1 mr-1 text-[11px]">
+                                <Target size={13} className="text-rose-400" /> 가상 적 방어력:
                             </span>
                             {DUMMY_ENEMY_PRESETS.map(preset => (
                                 <button
@@ -581,7 +581,7 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                     className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all border shrink-0 ${
                                         selectedPresetId === preset.id
                                             ? 'bg-rose-600 border-rose-400 text-white shadow-sm'
-                                            : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                            : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                     }`}
                                     title={preset.desc}
                                 >
@@ -591,19 +591,19 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                         </div>
 
                         {/* 방어력 수치 표시 및 미세 조절 */}
-                        <div className="flex flex-wrap items-center gap-2.5 text-[11px] bg-[#eef1f6] px-2.5 py-1 rounded-lg border border-[#c3cdda] self-start md:self-auto">
+                        <div className="flex flex-wrap items-center gap-2.5 text-[11px] bg-[#070b16]/80 px-2.5 py-1 rounded-lg border border-white/10 self-start md:self-auto">
                             <div className="flex items-center gap-1">
-                                <span className="text-[#5b6a82]">물리방어:</span>
-                                <span className="font-mono font-bold text-amber-700">{formatKoreanDamage(customDef)}</span>
-                                <span className="text-[10px] text-[#6b7a90]">({customDef.toLocaleString()})</span>
+                                <span className="text-slate-400">물리방어:</span>
+                                <span className="font-mono font-bold text-amber-300">{formatKoreanDamage(customDef)}</span>
+                                <span className="text-[10px] text-slate-500">({customDef.toLocaleString()})</span>
                             </div>
                             <div className="flex items-center gap-1">
-                                <span className="text-[#5b6a82]">마법방어:</span>
-                                <span className="font-mono font-bold text-cyan-700">{formatKoreanDamage(customMDef)}</span>
-                                <span className="text-[10px] text-[#6b7a90]">({customMDef.toLocaleString()})</span>
+                                <span className="text-slate-400">마법방어:</span>
+                                <span className="font-mono font-bold text-cyan-300">{formatKoreanDamage(customMDef)}</span>
+                                <span className="text-[10px] text-slate-500">({customMDef.toLocaleString()})</span>
                             </div>
-                            <div className="flex items-center gap-1 border-l border-[#c3cdda] pl-2">
-                                <span className="text-[#5b6a82]">치명타 저항:</span>
+                            <div className="flex items-center gap-1 border-l border-white/10 pl-2">
+                                <span className="text-slate-400">치명타 저항:</span>
                                 <input 
                                     type="number"
                                     min={0}
@@ -613,20 +613,20 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                         const v = parseInt(e.target.value) || 0;
                                         setTargetCritResist(Math.min(100, Math.max(0, v)));
                                     }}
-                                    className="w-11 bg-white border border-[#c3cdda] rounded px-1 py-0.5 text-center font-mono font-bold text-rose-700 text-xs outline-none focus:border-rose-500"
+                                    className="w-11 bg-[#0c1324] border border-amber-200/15 rounded px-1 py-0.5 text-center font-mono font-bold text-rose-400 text-xs outline-none focus:border-rose-500"
                                     title="치명타 저항 (최대 100%)"
                                 />
-                                <span className="text-rose-700 font-bold text-xs">%</span>
-                                <span className="text-[10px] text-[#6b7a90]">(최대 100%)</span>
+                                <span className="text-rose-400 font-bold text-xs">%</span>
+                                <span className="text-[10px] text-slate-500">(최대 100%)</span>
                             </div>
                         </div>
                     </div>
 
                     {/* 버프 스킬 시뮬레이션 행 */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-[#c3cdda]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-white/10">
                         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                            <span className="text-[#3d4b61] font-bold shrink-0 flex items-center gap-1 mr-1 text-[11px]">
-                                <Wand2 size={13} className="text-indigo-700" /> 버프 효과 시뮬레이션:
+                            <span className="text-slate-300 font-bold shrink-0 flex items-center gap-1 mr-1 text-[11px]">
+                                <Wand2 size={13} className="text-indigo-400" /> 버프 효과 시뮬레이션:
                             </span>
                             {BUFF_PRESETS.map(b => (
                                 <button
@@ -636,7 +636,7 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                     className={`px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold transition-all border shrink-0 ${
                                         selectedBuffId === b.id
                                             ? 'bg-indigo-600 border-indigo-400 text-white'
-                                            : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                            : 'bg-[#0c1324]/90 border-white/10 text-slate-400 hover:text-slate-200'
                                     }`}
                                     title={b.desc}
                                 >
@@ -646,8 +646,8 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                         </div>
 
                         {selectedBuffId !== 'none' && (
-                            <div className="flex items-center gap-1.5 text-[11px] text-indigo-700 bg-indigo-100 border border-indigo-300 px-2 py-0.5 rounded self-start sm:self-auto">
-                                <TrendingUp size={12} className="text-emerald-700" />
+                            <div className="flex items-center gap-1.5 text-[11px] text-indigo-300 bg-indigo-950/60 border border-indigo-800/80 px-2 py-0.5 rounded self-start sm:self-auto">
+                                <TrendingUp size={12} className="text-emerald-400" />
                                 <span>적용 효과: <strong>{activeBuff.desc}</strong></span>
                             </div>
                         )}
@@ -655,21 +655,21 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                 </div>
 
                 {/* 탭 네비게이션 (파티 종합 vs 개별 파티원) */}
-                <div className="bg-[#eef1f6] border-b border-[#c3cdda] px-3 sm:px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-1.5">
+                <div className="bg-[#070b16] border-b border-white/10 px-3 sm:px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-1.5">
                     <button
                         type="button"
                         onClick={() => setActiveTab('party')}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                             activeTab === 'party'
                                 ? 'bg-rose-600 text-white shadow-md'
-                                : 'bg-white text-[#5b6a82] hover:bg-[#e3e8ef] hover:text-[#2b3648]'
+                                : 'bg-[#0c1324] text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
                         }`}
                     >
                         <Users size={14} />
                         <span>파티 종합 분석</span>
                     </button>
 
-                    <div className="w-[1px] h-4 bg-[#e3e8ef] mx-1 shrink-0" />
+                    <div className="w-[1px] h-4 bg-[#16203a] mx-1 shrink-0" />
 
                     {evaluatedMembers.map(m => (
                         <button
@@ -678,13 +678,13 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                             onClick={() => setActiveTab(m.id)}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
                                 activeTab === m.id
-                                    ? 'bg-[#e3e8ef] text-rose-700 border border-rose-400 shadow-sm'
-                                    : 'bg-white text-[#5b6a82] hover:bg-[#e3e8ef] hover:text-[#2b3648]'
+                                    ? 'bg-[#16203a] text-rose-300 border border-rose-500/50 shadow-sm'
+                                    : 'bg-[#0c1324]/80 text-slate-400 hover:bg-[#16203a] hover:text-slate-200'
                             }`}
                         >
                             <User size={13} />
                             <span>{m.name}</span>
-                            {m.isPlayer && <span className="text-[9px] bg-rose-100 text-rose-700 px-1 rounded">주인공</span>}
+                            {m.isPlayer && <span className="text-[9px] bg-rose-950 text-rose-400 px-1 rounded">주인공</span>}
                             {getRoleBadge(m.role)}
                         </button>
                     ))}
@@ -698,63 +698,63 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                         <div className="space-y-4">
                             {/* 파티 총합 요약 카드 그리드 (억, 만, 천 단위 표기) */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                                <div className="bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda]">
-                                    <div className="flex items-center justify-between text-[#5b6a82] text-xs mb-1">
+                                <div className="bg-[#0c1324]/60 p-3 sm:p-4 rounded-xl border border-white/10">
+                                    <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
                                         <div className="flex items-center gap-1.5">
-                                            <Sword size={14} className="text-red-700" />
+                                            <Sword size={14} className="text-red-400" />
                                             <span>파티 1턴 최대 폭딜</span>
                                         </div>
                                         {selectedBuffId !== 'none' && (
-                                            <span className="text-[10px] text-emerald-700 font-bold">
+                                            <span className="text-[10px] text-emerald-400 font-bold">
                                                 +{partySummary.burstDiffPercent}%
                                             </span>
                                         )}
                                     </div>
-                                    <div className="text-base sm:text-xl md:text-2xl font-black text-red-700 font-mono">
+                                    <div className="text-base sm:text-xl md:text-2xl font-black text-red-400 font-mono">
                                         {formatKoreanDamage(selectedBuffId !== 'none' ? partySummary.totalBuffedBurstDamage : partySummary.totalBurstDamage)}
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90] mt-0.5">
+                                    <p className="text-[10px] text-slate-500 mt-0.5">
                                         {(selectedBuffId !== 'none' ? partySummary.totalBuffedBurstDamage : partySummary.totalBurstDamage).toLocaleString()} 피해
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda]">
-                                    <div className="flex items-center justify-between text-[#5b6a82] text-xs mb-1">
+                                <div className="bg-[#0c1324]/60 p-3 sm:p-4 rounded-xl border border-white/10">
+                                    <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
                                         <div className="flex items-center gap-1.5">
-                                            <Activity size={14} className="text-amber-700" />
+                                            <Activity size={14} className="text-amber-400" />
                                             <span>파티 평타 총합 피해</span>
                                         </div>
                                     </div>
-                                    <div className="text-base sm:text-xl md:text-2xl font-black text-amber-700 font-mono">
+                                    <div className="text-base sm:text-xl md:text-2xl font-black text-amber-300 font-mono">
                                         {formatKoreanDamage(selectedBuffId !== 'none' ? partySummary.totalBuffedBasicDamage : partySummary.totalBasicDamage)}
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90] mt-0.5">
+                                    <p className="text-[10px] text-slate-500 mt-0.5">
                                         {(selectedBuffId !== 'none' ? partySummary.totalBuffedBasicDamage : partySummary.totalBasicDamage).toLocaleString()} 피해
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda]">
-                                    <div className="flex items-center gap-1.5 text-[#5b6a82] text-xs mb-1">
-                                        <Heart size={14} className="text-emerald-700" />
+                                <div className="bg-[#0c1324]/60 p-3 sm:p-4 rounded-xl border border-white/10">
+                                    <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+                                        <Heart size={14} className="text-emerald-400" />
                                         <span>파티 턴당 회복 기대량</span>
                                     </div>
-                                    <div className="text-base sm:text-xl md:text-2xl font-black text-emerald-700 font-mono">
+                                    <div className="text-base sm:text-xl md:text-2xl font-black text-emerald-400 font-mono">
                                         +{formatKoreanDamage(partySummary.totalTurnHeal)}
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90] mt-0.5">
+                                    <p className="text-[10px] text-slate-500 mt-0.5">
                                         +{partySummary.totalTurnHeal.toLocaleString()} 회복
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda]">
-                                    <div className="flex items-center gap-1.5 text-[#5b6a82] text-xs mb-1">
-                                        <Shield size={14} className="text-blue-700" />
+                                <div className="bg-[#0c1324]/60 p-3 sm:p-4 rounded-xl border border-white/10">
+                                    <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+                                        <Shield size={14} className="text-blue-400" />
                                         <span>파티 총합 생명력</span>
                                     </div>
-                                    <div className="text-base sm:text-xl md:text-2xl font-black text-blue-700 font-mono">
+                                    <div className="text-base sm:text-xl md:text-2xl font-black text-blue-400 font-mono">
                                         {formatKoreanDamage(partySummary.totalHp)}
                                     </div>
-                                    <p className="text-[10px] text-[#6b7a90] mt-0.5">
+                                    <p className="text-[10px] text-slate-500 mt-0.5">
                                         {partySummary.totalHp.toLocaleString()} 체력
                                     </p>
                                 </div>
@@ -762,43 +762,43 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
 
                             {/* 버프 시뮬레이션 적용 시 비교 카드 */}
                             {selectedBuffId !== 'none' && (
-                                <div className="bg-indigo-100 border border-indigo-300 p-3 sm:p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                                <div className="bg-indigo-950/40 border border-indigo-800/80 p-3 sm:p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
                                     <div className="space-y-0.5">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-bold text-indigo-700 text-sm">[{activeBuff.name}] 적용 시 파티 화력 변동</span>
-                                            <span className="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px] border border-emerald-400">
+                                            <span className="font-bold text-indigo-200 text-sm">[{activeBuff.name}] 적용 시 파티 화력 변동</span>
+                                            <span className="bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded text-[10px] border border-emerald-500/40">
                                                 +{partySummary.burstDiffPercent}% 증폭
                                             </span>
                                         </div>
-                                        <p className="text-[#5b6a82] text-[11px]">{activeBuff.desc}</p>
+                                        <p className="text-slate-400 text-[11px]">{activeBuff.desc}</p>
                                     </div>
                                     <div className="flex items-center gap-3 font-mono">
                                         <div className="text-right">
-                                            <span className="text-[10px] text-[#6b7a90] block">버프 전 1턴 폭딜</span>
-                                            <span className="text-[#3d4b61] font-bold">{formatKoreanDamage(partySummary.totalBurstDamage)}</span>
+                                            <span className="text-[10px] text-slate-500 block">버프 전 1턴 폭딜</span>
+                                            <span className="text-slate-300 font-bold">{formatKoreanDamage(partySummary.totalBurstDamage)}</span>
                                         </div>
-                                        <ArrowUpRight size={16} className="text-emerald-700" />
+                                        <ArrowUpRight size={16} className="text-emerald-400" />
                                         <div className="text-right">
-                                            <span className="text-[10px] text-emerald-700 block">버프 후 1턴 폭딜</span>
-                                            <span className="text-emerald-700 font-bold text-sm sm:text-base">{formatKoreanDamage(partySummary.totalBuffedBurstDamage)}</span>
+                                            <span className="text-[10px] text-emerald-400 block">버프 후 1턴 폭딜</span>
+                                            <span className="text-emerald-300 font-bold text-sm sm:text-base">{formatKoreanDamage(partySummary.totalBuffedBurstDamage)}</span>
                                         </div>
                                     </div>
                                 </div>
                             )}
 
                             {/* 파티 딜 지분율 분석 바 차트 */}
-                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] space-y-3">
-                                <h3 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center justify-between">
+                            <div className="bg-[#0c1324]/50 p-4 rounded-xl border border-white/10 space-y-3">
+                                <h3 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between">
                                     <span className="flex items-center gap-2">
-                                        <BarChart2 size={16} className="text-indigo-700" />
+                                        <BarChart2 size={16} className="text-indigo-400" />
                                         <span>파티원별 예상 피해량 지분율</span>
                                     </span>
-                                    <span className="text-[11px] text-[#5b6a82] font-normal">
+                                    <span className="text-[11px] text-slate-400 font-normal">
                                         (가상 적 방어력 {formatKoreanDamage(customDef)} 기준)
                                     </span>
                                 </h3>
 
-                                <div className="h-3 w-full bg-[#eef1f6] rounded-full overflow-hidden flex border border-[#c3cdda]">
+                                <div className="h-3 w-full bg-[#070b16] rounded-full overflow-hidden flex border border-white/10">
                                     {partySummary.damageShares.map((share, idx) => {
                                         const colors = ['bg-rose-500', 'bg-amber-500', 'bg-blue-500', 'bg-emerald-500', 'bg-purple-500'];
                                         const color = colors[idx % colors.length];
@@ -815,18 +815,18 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
                                     {partySummary.damageShares.map((share, idx) => {
-                                        const dotColors = ['text-rose-700', 'text-amber-700', 'text-blue-700', 'text-emerald-700', 'text-purple-700'];
+                                        const dotColors = ['text-rose-400', 'text-amber-400', 'text-blue-400', 'text-emerald-400', 'text-purple-400'];
                                         const dotColor = dotColors[idx % dotColors.length];
                                         return (
-                                            <div key={share.id} className="flex items-center justify-between p-2 rounded-lg bg-[#eef1f6] border border-[#c3cdda] text-xs">
+                                            <div key={share.id} className="flex items-center justify-between p-2 rounded-lg bg-[#070b16]/60 border border-white/10 text-xs">
                                                 <div className="flex items-center gap-2">
                                                     <span className={`text-base leading-none ${dotColor}`}>●</span>
-                                                    <span className="font-bold text-[#2b3648]">{share.name}</span>
+                                                    <span className="font-bold text-slate-200">{share.name}</span>
                                                     {getRoleBadge(share.role)}
                                                 </div>
                                                 <div className="text-right font-mono">
-                                                    <span className="text-[#2b3648] font-bold">{formatKoreanDamage(selectedBuffId !== 'none' ? share.buffedDamage : share.damage)}</span>
-                                                    <span className="text-[10px] text-[#5b6a82] ml-1">({share.percent}%)</span>
+                                                    <span className="text-white font-bold">{formatKoreanDamage(selectedBuffId !== 'none' ? share.buffedDamage : share.damage)}</span>
+                                                    <span className="text-[10px] text-slate-400 ml-1">({share.percent}%)</span>
                                                 </div>
                                             </div>
                                         );
@@ -835,28 +835,28 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                             </div>
 
                             {/* 전술 밸런스 점검 및 역할군 평가 */}
-                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] space-y-2.5">
-                                <h3 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center gap-2">
-                                    <Sparkles size={16} className="text-amber-700" />
+                            <div className="bg-[#0c1324]/50 p-4 rounded-xl border border-white/10 space-y-2.5">
+                                <h3 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
+                                    <Sparkles size={16} className="text-amber-400" />
                                     <span>파티 역할군 밸런스 평가</span>
                                 </h3>
-                                <div className="flex flex-wrap items-center gap-3 text-xs bg-[#eef1f6] p-3 rounded-lg border border-[#c3cdda]">
+                                <div className="flex flex-wrap items-center gap-3 text-xs bg-[#070b16] p-3 rounded-lg border border-white/10">
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-[#5b6a82]">딜러:</span>
-                                        <span className="font-bold text-red-700">{partySummary.dealerCount}명</span>
+                                        <span className="text-slate-400">딜러:</span>
+                                        <span className="font-bold text-red-400">{partySummary.dealerCount}명</span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-[#5b6a82]">탱커:</span>
-                                        <span className="font-bold text-blue-700">{partySummary.tankerCount}명</span>
+                                        <span className="text-slate-400">탱커:</span>
+                                        <span className="font-bold text-blue-400">{partySummary.tankerCount}명</span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-[#5b6a82]">서포터:</span>
-                                        <span className="font-bold text-emerald-700">{partySummary.supporterCount}명</span>
+                                        <span className="text-slate-400">서포터:</span>
+                                        <span className="font-bold text-emerald-400">{partySummary.supporterCount}명</span>
                                     </div>
                                 </div>
-                                <div className="p-3 bg-[#eef1f6] rounded-lg border border-[#c3cdda] text-xs space-y-1">
-                                    <span className="text-amber-700 font-bold">전술 판정: {partySummary.balanceVerdict}</span>
-                                    <p className="text-[#5b6a82]">{partySummary.balanceDesc}</p>
+                                <div className="p-3 bg-[#070b16]/80 rounded-lg border border-white/10 text-xs space-y-1">
+                                    <span className="text-amber-300 font-bold">전술 판정: {partySummary.balanceVerdict}</span>
+                                    <p className="text-slate-400">{partySummary.balanceDesc}</p>
                                 </div>
                             </div>
                         </div>
@@ -866,60 +866,60 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                     {selectedMember && (
                         <div className="space-y-4">
                             {/* 캐릭터 기본 스탯 & 전투 지표 배너 */}
-                            <div className="bg-white p-4 rounded-xl border border-[#c3cdda] space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#c3cdda] pb-2.5">
+                            <div className="bg-[#0c1324]/60 p-4 rounded-xl border border-white/10 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-base sm:text-lg font-bold text-[#2b3648]">{selectedMember.name}</span>
+                                        <span className="text-base sm:text-lg font-bold text-white">{selectedMember.name}</span>
                                         {getRoleBadge(selectedMember.role)}
                                         {selectedMember.shinryokuType && (
-                                            <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                                            <span className="text-xs font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800">
                                                 {selectedMember.shinryokuType}
                                             </span>
                                         )}
-                                        <span className="text-xs text-[#5b6a82] bg-[#eef1f6] px-2 py-0.5 rounded border border-[#c3cdda]">
+                                        <span className="text-xs text-slate-400 bg-[#070b16] px-2 py-0.5 rounded border border-white/10">
                                             진형: {selectedMember.position.row === 0 ? '전열' : selectedMember.position.row === 1 ? '중열' : '후열'}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-3 text-xs">
-                                        <span className="text-[#5b6a82]">최대 생명력: <strong className="text-red-700">{formatKoreanDamage(selectedMember.finalStats.maxHp || 0)}</strong></span>
-                                        <span className="text-[#5b6a82]">최대 마력: <strong className="text-blue-700">{formatKoreanDamage(selectedMember.finalStats.maxMp || 0)}</strong></span>
+                                        <span className="text-slate-400">최대 생명력: <strong className="text-red-400">{formatKoreanDamage(selectedMember.finalStats.maxHp || 0)}</strong></span>
+                                        <span className="text-slate-400">최대 마력: <strong className="text-blue-400">{formatKoreanDamage(selectedMember.finalStats.maxMp || 0)}</strong></span>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                                    <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-0.5">물리 공격력</span>
-                                        <span className="text-sm sm:text-base font-bold text-amber-700 font-mono">
+                                    <div className="bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-0.5">물리 공격력</span>
+                                        <span className="text-sm sm:text-base font-bold text-amber-300 font-mono">
                                             {formatKoreanDamage(selectedBuffId !== 'none' ? selectedMember.buffPAtk : selectedMember.pAtk)}
                                         </span>
-                                        <span className="text-[10px] text-[#6b7a90] block">
+                                        <span className="text-[10px] text-slate-500 block">
                                             ({(selectedBuffId !== 'none' ? selectedMember.buffPAtk : selectedMember.pAtk).toLocaleString()})
                                         </span>
                                     </div>
-                                    <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-0.5">마법 공격력</span>
-                                        <span className="text-sm sm:text-base font-bold text-cyan-700 font-mono">
+                                    <div className="bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-0.5">마법 공격력</span>
+                                        <span className="text-sm sm:text-base font-bold text-cyan-300 font-mono">
                                             {formatKoreanDamage(selectedBuffId !== 'none' ? selectedMember.buffMAtk : selectedMember.mAtk)}
                                         </span>
-                                        <span className="text-[10px] text-[#6b7a90] block">
+                                        <span className="text-[10px] text-slate-500 block">
                                             ({(selectedBuffId !== 'none' ? selectedMember.buffMAtk : selectedMember.mAtk).toLocaleString()})
                                         </span>
                                     </div>
-                                    <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-0.5">물리 / 마법 방어</span>
-                                        <span className="text-sm sm:text-base font-bold text-blue-700 font-mono">
+                                    <div className="bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-0.5">물리 / 마법 방어</span>
+                                        <span className="text-sm sm:text-base font-bold text-blue-300 font-mono">
                                             {formatKoreanDamage(selectedMember.pDef)} / {formatKoreanDamage(selectedMember.mDef)}
                                         </span>
-                                        <span className="text-[10px] text-[#6b7a90] block">
+                                        <span className="text-[10px] text-slate-500 block">
                                             ({selectedMember.pDef.toLocaleString()} / {selectedMember.mDef.toLocaleString()})
                                         </span>
                                     </div>
-                                    <div className="bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-0.5">치명타율 / 치명피해</span>
-                                        <span className="text-sm sm:text-base font-bold text-rose-700 font-mono">
+                                    <div className="bg-[#070b16] p-2.5 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-0.5">치명타율 / 치명피해</span>
+                                        <span className="text-sm sm:text-base font-bold text-rose-300 font-mono">
                                             {selectedMember.critChance}% / {Math.round(selectedMember.critDamage * 100)}%
                                         </span>
-                                        <span className="text-[10px] text-[#5b6a82] block">
+                                        <span className="text-[10px] text-slate-400 block">
                                             적 저항 적용 실효 {selectedMember.effectiveCritChance}% (기대배율 {Math.round((1 + (selectedMember.effectiveCritChance / 100) * (selectedMember.critDamage - 1)) * 100) / 100}배)
                                         </span>
                                     </div>
@@ -927,16 +927,16 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                             </div>
 
                             {/* [속성 피해 및 속성 저항 종합 평가 섹션] */}
-                            <div className="bg-gradient-to-r from-amber-50 to-[#eef1f6] p-4 rounded-xl border border-amber-300 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 pb-2">
+                            <div className="bg-gradient-to-r from-amber-950/30 to-[#0c1324]/60 p-4 rounded-xl border border-amber-800/50 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/40 pb-2">
                                     <div className="flex items-center gap-2">
-                                        <Flame size={16} className="text-amber-700" />
-                                        <h3 className="font-bold text-xs sm:text-sm text-amber-700">
+                                        <Flame size={16} className="text-amber-400" />
+                                        <h3 className="font-bold text-xs sm:text-sm text-amber-200">
                                             속성 피해 및 속성 저항 반영 종합 평가
                                         </h3>
                                     </div>
                                     <div className="flex items-center gap-2 text-xs">
-                                        <span className="flex items-center gap-1 text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
+                                        <span className="flex items-center gap-1 text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/80">
                                             <CheckCircle2 size={13} />
                                             실제 딜량에 속성 피해 곱연산 적용 중
                                         </span>
@@ -944,34 +944,34 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                                    <div className="bg-[#eef1f6] p-3 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-1">신력 계통 속성 피해 증폭</span>
-                                        <div className="text-base sm:text-lg font-black text-amber-700 font-mono">
+                                    <div className="bg-[#070b16]/80 p-3 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-1">신력 계통 속성 피해 증폭</span>
+                                        <div className="text-base sm:text-lg font-black text-amber-400 font-mono">
                                             +{Math.round((selectedMember.elementalDmgMultiplier - 1.0) * 100)}%
                                         </div>
-                                        <p className="text-[10px] text-[#5b6a82] mt-1">
+                                        <p className="text-[10px] text-slate-400 mt-1">
                                             {selectedMember.shinryokuType 
                                                 ? `${selectedMember.shinryokuType} 계통에 부여된 피해량 증폭치 (배율 ${Math.round(selectedMember.elementalDmgMultiplier * 100) / 100}배)`
                                                 : '고유 신력 미보유 (기본 속성 배율 적용)'}
                                         </p>
                                     </div>
 
-                                    <div className="bg-[#eef1f6] p-3 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-1">모든 속성 평균 저항률</span>
-                                        <div className="text-base sm:text-lg font-black text-cyan-700 font-mono">
+                                    <div className="bg-[#070b16]/80 p-3 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-1">모든 속성 평균 저항률</span>
+                                        <div className="text-base sm:text-lg font-black text-cyan-400 font-mono">
                                             +{selectedMember.avgElementResPercent}%
                                         </div>
-                                        <p className="text-[10px] text-[#5b6a82] mt-1">
+                                        <p className="text-[10px] text-slate-400 mt-1">
                                             최고 저항: {selectedMember.highestResElement ? `${selectedMember.highestResElement.type} (+${selectedMember.highestResElement.resPercent}%)` : '없음'}
                                         </p>
                                     </div>
 
-                                    <div className="bg-[#eef1f6] p-3 rounded-lg border border-[#c3cdda]">
-                                        <span className="text-[#5b6a82] text-[11px] block mb-1">무기 속성 공명 시너지</span>
-                                        <div className={`text-base sm:text-lg font-black font-mono ${selectedMember.hasElementalResonance ? 'text-emerald-700' : 'text-[#6b7a90]'}`}>
+                                    <div className="bg-[#070b16]/80 p-3 rounded-lg border border-white/10">
+                                        <span className="text-slate-400 text-[11px] block mb-1">무기 속성 공명 시너지</span>
+                                        <div className={`text-base sm:text-lg font-black font-mono ${selectedMember.hasElementalResonance ? 'text-emerald-400' : 'text-slate-500'}`}>
                                             {selectedMember.hasElementalResonance ? '공명 발동 중 (+50%~)' : '비공명 (일반)'}
                                         </div>
-                                        <p className="text-[10px] text-[#5b6a82] mt-1">
+                                        <p className="text-[10px] text-slate-400 mt-1">
                                             {selectedMember.hasElementalResonance
                                                 ? '신력 속성과 무기 속성 일치로 공격력 추가 가산'
                                                 : '무기 속성과 신력 속성이 다릅니다'}
@@ -979,8 +979,8 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                     </div>
                                 </div>
 
-                                <div className="p-2.5 bg-[#eef1f6] rounded-lg border border-amber-300 text-[11px] text-[#3d4b61]">
-                                    <strong className="text-amber-700">평가 진단: </strong>
+                                <div className="p-2.5 bg-[#070b16]/60 rounded-lg border border-amber-900/30 text-[11px] text-slate-300">
+                                    <strong className="text-amber-300">평가 진단: </strong>
                                     {selectedMember.shinryokuType ? (
                                         <span>
                                             현재 캐릭터의 <strong>{selectedMember.shinryokuType}</strong> 속성 피해 보너스가 일반 평타 및 공격 기술 전체에 100% 곱연산 반영되고 있습니다.
@@ -995,33 +995,33 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                             </div>
 
                             {/* 기본 일반 공격(평타) 예상 카드 */}
-                            <div className="bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda] space-y-2">
+                            <div className="bg-[#0c1324]/40 p-3 sm:p-4 rounded-xl border border-white/10 space-y-2">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center gap-2">
-                                        <span className="p-1.5 bg-[#e3e8ef] text-[#3d4b61] rounded-lg">
+                                        <span className="p-1.5 bg-[#16203a] text-slate-300 rounded-lg">
                                             <Sword size={16} />
                                         </span>
                                         <div>
-                                            <h4 className="font-bold text-sm text-[#2b3648]">기본 일반 공격 (평타)</h4>
-                                            <p className="text-[10px] text-[#5b6a82]">마나 소모 없음 / 1회 타격 (속성 피해 포함)</p>
+                                            <h4 className="font-bold text-sm text-slate-200">기본 일반 공격 (평타)</h4>
+                                            <p className="text-[10px] text-slate-400">마나 소모 없음 / 1회 타격 (속성 피해 포함)</p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <span className="text-xs text-[#5b6a82]">예상 평균 피해량:</span>
-                                        <div className="text-base sm:text-lg md:text-xl font-black text-amber-700 font-mono">
+                                        <span className="text-xs text-slate-400">예상 평균 피해량:</span>
+                                        <div className="text-base sm:text-lg md:text-xl font-black text-amber-300 font-mono">
                                             {formatKoreanDamage(selectedBuffId !== 'none' ? selectedMember.buffedBasicAvgDmg : selectedMember.basicAvgDmg)}
                                         </div>
                                         {selectedBuffId !== 'none' && (
-                                            <span className="text-[10px] text-emerald-700 font-bold block">
+                                            <span className="text-[10px] text-emerald-400 font-bold block">
                                                 버프 전 대비 +{selectedMember.basicBuffDiffPercent}% ({formatKoreanDamage(selectedMember.basicAvgDmg)} → {formatKoreanDamage(selectedMember.buffedBasicAvgDmg)})
                                             </span>
                                         )}
                                     </div>
                                 </div>
-                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#5b6a82] bg-[#eef1f6] px-3 py-1.5 rounded-lg border border-[#c3cdda]">
-                                    <span>피해 범위: <strong className="text-[#3d4b61]">{formatKoreanDamage(selectedMember.basicMinDmg)} ~ {formatKoreanDamage(selectedMember.basicMaxDmg)}</strong></span>
-                                    <span>치명타 시: <strong className="text-rose-700">{formatKoreanDamage(selectedMember.basicCritDmg)}</strong></span>
-                                    <span>적 방어 감쇄율: <strong className="text-blue-700">{Math.round((customDef / (selectedMember.pAtk + customDef)) * 100)}%</strong></span>
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400 bg-[#070b16] px-3 py-1.5 rounded-lg border border-white/10">
+                                    <span>피해 범위: <strong className="text-slate-300">{formatKoreanDamage(selectedMember.basicMinDmg)} ~ {formatKoreanDamage(selectedMember.basicMaxDmg)}</strong></span>
+                                    <span>치명타 시: <strong className="text-rose-400">{formatKoreanDamage(selectedMember.basicCritDmg)}</strong></span>
+                                    <span>적 방어 감쇄율: <strong className="text-blue-300">{Math.round((customDef / (selectedMember.pAtk + customDef)) * 100)}%</strong></span>
                                 </div>
                             </div>
 
@@ -1042,7 +1042,7 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                             className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border shrink-0 ${
                                                 skillTypeFilter === f.id
                                                     ? 'bg-indigo-600 border-indigo-400 text-white'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                    : 'bg-[#0c1324] border-white/10 text-slate-400 hover:text-slate-200'
                                             }`}
                                         >
                                             {f.label}
@@ -1056,12 +1056,12 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                         placeholder="스킬 이름 검색..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="bg-white border border-[#c3cdda] text-[#2b3648] text-xs px-2.5 py-1 rounded-lg outline-none focus:border-indigo-500 w-36"
+                                        className="bg-[#0c1324] border border-white/10 text-slate-200 text-xs px-2.5 py-1 rounded-lg outline-none focus:border-indigo-500 w-36"
                                     />
                                     <select
                                         value={skillSortBy}
                                         onChange={(e) => setSkillSortBy(e.target.value as any)}
-                                        className="bg-white border border-[#c3cdda] text-[#3d4b61] text-xs px-2 py-1 rounded-lg outline-none cursor-pointer"
+                                        className="bg-[#0c1324] border border-white/10 text-slate-300 text-xs px-2 py-1 rounded-lg outline-none cursor-pointer"
                                     >
                                         <option value="damageDesc">예상 딜량 높은순</option>
                                         <option value="efficiencyDesc">마나 대비 효율순</option>
@@ -1074,53 +1074,53 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                             {/* 스킬 목록 카드 그리드 */}
                             <div className="space-y-2.5">
                                 {filteredSkills.length === 0 ? (
-                                    <div className="p-8 text-center text-[#6b7a90] text-xs bg-white rounded-xl border border-[#c3cdda]">
+                                    <div className="p-8 text-center text-slate-500 text-xs bg-[#0c1324]/30 rounded-xl border border-white/10">
                                         해당 조건에 일치하는 보유 스킬이 없습니다.
                                     </div>
                                 ) : (
                                     filteredSkills.map(({ skill, isPassive, isHeal, isPhysical, isMagic, isBuff, isDebuff, isAoE, mpCost, estMinDamage, estMaxDamage, estCritDamage, estAvgDamage, estBuffedAvgDamage, buffDiffPercent, estHeal, estMpHeal, buffDesc, ailmentProcs, damageEfficiency, healEfficiency }) => (
                                         <div 
                                             key={skill.name}
-                                            className="bg-white hover:bg-white p-3 sm:p-4 rounded-xl border border-[#c3cdda] transition-all space-y-2.5"
+                                            className="bg-[#0c1324]/50 hover:bg-[#0c1324]/80 p-3 sm:p-4 rounded-xl border border-white/10 transition-all space-y-2.5"
                                         >
                                             <div className="flex flex-wrap items-start justify-between gap-2">
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-2">
-                                                        <h4 className="font-bold text-sm sm:text-base text-[#2b3648]">{skill.name}</h4>
+                                                        <h4 className="font-bold text-sm sm:text-base text-white">{skill.name}</h4>
                                                         {isPassive ? (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#e3e8ef] text-[#3d4b61]">패시브</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#16203a] text-slate-300">패시브</span>
                                                         ) : isPhysical ? (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 border border-red-300 text-red-700">물리 공격</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-950 border border-red-800 text-red-300">물리 공격</span>
                                                         ) : isMagic ? (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-100 border border-cyan-300 text-cyan-700">마법 공격</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-950 border border-cyan-800 text-cyan-300">마법 공격</span>
                                                         ) : isHeal ? (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 border border-emerald-300 text-emerald-700">회복</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-300">회복</span>
                                                         ) : (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 border border-purple-300 text-purple-700">보조</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950 border border-purple-800 text-purple-300">보조</span>
                                                         )}
                                                         {isAoE && (
-                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 border border-amber-300 text-amber-700">광역</span>
+                                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-950 border border-amber-800 text-amber-300">광역</span>
                                                         )}
                                                     </div>
-                                                    <p className="text-xs text-[#5b6a82] line-clamp-2">{skill.description}</p>
+                                                    <p className="text-xs text-slate-400 line-clamp-2">{skill.description}</p>
                                                 </div>
 
                                                 <div className="flex items-center gap-3 shrink-0">
                                                     <div className="text-right">
-                                                        <span className="text-[10px] text-[#6b7a90] block">소모 마력</span>
-                                                        <span className="text-xs font-mono font-bold text-blue-700">{mpCost} MP</span>
+                                                        <span className="text-[10px] text-slate-500 block">소모 마력</span>
+                                                        <span className="text-xs font-mono font-bold text-blue-300">{mpCost} MP</span>
                                                     </div>
 
                                                     {(isPhysical || isMagic) && estAvgDamage > 0 && (
-                                                        <div className="text-right pl-3 border-l border-[#c3cdda]">
-                                                            <span className="text-[10px] text-[#6b7a90] block">
+                                                        <div className="text-right pl-3 border-l border-white/10">
+                                                            <span className="text-[10px] text-slate-500 block">
                                                                 {selectedBuffId !== 'none' ? '버프 적용 평균 피해' : '예상 평균 피해'}
                                                             </span>
-                                                            <div className="text-sm sm:text-base font-black text-rose-700 font-mono">
+                                                            <div className="text-sm sm:text-base font-black text-rose-400 font-mono">
                                                                 {formatKoreanDamage(selectedBuffId !== 'none' ? estBuffedAvgDamage : estAvgDamage)}
                                                             </div>
                                                             {selectedBuffId !== 'none' && (
-                                                                <span className="text-[10px] text-emerald-700 font-bold block">
+                                                                <span className="text-[10px] text-emerald-400 font-bold block">
                                                                     +{buffDiffPercent}% ({formatKoreanDamage(estAvgDamage)} → {formatKoreanDamage(estBuffedAvgDamage)})
                                                                 </span>
                                                             )}
@@ -1128,9 +1128,9 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                                     )}
 
                                                     {isHeal && estHeal > 0 && (
-                                                        <div className="text-right pl-3 border-l border-[#c3cdda]">
-                                                            <span className="text-[10px] text-[#6b7a90] block">예상 회복량</span>
-                                                            <span className="text-sm sm:text-base font-black text-emerald-700 font-mono">
+                                                        <div className="text-right pl-3 border-l border-white/10">
+                                                            <span className="text-[10px] text-slate-500 block">예상 회복량</span>
+                                                            <span className="text-sm sm:text-base font-black text-emerald-400 font-mono">
                                                                 +{formatKoreanDamage(estHeal)}
                                                             </span>
                                                         </div>
@@ -1140,30 +1140,30 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
 
                                             {/* 스킬 세부 계산 지표 바 */}
                                             {!isPassive && (
-                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs bg-[#eef1f6] p-2.5 rounded-lg border border-[#c3cdda]">
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs bg-[#070b16] p-2.5 rounded-lg border border-white/10">
                                                     {(isPhysical || isMagic) ? (
                                                         <>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">일반 피해 범위</span>
-                                                                <span className="text-[#3d4b61] font-mono font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">일반 피해 범위</span>
+                                                                <span className="text-slate-300 font-mono font-bold">
                                                                     {formatKoreanDamage(estMinDamage)} ~ {formatKoreanDamage(estMaxDamage)}
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">치명타 시 피해</span>
-                                                                <span className="text-rose-700 font-mono font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">치명타 시 피해</span>
+                                                                <span className="text-rose-400 font-mono font-bold">
                                                                     {formatKoreanDamage(estCritDamage)}
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">마나 효율 (마나 1당)</span>
-                                                                <span className="text-amber-700 font-mono font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">마나 효율 (마나 1당)</span>
+                                                                <span className="text-amber-300 font-mono font-bold">
                                                                     {formatKoreanDamage(damageEfficiency)} 딜
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">타겟 범위</span>
-                                                                <span className="text-[#3d4b61] font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">타겟 범위</span>
+                                                                <span className="text-slate-300 font-bold">
                                                                     {isAoE ? '적 전체 (광역 타격)' : '단일 대상'}
                                                                 </span>
                                                             </div>
@@ -1171,36 +1171,36 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                                     ) : isHeal ? (
                                                         <>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">체력 회복 기대치</span>
-                                                                <span className="text-emerald-700 font-mono font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">체력 회복 기대치</span>
+                                                                <span className="text-emerald-400 font-mono font-bold">
                                                                     +{formatKoreanDamage(estHeal)} HP
                                                                 </span>
                                                             </div>
                                                             {estMpHeal > 0 && (
                                                                 <div>
-                                                                    <span className="text-[#6b7a90] text-[10px] block">마나 회복 기대치</span>
-                                                                    <span className="text-blue-700 font-mono font-bold">
+                                                                    <span className="text-slate-500 text-[10px] block">마나 회복 기대치</span>
+                                                                    <span className="text-blue-400 font-mono font-bold">
                                                                         +{formatKoreanDamage(estMpHeal)} MP
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">회복 효율 (마나 1당)</span>
-                                                                <span className="text-emerald-700 font-mono font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">회복 효율 (마나 1당)</span>
+                                                                <span className="text-emerald-300 font-mono font-bold">
                                                                     {formatKoreanDamage(healEfficiency)} 힐
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-[#6b7a90] text-[10px] block">대상</span>
-                                                                <span className="text-[#3d4b61] font-bold">
+                                                                <span className="text-slate-500 text-[10px] block">대상</span>
+                                                                <span className="text-slate-300 font-bold">
                                                                     {skill.targetType === 'aoe' ? '아군 전체' : '아군 1인'}
                                                                 </span>
                                                             </div>
                                                         </>
                                                     ) : (
                                                         <div className="col-span-full">
-                                                            <span className="text-[#6b7a90] text-[10px] block">버프 및 상태이상 효과</span>
-                                                            <span className="text-purple-700 font-bold">{buffDesc}</span>
+                                                            <span className="text-slate-500 text-[10px] block">버프 및 상태이상 효과</span>
+                                                            <span className="text-purple-300 font-bold">{buffDesc}</span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -1209,9 +1209,9 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                                             {/* 스킬 부가 상태이상 발동 정보 */}
                                             {ailmentProcs.length > 0 && (
                                                 <div className="flex items-center gap-2 text-xs pt-0.5">
-                                                    <span className="text-[#6b7a90]">부가 효과:</span>
+                                                    <span className="text-slate-500">부가 효과:</span>
                                                     {ailmentProcs.map((proc, i) => (
-                                                        <span key={i} className="text-amber-700 font-bold bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded text-[11px]">
+                                                        <span key={i} className="text-amber-300 font-bold bg-amber-950/40 border border-amber-900/60 px-1.5 py-0.5 rounded text-[11px]">
                                                             [{proc.name}] {proc.duration}턴 지속 (기본 확률 {proc.chance}%)
                                                         </span>
                                                     ))}
@@ -1226,13 +1226,13 @@ export const CombatEstimateModal: React.FC<CombatEstimateModalProps> = ({ charac
                 </div>
 
                 {/* 하단 닫기 바 */}
-                <div className="p-3 sm:p-4 bg-white border-t border-[#c3cdda] flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
-                    <div className="text-[11px] text-[#5b6a82] hidden sm:block">
+                <div className="p-3 sm:p-4 bg-[#0c1324] border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
+                    <div className="text-[11px] text-slate-400 hidden sm:block">
                         * 피해량 공식: 공격력 × 스킬계수 × 속성피해배율 × 방어감쇄(공격력 × 2 / (공격력 + 적 방어력))
                     </div>
                     <button 
                         onClick={onClose}
-                        className="w-full sm:w-auto px-6 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] font-bold text-xs rounded-xl transition-colors border border-[#c3cdda]"
+                        className="w-full sm:w-auto px-6 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl transition-colors border border-amber-200/15"
                     >
                         닫기
                     </button>

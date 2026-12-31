@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Sword, Building2, Landmark, Zap, Sparkles, Loader2, Compass } from 'lucide-react';
-import { GAME_PANEL, GAME_HEAD, GAME_BODY } from './common/gameWindow';
 
 export type LoadingMode = 'combat' | 'city' | 'base' | 'dungeon' | 'general';
 
@@ -129,39 +128,86 @@ export const SceneLoadingFallback: React.FC<SceneLoadingFallbackProps> = ({
     <div
       className={`${
         fullScreen ? 'fixed inset-0 z-[99999]' : 'w-full h-full min-h-[380px]'
-      } flex flex-col items-center justify-center p-4 bg-[#060a14]/35 select-none animate-fadeIn`}
+      } flex flex-col items-center justify-center p-4 bg-[#070b16]/95 backdrop-blur-md select-none animate-fadeIn`}
     >
+      <style>{`
+        @keyframes shimmerGlow {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        .animate-shimmer-glow {
+          background-size: 200% 100%;
+          animation: shimmerGlow 1.8s infinite linear;
+        }
+        @keyframes pulseRing {
+          0% { transform: scale(0.95); opacity: 0.6; }
+          50% { transform: scale(1.08); opacity: 0.2; }
+          100% { transform: scale(0.95); opacity: 0.6; }
+        }
+        .animate-pulse-ring {
+          animation: pulseRing 2.2s infinite ease-in-out;
+        }
+      `}</style>
 
-      <div className={`w-full max-w-sm flex flex-col overflow-hidden text-[#2b3648] ${GAME_PANEL}`}>
-        <div className={`${GAME_HEAD} flex items-center gap-2 px-3 py-2`}>
-          <Icon size={16} className="shrink-0 animate-pulse" />
-          <h2 className="text-sm font-black truncate [text-shadow:0_1px_0_#173a66]">{displayTitle}</h2>
-          <Loader2 size={14} className="ml-auto shrink-0 animate-spin" />
-        </div>
-        <div className={`${GAME_BODY} p-4 space-y-3 text-center`}>
-          <p className="text-xs text-[#5b6a82] break-keep font-bold">{displayHint}</p>
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-mono font-black text-[#3d4b61]">
-              <span>LOADING...</span>
-              <span>{progress}%</span>
-            </div>
-            <div className="w-full h-4 rounded-full border border-[#2c4a73] bg-[#dfe6f0] p-0.5 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-b from-[#ffd27a] to-[#f08c1d] shadow-[inset_0_1px_0_rgba(255,255,255,.7)] transition-all duration-150 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+      {/* 배경 장식 원형 오라 */}
+      <div className={`metal-panel w-full max-w-md bg-gradient-to-b ${config.bgGradient} border ${config.borderColor} rounded-2xl p-6 sm:p-8 shadow-[0_0_50px_rgba(0,0,0,0.85)] flex flex-col items-center text-center relative overflow-hidden`}>
+        
+        {/* 상단 장식 빛 */}
+        <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-20 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+
+        {/* 중앙 심볼 아이콘 (회전 링 + 메인 아이콘) */}
+        <div className="relative mb-5 flex items-center justify-center">
+          {/* 외곽 회전 링 */}
+          <div className="absolute w-20 h-20 rounded-full border-2 border-dashed border-amber-200/15 animate-spin-slow pointer-events-none opacity-60" />
+          
+          {/* 맥동하는 빛 링 */}
+          <div className={`absolute w-16 h-16 rounded-full border ${config.borderColor} animate-pulse-ring pointer-events-none`} />
+
+          {/* 중앙 아이콘 서클 */}
+          <div className="w-14 h-14 rounded-full bg-[#0c1324] border-2 border-white/10 flex items-center justify-center relative shadow-inner z-10">
+            <Icon size={26} className={`${config.themeColor} animate-pulse`} />
           </div>
-          {currentTip && (
-            <div className="rounded-lg border border-[#c3cdda] bg-white p-2.5 text-left">
-              <div className="flex items-center gap-1.5 text-amber-700 text-[11px] font-black mb-1">
-                <Compass size={12} className="shrink-0" />
-                <span>모험 가이드 팁</span>
-              </div>
-              <p className="text-[11px] text-[#3d4b61] leading-relaxed break-keep font-medium">{currentTip}</p>
-            </div>
-          )}
         </div>
+
+        {/* 타이틀 및 서브 문구 */}
+        <div className="space-y-1.5 mb-5">
+          <h2 className="text-base sm:text-lg font-black text-slate-100 tracking-wide flex items-center justify-center gap-2">
+            <span>{displayTitle}</span>
+            <Loader2 size={16} className={`${config.themeColor} animate-spin shrink-0`} />
+          </h2>
+          <p className="text-xs text-slate-400 break-keep max-w-xs mx-auto font-medium">
+            {displayHint}
+          </p>
+        </div>
+
+        {/* 메인 로딩 바 (고급 게이지 & 쉬머 이펙트) */}
+        <div className="w-full space-y-2 mb-4">
+          <div className="flex items-center justify-between text-[11px] font-mono font-bold px-0.5">
+            <span className="text-slate-400">LOADING...</span>
+            <span className={`${config.themeColor}`}>{progress}%</span>
+          </div>
+
+          <div className="w-full bg-[#0c1324] h-3.5 rounded-full overflow-hidden border border-white/10 p-0.5 shadow-inner relative">
+            <div
+              className={`h-full rounded-full bg-gradient-to-r ${config.barColor} animate-shimmer-glow transition-all duration-150 ease-out shadow-sm`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* 하단 유용한 게임 팁 박스 */}
+        {currentTip && (
+          <div className="w-full bg-[#070b16]/70 border border-white/10 rounded-xl p-3 text-left mt-1 backdrop-blur-sm">
+            <div className="flex items-center gap-1.5 text-amber-400 text-[11px] font-bold mb-1">
+              <Compass size={12} className="shrink-0 animate-spin-slow" />
+              <span>모험 가이드 팁</span>
+            </div>
+            <p className="text-[11px] text-slate-300 leading-relaxed break-keep font-medium">
+              {currentTip}
+            </p>
+          </div>
+        )}
+
       </div>
     </div>
   );

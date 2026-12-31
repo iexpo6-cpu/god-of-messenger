@@ -17,13 +17,13 @@ interface Props {
 }
 
 const RARITY_STYLES: Record<string, { border: string; bg: string; text: string; badge: string }> = {
-  [ItemRarity.NORMAL]: { border: 'border-[#c3cdda] hover:border-[#c3cdda]', bg: 'bg-[#eef1f6]', text: 'text-[#3d4b61]', badge: 'bg-[#e3e8ef] text-[#3d4b61] border-[#c3cdda]' },
-  [ItemRarity.MAGIC]: { border: 'border-blue-300 hover:border-blue-400', bg: 'bg-blue-100', text: 'text-blue-700', badge: 'bg-blue-100 text-blue-700 border-blue-700' },
-  [ItemRarity.RARE]: { border: 'border-yellow-400 hover:border-yellow-400', bg: 'bg-yellow-100', text: 'text-yellow-700', badge: 'bg-yellow-100 text-yellow-700 border-yellow-700' },
-  [ItemRarity.EPIC]: { border: 'border-purple-400 hover:border-purple-400', bg: 'bg-purple-100', text: 'text-purple-700', badge: 'bg-purple-100 text-purple-700 border-purple-700' },
-  [ItemRarity.UNIQUE]: { border: 'border-pink-400 hover:border-pink-400', bg: 'bg-pink-100', text: 'text-pink-700', badge: 'bg-pink-100 text-pink-700 border-pink-700' },
-  [ItemRarity.LEGENDARY]: { border: 'border-amber-400 hover:border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.15)]', bg: 'bg-amber-100', text: 'text-amber-700', badge: 'bg-amber-100 text-amber-700 border-amber-600' },
-  [ItemRarity.MYTHTIC]: { border: 'border-red-400 hover:border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.2)]', bg: 'bg-red-100', text: 'text-red-700', badge: 'bg-red-100 text-red-700 border-red-600' },
+  [ItemRarity.NORMAL]: { border: 'border-white/10 hover:border-amber-200/25', bg: 'bg-[#070b16]/80', text: 'text-slate-300', badge: 'bg-[#16203a] text-slate-300 border-amber-200/15' },
+  [ItemRarity.MAGIC]: { border: 'border-blue-800/60 hover:border-blue-500/80', bg: 'bg-blue-950/20', text: 'text-blue-300', badge: 'bg-blue-950 text-blue-300 border-blue-700' },
+  [ItemRarity.RARE]: { border: 'border-yellow-700/60 hover:border-yellow-500/80', bg: 'bg-yellow-950/20', text: 'text-yellow-300', badge: 'bg-yellow-950 text-yellow-300 border-yellow-700' },
+  [ItemRarity.EPIC]: { border: 'border-purple-700/60 hover:border-purple-500/80', bg: 'bg-purple-950/20', text: 'text-purple-300', badge: 'bg-purple-950 text-purple-300 border-purple-700' },
+  [ItemRarity.UNIQUE]: { border: 'border-pink-700/60 hover:border-pink-500/80', bg: 'bg-pink-950/20', text: 'text-pink-300', badge: 'bg-pink-950 text-pink-300 border-pink-700' },
+  [ItemRarity.LEGENDARY]: { border: 'border-amber-500/80 hover:border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.15)]', bg: 'bg-amber-950/30', text: 'text-amber-300', badge: 'bg-amber-950 text-amber-300 border-amber-600' },
+  [ItemRarity.MYTHTIC]: { border: 'border-red-600/80 hover:border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.2)]', bg: 'bg-red-950/30', text: 'text-red-400', badge: 'bg-red-950 text-red-400 border-red-600' },
 };
 
 // 상점 분위기에 맞는 상인 정보 맵
@@ -345,40 +345,40 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
   return (
     <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-[#070b16]/85 backdrop-blur-md p-2 sm:p-4 animate-in fade-in duration-200">
-      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-6xl max-h-[96vh] sm:max-h-[92vh] flex flex-col  overflow-hidden">
+      <div className="bg-[#0c1324] border border-amber-500/40 rounded-2xl w-full max-w-6xl max-h-[96vh] sm:max-h-[92vh] flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.15)] overflow-hidden">
         
         {/* Top Navigation Header */}
-        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)]     px-3 sm:px-5 py-3   flex items-center justify-between shrink-0">
+        <div className="bg-gradient-to-b from-amber-500/[.08] via-[#0f1830] to-[#0c1324] px-3 sm:px-5 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 bg-amber-100 text-amber-700 rounded-xl border border-amber-400 shrink-0">
+            <div className="p-2 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/30 shrink-0">
               <ShoppingBag size={22} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white [text-shadow:0_1px_0_#173a66] truncate tracking-tight">{title}</h2>
-                <span className="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded border border-amber-400 hidden sm:inline">
+                <h2 className="text-base sm:text-lg font-black text-amber-400 truncate tracking-tight">{title}</h2>
+                <span className="text-[10px] bg-amber-950/80 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-600/40 hidden sm:inline">
                   {merchant.name}
                 </span>
               </div>
-              <p className="text-[11px] text-white [text-shadow:0_1px_0_#173a66] truncate">{merchant.title}</p>
+              <p className="text-[11px] text-slate-400 truncate">{merchant.title}</p>
             </div>
           </div>
 
           {/* User Status Bar & Close */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className={`hidden md:flex px-3 py-1.5 rounded-xl border items-center text-xs font-bold ${isInventoryFull ? 'bg-red-100 border-red-500 text-red-700' : 'bg-white border-[#c3cdda] text-[#3d4b61]'}`}>
-              <Backpack size={14} className="mr-1.5 text-[#5b6a82]" />
+            <div className={`hidden md:flex px-3 py-1.5 rounded-xl border items-center text-xs font-bold ${isInventoryFull ? 'bg-red-950/50 border-red-500 text-red-400' : 'bg-[#0c1324] border-white/10 text-slate-300'}`}>
+              <Backpack size={14} className="mr-1.5 text-slate-400" />
               <span>{character.inventory.length} / {maxInventorySize}</span>
             </div>
 
-            <div className="bg-[#eef1f6] px-3 py-1.5 rounded-xl border border-amber-400 flex items-center text-amber-700 font-mono font-bold text-xs sm:text-sm shadow-inner">
-              <Coins size={15} className="mr-1.5 text-amber-700 animate-bounce" />
+            <div className="bg-[#070b16] px-3 py-1.5 rounded-xl border border-amber-500/40 flex items-center text-amber-400 font-mono font-bold text-xs sm:text-sm shadow-inner">
+              <Coins size={15} className="mr-1.5 text-amber-400 animate-bounce" />
               <span>{character.money.toLocaleString()} G</span>
             </div>
 
             <button
               onClick={onClose}
-              className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer"
+              className="p-2 bg-[#16203a] hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-amber-200/15 transition-colors ml-1"
             >
               <X size={18} />
             </button>
@@ -386,19 +386,19 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
         </div>
 
         {/* Merchant Greeting & Dialog Panel */}
-        <div className="bg-[#eef1f6] border-b border-[#c3cdda] px-3 sm:px-5 py-2.5 flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-amber-400 p-0.5 shrink-0 shadow-md relative overflow-hidden">
+        <div className="bg-[#070b16]/90 border-b border-white/10 px-3 sm:px-5 py-2.5 flex items-center gap-3 shrink-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#0c1324] border border-amber-500/40 p-0.5 shrink-0 shadow-md relative overflow-hidden">
             <img src={merchant.avatar} alt={merchant.name} className="w-full h-full object-cover rounded-lg" />
-            <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#c3cdda]"></div>
+            <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#070b16]"></div>
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-xs font-bold text-amber-700">{merchant.name}</span>
-              <span className="text-[10px] text-[#6b7a90] italic hidden sm:inline">"{merchant.quote}"</span>
+              <span className="text-xs font-bold text-amber-300">{merchant.name}</span>
+              <span className="text-[10px] text-slate-500 italic hidden sm:inline">"{merchant.quote}"</span>
             </div>
-            <div className="bg-white border border-[#c3cdda] px-3 py-1.5 rounded-xl text-xs text-[#2b3648] flex items-center gap-2 shadow-inner">
-              <MessageSquare size={13} className="text-amber-700 shrink-0" />
+            <div className="bg-[#0c1324]/90 border border-white/10 px-3 py-1.5 rounded-xl text-xs text-slate-200 flex items-center gap-2 shadow-inner">
+              <MessageSquare size={13} className="text-amber-400 shrink-0" />
               <span className="truncate italic font-medium">{merchantQuote || merchant.greeting}</span>
             </div>
           </div>
@@ -406,7 +406,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
         {/* 실시간 시장 경제 알림 배너 */}
         {isWarNation && (
-          <div className="bg-amber-100 border-b border-amber-400 px-3 sm:px-5 py-2 flex items-center justify-between text-xs text-amber-700 shrink-0">
+          <div className="bg-amber-950/60 border-b border-amber-500/40 px-3 sm:px-5 py-2 flex items-center justify-between text-xs text-amber-200 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[10px] shrink-0 animate-pulse">전쟁 특수</span>
               <span className="truncate">교전국 <strong>{currentNation}</strong> 군 사령부에서 <strong>철광석, 붕대, 회복 물약</strong>을 <strong>2.5배(250%)</strong> 긴급 최고가 매입 중!</span>
@@ -414,7 +414,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
           </div>
         )}
         {isFamineNation && (
-          <div className="bg-rose-100 border-b border-rose-400 px-3 sm:px-5 py-2 flex items-center justify-between text-xs text-rose-700 shrink-0">
+          <div className="bg-rose-950/60 border-b border-rose-500/40 px-3 sm:px-5 py-2 flex items-center justify-between text-xs text-rose-200 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="px-2 py-0.5 rounded bg-rose-500 text-white font-black text-[10px] shrink-0 animate-pulse">식량난 경보</span>
               <span className="truncate">기근 피해로 <strong>식량·육류 구매가가 2배 폭등</strong>하였으며, 잉여 식량을 2배 가격에 매입합니다!</span>
@@ -423,16 +423,16 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
         )}
 
         {/* Sub Navigation Bar: Buy / Sell Tabs & Search & Category Filter */}
-        <div className="bg-[#eef1f6] px-3 sm:px-5 py-2 border-b border-[#c3cdda] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="bg-[#070b16]/80 px-3 sm:px-5 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
           
           {/* Buy/Sell Mode Switcher */}
-          <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#c3cdda]">
+          <div className="flex items-center gap-1.5 bg-[#0c1324] p-1 rounded-xl border border-white/10">
             <button
               onClick={() => { setActiveTab('buy'); setMerchantQuote(merchant.greeting); }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'buy'
                   ? 'bg-amber-600 text-white shadow-md'
-                  : 'text-[#5b6a82] hover:text-[#2b3648]'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <ShoppingBag size={14} />
@@ -443,7 +443,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'sell'
                   ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-[#5b6a82] hover:text-[#2b3648]'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <Tag size={14} />
@@ -462,8 +462,8 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all flex items-center gap-1 shrink-0 ${
                     isActive
-                      ? 'bg-amber-100 text-amber-700 border-amber-400 shadow-sm'
-                      : 'bg-white text-[#5b6a82] border-[#c3cdda] hover:text-[#2b3648] hover:bg-[#e3e8ef]'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm'
+                      : 'bg-[#0c1324]/60 text-slate-400 border-white/10 hover:text-slate-200 hover:bg-[#16203a]/60'
                   }`}
                 >
                   <Icon size={12} />
@@ -475,18 +475,18 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
           {/* Search Input */}
           <div className="relative min-w-[140px] sm:min-w-[180px]">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6b7a90]" />
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               placeholder="아이템 검색..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-[#c3cdda] text-xs text-[#2b3648] pl-8 pr-3 py-1.5 rounded-xl focus:border-amber-400 outline-none transition-all placeholder:text-[#8d99ab]"
+              className="w-full bg-[#0c1324] border border-white/10 text-xs text-slate-200 pl-8 pr-3 py-1.5 rounded-xl focus:border-amber-500/50 outline-none transition-all placeholder:text-slate-600"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7a90] hover:text-[#3d4b61]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
               >
                 <X size={12} />
               </button>
@@ -495,11 +495,11 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
         </div>
 
         {/* Main Content Item Grid Area */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar bg-[#0c1324]/40">
           
           {/* Alert Warning for full inventory */}
           {activeTab === 'buy' && isInventoryFull && (
-            <div className="mb-3 p-3 bg-red-100 border border-red-400 rounded-xl flex items-center gap-2.5 text-red-700 text-xs font-bold animate-pulse">
+            <div className="mb-3 p-3 bg-red-950/40 border border-red-500/50 rounded-xl flex items-center gap-2.5 text-red-400 text-xs font-bold animate-pulse">
               <AlertTriangle size={18} className="shrink-0" />
               <span>가방 용량이 가득 찼습니다! 아이템을 구매하려면 소지품 판매나 가방 정리가 필요합니다.</span>
             </div>
@@ -508,7 +508,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
           {/* BUY MODE ITEMS GRID */}
           {activeTab === 'buy' && (
             filteredBuyItems.length === 0 ? (
-              <div className="p-12 text-center text-[#6b7a90] text-xs italic">
+              <div className="p-12 text-center text-slate-500 text-xs italic">
                 검색 조건에 일치하는 아이템이 없습니다.
               </div>
             ) : (
@@ -545,11 +545,11 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                           <h4 className={`text-xs sm:text-sm font-bold truncate ${rarityStyle.text}`}>
                             {item.name}
                           </h4>
-                          <div className="flex items-center gap-1.5 text-[9px] text-[#5b6a82] mt-0.5 flex-wrap">
+                          <div className="flex items-center gap-1.5 text-[9px] text-slate-400 mt-0.5 flex-wrap">
                             <span className={`px-1.5 py-0.2 rounded border font-bold ${rarityStyle.badge}`}>
                               {item.rarity}
                             </span>
-                            <span className="text-[#5b6a82]">
+                            <span className="text-slate-400">
                               {item.type}
                             </span>
                             {item.elementalType && uiConfig && (
@@ -563,10 +563,10 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         {item.stock !== undefined && (
                           <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
                             !hasStock
-                              ? 'bg-red-100 text-red-700 border border-red-300'
+                              ? 'bg-red-950 text-red-400 border border-red-900'
                               : isStockLow
-                              ? 'bg-amber-100 text-amber-700 border border-amber-700 animate-pulse'
-                              : 'bg-white text-[#5b6a82] border border-[#c3cdda]'
+                              ? 'bg-amber-950 text-amber-400 border border-amber-700 animate-pulse'
+                              : 'bg-[#0c1324] text-slate-400 border border-white/10'
                           }`}>
                             {hasStock ? `재고: ${item.stock}` : '품절'}
                           </span>
@@ -575,9 +575,9 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
                       {/* Locked Reputation Overlay */}
                       {isLocked && (
-                        <div className="game-page absolute inset-0 z-10 bg-[#eef1f6] rounded-xl flex flex-col items-center justify-center p-2 backdrop-blur-[1px]">
-                          <Lock size={20} className="text-red-700 mb-1" />
-                          <span className="text-[10px] font-bold text-red-700 text-center">
+                        <div className="game-page absolute inset-0 z-10 bg-[#070b16]/80 rounded-xl flex flex-col items-center justify-center p-2 backdrop-blur-[1px]">
+                          <Lock size={20} className="text-red-400 mb-1" />
+                          <span className="text-[10px] font-bold text-red-300 text-center">
                             {item.reputationReq?.faction} 평판 {item.reputationReq?.value} 필요
                           </span>
                         </div>
@@ -585,10 +585,10 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
                       {/* Middle: Thumbnail Image & Description */}
                       <div className="flex items-start gap-2.5 my-1.5">
-                        <div className="w-12 h-12 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0 overflow-hidden relative p-0.5 shadow-inner">
+                        <div className="w-12 h-12 rounded-lg bg-[#070b16] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden relative p-0.5 shadow-inner">
                           <img src={displayImg} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                         </div>
-                        <p className="text-[11px] text-[#5b6a82] line-clamp-2 italic leading-relaxed">
+                        <p className="text-[11px] text-slate-400 line-clamp-2 italic leading-relaxed">
                           "{item.description}"
                         </p>
                       </div>
@@ -597,7 +597,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                       {item.stats && Object.keys(item.stats).length > 0 && (
                         <div className="flex gap-1 mb-2 flex-wrap text-[9px]">
                           {Object.entries(item.stats).map(([k, v]) => (
-                            <span key={k} className="bg-[#eef1f6] px-1.5 py-0.5 rounded border border-[#c3cdda] text-[#3d4b61] font-mono font-bold">
+                            <span key={k} className="bg-[#070b16] px-1.5 py-0.5 rounded border border-white/10 text-slate-300 font-mono font-bold">
                               {k.toUpperCase()} +{v}
                             </span>
                           ))}
@@ -605,17 +605,17 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                       )}
 
                       {/* Bottom Price & Purchase Button */}
-                      <div className="mt-auto pt-2 border-t border-[#c3cdda] flex items-center justify-between gap-2">
+                      <div className="mt-auto pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] text-[#6b7a90] font-bold uppercase tracking-tight">가격</span>
+                            <span className="text-[9px] text-slate-500 font-bold uppercase tracking-tight">가격</span>
                             {buyDetails.badgeText && (
                               <span className={`text-[8px] px-1 py-0.2 rounded border font-bold ${buyDetails.badgeStyle}`}>
                                 {buyDetails.badgeText}
                               </span>
                             )}
                           </div>
-                          <span className={`font-mono font-bold text-xs ${canAfford ? 'text-amber-700' : 'text-red-700'}`}>
+                          <span className={`font-mono font-bold text-xs ${canAfford ? 'text-amber-400' : 'text-red-400'}`}>
                             {price.toLocaleString()} G
                           </span>
                         </div>
@@ -625,10 +625,10 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                           disabled={!canAfford || !hasStock || isInventoryFull || isLocked}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow ${
                             !hasStock || isInventoryFull || isLocked
-                              ? 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
+                              ? 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                               : canAfford
                               ? 'bg-amber-600 hover:bg-amber-500 text-white hover:scale-105'
-                              : 'bg-[#e3e8ef] text-[#6b7a90] cursor-not-allowed border border-[#c3cdda]'
+                              : 'bg-[#16203a] text-slate-500 cursor-not-allowed border border-amber-200/15'
                           }`}
                         >
                           <span>{!hasStock ? '품절' : isInventoryFull ? '가방 가득 참' : canAfford ? '구매하기' : '골드 부족'}</span>
@@ -647,7 +647,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
           {/* SELL MODE ITEMS GRID */}
           {activeTab === 'sell' && (
             groupedSellItems.length === 0 ? (
-              <div className="p-12 text-center text-[#6b7a90] text-xs italic">
+              <div className="p-12 text-center text-slate-500 text-xs italic">
                 판매 가능한 인벤토리 소지품이 없습니다.
               </div>
             ) : (
@@ -668,9 +668,9 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         <div className="min-w-0 flex-1">
                           <h4 className={`text-xs sm:text-sm font-bold truncate ${rarityStyle.text}`}>
                             {item.name}
-                            {item.enhancement ? <span className="text-amber-700 font-mono ml-1">+{item.enhancement}</span> : null}
+                            {item.enhancement ? <span className="text-amber-400 font-mono ml-1">+{item.enhancement}</span> : null}
                           </h4>
-                          <div className="flex items-center gap-1.5 text-[9px] text-[#5b6a82] mt-0.5">
+                          <div className="flex items-center gap-1.5 text-[9px] text-slate-400 mt-0.5">
                             <span className={`px-1.5 py-0.2 rounded border font-bold ${rarityStyle.badge}`}>
                               {item.rarity}
                             </span>
@@ -679,16 +679,16 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         </div>
 
                         {/* 개수 뱃지 */}
-                        <span className="text-[10px] bg-[#eef1f6] px-2 py-0.5 rounded-lg border border-[#c3cdda] text-[#3d4b61] font-bold font-mono">
+                        <span className="text-[10px] bg-[#070b16] px-2 py-0.5 rounded-lg border border-white/10 text-slate-300 font-bold font-mono">
                           보유: {count}개
                         </span>
                       </div>
 
                       <div className="flex items-start gap-2.5 my-1.5">
-                        <div className="w-12 h-12 rounded-lg bg-[#eef1f6] border border-[#c3cdda] flex items-center justify-center shrink-0 overflow-hidden relative p-0.5 shadow-inner">
+                        <div className="w-12 h-12 rounded-lg bg-[#070b16] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden relative p-0.5 shadow-inner">
                           <img src={displayImg} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                         </div>
-                        <p className="text-[11px] text-[#5b6a82] line-clamp-2 italic leading-relaxed">
+                        <p className="text-[11px] text-slate-400 line-clamp-2 italic leading-relaxed">
                           "{item.description}"
                         </p>
                       </div>
@@ -697,24 +697,24 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                       {item.stats && Object.keys(item.stats).length > 0 && (
                         <div className="flex gap-1 mb-2 flex-wrap text-[9px]">
                           {Object.entries(item.stats).map(([k, v]) => (
-                            <span key={k} className="bg-[#eef1f6] px-1.5 py-0.5 rounded border border-[#c3cdda] text-[#3d4b61] font-mono font-bold">
+                            <span key={k} className="bg-[#070b16] px-1.5 py-0.5 rounded border border-white/10 text-slate-300 font-mono font-bold">
                               {k.toUpperCase()} +{v}
                             </span>
                           ))}
                         </div>
                       )}
 
-                      <div className="mt-auto pt-2 border-t border-[#c3cdda] flex items-center justify-between gap-2">
+                      <div className="mt-auto pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] text-[#6b7a90] font-bold uppercase tracking-tight">개당 판매가</span>
+                            <span className="text-[9px] text-slate-500 font-bold uppercase tracking-tight">개당 판매가</span>
                             {sellDetails.badgeText && (
                               <span className={`text-[8px] px-1 py-0.2 rounded border font-bold animate-pulse ${sellDetails.badgeStyle}`}>
                                 {sellDetails.badgeText}
                               </span>
                             )}
                           </div>
-                          <span className={`font-mono font-bold text-xs ${sellDetails.multiplier > 1 ? 'text-amber-700 drop-shadow' : 'text-emerald-700'}`}>
+                          <span className={`font-mono font-bold text-xs ${sellDetails.multiplier > 1 ? 'text-amber-300 drop-shadow' : 'text-emerald-400'}`}>
                             +{sellPrice.toLocaleString()} G
                           </span>
                         </div>
@@ -749,15 +749,15 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
           return (
             <div className="game-overlay fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-              <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    p-5 sm:p-6 text-slate-200">
+              <div className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-amber-500/40 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-5 sm:p-6 text-slate-200">
                 
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center gap-3 mb-4 pb-3  ">
-                  <div className="w-12 h-12 rounded-xl bg-[#eef1f6] border border-amber-400 p-1 shrink-0">
+                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-white/10">
+                  <div className="w-12 h-12 rounded-xl bg-[#070b16] border border-amber-500/30 p-1 shrink-0">
                     <img src={getItemDisplayImageUrl(item)} alt={item.name} className="w-full h-full object-cover rounded-lg" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-black text-white [text-shadow:0_1px_0_#173a66] truncate">{item.name}</h3>
-                    <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">구매 수량을 선택하거나 지정하세요.</p>
+                    <h3 className="text-base font-black text-amber-300 truncate">{item.name}</h3>
+                    <p className="text-xs text-slate-400">구매 수량을 선택하거나 지정하세요.</p>
                   </div>
                 </div>
 
@@ -765,7 +765,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                 <div className="flex items-center justify-center gap-3 mb-5">
                   <button
                     onClick={() => setTransactionQuantity(Math.max(1, transactionQuantity - 1))}
-                    className="p-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl border border-[#c3cdda] active:scale-95 transition-transform"
+                    className="p-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 active:scale-95 transition-transform"
                   >
                     <Minus size={18} />
                   </button>
@@ -780,31 +780,31 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         else setTransactionQuantity(Math.max(0, Math.min(trueMax, val)));
                       }}
                       onBlur={() => { if (transactionQuantity < 1) setTransactionQuantity(1); }}
-                      className="w-24 h-12 bg-[#eef1f6] border-2 border-[#c3cdda] rounded-xl text-center text-xl font-bold font-mono text-amber-700 focus:border-amber-500 outline-none transition-colors"
+                      className="w-24 h-12 bg-[#070b16] border-2 border-amber-200/15 rounded-xl text-center text-xl font-bold font-mono text-amber-400 focus:border-amber-500 outline-none transition-colors"
                     />
-                    <div className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-wider mt-1">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">
                       최대 (MAX): {trueMax}
                     </div>
                   </div>
 
                   <button
                     onClick={() => setTransactionQuantity(Math.min(trueMax, transactionQuantity + 1))}
-                    className="p-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl border border-[#c3cdda] active:scale-95 transition-transform"
+                    className="p-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 active:scale-95 transition-transform"
                   >
                     <Plus size={18} />
                   </button>
 
                   <button
                     onClick={() => setTransactionQuantity(trueMax)}
-                    className="px-2.5 py-3 bg-amber-100 hover:bg-amber-100 text-amber-700 rounded-xl border border-amber-400 text-xs font-bold transition-colors"
+                    className="px-2.5 py-3 bg-amber-950/60 hover:bg-amber-900 text-amber-300 rounded-xl border border-amber-600/50 text-xs font-bold transition-colors"
                   >
                     최대
                   </button>
                 </div>
 
                 {/* Price Breakdown */}
-                <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] mb-5 space-y-2 text-xs">
-                  <div className="flex justify-between items-center text-[#5b6a82]">
+                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 mb-5 space-y-2 text-xs">
+                  <div className="flex justify-between items-center text-slate-400">
                     <div className="flex items-center gap-1.5">
                       <span>개당 단가</span>
                       {buyDetails.badgeText && (
@@ -815,9 +815,9 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                     </div>
                     <span className="font-mono">{unitPrice.toLocaleString()} G</span>
                   </div>
-                  <div className="border-t border-[#c3cdda] pt-2 flex justify-between items-center font-bold text-sm">
+                  <div className="border-t border-white/10 pt-2 flex justify-between items-center font-bold text-sm">
                     <span>총 구매 금액</span>
-                    <span className="text-amber-700 font-mono text-base">
+                    <span className="text-amber-400 font-mono text-base">
                       {(unitPrice * transactionQuantity).toLocaleString()} G
                     </span>
                   </div>
@@ -827,14 +827,14 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                 <div className="flex gap-2">
                   <button
                     onClick={() => setSelectedBuyItem(null)}
-                    className="flex-1 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-bold text-xs border border-[#c3cdda] transition-colors"
+                    className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors"
                   >
                     취소
                   </button>
                   <button
                     onClick={handleConfirmBuy}
                     disabled={transactionQuantity < 1 || character.money < (unitPrice * transactionQuantity)}
-                    className="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 disabled:bg-[#e3e8ef] text-white disabled:text-[#6b7a90] rounded-xl font-bold text-xs shadow-lg transition-all disabled:border disabled:border-[#c3cdda]"
+                    className="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 disabled:bg-[#16203a] text-white disabled:text-slate-500 rounded-xl font-bold text-xs shadow-lg transition-all disabled:border disabled:border-amber-200/15"
                   >
                     구매 확정
                   </button>
@@ -854,15 +854,15 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
 
           return (
             <div className="game-overlay fixed inset-0 z-[130] bg-[#070b16]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-              <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] w-full max-w-md rounded-2xl    p-5 sm:p-6 text-slate-200">
+              <div className="bg-[#0c1324] w-full max-w-md rounded-2xl border border-emerald-500/40 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] p-5 sm:p-6 text-slate-200">
                 
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] flex items-center gap-3 mb-4 pb-3  ">
-                  <div className="w-12 h-12 rounded-xl bg-[#eef1f6] border border-emerald-400 p-1 shrink-0">
+                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-white/10">
+                  <div className="w-12 h-12 rounded-xl bg-[#070b16] border border-emerald-500/30 p-1 shrink-0">
                     <img src={getItemDisplayImageUrl(item)} alt={item.name} className="w-full h-full object-cover rounded-lg" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-black text-white [text-shadow:0_1px_0_#173a66] truncate">{item.name}</h3>
-                    <p className="text-xs text-white [text-shadow:0_1px_0_#173a66]">판매할 수량을 선택하세요.</p>
+                    <h3 className="text-base font-black text-emerald-300 truncate">{item.name}</h3>
+                    <p className="text-xs text-slate-400">판매할 수량을 선택하세요.</p>
                   </div>
                 </div>
 
@@ -870,7 +870,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                 <div className="flex items-center justify-center gap-3 mb-5">
                   <button
                     onClick={() => setTransactionQuantity(Math.max(1, transactionQuantity - 1))}
-                    className="p-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl border border-[#c3cdda] active:scale-95 transition-transform"
+                    className="p-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 active:scale-95 transition-transform"
                   >
                     <Minus size={18} />
                   </button>
@@ -885,31 +885,31 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         else setTransactionQuantity(Math.max(0, Math.min(trueMax, val)));
                       }}
                       onBlur={() => { if (transactionQuantity < 1) setTransactionQuantity(1); }}
-                      className="w-24 h-12 bg-[#eef1f6] border-2 border-[#c3cdda] rounded-xl text-center text-xl font-bold font-mono text-emerald-700 focus:border-emerald-500 outline-none transition-colors"
+                      className="w-24 h-12 bg-[#070b16] border-2 border-amber-200/15 rounded-xl text-center text-xl font-bold font-mono text-emerald-400 focus:border-emerald-500 outline-none transition-colors"
                     />
-                    <div className="text-[10px] text-[#6b7a90] font-bold uppercase tracking-wider mt-1">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">
                       보유량 (MAX): {trueMax}
                     </div>
                   </div>
 
                   <button
                     onClick={() => setTransactionQuantity(Math.min(trueMax, transactionQuantity + 1))}
-                    className="p-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] rounded-xl border border-[#c3cdda] active:scale-95 transition-transform"
+                    className="p-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-200 rounded-xl border border-amber-200/15 active:scale-95 transition-transform"
                   >
                     <Plus size={18} />
                   </button>
 
                   <button
                     onClick={() => setTransactionQuantity(trueMax)}
-                    className="px-2.5 py-3 bg-emerald-100 hover:bg-emerald-100 text-emerald-700 rounded-xl border border-emerald-400 text-xs font-bold transition-colors"
+                    className="px-2.5 py-3 bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 rounded-xl border border-emerald-600/50 text-xs font-bold transition-colors"
                   >
                     최대
                   </button>
                 </div>
 
                 {/* Price Breakdown */}
-                <div className="bg-[#eef1f6] p-3.5 rounded-xl border border-[#c3cdda] mb-5 space-y-2 text-xs">
-                  <div className="flex justify-between items-center text-[#5b6a82]">
+                <div className="bg-[#070b16] p-3.5 rounded-xl border border-white/10 mb-5 space-y-2 text-xs">
+                  <div className="flex justify-between items-center text-slate-400">
                     <div className="flex items-center gap-1.5">
                       <span>개당 매입가</span>
                       {sellDetails.badgeText && (
@@ -918,11 +918,11 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-emerald-700">+{unitPrice.toLocaleString()} G</span>
+                    <span className="font-mono text-emerald-400">+{unitPrice.toLocaleString()} G</span>
                   </div>
-                  <div className="border-t border-[#c3cdda] pt-2 flex justify-between items-center font-bold text-sm">
+                  <div className="border-t border-white/10 pt-2 flex justify-between items-center font-bold text-sm">
                     <span>획득할 총 골드</span>
-                    <span className="text-emerald-700 font-mono text-base">
+                    <span className="text-emerald-400 font-mono text-base">
                       +{(unitPrice * transactionQuantity).toLocaleString()} G
                     </span>
                   </div>
@@ -931,7 +931,7 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
                 <div className="flex gap-2">
                   <button
                     onClick={() => setSelectedSellGroup(null)}
-                    className="flex-1 py-2.5 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#3d4b61] rounded-xl font-bold text-xs border border-[#c3cdda] transition-colors"
+                    className="flex-1 py-2.5 bg-[#16203a] hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs border border-amber-200/15 transition-colors"
                   >
                     취소
                   </button>
@@ -950,11 +950,11 @@ export const ShopModal: React.FC<Props> = ({ title, items, character, onBuy, onC
         })()}
 
         {/* Footer Bar */}
-        <div className="bg-[#eef1f6] px-4 sm:px-6 py-2.5 border-t border-[#c3cdda] flex items-center justify-between shrink-0 text-xs text-[#6b7a90]">
+        <div className="bg-[#070b16] px-4 sm:px-6 py-2.5 border-t border-white/10 flex items-center justify-between shrink-0 text-xs text-slate-500">
           <span className="hidden sm:inline">상점에서 필요한 물품을 신중히 둘러보세요.</span>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] text-xs font-bold rounded-xl border border-[#c3cdda] transition-colors ml-auto"
+            className="px-5 py-2 bg-[#16203a] hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-amber-200/15 transition-colors ml-auto"
           >
             상점 나가기
           </button>

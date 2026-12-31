@@ -145,48 +145,48 @@ export const MonsterSkillBook: React.FC<Props> = ({
 
   return (
     <div className="game-overlay fixed inset-0 z-[220] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-300">
-      <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-2xl  flex flex-col relative overflow-hidden">
+      <div className="bg-[#0c1324] border border-red-900/50 w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-2xl shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] flex flex-col relative overflow-hidden">
         
         {/* Header */}
-        <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-3 sm:p-4  border-red-900/30 bg-red-950/20 flex justify-between items-center shrink-0">
+        <div className="p-3 sm:p-4 border-b border-red-900/30 bg-red-950/20 flex justify-between items-center shrink-0">
             <div className="flex items-center">
-                <Skull size={24} className="text-red-700 mr-2.5 sm:mr-3 shrink-0" />
+                <Skull size={24} className="text-red-500 mr-2.5 sm:mr-3 shrink-0" />
                 <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-base sm:text-lg font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel">야생의 본능 & 몬스터 성장 스킬북</h2>
+                      <h2 className="text-base sm:text-lg font-bold text-red-100 font-cinzel">야생의 본능 & 몬스터 성장 스킬북</h2>
                       <span className={`text-[10px] px-2 py-0.5 rounded font-bold border flex items-center gap-1 ${shinryokuConfig.bg} ${shinryokuConfig.text} ${shinryokuConfig.border}`}>
                         <Sparkles size={10} />
                         <span>신력 계통: {currentMonster.shinryokuType || '무속성'} ({shinryokuCategory})</span>
                       </span>
                     </div>
-                    <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-0.5">
+                    <p className="text-xs text-red-400/80 mt-0.5">
                       {currentMonster.name} ({currentStageName} • Lv.{currentMonster.level})
-                      <span className="ml-2 text-white [text-shadow:0_1px_0_#173a66] text-[11px]">※ 각 성장 등급당 1개의 스킬을 선택 장착할 수 있습니다.</span>
+                      <span className="ml-2 text-slate-400 text-[11px]">※ 각 성장 등급당 1개의 스킬을 선택 장착할 수 있습니다.</span>
                     </p>
                 </div>
             </div>
-            <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+            <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[#16203a] transition-colors">
                 <X size={22} />
             </button>
         </div>
 
         {noticeMessage && (
-          <div className="bg-emerald-100 border-b border-emerald-300 text-emerald-700 text-xs px-4 py-2.5 font-bold flex items-center justify-between animate-in fade-in">
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-700 shrink-0"/> {noticeMessage}</span>
-            <button onClick={() => setNoticeMessage(null)} className="text-emerald-700 text-xs hover:underline shrink-0 ml-2">닫기</button>
+          <div className="bg-emerald-950/90 border-b border-emerald-800 text-emerald-200 text-xs px-4 py-2.5 font-bold flex items-center justify-between animate-in fade-in">
+            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-400 shrink-0"/> {noticeMessage}</span>
+            <button onClick={() => setNoticeMessage(null)} className="text-emerald-400 text-xs hover:underline shrink-0 ml-2">닫기</button>
           </div>
         )}
 
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             {/* Left: Current Learned Skills */}
-            <div className="w-full md:w-5/12 p-3 sm:p-4 overflow-y-auto custom-scrollbar border-b md:border-b-0 md:border-r border-[#c3cdda] bg-white flex flex-col">
+            <div className="w-full md:w-5/12 p-3 sm:p-4 overflow-y-auto custom-scrollbar border-b md:border-b-0 md:border-r border-white/10 bg-[#0c1324]/50 flex flex-col">
                 <div className="flex justify-between items-center mb-3 shrink-0">
-                  <h3 className="text-xs sm:text-sm font-bold text-[#2b3648] flex items-center">
-                      <Sparkles size={14} className="mr-1.5 text-amber-700"/> 현재 장착 스킬 ({currentMonster.skills?.length || 0})
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center">
+                      <Sparkles size={14} className="mr-1.5 text-amber-500"/> 현재 장착 스킬 ({currentMonster.skills?.length || 0})
                   </h3>
                   <button 
                     onClick={handleCheckAutoSkills}
-                    className="min-h-[36px] px-2.5 py-1 bg-red-100 hover:bg-red-100 border border-red-300 text-red-700 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 shadow-sm active:scale-95"
+                    className="min-h-[36px] px-2.5 py-1 bg-red-950 hover:bg-red-900 border border-red-800 text-red-200 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 shadow-sm active:scale-95"
                   >
                     <RefreshCw size={12} />
                     <span>성장 스킬 점검</span>
@@ -195,9 +195,9 @@ export const MonsterSkillBook: React.FC<Props> = ({
                 
                 <div className="space-y-2.5 flex-1">
                     {!currentMonster.skills || currentMonster.skills.length === 0 ? (
-                        <div className="text-center py-10 text-[#6b7a90] border border-dashed border-[#c3cdda] rounded-xl p-4">
-                            <p className="text-xs font-bold text-[#5b6a82]">장착된 스킬이 없습니다.</p>
-                            <p className="text-[11px] text-[#6b7a90] mt-1">우측 로드맵에서 원하는 스킬을 선택하거나 [성장 스킬 점검] 버튼을 누르세요.</p>
+                        <div className="text-center py-10 text-slate-500 border border-dashed border-white/10 rounded-xl p-4">
+                            <p className="text-xs font-bold text-slate-400">장착된 스킬이 없습니다.</p>
+                            <p className="text-[11px] text-slate-500 mt-1">우측 로드맵에서 원하는 스킬을 선택하거나 [성장 스킬 점검] 버튼을 누르세요.</p>
                         </div>
                     ) : (
                         currentMonster.skills.map((skill, idx) => {
@@ -206,17 +206,17 @@ export const MonsterSkillBook: React.FC<Props> = ({
                             // 어느 등급 스킬인지 찾기
                             const matchedDef = stageSkillDefs.find(d => d.skill.name === skill.name);
                             return (
-                                <div key={idx} className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] hover:border-red-400 transition-all">
+                                <div key={idx} className="bg-[#070b16] p-3 rounded-xl border border-white/10 hover:border-red-500/30 transition-all">
                                     <div className="flex justify-between items-start mb-1.5">
                                         <div className="flex items-center">
-                                            <div className="p-1.5 bg-white rounded-lg border border-[#c3cdda] text-[#5b6a82] mr-2 group-hover:text-red-700 transition-colors">
+                                            <div className="p-1.5 bg-[#0c1324] rounded-lg border border-white/10 text-slate-400 mr-2 group-hover:text-red-400 transition-colors">
                                                 <Icon size={15} />
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <h4 className="text-xs sm:text-sm font-bold text-[#2b3648]">{skill.name}</h4>
+                                                    <h4 className="text-xs sm:text-sm font-bold text-slate-200">{skill.name}</h4>
                                                     {matchedDef && (
-                                                      <span className="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-100 text-amber-700 border border-amber-300">
+                                                      <span className="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-950 text-amber-300 border border-amber-800">
                                                         {matchedDef.stage}
                                                       </span>
                                                     )}
@@ -231,17 +231,17 @@ export const MonsterSkillBook: React.FC<Props> = ({
                                                         );
                                                     })()}
                                                 </div>
-                                                <span className="text-[10px] text-[#5b6a82] flex items-center gap-1 mt-0.5 font-medium">
+                                                <span className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5 font-medium">
                                                     <span>{skillTypeKo}</span>
                                                     <span>•</span>
                                                     <span>마나 소모 {(skill.type === SkillType.PASSIVE || (skill.type as string) === '패시브') ? 0 : skill.mpCost}</span>
                                                 </span>
                                             </div>
                                         </div>
-                                        <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-[#c3cdda] text-[#5b6a82]">Lv.{skill.level}</span>
+                                        <span className="text-[10px] font-mono bg-[#0c1324] px-2 py-0.5 rounded border border-white/10 text-slate-400">Lv.{skill.level}</span>
                                     </div>
-                                    <p className="text-[11px] text-[#3d4b61] italic mb-1.5 pl-1.5 border-l-2 border-[#c3cdda]">"{skill.description}"</p>
-                                    <div className="bg-white px-2 py-1 rounded text-[10px] font-mono text-amber-700 flex items-center">
+                                    <p className="text-[11px] text-slate-300 italic mb-1.5 pl-1.5 border-l-2 border-white/10">"{skill.description}"</p>
+                                    <div className="bg-[#0c1324]/60 px-2 py-1 rounded text-[10px] font-mono text-amber-400/90 flex items-center">
                                         <Brain size={10} className="mr-1 shrink-0"/> 공식: {skill.effectFormula}
                                     </div>
                                 </div>
@@ -252,14 +252,14 @@ export const MonsterSkillBook: React.FC<Props> = ({
             </div>
 
             {/* Right: Stage Growth System Roadmap with 1-Skill-Per-Grade Selection */}
-            <div className="w-full md:w-7/12 p-3 sm:p-4 flex flex-col bg-[#eef1f6] relative overflow-y-auto custom-scrollbar">
+            <div className="w-full md:w-7/12 p-3 sm:p-4 flex flex-col bg-[#070b16] relative overflow-y-auto custom-scrollbar">
                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] opacity-20 pointer-events-none"></div>
                 
                 <div className="flex items-center justify-between mb-2 z-10 shrink-0">
-                  <h3 className="text-xs sm:text-sm font-bold text-red-700 flex items-center">
-                      <Award size={16} className="mr-1.5 text-red-700"/> {shinryokuCategory} 계통 성장 로드맵
+                  <h3 className="text-xs sm:text-sm font-bold text-red-400 flex items-center">
+                      <Award size={16} className="mr-1.5 text-red-400"/> {shinryokuCategory} 계통 성장 로드맵
                   </h3>
-                  <span className="text-[10px] font-bold text-[#5b6a82] bg-white px-2 py-0.5 rounded border border-[#c3cdda]">
+                  <span className="text-[10px] font-bold text-slate-400 bg-[#0c1324] px-2 py-0.5 rounded border border-white/10">
                     등급별 1개 장착 제한
                   </span>
                 </div>
@@ -270,8 +270,8 @@ export const MonsterSkillBook: React.FC<Props> = ({
                     onClick={() => setActiveStageTab('ALL')}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                       activeStageTab === 'ALL'
-                        ? 'bg-red-100 text-[#2b3648] border border-red-700'
-                        : 'bg-white text-[#5b6a82] hover:text-[#2b3648] border border-[#c3cdda]'
+                        ? 'bg-red-900 text-white border border-red-700'
+                        : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 border border-white/10'
                     }`}
                   >
                     전체 등급
@@ -282,8 +282,8 @@ export const MonsterSkillBook: React.FC<Props> = ({
                       onClick={() => setActiveStageTab(stage)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                         activeStageTab === stage
-                          ? 'bg-red-100 text-[#2b3648] border border-red-700'
-                          : 'bg-white text-[#5b6a82] hover:text-[#2b3648] border border-[#c3cdda]'
+                          ? 'bg-red-900 text-white border border-red-700'
+                          : 'bg-[#0c1324] text-slate-400 hover:text-slate-200 border border-white/10'
                       }`}
                     >
                       {stage}
@@ -302,22 +302,22 @@ export const MonsterSkillBook: React.FC<Props> = ({
                     );
 
                     return (
-                      <div key={stage} className="p-3 rounded-2xl bg-white border border-[#c3cdda] space-y-2.5">
-                        <div className="flex items-center justify-between border-b border-[#c3cdda] pb-2">
+                      <div key={stage} className="p-3 rounded-2xl bg-[#0c1324]/60 border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-amber-100 text-amber-700 border border-amber-300">
+                            <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-amber-950 text-amber-300 border border-amber-800/80">
                               {stage}
                             </span>
-                            <span className="text-[11px] text-[#5b6a82] font-medium">
+                            <span className="text-[11px] text-slate-400 font-medium">
                               (선택 가능 스킬 {stageDefs.length}종 중 1개 장착)
                             </span>
                           </div>
                           {equippedSkillInStage ? (
-                            <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                            <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
                               <CheckCircle2 size={13} /> {equippedSkillInStage.name} 장착 중
                             </span>
                           ) : (
-                            <span className="text-[11px] text-amber-700 font-bold">
+                            <span className="text-[11px] text-amber-400 font-bold">
                               미장착 상태
                             </span>
                           )}
@@ -335,39 +335,39 @@ export const MonsterSkillBook: React.FC<Props> = ({
                                 key={idx}
                                 className={`p-3 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                   isEquipped 
-                                    ? 'bg-emerald-100 border-emerald-400 text-[#2b3648] shadow-sm' 
+                                    ? 'bg-emerald-950/30 border-emerald-600/70 text-slate-100 shadow-sm' 
                                     : isUnlocked
-                                      ? 'bg-[#eef1f6] border-[#c3cdda] hover:border-red-400 text-[#2b3648]'
-                                      : 'bg-[#eef1f6] border-[#c3cdda] text-[#8d99ab] opacity-50'
+                                      ? 'bg-[#070b16]/80 border-white/10 hover:border-red-700/60 text-slate-200'
+                                      : 'bg-[#070b16]/30 border-[#0c1324] text-slate-600 opacity-50'
                                 }`}
                               >
                                 <div className="space-y-1 flex-1">
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <div className={`p-1 rounded-lg ${isEquipped ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-red-700'}`}>
+                                    <div className={`p-1 rounded-lg ${isEquipped ? 'bg-emerald-950 text-emerald-400' : 'bg-[#0c1324] text-red-400'}`}>
                                       <Icon size={14} />
                                     </div>
-                                    <span className="text-xs font-black text-[#2b3648]">{def.skill.name}</span>
-                                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-[#5b6a82] border border-[#c3cdda]">
+                                    <span className="text-xs font-black text-slate-100">{def.skill.name}</span>
+                                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#0c1324] text-slate-400 border border-white/10">
                                       필요 Lv.{def.minLevel}
                                     </span>
-                                    <span className="text-[10px] text-[#5b6a82]">
+                                    <span className="text-[10px] text-slate-400">
                                       {skillTypeKo} • 마나 {(def.skill.type === SkillType.PASSIVE || (def.skill.type as string) === '패시브') ? 0 : def.skill.mpCost}
                                     </span>
                                   </div>
-                                  <p className="text-[11px] text-[#3d4b61] italic">{def.skill.description}</p>
-                                  <p className="text-[10px] font-mono text-amber-700">공식: {def.skill.effectFormula}</p>
+                                  <p className="text-[11px] text-slate-300 italic">{def.skill.description}</p>
+                                  <p className="text-[10px] font-mono text-amber-400/90">공식: {def.skill.effectFormula}</p>
                                 </div>
 
                                 <div className="shrink-0 flex items-center justify-end">
                                   {isEquipped ? (
-                                    <div className="px-3 py-1.5 bg-emerald-100 border border-emerald-600 text-emerald-700 font-bold text-xs rounded-xl flex items-center gap-1">
+                                    <div className="px-3 py-1.5 bg-emerald-950 border border-emerald-600 text-emerald-300 font-bold text-xs rounded-xl flex items-center gap-1">
                                       <Check size={14} />
                                       <span>장착 중</span>
                                     </div>
                                   ) : isUnlocked ? (
                                     <button
                                       onClick={() => handleSelectSkill(def)}
-                                      className="min-h-[40px] px-3.5 py-1.5 bg-red-100 hover:bg-red-100 active:scale-95 border border-red-700 text-[#2b3648] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md"
+                                      className="min-h-[40px] px-3.5 py-1.5 bg-red-900 hover:bg-red-800 active:scale-95 border border-red-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-md"
                                     >
                                       {equippedSkillInStage ? (
                                         <>
@@ -382,7 +382,7 @@ export const MonsterSkillBook: React.FC<Props> = ({
                                       )}
                                     </button>
                                   ) : (
-                                    <span className="text-[11px] font-mono text-[#8d99ab] px-2 py-1 rounded bg-white">
+                                    <span className="text-[11px] font-mono text-slate-600 px-2 py-1 rounded bg-[#0c1324]">
                                       Lv.{def.minLevel} 필요
                                     </span>
                                   )}
@@ -396,10 +396,10 @@ export const MonsterSkillBook: React.FC<Props> = ({
                   })}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#c3cdda] z-10 shrink-0">
+                <div className="mt-4 pt-3 border-t border-[#0c1324] z-10 shrink-0">
                   <button 
                     onClick={handleCheckAutoSkills}
-                    className="w-full min-h-[44px] py-2.5 bg-gradient-to-r from-red-50 to-rose-50 hover:from-red-800 hover:to-rose-800 border border-red-700 text-[#2b3648] font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98"
+                    className="w-full min-h-[44px] py-2.5 bg-gradient-to-r from-red-900 to-rose-900 hover:from-red-800 hover:to-rose-800 border border-red-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98"
                   >
                     <Sparkles size={16} />
                     <span>성장 스킬 검사 및 보유 스킬 갱신 (등급별 자동 선택)</span>

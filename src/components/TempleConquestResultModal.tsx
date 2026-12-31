@@ -136,17 +136,17 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
         <div className="game-overlay fixed inset-0 z-[1250] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 animate-in fade-in">
             {resultData && <ActionResultModal data={resultData} onClose={onClose} />}
 
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6] border-2  w-full max-w-lg rounded-[2.5rem]  flex flex-col overflow-hidden relative">
-                <div className="absolute inset-0 bg-gradient-to-b from-amber-50 to-transparent pointer-events-none"></div>
+            <div className="bg-[#0c1324] border-2 border-amber-500 w-full max-w-lg rounded-[2.5rem] shadow-[0_0_80px_rgba(245,158,11,0.3)] flex flex-col overflow-hidden relative">
+                <div className="absolute inset-0 bg-gradient-to-b from-amber-900/10 to-transparent pointer-events-none"></div>
 
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-8  border-amber-900/50 bg-amber-950/20 text-center shrink-0">
-                    <Crown size={48} className="mx-auto text-amber-700 mb-4 animate-bounce-short" />
-                    <h2 className="text-3xl font-bold text-white [text-shadow:0_1px_0_#173a66] font-cinzel tracking-tighter">VICTORY OVER TEMPLE</h2>
-                    <p className="text-sm text-white [text-shadow:0_1px_0_#173a66] font-bold uppercase tracking-widest mt-2">함락된 성전: {targetTempleName}</p>
+                <div className="p-8 border-b border-amber-900/50 bg-amber-950/20 text-center shrink-0">
+                    <Crown size={48} className="mx-auto text-amber-400 mb-4 animate-bounce-short" />
+                    <h2 className="text-3xl font-bold text-white font-cinzel tracking-tighter">VICTORY OVER TEMPLE</h2>
+                    <p className="text-sm text-amber-400 font-bold uppercase tracking-widest mt-2">함락된 성전: {targetTempleName}</p>
                 </div>
 
                 <div className="p-8 space-y-8 flex-1 overflow-y-auto custom-scrollbar">
-                    <p className="text-center text-[#3d4b61] leading-relaxed">
+                    <p className="text-center text-slate-300 leading-relaxed">
                         성전의 방어선을 무너뜨리고 사자를 굴복시켰습니다.<br/>
                         함락된 성전의 운명은 이제 당신의 손에 달려 있습니다.
                     </p>
@@ -155,36 +155,36 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                         <button 
                             onClick={handlePlunder}
                             disabled={isProcessing}
-                            className="p-6 bg-[#e3e8ef] hover:bg-amber-100 border-2 border-[#c3cdda] hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-amber-900/40 border-2 border-amber-200/15 hover:border-amber-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
-                            <Coins size={32} className="text-amber-700 group-hover:scale-110 transition-transform"/>
+                            <Coins size={32} className="text-amber-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">
-                                <h4 className="font-bold text-[#2b3648] text-lg">성전 약탈 (Plunder)</h4>
-                                <p className="text-[10px] text-[#6b7a90]">대량의 골드와 마정석을 수탈합니다. (악명 +100)</p>
+                                <h4 className="font-bold text-white text-lg">성전 약탈 (Plunder)</h4>
+                                <p className="text-[10px] text-slate-500">대량의 골드와 마정석을 수탈합니다. (악명 +100)</p>
                             </div>
                         </button>
 
                         <button 
                             onClick={handleEnslave}
                             disabled={isProcessing}
-                            className="p-6 bg-[#e3e8ef] hover:bg-red-100 border-2 border-[#c3cdda] hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-red-900/40 border-2 border-amber-200/15 hover:border-red-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
-                            <UserPlus size={32} className="text-red-700 group-hover:scale-110 transition-transform"/>
+                            <UserPlus size={32} className="text-red-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">
-                                <h4 className="font-bold text-[#2b3648] text-lg">인재 노예화 (Enslave)</h4>
-                                <p className="text-[10px] text-[#6b7a90]">성전 인원을 노예 동료로 끌고 옵니다. (악명 +100)</p>
+                                <h4 className="font-bold text-white text-lg">인재 노예화 (Enslave)</h4>
+                                <p className="text-[10px] text-slate-500">성전 인원을 노예 동료로 끌고 옵니다. (악명 +100)</p>
                             </div>
                         </button>
 
                         <button 
                             onClick={handleMercy}
                             disabled={isProcessing}
-                            className="p-6 bg-[#e3e8ef] hover:bg-green-100 border-2 border-[#c3cdda] hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
+                            className="p-6 bg-[#16203a] hover:bg-green-900/40 border-2 border-amber-200/15 hover:border-green-500 rounded-3xl flex flex-col items-center gap-3 transition-all group"
                         >
-                            <Sparkles size={32} className="text-green-700 group-hover:scale-110 transition-transform"/>
+                            <Sparkles size={32} className="text-green-400 group-hover:scale-110 transition-transform"/>
                             <div className="text-center">
-                                <h4 className="font-bold text-[#2b3648] text-lg">{isMagyeLeader ? '지배자의 관용 (Clemency)' : '성스러운 자비 (Mercy)'}</h4>
-                                <p className="text-[10px] text-[#6b7a90]">
+                                <h4 className="font-bold text-white text-lg">{isMagyeLeader ? '지배자의 관용 (Clemency)' : '성스러운 자비 (Mercy)'}</h4>
+                                <p className="text-[10px] text-slate-500">
                                     {isMagyeLeader ? '패배한 자들을 놓아주어 악명을 희석합니다. (악명 -500)' : '아무것도 취하지 않고 방면합니다. (신앙심 +50)'}
                                 </p>
                             </div>
@@ -193,8 +193,8 @@ const TempleConquestResultModal: React.FC<Props> = ({ character, targetTempleNam
                 </div>
 
                 {isProcessing && (
-                    <div className="game-page absolute inset-0 bg-[#eef1f6] z-20 flex flex-col items-center justify-center">
-                        <Loader2 size={48} className="animate-spin text-amber-700 mb-4"/>
+                    <div className="game-page absolute inset-0 bg-black/60 z-20 flex flex-col items-center justify-center">
+                        <Loader2 size={48} className="animate-spin text-amber-500 mb-4"/>
                         <p className="text-white font-bold animate-pulse">결과 처리 중...</p>
                     </div>
                 )}

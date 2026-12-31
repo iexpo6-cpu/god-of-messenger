@@ -212,26 +212,26 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                 <div className="space-y-4 animate-in fade-in">
                     {renderHeader()}
 
-                    <div className="bg-cyan-100 border border-cyan-400 rounded-2xl p-4 space-y-2">
+                    <div className="bg-cyan-950/30 border border-cyan-500/40 rounded-2xl p-4 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                                <Shield size={20} className="text-cyan-700" />
-                                <h4 className="font-black text-base text-cyan-700">신력 결계전 — 개별 신력 방어 설정</h4>
+                                <Shield size={20} className="text-cyan-300" />
+                                <h4 className="font-black text-base text-cyan-100">신력 결계전 — 개별 신력 방어 설정</h4>
                             </div>
-                            <span className="text-xs font-bold px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 border border-cyan-400">
+                            <span className="text-xs font-bold px-3 py-1 rounded-full bg-cyan-900/70 text-cyan-200 border border-cyan-500/50">
                                 시설 Lv.{facilityLevel} (개별 강화 한도: Lv.{maxAllowedShieldLv} / 최대 {4 + maxAllowedShieldLv}칸)
                             </span>
                         </div>
-                        <p className="text-xs text-[#3d4b61] leading-relaxed">
+                        <p className="text-xs text-slate-300 leading-relaxed">
                             주인공, 동료, 몬스터 각각의 신력 방어 결계(브레이크 실드)를 개별적으로 강화할 수 있습니다. 실드 칸수가 많을수록 약점 공격을 버티며 신력 브레이크(1턴 행동불가 · 받는 피해 1.5배)를 지연시킬 수 있습니다.
                         </p>
                     </div>
 
                     {/* 카테고리 선택 탭 */}
-                    <div className="grid grid-cols-3 gap-2 bg-[#eef1f6] p-1.5 rounded-xl border border-[#c3cdda]">
+                    <div className="grid grid-cols-3 gap-2 bg-[#070b16]/70 p-1.5 rounded-xl border border-white/10">
                         <button
                             onClick={() => { setShieldCategory('player'); setShieldTargetKey('player'); }}
-                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'player' ? 'bg-cyan-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'player' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                         >
                             주인공 (1)
                         </button>
@@ -240,7 +240,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                 setShieldCategory('companion');
                                 if (companionEntries[0]) setShieldTargetKey(companionEntries[0].key);
                             }}
-                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'companion' ? 'bg-cyan-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'companion' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                         >
                             동료 ({companionEntries.length})
                         </button>
@@ -249,7 +249,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                 setShieldCategory('monster');
                                 if (monsterEntries[0]) setShieldTargetKey(monsterEntries[0].key);
                             }}
-                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'monster' ? 'bg-cyan-600 text-white shadow' : 'text-[#5b6a82] hover:text-[#2b3648]'}`}
+                            className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer ${shieldCategory === 'monster' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                         >
                             몬스터 ({monsterEntries.length})
                         </button>
@@ -257,7 +257,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
 
                     {/* 대상 개체 선택 목록 */}
                     {categoryList.length === 0 ? (
-                        <div className="p-8 text-center bg-white border border-[#c3cdda] rounded-xl text-xs text-[#5b6a82]">
+                        <div className="p-8 text-center bg-[#0c1324]/50 border border-white/10 rounded-xl text-xs text-slate-400">
                             해당 분류에 등록된 대상이 없습니다.
                         </div>
                     ) : (
@@ -271,19 +271,19 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                             onClick={() => setShieldTargetKey(unit.key)}
                                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
                                                 isSelected
-                                                    ? 'bg-cyan-100 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                                                    : 'bg-white border-[#c3cdda] hover:border-[#c3cdda]'
+                                                    ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
+                                                    : 'bg-[#0c1324]/70 border-white/10 hover:border-amber-200/25'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between gap-1">
-                                                <span className="font-bold text-xs text-[#2b3648] truncate">{unit.name}</span>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#e3e8ef] text-cyan-700 font-bold shrink-0">
+                                                <span className="font-bold text-xs text-white truncate">{unit.name}</span>
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#16203a] text-cyan-300 font-bold shrink-0">
                                                     {unit.badge}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between text-[11px] text-[#5b6a82]">
+                                            <div className="flex items-center justify-between text-[11px] text-slate-400">
                                                 <span>Lv.{unit.level} · {unit.subLabel}</span>
-                                                <span className="font-bold text-cyan-700">🛡️ {unit.maxBreak}칸 (Lv.{unit.shieldLevel})</span>
+                                                <span className="font-bold text-cyan-300">🛡️ {unit.maxBreak}칸 (Lv.{unit.shieldLevel})</span>
                                             </div>
                                             <div className="flex items-center gap-0.5">
                                                 {Array.from({ length: 4 + MAX_SHINRYOKU_SHIELD_UPGRADE_LEVEL }).map((_, idx) => (
@@ -292,7 +292,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                                         className={`h-1.5 flex-1 rounded-sm ${
                                                             idx < unit.maxBreak
                                                                 ? 'bg-cyan-400'
-                                                                : 'bg-[#e3e8ef]'
+                                                                : 'bg-[#16203a]'
                                                         }`}
                                                     />
                                                 ))}
@@ -303,16 +303,16 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                             </div>
 
                             {/* 선택된 개체 상세 강화 패널 */}
-                            <div className="bg-white border border-cyan-400 rounded-2xl p-4 space-y-3">
+                            <div className="bg-[#0c1324]/90 border border-cyan-500/40 rounded-2xl p-4 space-y-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm font-black text-[#2b3648]">{selectedTarget.name}</span>
-                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-700 border border-cyan-400 font-bold">
+                                            <span className="text-sm font-black text-white">{selectedTarget.name}</span>
+                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-900/80 text-cyan-200 border border-cyan-600/60 font-bold">
                                                 신력 실드 Lv.{currentLv} / {MAX_SHINRYOKU_SHIELD_UPGRADE_LEVEL}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-cyan-700 font-bold mt-1">
+                                        <p className="text-xs text-cyan-300 font-bold mt-1">
                                             전투 적용 실드: {selectedTarget.maxBreak}칸 {upgradeCost && currentLv < maxAllowedShieldLv ? `➔ 강화 시 ${selectedTarget.maxBreak + 1}칸` : ''}
                                         </p>
                                     </div>
@@ -325,7 +325,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                             className={`h-2.5 flex-1 rounded-sm transition-all ${
                                                 idx < selectedTarget.maxBreak
                                                     ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.65)]'
-                                                    : 'bg-[#e3e8ef] border border-[#c3cdda]'
+                                                    : 'bg-[#16203a] border border-amber-200/15'
                                             }`}
                                         />
                                     ))}
@@ -333,22 +333,22 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
 
                                 {upgradeCost && currentLv < MAX_SHINRYOKU_SHIELD_UPGRADE_LEVEL ? (
                                     isFacilityCapReached ? (
-                                        <div className="p-3 bg-amber-100 border border-amber-400 rounded-xl text-xs text-amber-700 font-bold text-center">
+                                        <div className="p-3 bg-amber-950/30 border border-amber-600/40 rounded-xl text-xs text-amber-300 font-bold text-center">
                                             현재 신력 결계전 시설 레벨(Lv.{facilityLevel})의 한도에 도달했습니다. 시설을 업그레이드하면 Lv.{facilityLevel + 1}까지 추가 강화할 수 있습니다.
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="flex flex-wrap items-center gap-3 text-xs bg-[#eef1f6] p-2.5 rounded-xl border border-[#c3cdda]">
-                                                <span className={character.money >= upgradeCost.gold ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold'}>
+                                            <div className="flex flex-wrap items-center gap-3 text-xs bg-[#070b16]/70 p-2.5 rounded-xl border border-white/10">
+                                                <span className={character.money >= upgradeCost.gold ? 'text-amber-300 font-bold' : 'text-rose-400 font-bold'}>
                                                     골드 {upgradeCost.gold.toLocaleString()}
                                                 </span>
-                                                <span className={(res.manaCrystal || 0) >= upgradeCost.manaCrystal ? 'text-cyan-700 font-bold' : 'text-rose-700 font-bold'}>
+                                                <span className={(res.manaCrystal || 0) >= upgradeCost.manaCrystal ? 'text-cyan-300 font-bold' : 'text-rose-400 font-bold'}>
                                                     마력정수 {upgradeCost.manaCrystal}
                                                 </span>
-                                                <span className={(res.iron || 0) >= upgradeCost.iron ? 'text-[#3d4b61] font-bold' : 'text-rose-700 font-bold'}>
+                                                <span className={(res.iron || 0) >= upgradeCost.iron ? 'text-slate-300 font-bold' : 'text-rose-400 font-bold'}>
                                                     철광석 {upgradeCost.iron}
                                                 </span>
-                                                <span className={(res.stone || 0) >= upgradeCost.stone ? 'text-stone-300 font-bold' : 'text-rose-700 font-bold'}>
+                                                <span className={(res.stone || 0) >= upgradeCost.stone ? 'text-stone-300 font-bold' : 'text-rose-400 font-bold'}>
                                                     석재 {upgradeCost.stone}
                                                 </span>
                                             </div>
@@ -358,7 +358,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                                 className={`w-full py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${
                                                     canAfford
                                                         ? 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg cursor-pointer active:scale-95'
-                                                        : 'bg-[#e3e8ef] text-[#6b7a90] border border-[#c3cdda] cursor-not-allowed'
+                                                        : 'bg-[#16203a] text-slate-500 border border-amber-200/15 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <ArrowUpCircle size={16} />
@@ -367,7 +367,7 @@ export function renderShinryokuSanctuaryPanel(ctx: RenderShinryokuSanctuaryPanel
                                         </>
                                     )
                                 ) : (
-                                    <div className="p-3 bg-cyan-100 border border-cyan-400 rounded-xl text-xs text-cyan-700 font-black text-center">
+                                    <div className="p-3 bg-cyan-950/60 border border-cyan-500/50 rounded-xl text-xs text-cyan-200 font-black text-center">
                                         ✨ [{selectedTarget.name}]의 신력 방어 결계가 최대 단계(9칸)까지 강화되었습니다!
                                     </div>
                                 )}

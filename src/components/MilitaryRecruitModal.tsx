@@ -26,9 +26,9 @@ const STAT_ROWS: { key: 'str' | 'int' | 'wis' | 'def' | 'agi' | 'ctrl'; label: s
 ];
 
 const Info: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
-    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-lg px-3 py-2 min-w-0">
-        <div className="text-[11px] text-[#5b6a82]">{label}</div>
-        <div className="text-xs font-bold text-[#2b3648] break-words">{value}</div>
+    <div className="bg-[#070b16] border border-white/10 rounded-lg px-3 py-2 min-w-0">
+        <div className="text-[11px] text-slate-400">{label}</div>
+        <div className="text-xs font-bold text-slate-100 break-words">{value}</div>
     </div>
 );
 
@@ -74,11 +74,11 @@ const MilitaryRecruitModal: React.FC<Props> = ({ character, recruit, onClose, on
 
     return (
         <div className="game-overlay fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] bg-[#cfd9e6]   rounded-2xl w-full max-w-lg  overflow-hidden flex flex-col max-h-[92vh]">
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4     border-sky-900/60 flex items-start gap-3 shrink-0">
+            <div className="bg-[#0c1324] border border-sky-500/50 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)] overflow-hidden flex flex-col max-h-[92vh]">
+                <div className="p-4 bg-gradient-to-r from-sky-950/70 to-[#0c1324] border-b border-sky-900/60 flex items-start gap-3 shrink-0">
                     {/* 초상화를 못 불러오면 맵에서 보던 도트 모습이 보인다 */}
                     <div
-                        className="w-16 h-16 rounded-xl bg-[#eef1f6] border border-sky-400 overflow-hidden shrink-0"
+                        className="w-16 h-16 rounded-xl bg-[#070b16] border border-sky-500/40 overflow-hidden shrink-0"
                         style={{ backgroundImage: `url(${spriteUrl})`, backgroundSize: '300% 400%', backgroundPosition: '50% 0%', imageRendering: 'pixelated' }}
                     >
                         {recruit.visualUrl && !portraitFailed && (
@@ -87,19 +87,19 @@ const MilitaryRecruitModal: React.FC<Props> = ({ character, recruit, onClose, on
                     </div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-base font-bold text-white [text-shadow:0_1px_0_#173a66]">{recruit.name}</h3>
-                            <span className="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded border border-sky-300">{recruit.militaryRank}</span>
+                            <h3 className="text-base font-bold text-white">{recruit.name}</h3>
+                            <span className="text-[11px] font-bold bg-sky-950 text-sky-300 px-2 py-0.5 rounded border border-sky-800">{recruit.militaryRank}</span>
                         </div>
-                        <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] mt-1">Lv.{recruit.level} {recruit.classType}</p>
-                        <p className="text-xs text-white [text-shadow:0_1px_0_#173a66] font-bold">전투력 {getCompanionCP(recruit).toLocaleString()}</p>
+                        <p className="text-xs text-slate-300 mt-1">Lv.{recruit.level} {recruit.classType}</p>
+                        <p className="text-xs text-amber-300 font-bold">전투력 {getCompanionCP(recruit).toLocaleString()}</p>
                     </div>
-                    <button type="button" onClick={onClose} aria-label="닫기" className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                    <button type="button" onClick={onClose} aria-label="닫기" className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a] shrink-0">
                         <X size={18} />
                     </button>
                 </div>
 
                 <div className="p-4 space-y-3 overflow-y-auto custom-scrollbar">
-                    <p className="bg-[#eef1f6] p-3 rounded-xl border border-[#c3cdda] text-sm text-[#2b3648]">
+                    <p className="bg-[#070b16] p-3 rounded-xl border border-white/10 text-sm text-slate-200">
                         "충성! {recruit.militaryRank} {recruit.name}, 명을 받들겠습니다!"
                     </p>
 
@@ -112,57 +112,57 @@ const MilitaryRecruitModal: React.FC<Props> = ({ character, recruit, onClose, on
                         <Info label="신력 계통" value={recruit.shinryokuType || '미개방'} />
                     </div>
 
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 space-y-2">
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-3 space-y-2">
                         <div className="flex justify-between text-xs font-bold">
-                            <span className="text-rose-700">HP {(stats.maxHp || stats.hp).toLocaleString()}</span>
-                            <span className="text-sky-700">MP {(stats.maxMp || stats.mp).toLocaleString()}</span>
+                            <span className="text-rose-300">HP {(stats.maxHp || stats.hp).toLocaleString()}</span>
+                            <span className="text-sky-300">MP {(stats.maxMp || stats.mp).toLocaleString()}</span>
                         </div>
                         {STAT_ROWS.map(s => {
                             const v = Number(stats[s.key]) || 0;
                             return (
                                 <div key={s.key} className="flex items-center gap-2 text-xs">
-                                    <span className="w-8 text-[#5b6a82] shrink-0">{s.label}</span>
-                                    <div className="flex-1 h-1.5 rounded-full bg-[#e3e8ef] overflow-hidden">
+                                    <span className="w-8 text-slate-400 shrink-0">{s.label}</span>
+                                    <div className="flex-1 h-1.5 rounded-full bg-[#16203a] overflow-hidden">
                                         <div className="h-full bg-sky-500" style={{ width: `${(v / maxStat) * 100}%` }} />
                                     </div>
-                                    <span className="w-14 text-right font-bold text-[#2b3648] shrink-0">{v.toLocaleString()}</span>
+                                    <span className="w-14 text-right font-bold text-slate-100 shrink-0">{v.toLocaleString()}</span>
                                 </div>
                             );
                         })}
                     </div>
 
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 text-xs">
-                        <div className="text-[#5b6a82] mb-1">전투 계열</div>
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-3 text-xs">
+                        <div className="text-slate-400 mb-1">전투 계열</div>
                         {style ? (
                             <>
-                                <div className={`font-bold ${style.color}`}>{style.label} <span className="text-[#5b6a82] font-normal">· {style.specialtyText}</span></div>
-                                <p className="text-[#3d4b61] mt-1 leading-relaxed">{style.description}</p>
-                                <p className="text-emerald-700 mt-1">{style.bonusDescription}</p>
+                                <div className={`font-bold ${style.color}`}>{style.label} <span className="text-slate-400 font-normal">· {style.specialtyText}</span></div>
+                                <p className="text-slate-300 mt-1 leading-relaxed">{style.description}</p>
+                                <p className="text-emerald-300 mt-1">{style.bonusDescription}</p>
                             </>
                         ) : (
-                            <p className="text-[#3d4b61]">아직 없음 (레벨 31부터 정해집니다)</p>
+                            <p className="text-slate-300">아직 없음 (레벨 31부터 정해집니다)</p>
                         )}
                     </div>
 
-                    <div className="bg-[#eef1f6] border border-[#c3cdda] rounded-xl p-3 text-xs">
-                        <div className="text-[#5b6a82] mb-1">클래스 해방</div>
+                    <div className="bg-[#070b16] border border-white/10 rounded-xl p-3 text-xs">
+                        <div className="text-slate-400 mb-1">클래스 해방</div>
                         {classSteps.length > 0 ? (
                             classSteps.map(s => (
-                                <div key={s.label} className="text-[#2b3648]"><span className="text-[#5b6a82]">{s.label}</span> {s.name}</div>
+                                <div key={s.label} className="text-slate-100"><span className="text-slate-400">{s.label}</span> {s.name}</div>
                             ))
                         ) : (
-                            <p className="text-[#3d4b61]">{recruit.classTier === ClassTier.NONE ? '아직 해방하지 않았습니다' : recruit.classTier}</p>
+                            <p className="text-slate-300">{recruit.classTier === ClassTier.NONE ? '아직 해방하지 않았습니다' : recruit.classTier}</p>
                         )}
                     </div>
 
-                    {blockReason && <p className="text-xs text-rose-700 bg-rose-100 border border-rose-300 rounded-xl p-3 leading-relaxed">{blockReason}</p>}
+                    {blockReason && <p className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl p-3 leading-relaxed">{blockReason}</p>}
                 </div>
 
-                <div className="p-4 bg-[#eef1f6] border-t border-[#c3cdda] flex gap-2 shrink-0">
-                    <button type="button" onClick={handleSendBack} className="flex-1 py-3 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] border border-[#c3cdda] text-[#2b3648] text-sm font-bold flex items-center justify-center gap-1.5">
+                <div className="p-4 bg-[#070b16] border-t border-white/10 flex gap-2 shrink-0">
+                    <button type="button" onClick={handleSendBack} className="flex-1 py-3 rounded-xl bg-[#16203a] hover:bg-slate-700 border border-white/10 text-slate-200 text-sm font-bold flex items-center justify-center gap-1.5">
                         <LogOut size={15} /> 돌려보내기
                     </button>
-                    <button type="button" onClick={handleAssign} disabled={Boolean(blockReason)} className="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-[#e3e8ef] disabled:text-[#6b7a90] disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-1.5">
+                    <button type="button" onClick={handleAssign} disabled={Boolean(blockReason)} className="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-[#16203a] disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-1.5">
                         <ShieldCheck size={15} /> 부대에 배속
                     </button>
                 </div>

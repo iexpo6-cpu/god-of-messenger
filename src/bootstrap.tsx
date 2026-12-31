@@ -4,6 +4,7 @@ import App from './App';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import { installGameDialog } from './components/GameDialogHost';
 import { initPerfMode } from './services/perfMode';
+import { installMetalSkin } from './components/common/metalSkin';
 import { initGlobalImageCache } from './services/imageCacheService';
 
 // 초고속 로컬 이미지 캐싱 시스템 가동 (몬스터, 아이템, 전투 프레임 전체 자동 고속화)
@@ -40,6 +41,7 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 initPerfMode();
 installGameDialog();
+installMetalSkin();
 
 // 개발 서버 전용 테스터 (?tester=school / ?tester=bg3) — 배포 빌드에서는 이 분기가 통째로 빠진다
 const devTester = (import.meta as any).env.DEV ? new URLSearchParams(window.location.search).get('tester') : null;

@@ -59,39 +59,39 @@ const WarFrontHost: React.FC<Props> = ({ character, onUpdateCharacter }) => {
             <Suspense fallback={<div className="absolute inset-0 bg-black/70" />}>
                 {state.kind === 'picker' && (
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                        <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-md bg-[#cfd9e6]   rounded-2xl p-5 space-y-3 ">
+                        <div className="w-full max-w-md bg-[#0c1324] border border-red-600/50 rounded-2xl p-5 space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-base font-black text-red-700 flex items-center gap-2">
+                                <h3 className="text-base font-black text-red-300 flex items-center gap-2">
                                     <Flame size={18} /> 전선 작전 게시판
                                 </h3>
-                                <button onClick={() => setState({ kind: 'closed' })} className="p-1.5 rounded-lg text-[#5b6a82] hover:text-white hover:bg-[#e3e8ef]">
+                                <button onClick={() => setState({ kind: 'closed' })} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#16203a]">
                                     <X size={16} />
                                 </button>
                             </div>
                             {fronts.length === 0 && vassals.length === 0 ? (
-                                <p className="text-xs text-[#5b6a82] py-6 text-center">현재 교전 중이거나 속국 관계인 나라가 없습니다.</p>
+                                <p className="text-xs text-slate-400 py-6 text-center">현재 교전 중이거나 속국 관계인 나라가 없습니다.</p>
                             ) : (
                                 <div className="space-y-2">
                                     {fronts.map(f => (
                                         <button
                                             key={f.nation}
                                             onClick={() => setState({ kind: 'frontline', nation: f.nation })}
-                                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-red-100 border border-red-400 hover:border-red-400 text-left"
+                                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-red-950/60 border border-red-700/60 hover:border-red-400 text-left"
                                         >
                                             <span className="text-sm font-bold text-white">⚔️ {f.nation}</span>
-                                            <span className="text-xs font-mono text-red-700">점유율 {f.occupation}%</span>
+                                            <span className="text-xs font-mono text-red-300">점유율 {f.occupation}%</span>
                                         </button>
                                     ))}
                                     {vassals.map(v => (
                                         <button
                                             key={v.nation}
                                             onClick={() => setState({ kind: 'frontline', nation: v.nation })}
-                                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-amber-100 border border-amber-400 hover:border-amber-400 text-left"
+                                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-amber-950/40 border border-amber-700/50 hover:border-amber-400 text-left"
                                         >
                                             <span className="text-sm font-bold text-white flex items-center gap-1.5">
-                                                <Crown size={14} className="text-amber-700" /> {v.nation}
+                                                <Crown size={14} className="text-amber-400" /> {v.nation}
                                             </span>
-                                            <span className="text-xs text-amber-700">
+                                            <span className="text-xs text-amber-300">
                                                 {v.status === DiplomaticStatus.VASSAL_OWNER ? '우리 속국' : '우리가 속국'}
                                             </span>
                                         </button>
@@ -129,20 +129,20 @@ const WarFrontHost: React.FC<Props> = ({ character, onUpdateCharacter }) => {
 
             {victory && (
                 <div className="absolute inset-0 z-[300] bg-black/80 flex items-center justify-center p-4">
-                    <div className="w-full max-w-sm bg-white border border-amber-400 rounded-2xl p-5 text-center space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
+                    <div className="w-full max-w-sm bg-[#0c1324] border border-amber-500/60 rounded-2xl p-5 text-center space-y-3 shadow-[0_0_50px_rgba(251,191,36,.12),0_30px_80px_rgba(0,0,0,.7)]">
                         <div className="text-3xl">{victory.isVassalized ? '🏛️' : '🚩'}</div>
-                        <h3 className="text-lg font-black text-amber-700">
+                        <h3 className="text-lg font-black text-amber-300">
                             {victory.isVassalized ? '국가 정벌 완수 (속국 복속)' : '거점 전술 습격 대승리!'}
                         </h3>
-                        <p className="text-xs text-[#3d4b61] leading-relaxed">
+                        <p className="text-xs text-slate-300 leading-relaxed">
                             {victory.isVassalized
                                 ? `${victory.nation}의 총사령관을 굴복시켜 속국으로 복속시켰습니다!`
                                 : `${victory.nation}의 거점 방어선과 적장을 격파해 전선 점유율을 얻었습니다!`}
                         </p>
-                        <div className="text-xs space-y-1 bg-[#eef1f6] rounded-xl p-3 text-left">
-                            <div className="flex justify-between"><span className="text-[#5b6a82]">적용 계급 규정</span><span className="text-white font-bold">{victory.rankName}</span></div>
-                            <div className="flex justify-between"><span className="text-[#5b6a82]">점유율 상승</span><span className="text-emerald-700 font-bold">+{victory.occGain}%</span></div>
-                            <div className="flex justify-between"><span className="text-[#5b6a82]">현재 점유율</span><span className="text-white font-bold">{victory.prevOcc}% → {victory.newOcc}%</span></div>
+                        <div className="text-xs space-y-1 bg-[#070b16]/70 rounded-xl p-3 text-left">
+                            <div className="flex justify-between"><span className="text-slate-400">적용 계급 규정</span><span className="text-white font-bold">{victory.rankName}</span></div>
+                            <div className="flex justify-between"><span className="text-slate-400">점유율 상승</span><span className="text-emerald-300 font-bold">+{victory.occGain}%</span></div>
+                            <div className="flex justify-between"><span className="text-slate-400">현재 점유율</span><span className="text-white font-bold">{victory.prevOcc}% → {victory.newOcc}%</span></div>
                         </div>
                         <button
                             onClick={() => setVictory(null)}

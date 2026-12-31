@@ -275,28 +275,28 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
 
     return (
         <div className={embedded ? 'w-full h-full flex-1 flex flex-col animate-in fade-in' : 'game-overlay fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in'}>
-            <div className={embedded ? 'w-full h-full flex-1 bg-gradient-to-b from-white via-red-50 to-black border border-red-400 rounded-2xl overflow-hidden flex flex-col' : 'w-full max-w-4xl bg-gradient-to-b from-white via-red-50 to-black border-2 border-red-400 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(220,38,38,0.3)] overflow-hidden flex flex-col max-h-[92vh]'}>
+            <div className={embedded ? 'w-full h-full flex-1 bg-gradient-to-b from-[#070b16] via-red-950/20 to-black border border-red-600/50 rounded-2xl overflow-hidden flex flex-col' : 'w-full max-w-4xl bg-gradient-to-b from-[#070b16] via-red-950/20 to-black border-2 border-red-600/60 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(220,38,38,0.3)] overflow-hidden flex flex-col max-h-[92vh]'}>
                 {/* Header */}
-                <div className="p-4 sm:p-5 bg-gradient-to-r from-red-50 via-white to-black border-b border-red-300 flex items-center justify-between">
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-red-950/80 via-[#070b16] to-black border-b border-red-800/40 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 rounded-xl bg-red-100 border border-red-400 text-red-700">
+                        <div className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/50 text-red-400">
                             <Layers size={22} className="animate-pulse" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-lg sm:text-xl font-black text-red-700 font-cinzel">무한 심연 탑</h2>
-                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-400">
+                                <h2 className="text-lg sm:text-xl font-black text-red-200 font-cinzel">무한 심연 탑</h2>
+                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700/60">
                                     마계 임페리얼
                                 </span>
                             </div>
-                            <p className="text-xs text-[#5b6a82] mt-0.5">
-                                최고 도달: <span className="text-amber-700 font-bold">{highestFloor}층</span> · 체크포인트: <span className="text-cyan-700 font-bold">{unlockedCheckpoint}층</span>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                                최고 도달: <span className="text-amber-300 font-bold">{highestFloor}층</span> · 체크포인트: <span className="text-cyan-300 font-bold">{unlockedCheckpoint}층</span>
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-full bg-white text-[#5b6a82] hover:text-[#2b3648] border border-[#c3cdda] cursor-pointer"
+                        className="p-2 rounded-full bg-[#0c1324]/80 text-slate-400 hover:text-white border border-amber-200/15 cursor-pointer"
                     >
                         <X size={20} />
                     </button>
@@ -330,8 +330,8 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                                                 onClick={() => setSelectedFloorStart(cp)}
                                                 className={`px-2 py-1 rounded-lg border text-[11px] font-black transition-all cursor-pointer ${
                                                     selectedFloorStart === cp
-                                                        ? 'bg-red-100 border-red-400 text-[#2b3648]'
-                                                        : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:text-[#2b3648]'
+                                                        ? 'bg-red-600/40 border-red-400 text-white'
+                                                        : 'bg-[#0c1324]/70 border-amber-200/15 text-slate-400 hover:text-slate-200'
                                                 }`}
                                             >
                                                 {cp}층
@@ -410,13 +410,13 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                     ) : (
                         <div className="space-y-3">
                             {/* Floor Status Bar */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white border border-[#c3cdda]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#0c1324]/90 border border-white/10">
                                 <div className="flex items-center gap-2.5">
-                                    <span className="px-2.5 py-1 rounded-lg bg-red-100 border border-red-400 text-xs font-black text-red-700">
+                                    <span className="px-2.5 py-1 rounded-lg bg-red-950 border border-red-600/60 text-xs font-black text-red-200">
                                         {currentFloor}F · 권장 Lv.{floorLevel.toLocaleString()}
                                     </span>
                                     {isAbyssBossFloor(currentFloor) && (
-                                        <span className="px-2 py-1 rounded-lg bg-amber-100 border border-amber-400 text-[11px] font-black text-amber-700">
+                                        <span className="px-2 py-1 rounded-lg bg-amber-950 border border-amber-500/60 text-[11px] font-black text-amber-300">
                                             차원 수호자 보스층 (룬석 {gridState.activeRunesCount}/{gridState.totalRunesRequired})
                                         </span>
                                     )}
@@ -428,16 +428,16 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                             </div>
 
                             {notice && (
-                                <div className="p-2.5 rounded-xl bg-amber-100 border border-amber-400 text-xs text-amber-700 flex items-center justify-between">
-                                    <span><strong className="text-amber-700">[{notice.title}]</strong> {notice.desc}</span>
-                                    <button onClick={() => setNotice(null)} className="text-amber-700 hover:text-[#2b3648] ml-2 cursor-pointer">확인</button>
+                                <div className="p-2.5 rounded-xl bg-amber-950/50 border border-amber-500/50 text-xs text-amber-200 flex items-center justify-between">
+                                    <span><strong className="text-amber-300">[{notice.title}]</strong> {notice.desc}</span>
+                                    <button onClick={() => setNotice(null)} className="text-amber-400 hover:text-white ml-2 cursor-pointer">확인</button>
                                 </div>
                             )}
 
                             {/* 2D Grid */}
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                                 <div
-                                    className="grid gap-1 p-2 rounded-2xl bg-[#eef1f6] border border-[#c3cdda]"
+                                    className="grid gap-1 p-2 rounded-2xl bg-[#070b16] border border-white/10"
                                     style={{ gridTemplateColumns: `repeat(${gridState.width}, minmax(0, 1fr))` }}
                                 >
                                     {gridState.tiles.flat().map((tile) => {
@@ -445,35 +445,35 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                                         const isAdjacent = Math.abs(tile.x - gridState.playerPos.x) + Math.abs(tile.y - gridState.playerPos.y) === 1;
                                         const isWall = tile.type === 'wall';
 
-                                        let cellBg = isWall ? 'bg-white border-[#c3cdda]' : 'bg-[#e3e8ef] border-[#c3cdda]';
+                                        let cellBg = isWall ? 'bg-[#0c1324]/90 border-[#0c1324]' : 'bg-[#16203a]/70 border-amber-200/15';
                                         let icon: React.ReactNode = null;
 
                                         if (!tile.isRevealed) {
-                                            cellBg = 'bg-black/95 border-[#c3cdda]';
+                                            cellBg = 'bg-black/95 border-[#0c1324]/60';
                                         } else if (isPlayer) {
-                                            cellBg = 'bg-cyan-100 border-cyan-400 ring-1 ring-cyan-400';
+                                            cellBg = 'bg-cyan-600/40 border-cyan-400 ring-1 ring-cyan-400';
                                             icon = <span className="text-sm select-none">🧙</span>;
                                         } else if (tile.type === 'stairs') {
-                                            cellBg = 'bg-emerald-100 border-emerald-400 animate-pulse';
+                                            cellBg = 'bg-emerald-950/90 border-emerald-400 animate-pulse';
                                             icon = <span className="text-xs sm:text-sm select-none" title="다음 층 계단">🪜</span>;
                                         } else if (!tile.isCleared && !tile.isIdentified && tile.content) {
-                                            cellBg = 'bg-[#e3e8ef] border-amber-400';
-                                            icon = <span className="text-xs font-black text-amber-700 select-none">?</span>;
+                                            cellBg = 'bg-[#16203a]/80 border-amber-500/50';
+                                            icon = <span className="text-xs font-black text-amber-300 select-none">?</span>;
                                         } else if (!tile.isCleared && tile.content === 'boss') {
-                                            cellBg = 'bg-red-100 border-red-400 animate-pulse';
-                                            icon = <Skull size={13} className="text-red-700" />;
+                                            cellBg = 'bg-red-900/70 border-red-400 animate-pulse';
+                                            icon = <Skull size={13} className="text-red-300" />;
                                         } else if (!tile.isCleared && (tile.content === 'enemy' || tile.content === 'miniboss')) {
-                                            cellBg = 'bg-rose-100 border-rose-400';
-                                            icon = <ShieldAlert size={12} className="text-rose-700" />;
+                                            cellBg = 'bg-rose-950/70 border-rose-500/70';
+                                            icon = <ShieldAlert size={12} className="text-rose-300" />;
                                         } else if (!tile.isCleared && tile.content === 'chest') {
-                                            cellBg = 'bg-amber-100 border-amber-400';
-                                            icon = <Gift size={12} className="text-amber-700" />;
+                                            cellBg = 'bg-amber-950/70 border-amber-500/70';
+                                            icon = <Gift size={12} className="text-amber-300" />;
                                         } else if (!tile.isCleared && tile.content === 'rune_stone') {
-                                            cellBg = 'bg-indigo-100 border-indigo-400';
-                                            icon = <Lock size={12} className="text-indigo-700" />;
+                                            cellBg = 'bg-indigo-950/70 border-indigo-400';
+                                            icon = <Lock size={12} className="text-indigo-300" />;
                                         } else if (!tile.isCleared && tile.content === 'shrine') {
-                                            cellBg = 'bg-teal-100 border-teal-400';
-                                            icon = <Trophy size={12} className="text-teal-700" />;
+                                            cellBg = 'bg-teal-950/70 border-teal-400';
+                                            icon = <Trophy size={12} className="text-teal-300" />;
                                         }
 
                                         return (
@@ -494,11 +494,11 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                                 <div className="flex flex-col items-center gap-2">
                                     <div className="grid grid-cols-3 gap-1.5 w-32">
                                         <div />
-                                        <button onClick={() => moveByDelta(0, -1)} className="p-2.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] cursor-pointer flex justify-center"><ChevronUp size={16} /></button>
+                                        <button onClick={() => moveByDelta(0, -1)} className="p-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white cursor-pointer flex justify-center"><ChevronUp size={16} /></button>
                                         <div />
-                                        <button onClick={() => moveByDelta(-1, 0)} className="p-2.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] cursor-pointer flex justify-center"><ChevronLeft size={16} /></button>
-                                        <button onClick={() => moveByDelta(0, 1)} className="p-2.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] cursor-pointer flex justify-center"><ChevronDown size={16} /></button>
-                                        <button onClick={() => moveByDelta(1, 0)} className="p-2.5 rounded-xl bg-[#e3e8ef] hover:bg-[#e3e8ef] text-[#2b3648] cursor-pointer flex justify-center"><ChevronRight size={16} /></button>
+                                        <button onClick={() => moveByDelta(-1, 0)} className="p-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white cursor-pointer flex justify-center"><ChevronLeft size={16} /></button>
+                                        <button onClick={() => moveByDelta(0, 1)} className="p-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white cursor-pointer flex justify-center"><ChevronDown size={16} /></button>
+                                        <button onClick={() => moveByDelta(1, 0)} className="p-2.5 rounded-xl bg-[#16203a] hover:bg-slate-700 text-white cursor-pointer flex justify-center"><ChevronRight size={16} /></button>
                                     </div>
                                     <button
                                         onClick={() => {
@@ -510,7 +510,7 @@ const AbyssTowerModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle
                                                 );
                                             }
                                         }}
-                                        className="mt-2 px-3 py-1.5 rounded-lg bg-white border border-[#c3cdda] text-xs text-[#3d4b61] hover:text-[#2b3648] cursor-pointer"
+                                        className="mt-2 px-3 py-1.5 rounded-lg bg-[#0c1324] border border-amber-200/15 text-xs text-slate-300 hover:text-white cursor-pointer"
                                     >
                                         입구(체크포인트 선택)로 복귀
                                     </button>

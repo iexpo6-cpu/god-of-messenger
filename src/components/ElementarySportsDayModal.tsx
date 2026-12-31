@@ -85,32 +85,32 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
 
     return (
         <div className="game-overlay fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-            <div className="border-2 border-[#2c4a73] p-[3px] shadow-[inset_0_0_0_2px_#f4f8fd,0_18px_50px_rgba(0,0,0,.65)] w-full max-w-lg bg-[#cfd9e6]   rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                <div className="bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] border-b border-[#2c5488] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] p-4       flex items-center justify-between">
+            <div className="w-full max-w-lg bg-[#0c1324] border border-amber-400/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="p-4 bg-gradient-to-r from-sky-950 via-[#0c1324] to-amber-950/60 border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 bg-amber-100 border border-amber-400 rounded-xl text-amber-700">
+                        <div className="p-2 bg-amber-500/20 border border-amber-400/40 rounded-xl text-amber-300">
                             <Flag size={18} />
                         </div>
                         <div>
-                            <div className="text-[10px] font-bold text-white uppercase">초급학교 {character.schoolData?.grade || 1}학년 시즌 이벤트</div>
-                            <h3 className="text-base font-black text-white [text-shadow:0_1px_0_#173a66]">가을 대운동회 (청백전)</h3>
+                            <div className="text-[10px] font-bold text-amber-300 uppercase">초급학교 {character.schoolData?.grade || 1}학년 시즌 이벤트</div>
+                            <h3 className="text-base font-black text-white">가을 대운동회 (청백전)</h3>
                         </div>
                     </div>
                     {step === 'setup' && (
-                        <button onClick={onClose} className="shrink-0 w-7 h-6 flex items-center justify-center rounded-md border border-[#7a2417] bg-gradient-to-b from-[#ff9a7d] to-[#d9432a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.55)] cursor-pointer">
+                        <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-white/5">
                             <X size={18} />
                         </button>
                     )}
                 </div>
 
                 {/* 학교 운동장 비주얼 배너 */}
-                <div className="relative h-24 sm:h-28 border-b border-[#c3cdda] overflow-hidden shrink-0">
+                <div className="relative h-24 sm:h-28 border-b border-white/10 overflow-hidden shrink-0">
                     <ElementaryBackdrop variant="sports_field" compact />
                     <div className="relative z-10 h-full flex items-end justify-between px-4 pb-2">
-                        <span className="px-2 py-0.5 rounded-full bg-[#eef1f6] border border-[#c3cdda] text-[10px] font-bold text-amber-700">
+                        <span className="px-2 py-0.5 rounded-full bg-black/55 border border-white/20 text-[10px] font-bold text-amber-200">
                             🏟️ 초급학교 대운동장
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#eef1f6] border border-[#c3cdda] text-[10px] font-bold text-sky-700">
+                        <span className="px-2 py-0.5 rounded-full bg-black/55 border border-white/20 text-[10px] font-bold text-sky-200">
                             {team} · 합산 {scores.relay + scores.gourd + scores.spar}점
                         </span>
                     </div>
@@ -121,7 +121,7 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
                     {step === 'setup' && (
                         <>
                             <div>
-                                <div className="text-xs font-bold text-[#3d4b61] mb-2">1. 소속 팀 선택</div>
+                                <div className="text-xs font-bold text-slate-300 mb-2">1. 소속 팀 선택</div>
                                 <div className="grid grid-cols-2 gap-2.5">
                                     {(['청군', '백군'] as const).map(t => (
                                         <button
@@ -130,9 +130,9 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
                                             className={`p-3 rounded-xl border font-bold text-sm transition-all ${
                                                 team === t
                                                     ? t === '청군'
-                                                        ? 'bg-sky-100 border-sky-400 text-sky-700'
-                                                        : 'bg-slate-100/15 border-[#c3cdda] text-[#2b3648]'
-                                                    : 'bg-white border-[#c3cdda] text-[#5b6a82] hover:bg-[#e3e8ef]'
+                                                        ? 'bg-sky-900/60 border-sky-400 text-sky-200'
+                                                        : 'bg-slate-100/15 border-white text-white'
+                                                    : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
                                             }`}
                                         >
                                             {t === '청군' ? '🔵 청군' : '⚪ 백군'}
@@ -142,12 +142,12 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
                             </div>
 
                             <div>
-                                <div className="text-xs font-bold text-[#3d4b61] mb-2 flex items-center gap-1.5">
-                                    <Users size={14} className="text-amber-700" />
+                                <div className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-1.5">
+                                    <Users size={14} className="text-amber-300" />
                                     2. 함께 뛸 반 친구 선택 (최대 2명)
                                 </div>
                                 {classmates.length === 0 ? (
-                                    <p className="text-xs text-[#5b6a82]">같은 반 친구가 없어 혼자 출전합니다.</p>
+                                    <p className="text-xs text-slate-400">같은 반 친구가 없어 혼자 출전합니다.</p>
                                 ) : (
                                     <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
                                         {classmates.slice(0, 8).map(c => {
@@ -158,12 +158,12 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
                                                     onClick={() => togglePartner(c.id)}
                                                     className={`p-2.5 rounded-xl border text-left text-xs transition-all ${
                                                         picked
-                                                            ? 'bg-amber-100 border-amber-400 text-amber-700'
-                                                            : 'bg-white border-[#c3cdda] text-[#3d4b61] hover:bg-[#e3e8ef]'
+                                                            ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+                                                            : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
                                                     }`}
                                                 >
                                                     <div className="font-bold truncate">{c.name}</div>
-                                                    <div className="text-[10px] text-[#5b6a82]">호감도 {c.affection || 0}</div>
+                                                    <div className="text-[10px] text-slate-400">호감도 {c.affection || 0}</div>
                                                 </button>
                                             );
                                         })}
@@ -183,14 +183,14 @@ const ElementarySportsDayModal: React.FC<Props> = ({ character, onClose, onUpdat
 
                     {step === 'done' && (
                         <div className="space-y-4 text-center py-2">
-                            <Trophy size={40} className="mx-auto text-amber-700" />
-                            <div className="text-base font-black text-[#2b3648]">가을 운동회 폐회!</div>
-                            <div className="p-3.5 rounded-xl bg-emerald-100 border border-emerald-400 text-xs text-emerald-700 font-bold flex items-center justify-center gap-2">
-                                <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
+                            <Trophy size={40} className="mx-auto text-amber-400" />
+                            <div className="text-base font-black text-white">가을 운동회 폐회!</div>
+                            <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 font-bold flex items-center justify-center gap-2">
+                                <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
                                 <span>{finalSummary}</span>
                             </div>
-                            <div className="text-[11px] text-[#5b6a82] flex items-center justify-center gap-1">
-                                <Zap size={12} className="text-amber-700" /> 시상식 장면이 추억 앨범에 저장되었습니다.
+                            <div className="text-[11px] text-slate-400 flex items-center justify-center gap-1">
+                                <Zap size={12} className="text-amber-300" /> 시상식 장면이 추억 앨범에 저장되었습니다.
                             </div>
                             <button
                                 onClick={onClose}
