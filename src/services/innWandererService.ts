@@ -5,6 +5,7 @@
 import { Character, Companion, JobType } from '../types';
 import { generateName, generateCompanionStats, generateDefaultVisualUrl } from '../utils';
 import { getPlayerFame } from './raceRecruitService';
+import { getWandererLook } from './recruitLook';
 
 const WANDERER_CLASSES = ['검사', '창술사', '마법사', '궁수', '도적', '권사', '버서커', '거너', '에너지술사'];
 
@@ -86,6 +87,8 @@ const buildWanderer = (character: Character, month: string, nation: string, rand
     } as unknown as Companion;
     // 명성은 레벨에 비례. 이름·초상화를 뽑은 뒤에 굴려야 같은 달의 인물이 바뀌지 않는다
     person.reputation = Math.floor(rand() * level * 20);
+    // 여관 지도에 서 있던 모습 그대로 영입된다
+    person.rpgSpriteKey = getWandererLook(name, gender, classType, nation).key;
     return person;
 };
 

@@ -1,4 +1,5 @@
 
+import { getContactGender, getContactLook } from '../services/recruitLook';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Character, Enemy, Criminal, JobType, Quest,MercenaryRank, Companion, MilitaryRank, WorldReaction, ClassTier, RumorData, Item, ItemRarity, SkillType, Stats, SimpleStudent, RelationType } from '../types';
 import { X, Search, Skull, Target, Sword, Coins, Loader2, MessageCircle, Gavel, CheckCircle, Package, Clock, Users, MapPin, AlertTriangle, Eye, Compass, Crosshair, User, ShieldAlert, ChevronRight, Info, RefreshCw, TrendingDown, Medal, Award, UserCheck, ArrowRight, UserPlus, Sparkles, Send, Trash2, Moon, Gem, Scroll } from 'lucide-react';
@@ -540,13 +541,14 @@ const BackAlleyModal: React.FC<Props> = ({ character, onClose, onUpdateCharacter
         const level = 10 + Math.floor(Math.random() * 100 +10);
         const finalLevel = Math.max(1, level);
         const type = SHINRYOKU_TYPES_LIST[Math.floor(Math.random() * SHINRYOKU_TYPES_LIST.length)];
-        const gender = Math.random() > 0.5 ? "남성" : "여성";
+        const gender = getContactGender(rumor.id);
         const genderParam = gender === "남성" ? "male" : "female";
         const npcName = generateName(loc.nation, genderParam);
         const tier = getTierByLevel(finalLevel);
 
         let baseNpc: Companion = {
             id: rumor.id,
+            rpgSpriteKey: getContactLook(rumor.id, loc.region, loc.nation).key,
             name: npcName,
             age: `${20 + Math.floor(Math.random()*10)}세`,
             gender: gender,

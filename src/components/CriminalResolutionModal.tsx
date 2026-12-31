@@ -1,5 +1,6 @@
 
 
+import { getCriminalLook } from '../services/recruitLook';
 import React, { useState, useRef, useEffect } from 'react';
 import { Character, Criminal, Companion, JobType, ClassTier } from '../types';
 import { X, Skull, UserPlus, ShieldAlert, MessageCircle, Send, Loader2, Coins, TrendingUp, Gavel, AlertTriangle, ShieldCheck, Heart, Flame, Globe, User } from 'lucide-react';
@@ -194,6 +195,7 @@ const CriminalResolutionModal: React.FC<Props> = ({ character, criminal, onClose
 
             const hired: Companion = {
                 id: criminal.id,
+                rpgSpriteKey: getCriminalLook(criminal).key,
                 name: criminal.name,
                 age: "알 수 없음",
                 gender: criminal.gender, 

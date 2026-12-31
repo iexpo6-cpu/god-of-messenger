@@ -72,6 +72,8 @@ import {
     type DistrictIllusSpot
 , ALLEY_K } from '../services/illustratedDistrictMaps';
 import { getInnWanderer, getInnWandererGreeting } from '../services/innWandererService';
+import { getContactGender, getContactLook, getCriminalLook } from '../services/recruitLook';
+import { getRpgSpriteUrlByKey } from '../services/rpgSpriteManifest';
 import { drawSacredDepthOcclusion } from '../services/illustratedSacredMaps';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, Lock, MessageSquare, Sparkles, X } from 'lucide-react';
 
@@ -545,6 +547,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 opensBlackMarket?: boolean;
                 opensKingMeeting?: boolean;
                 stationary?: boolean;
+                /** 영입 가능한 인물: 영입 뒤에도 같은 모습이 되도록 따로 정한 외형 */
+                spriteUrl?: string;
             }
         ): DistrictNpcNode => {
             const px = (tx + 0.5) * CITY_TILE_SIZE;
@@ -559,7 +563,7 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                 innSection: options?.innSection,
                 opensBlackMarket: options?.opensBlackMarket,
                 opensKingMeeting: options?.opensKingMeeting,
-                spriteUrl: resolveNpcRpgSprite({ id, name, gender, role, appearance: '' }, region, nation).url,
+                spriteUrl: options?.spriteUrl || resolveNpcRpgSprite({ id, name, gender, role, appearance: '' }, region, nation).url,
                 px,
                 py,
                 homePx: px,
@@ -669,7 +673,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             actionLabel: `${wanderer.name}와(과) 대화 / 영입`,
                             serviceBuildingId: 'inn',
                             innSection: 'wanderer',
-                            stationary: true
+                            stationary: true,
+                            spriteUrl: wanderer.rpgSpriteKey ? getRpgSpriteUrlByKey(wanderer.rpgSpriteKey) : undefined
                         })
                     );
                 }
@@ -701,11 +706,12 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             `"${contact.content || '드디어 만났군. 내 제안을 들어보겠나?'}" (${city} 뒷골목에서 접선 가능)`,
                             slot.tx * ALLEY_K,
                             slot.ty * ALLEY_K,
-                            'female',
+                            getContactGender(contact.id) === '남성' ? 'male' : 'female',
                             {
                                 actionLabel: '인물 접선하기 (뒷골목 모달)',
                                 serviceBuildingId: 'back_alley',
-                                stationary: true
+                                stationary: true,
+                                spriteUrl: getContactLook(contact.id, region, nation).url
                             }
                         )
                     );
@@ -729,7 +735,8 @@ const DistrictRpgCanvas: React.FC<DistrictRpgCanvasProps> = ({
                             {
                                 actionLabel: '수배범 추적 / 교전하기',
                                 serviceBuildingId: 'back_alley',
-                                stationary: true
+                                stationary: true,
+                                spriteUrl: getCriminalLook(crim).url
                             }
                         )
                     );
