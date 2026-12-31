@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { SpriteDirection } from '../services/rpgSpriteManifest';
 import { isBlinkUnlocked, isDashUnlocked, subscribeDashUnlock, triggerDash } from '../services/canvasDash';
 
@@ -40,16 +39,103 @@ const readDpadSettings = (): { visible: boolean; size: DpadSizePreset; opacity: 
     }
 };
 
+interface JoystickProps {
+    /** 끄는 방향. 손을 떼면 (0, 0). 길이는 0 또는 1 */
+    onVector: (vx: number, vy: number) => void;
+    /** 가운데를 끌지 않고 톡 눌렀을 때 */
+    onTap?: () => void;
+    tapLabel?: string;
+    className?: string;
+    children?: React.ReactNode;
+}
+
+/** 가운데 동그라미를 끌어서 움직이는 조이스틱 */
+export const Joystick: React.FC<JoystickProps> = ({ onVector, onTap, tapLabel, className = '', children }) => {
+    const baseRef = useRef<HTMLDivElement>(null);
+    const pointerRef = useRef<number | null>(null);
+    const startRef = useRef({ x: 0, y: 0, t: 0, center: false, moved: false });
+    const [knob, setKnob] = useState<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
+
+    const update = (clientX: number, clientY: number) => {
+        const el = baseRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const dx = clientX - (rect.left + rect.width / 2);
+        const dy = clientY - (rect.top + rect.height / 2);
+        const dist = Math.hypot(dx, dy);
+        const reach = rect.width * 0.3;
+        const k = dist > reach ? reach / dist : 1;
+        setKnob({ x: dx * k, y: dy * k, active: true });
+        if (Math.hypot(clientX - startRef.current.x, clientY - startRef.current.y) > rect.width * 0.1) startRef.current.moved = true;
+        // 가운데를 막 누른 동안에는 움직이지 않는다(톡 누르기와 구분)
+        if (dist < rect.width * 0.12) {
+            onVector(0, 0);
+            return;
+        }
+        // 거의 가로·세로로 끌면 곧게 간다
+        let vx = dx / dist;
+        let vy = dy / dist;
+        if (Math.abs(vx) < 0.25) vx = 0;
+        if (Math.abs(vy) < 0.25) vy = 0;
+        const len = Math.hypot(vx, vy) || 1;
+        onVector(vx / len, vy / len);
+    };
+
+    const end = (e: React.PointerEvent, tapped: boolean) => {
+        if (e.pointerId !== pointerRef.current) return;
+        pointerRef.current = null;
+        setKnob({ x: 0, y: 0, active: false });
+        onVector(0, 0);
+        const st = startRef.current;
+        if (tapped && st.center && !st.moved && Date.now() - st.t < 500) onTap?.();
+    };
+
+    return (
+        <div
+            ref={baseRef}
+            onPointerDown={e => {
+                if ((e.target as HTMLElement).closest('[data-joystick-button="true"]')) return;
+                e.preventDefault();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const fromCenter = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+                pointerRef.current = e.pointerId;
+                startRef.current = { x: e.clientX, y: e.clientY, t: Date.now(), center: fromCenter < rect.width * 0.24, moved: false };
+                try {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                    // ignore
+                }
+                update(e.clientX, e.clientY);
+            }}
+            onPointerMove={e => { if (e.pointerId === pointerRef.current) update(e.clientX, e.clientY); }}
+            onPointerUp={e => end(e, true)}
+            onPointerCancel={e => end(e, false)}
+            style={{ touchAction: 'none' }}
+            className={`select-none cursor-pointer ${className}`}
+        >
+            <div className="absolute inset-0 rounded-full border-2 border-[#2c4a73] bg-[#cfd9e6]/45 shadow-[inset_0_0_0_3px_rgba(244,248,253,.6),0_6px_18px_rgba(0,0,0,.45)]" />
+            {(['top-[6%] left-1/2 -translate-x-1/2', 'bottom-[6%] left-1/2 -translate-x-1/2 rotate-180', 'left-[6%] top-1/2 -translate-y-1/2 -rotate-90', 'right-[6%] top-1/2 -translate-y-1/2 rotate-90']).map(pos => (
+                <span key={pos} className={`absolute ${pos} pointer-events-none w-0 h-0 border-x-[6px] border-x-transparent border-b-[8px] border-b-[#2c4a73]/80`} />
+            ))}
+            <div
+                role={onTap ? 'button' : undefined}
+                aria-label={tapLabel}
+                className={`absolute left-[28%] top-[28%] w-[44%] h-[44%] rounded-full flex items-center justify-center border-2 border-[#2c5488] bg-gradient-to-b from-[#8fc2f2] via-[#4d8bd3] to-[#2f66a8] text-white text-xs font-black shadow-[inset_0_2px_0_rgba(255,255,255,.55),0_4px_10px_rgba(0,0,0,.45)] [text-shadow:0_1px_0_#173a66] ${knob.active ? 'brightness-110' : 'transition-transform duration-150'}`}
+                style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
+            >
+                {tapLabel}
+            </div>
+            {children}
+        </div>
+    );
+};
+
 export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
     dpadDirRef,
     dpadVectorRef,
     onInteract,
 }) => {
     const [settings, setSettings] = useState(readDpadSettings);
-    const [activeDir, setActiveDir] = useState<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
-    const containerRef = useRef<HTMLDivElement>(null);
-    const draggingRef = useRef(false);
-    const pointerRef = useRef<number | null>(null);
     const canDash = useSyncExternalStore(subscribeDashUnlock, isDashUnlocked);
     const canBlink = useSyncExternalStore(subscribeDashUnlock, isBlinkUnlocked);
 
@@ -79,141 +165,32 @@ export const UnifiedCanvasDpad: React.FC<UnifiedCanvasDpadProps> = ({
                     dpadDirRef.current = vy < 0 ? 'up' : 'down';
                 }
             }
-            setActiveDir({ vx, vy });
         },
         [dpadDirRef, dpadVectorRef]
     );
 
-    const updateFromPointer = useCallback(
-        (clientX: number, clientY: number) => {
-            const el = containerRef.current;
-            if (!el) return;
-            const rect = el.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const dx = clientX - cx;
-            const dy = clientY - cy;
-            const dist = Math.hypot(dx, dy);
-            const deadzone = rect.width * 0.14;
-            if (dist < deadzone) {
-                applyVector(0, 0);
-                return;
-            }
-            // Quantize to 8 directions (45 deg sectors)
-            const angle = Math.atan2(dy, dx);
-            const sector = Math.round(angle / (Math.PI / 4));
-            const norm = Math.SQRT1_2;
-            const map8: Record<number, [number, number]> = {
-                0: [1, 0],
-                1: [norm, norm],
-                2: [0, 1],
-                3: [-norm, norm],
-                4: [-1, 0],
-                [-4]: [-1, 0],
-                [-3]: [-norm, -norm],
-                [-2]: [0, -1],
-                [-1]: [norm, -norm],
-            };
-            const [vx, vy] = map8[sector] || [0, 0];
-            applyVector(vx, vy);
-        },
-        [applyVector]
-    );
-
-    const stopDrag = useCallback(() => {
-        draggingRef.current = false;
-        applyVector(0, 0);
-    }, [applyVector]);
-
     if (!settings.visible) return null;
 
-    const iconSize = settings.size === 'small' ? 18 : settings.size === 'large' ? 24 : 22;
-    const opacityClass = settings.opacity === 'translucent' ? 'opacity-60' : 'opacity-90';
+    const opacityClass = settings.opacity === 'translucent' ? 'opacity-60' : 'opacity-95';
 
     return (
-        <div
-            ref={containerRef}
-            onPointerDown={e => {
-                if ((e.target as HTMLElement).closest('[data-dpad-confirm="true"]')) return;
-                draggingRef.current = true;
-                pointerRef.current = e.pointerId;
-                try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                } catch {
-                    // ignore
-                }
-                updateFromPointer(e.clientX, e.clientY);
-            }}
-            onPointerMove={e => {
-                if (!draggingRef.current || e.pointerId !== pointerRef.current) return;
-                updateFromPointer(e.clientX, e.clientY);
-            }}
-            onPointerUp={e => { if (e.pointerId === pointerRef.current) stopDrag(); }}
-            onPointerCancel={e => { if (e.pointerId === pointerRef.current) stopDrag(); }}
-            style={{ touchAction: 'none' }}
-            className={`absolute z-20 grid grid-cols-3 gap-1.5 ${SIZE_CLASSES[settings.size]} ${opacityClass} select-none transition-all ${DPAD_POSITION_CLASS}`}
+        <Joystick
+            onVector={applyVector}
+            onTap={onInteract}
+            tapLabel="확인"
+            className={`absolute z-20 ${SIZE_CLASSES[settings.size]} ${opacityClass} ${DPAD_POSITION_CLASS}`}
         >
-            <div />
-            <button
-                type="button"
-                aria-label="위로 이동"
-                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vy < -0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
-                }`}
-            >
-                <ArrowUp size={iconSize} />
-            </button>
-            <div />
-            <button
-                type="button"
-                aria-label="왼쪽 이동"
-                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vx < -0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
-                }`}
-            >
-                <ArrowLeft size={iconSize} />
-            </button>
-            <button
-                type="button"
-                data-dpad-confirm="true"
-                onClick={e => {
-                    e.stopPropagation();
-                    onInteract();
-                }}
-                className="bg-amber-600/90 active:bg-amber-500 active:scale-95 border border-amber-300 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg cursor-pointer"
-            >
-                확인
-            </button>
-            <button
-                type="button"
-                aria-label="오른쪽 이동"
-                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vx > 0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
-                }`}
-            >
-                <ArrowRight size={iconSize} />
-            </button>
-            <div />
-            <button
-                type="button"
-                aria-label="아래로 이동"
-                className={`border border-amber-200/25 rounded-xl flex items-center justify-center text-white pointer-events-none ${
-                    activeDir.vy > 0.3 ? 'bg-amber-600/85' : 'bg-[#0c1324]/85'
-                }`}
-            >
-                <ArrowDown size={iconSize} />
-            </button>
-            {/* 방향키를 누른 채 다른 손가락으로 눌러도 되도록 click 이 아니라 pointerdown 에서 발동 */}
+            {/* 조이스틱을 끈 채 다른 손가락으로 눌러도 되도록 click 이 아니라 pointerdown 에서 발동 */}
             {canDash && <button
                 type="button"
-                data-dpad-confirm="true"
+                data-joystick-button="true"
                 aria-label={canBlink ? '순간이동' : '돌진'}
                 onPointerDown={e => { e.preventDefault(); e.stopPropagation(); triggerDash(); }}
-                className={`${canBlink ? 'bg-sky-600/90 active:bg-sky-500 border-sky-300 leading-tight' : 'bg-rose-600/90 active:bg-rose-500 border-rose-300'} active:scale-95 border rounded-xl flex items-center justify-center text-center text-white text-xs font-black shadow-lg cursor-pointer`}
+                className={`${canBlink ? 'bg-sky-600 active:bg-sky-500 border-sky-200' : 'bg-rose-600 active:bg-rose-500 border-rose-200'} absolute -top-1 -right-1 w-[30%] h-[30%] rounded-full border-2 active:scale-95 flex items-center justify-center text-center leading-tight text-white text-[11px] font-black shadow-lg cursor-pointer`}
             >
                 {canBlink ? <span>순간<br />이동</span> : '돌진'}
             </button>}
-        </div>
+        </Joystick>
     );
 };
 

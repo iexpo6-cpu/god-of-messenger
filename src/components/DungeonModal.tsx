@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { Joystick } from './UnifiedCanvasDpad';
 import { Character, Enemy } from '../types';
 import { 
     X, Sword, Shield, Clock, Calendar, Sun, ChevronRight, Skull, Crown, Heart, Loader2, 
@@ -864,12 +865,31 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
     /**
      * D-Pad 방향 이동 헬퍼
      */
+    /** 조이스틱: 끄는 동안 같은 방향으로 계속 한 칸씩 */
+    const stickRef = useRef<{ key: string; timer: number | null }>({ key: '', timer: null });
+    const moveRef = useRef<(dx: number, dy: number) => void>(() => {});
+    const handleStick = useCallback((vx: number, vy: number) => {
+        const dx = vx === 0 && vy === 0 ? 0 : Math.abs(vx) >= Math.abs(vy) ? Math.sign(vx) : 0;
+        const dy = vx === 0 && vy === 0 ? 0 : dx === 0 ? Math.sign(vy) : 0;
+        const key = dx || dy ? `${dx},${dy}` : '';
+        const st = stickRef.current;
+        if (key === st.key) return;
+        if (st.timer !== null) window.clearInterval(st.timer);
+        st.key = key;
+        st.timer = null;
+        if (!key) return;
+        moveRef.current(dx, dy);
+        st.timer = window.setInterval(() => moveRef.current(dx, dy), 220);
+    }, []);
+    useEffect(() => () => { if (stickRef.current.timer !== null) window.clearInterval(stickRef.current.timer); }, []);
+
     const handleDPadMove = (dx: number, dy: number) => {
         if (!gridState) return;
         const targetX = gridState.playerPos.x + dx;
         const targetY = gridState.playerPos.y + dy;
         handleMoveToTile(targetX, targetY);
     };
+    moveRef.current = handleDPadMove;
 
     // PC 키보드 방향키(↑↓←→) 및 WASD 조작 지원
     useEffect(() => {
@@ -1160,42 +1180,8 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
                                 {/* D-Pad 한 손 방향키 및 키보드 컨트롤러 */}
                                 <div className="col-span-5 lg:w-full bg-[#eef1f6] border border-[#c3cdda] p-2 sm:p-3 rounded-xl flex flex-col items-center justify-center">
                                     <span className="text-[9px] sm:text-[10px] font-bold text-amber-700 mb-0.5 text-center">방향키 / WASD</span>
-                                    <span className="text-[8px] sm:text-[9px] text-[#6b7a90] mb-1 sm:mb-2 hidden sm:block">클릭 또는 키보드로 이동</span>
-                                    <div className="grid grid-cols-3 gap-1 sm:gap-1.5 w-24 sm:w-36">
-                                        <div />
-                                        <button
-                                            onClick={() => handleDPadMove(0, -1)}
-                                            className="p-2 sm:p-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:bg-slate-600 rounded-lg text-[#2b3648] flex items-center justify-center font-bold"
-                                        >
-                                            <ChevronUp size={16} className="sm:w-5 sm:h-5" />
-                                        </button>
-                                        <div />
-
-                                        <button
-                                            onClick={() => handleDPadMove(-1, 0)}
-                                            className="p-2 sm:p-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:bg-slate-600 rounded-lg text-[#2b3648] flex items-center justify-center font-bold"
-                                        >
-                                            <ChevronLeft size={16} className="sm:w-5 sm:h-5" />
-                                        </button>
-                                        <div className="flex items-center justify-center text-[#8d99ab] text-[8px] sm:text-[10px] font-bold">
-                                            MOVE
-                                        </div>
-                                        <button
-                                            onClick={() => handleDPadMove(1, 0)}
-                                            className="p-2 sm:p-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:bg-slate-600 rounded-lg text-[#2b3648] flex items-center justify-center font-bold"
-                                        >
-                                            <ChevronRight size={16} className="sm:w-5 sm:h-5" />
-                                        </button>
-
-                                        <div />
-                                        <button
-                                            onClick={() => handleDPadMove(0, 1)}
-                                            className="p-2 sm:p-3 bg-[#e3e8ef] hover:bg-[#e3e8ef] active:bg-slate-600 rounded-lg text-[#2b3648] flex items-center justify-center font-bold"
-                                        >
-                                            <ChevronDown size={16} className="sm:w-5 sm:h-5" />
-                                        </button>
-                                        <div />
-                                    </div>
+                                    <span className="text-[8px] sm:text-[9px] text-[#6b7a90] mb-1 sm:mb-2 hidden sm:block">동그라미를 끌거나 키보드로 이동</span>
+                                    <Joystick onVector={handleStick} className="relative w-24 h-24 sm:w-36 sm:h-36" />
                                 </div>
                             </div>
 
