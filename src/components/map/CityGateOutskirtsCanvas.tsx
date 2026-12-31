@@ -334,7 +334,8 @@ export const CityGateOutskirtsCanvas: React.FC<CityGateOutskirtsCanvasProps> = (
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
-        const update = () => setViewport({ w: Math.max(480, el.clientWidth), h: Math.max(360, el.clientHeight) });
+        // 화면 크기 그대로 그린다. 최소값을 두면 좁은 화면에서 옆으로 눌려 보인다
+        const update = () => setViewport({ w: el.clientWidth || 480, h: el.clientHeight || 360 });
         update();
         const ro = new ResizeObserver(update);
         ro.observe(el);
