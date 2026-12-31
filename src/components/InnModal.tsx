@@ -14,7 +14,7 @@ import {
   BossData
 } from '../bossMonsters';
 import { generateName, generateCompanionStats, generateDefaultVisualUrl, calculateFinalStats } from '../utils';
-import { getInnWanderer } from '../services/innWandererService';
+import { getInnWanderer, getRecruitBlockReason } from '../services/innWandererService';
 import { 
   X, BedDouble, Beer, Sparkles, UserPlus, 
   Info, Heart, Wine, UserCheck, MapPin
@@ -292,6 +292,12 @@ export const InnModal: React.FC<InnModalProps> = ({
   // 방랑인 영입
   const handleRecruitWanderer = () => {
     if (!wanderingNpc || wanderingRecruited) return;
+
+    const blocked = getRecruitBlockReason(character, wanderingNpc);
+    if (blocked) {
+      setModalResult({ title: '영입 불가', message: `'${wanderingNpc.name}'은(는) 자신보다 못한 사람을 따르지 않습니다. ${blocked}`, type: 'warning' });
+      return;
+    }
 
     const newChar = { ...character, lastInnWandererDate: currentYearMonth };
     if (!newChar.inactiveCompanions) newChar.inactiveCompanions = [];
@@ -758,7 +764,7 @@ export const InnModal: React.FC<InnModalProps> = ({
                           <span className="text-xs text-slate-400">({wanderingNpc.gender} / {wanderingNpc.race})</span>
                         </div>
                         <p className="text-xs text-slate-400 mt-1">
-                          레벨 {wanderingNpc.level} {wanderingNpc.classType} · 호감도: <span className="text-pink-400 font-bold">{wanderingNpc.affection}</span>
+                          레벨 {wanderingNpc.level} {wanderingNpc.classType} · 명성 {(wanderingNpc.reputation || 0).toLocaleString()} · 호감도: <span className="text-pink-400 font-bold">{wanderingNpc.affection}</span>
                         </p>
                         <p className="text-xs text-slate-300 italic mt-2 bg-[#0c1324] p-2.5 rounded border border-white/10">
                           "{wanderingNpc.appearance}"
@@ -769,6 +775,12 @@ export const InnModal: React.FC<InnModalProps> = ({
                     {tavernMessage && (
                       <p className="text-xs text-amber-300 bg-amber-950/50 p-2.5 rounded-xl border border-amber-800/50 font-medium">
                         {tavernMessage}
+                      </p>
+                    )}
+
+                    {getRecruitBlockReason(character, wanderingNpc) && (
+                      <p className="text-xs text-red-300">
+                        나보다 높아 영입할 수 없습니다: {getRecruitBlockReason(character, wanderingNpc)}
                       </p>
                     )}
 
@@ -783,7 +795,8 @@ export const InnModal: React.FC<InnModalProps> = ({
                       </button>
                       <button
                         onClick={handleRecruitWanderer}
-                        className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
+                        disabled={!!getRecruitBlockReason(character, wanderingNpc)}
+                        className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-1 min-h-[40px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <UserPlus size={14} />
                         <span>동료 영입 제안</span>

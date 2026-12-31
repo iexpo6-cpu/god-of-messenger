@@ -4,6 +4,7 @@
  */
 import { Character, Companion, JobType } from '../types';
 import { generateName, generateCompanionStats, generateDefaultVisualUrl } from '../utils';
+import { getPlayerFame } from './raceRecruitService';
 
 const WANDERER_CLASSES = ['검사', '창술사', '마법사', '궁수', '도적', '권사', '버서커', '거너', '에너지술사'];
 
@@ -56,7 +57,7 @@ const buildWanderer = (character: Character, month: string, nation: string, rand
     const age = 20 + Math.floor(rand() * 15);
     const classType = WANDERER_CLASSES[Math.floor(rand() * WANDERER_CLASSES.length)];
 
-    return {
+    const person = {
         id: `inn_wanderer_${month}_${nation}`,
         name,
         age: String(age),
@@ -83,6 +84,19 @@ const buildWanderer = (character: Character, month: string, nation: string, rand
         personality: '방랑자',
         appearance: '여관 술집 한구석에서 모험의 열기를 간직한 채 술잔을 기울이는 방랑자.'
     } as unknown as Companion;
+    // 명성은 레벨에 비례. 이름·초상화를 뽑은 뒤에 굴려야 같은 달의 인물이 바뀌지 않는다
+    person.reputation = Math.floor(rand() * level * 20);
+    return person;
+};
+
+/** 주인공보다 레벨이나 명성이 높은 사람은 영입할 수 없다. 걸리는 것이 없으면 null */
+export const getRecruitBlockReason = (character: Character, target: Companion): string | null => {
+    const reasons: string[] = [];
+    const myLevel = character.level || 1;
+    const myFame = getPlayerFame(character);
+    if ((target.level || 1) > myLevel) reasons.push(`레벨 ${target.level} (내 레벨 ${myLevel})`);
+    if ((target.reputation || 0) > myFame) reasons.push(`명성 ${(target.reputation || 0).toLocaleString()} (내 명성 ${myFame.toLocaleString()})`);
+    return reasons.length ? reasons.join(', ') : null;
 };
 
 /** 여관 맵에서 방랑 인물이 건네는 말 (직업에 맞는 한마디) */
