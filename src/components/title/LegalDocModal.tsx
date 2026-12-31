@@ -16,11 +16,11 @@ export const CONTACT_ISSUES_URL = 'https://github.com/iexpo6-cpu/god-of-messenge
 const EFFECTIVE_DATE = '2026년 12월 7일';
 
 const H = ({ children }: { children: React.ReactNode }) => (
-    <h3 className="text-sm font-extrabold text-amber-700 mt-5 mb-1.5">{children}</h3>
+    <h3 className="text-sm font-extrabold text-amber-200 mt-5 mb-1.5">{children}</h3>
 );
-const P = ({ children }: { children: React.ReactNode }) => <p className="text-[13px] leading-relaxed text-[#3d4b61]">{children}</p>;
+const P = ({ children }: { children: React.ReactNode }) => <p className="text-[13px] leading-relaxed text-slate-300">{children}</p>;
 const UL = ({ children }: { children: React.ReactNode }) => (
-    <ul className="list-disc pl-5 space-y-1 text-[13px] leading-relaxed text-[#3d4b61]">{children}</ul>
+    <ul className="list-disc pl-5 space-y-1 text-[13px] leading-relaxed text-slate-300">{children}</ul>
 );
 
 const PrivacyDoc = () => (
@@ -131,13 +131,13 @@ const ContactDoc = () => (
             href={CONTACT_ISSUES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-400 bg-amber-100 hover:bg-amber-100 px-4 py-3 transition-colors"
+            className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300/30 bg-amber-500/10 hover:bg-amber-500/20 px-4 py-3 transition-colors"
         >
             <span>
-                <span className="block text-sm font-extrabold text-amber-700">GitHub 이슈로 문의하기</span>
-                <span className="block text-[11px] text-[#5b6a82] break-all">{CONTACT_ISSUES_URL}</span>
+                <span className="block text-sm font-extrabold text-amber-100">GitHub 이슈로 문의하기</span>
+                <span className="block text-[11px] text-slate-400 break-all">{CONTACT_ISSUES_URL}</span>
             </span>
-            <ExternalLink size={16} className="text-amber-700 shrink-0" />
+            <ExternalLink size={16} className="text-amber-200 shrink-0" />
         </a>
 
         <H>문의할 때 적어 주시면 좋은 것</H>
@@ -179,29 +179,29 @@ const LegalDocModal: React.FC<Props> = ({ doc, onClose, onSwitch }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
             <div
-                className="w-full sm:w-[92vw] sm:max-w-[560px] max-h-[88vh] flex flex-col bg-[#e3e8ef] border border-[#c3cdda] rounded-t-2xl sm:rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
+                className="w-full sm:w-[92vw] sm:max-w-[560px] max-h-[88vh] flex flex-col bg-slate-900/95 border border-amber-200/15 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
                 onClick={e => e.stopPropagation()}
             >
-                <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-[#c3cdda]">
+                <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-white/10">
                     <div className="flex gap-1 overflow-x-auto">
                         {(Object.keys(TITLES) as LegalDocId[]).map(id => (
                             <button
                                 key={id}
                                 onClick={() => onSwitch(id)}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                                    id === doc ? 'bg-amber-100 text-amber-700 border border-amber-400' : 'text-[#5b6a82] hover:text-[#2b3648] border border-transparent'
+                                    id === doc ? 'bg-amber-500/20 text-amber-100 border border-amber-300/40' : 'text-slate-400 hover:text-slate-200 border border-transparent'
                                 }`}
                             >
                                 {TITLES[id]}
                             </button>
                         ))}
                     </div>
-                    <button onClick={onClose} className="p-1.5 rounded-full text-[#5b6a82] hover:text-[#2b3648] hover:bg-[#e3e8ef] cursor-pointer shrink-0" title="닫기 (Esc)">
+                    <button onClick={onClose} className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0" title="닫기 (Esc)">
                         <X size={18} />
                     </button>
                 </div>
                 <div className="overflow-y-auto px-5 py-4 pb-8">
-                    <h2 className="text-lg font-extrabold text-[#2b3648] mb-2">{TITLES[doc]}</h2>
+                    <h2 className="text-lg font-extrabold text-white mb-2">{TITLES[doc]}</h2>
                     {doc === 'privacy' && <PrivacyDoc />}
                     {doc === 'terms' && <TermsDoc />}
                     {doc === 'contact' && <ContactDoc />}
