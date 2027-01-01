@@ -6,7 +6,8 @@
  */
 import { monsterFrameOf } from './monsterSheets';
 import type { AttackMotion } from './unitMotion';
-import { BOSS_SHEET_IDS, MYTHIC_SHEET_IDS } from './bossSheetList';
+import { BOSS_SHEET_IDS, MYTHIC_HD, MYTHIC_SHEET_IDS } from './bossSheetList';
+import { ATTACK_MS, HURT_MS } from './unitMotion';
 import { BOSS_FORM_ART, BOSS_FORM_SHEETS } from './bossFormList';
 import { getStageArt } from '../utils/stageCanvasKit';
 import { harmonizeMonsterStrip } from './monsterHarmonize';
@@ -16,13 +17,13 @@ const MYTHIC = new Set(MYTHIC_SHEET_IDS);
 export const BOSS_CAST_MS = 900;
 export const BOSS_INTRO_MS = 1600;
 
-export interface BossSheet { mythic: boolean; a: string; b?: string; }
+export interface BossSheet { mythic: boolean; a: string; b?: string; /** 동작 이름 -> 12칸 띠 */ hd?: Record<string, string>; }
 
 export const bossSheetOf = (imageUrl?: string): BossSheet | undefined => {
     const id = imageUrl?.match(/^https?:\/\/i\.ibb\.co\/([^\/]+)\//)?.[1];
     if (!id) return undefined;
     const base = (((import.meta as any).env?.BASE_URL as string) || '/').replace(/\/?$/, '/') + 'assets/visuals/';
-    if (MYTHIC.has(id)) return { mythic: true, a: `${base}mythic_motion/${id}_a.webp`, b: `${base}mythic_motion/${id}_b.webp` };
+    if (MYTHIC.has(id)) return { mythic: true, a: `${base}mythic_motion/${id}_a.webp`, b: `${base}mythic_motion/${id}_b.webp`, hd: MYTHIC_HD[id] && Object.fromEntries(MYTHIC_HD[id].map(k => [k, `${base}mythic_motion/hd/${id}_${k}.webp`])) };
     return BOSS.has(id) ? { mythic: false, a: `${base}boss_motion/${id}.webp` } : undefined;
 };
 
@@ -96,7 +97,7 @@ const stripOf = (url: string, drawn?: number) => {
 /** 미리 받아 둔다 */
 export const preloadBossSheet = (imageUrl?: string) => {
     const s = bossSheetOf(imageUrl);
-    if (s) { getStageArt(s.a); if (s.b) getStageArt(s.b); }
+    if (s) { getStageArt(s.a); if (s.b) getStageArt(s.b); Object.values(s.hd || {}).forEach(getStageArt); }
     [2, 3].forEach(phase => { const f = bossFormSheetOf(imageUrl, phase); if (f) getStageArt(f.a); });
 };
 
@@ -116,8 +117,39 @@ export interface BossPose {
     dying: number;
 }
 
+/** 12칸 띠가 있는 동작이면 그 칸. 칸은 600x400 이라 가로를 1.5배로 그린다 */
+const hdFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
+    if (!sheet.hd || p.dying >= 0) return null;
+    const within = (start: number | undefined, ms: number) => {
+        const t = start == null ? -1 : (p.now - start) / ms;
+        return t >= 0 && t < 1 ? t : -1;
+    };
+    const facing = (angle: number, away = false) => {
+        const c = Math.cos(angle);
+        return Math.abs(c) < 0.15 ? p.faceLeft : away ? c > 0 : c < 0;
+    };
+    const hurt = within(p.hurt?.start, HURT_MS);
+    const cast = within(p.cast?.start, BOSS_CAST_MS);
+    const attack = within(p.attack?.start, p.attack?.ms || ATTACK_MS);
+    let key: string, t: number, flip = p.faceLeft;
+    if (hurt >= 0) { key = 'hit'; t = hurt; flip = facing(p.hurt!.angle, true); }
+    else if (cast >= 0) { key = `cast${p.cast!.index}`; t = cast; flip = facing(p.cast!.angle); }
+    else if (attack >= 0) { key = 'attack'; t = attack; flip = facing(p.attack!.angle); }
+    else if (p.walk) { key = 'walk'; t = (p.now % 960) / 960; flip = p.walk.dx === 0 ? p.faceLeft : p.walk.dx < 0; }
+    else if (p.bornAt != null && p.now - p.bornAt < BOSS_INTRO_MS) return null;
+    else { key = 'idle'; t = (p.now % 1440) / 1440; }
+    const url = sheet.hd[key];
+    const img = url ? getStageArt(url) : null;
+    if (!img) return null;
+    return { art: harmonizeMonsterStrip(img, 12, p.drawn), frames: 12, frame: Math.min(11, Math.floor(t * 12)), flip, wide: 1.5 };
+};
+
+export interface BossDraw { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean; /** 칸의 가로/세로 (기본 1) */ wide?: number; }
+
 /** 지금 그릴 띠와 칸. 아직 그림을 못 받았으면 null */
-export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean } | null => {
+export const bossFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
+    const hd = hdFrame(sheet, p);
+    if (hd) return hd;
     const main = stripOf(sheet.a, p.drawn);
     if (!main) return null;
     const step = (t: number) => Math.min(3, Math.max(0, Math.floor(t * 4)));
