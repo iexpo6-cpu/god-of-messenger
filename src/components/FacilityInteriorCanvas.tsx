@@ -993,10 +993,10 @@ const FacilityInteriorCanvas: React.FC<FacilityInteriorCanvasProps> = ({
             let vx = 0;
             let vy = 0;
             const keys = keysRef.current;
-            if (keys.has('arrowleft') || keys.has('a') || dpadRef.current === 'left') vx -= 1;
-            if (keys.has('arrowright') || keys.has('d') || dpadRef.current === 'right') vx += 1;
-            if (keys.has('arrowup') || keys.has('w') || dpadRef.current === 'up') vy -= 1;
-            if (keys.has('arrowdown') || keys.has('s') || dpadRef.current === 'down') vy += 1;
+            if (keys.has('arrowleft') || keys.has('a')) vx -= 1;
+            if (keys.has('arrowright') || keys.has('d')) vx += 1;
+            if (keys.has('arrowup') || keys.has('w')) vy -= 1;
+            if (keys.has('arrowdown') || keys.has('s')) vy += 1;
             if (vx === 0 && vy === 0 && (dpadVectorRef.current.vx !== 0 || dpadVectorRef.current.vy !== 0)) {
                 vx = dpadVectorRef.current.vx;
                 vy = dpadVectorRef.current.vy;

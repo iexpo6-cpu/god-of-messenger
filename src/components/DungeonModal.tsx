@@ -869,8 +869,9 @@ const DungeonModal: React.FC<Props> = ({ isOpen, character, onClose, onBattle, o
     const stickRef = useRef<{ key: string; timer: number | null }>({ key: '', timer: null });
     const moveRef = useRef<(dx: number, dy: number) => void>(() => {});
     const handleStick = useCallback((vx: number, vy: number) => {
-        const dx = vx === 0 && vy === 0 ? 0 : Math.abs(vx) >= Math.abs(vy) ? Math.sign(vx) : 0;
-        const dy = vx === 0 && vy === 0 ? 0 : dx === 0 ? Math.sign(vy) : 0;
+        // 8방향: 한 축이 22.5도 넘게 기울면 그 축도 움직인다
+        const dx = Math.abs(vx) > 0.38 ? Math.sign(vx) : 0;
+        const dy = Math.abs(vy) > 0.38 ? Math.sign(vy) : 0;
         const key = dx || dy ? `${dx},${dy}` : '';
         const st = stickRef.current;
         if (key === st.key) return;
