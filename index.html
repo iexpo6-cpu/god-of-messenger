@@ -310,6 +310,17 @@
       .fixed.inset-0[class*="backdrop-blur"] .text-gray-600 { color: #8b93a1; }
     </style>
 
+<style>
+      /* 게임 중 창: 뒤 화면이 비쳐 보이게 (메이플식 떠 있는 창) */
+      /* 좁은 화면용 규칙(창 뒤를 94%로 칠함)보다 우선해야 한다 */
+      html .game-overlay.game-overlay.game-overlay { background-color: rgba(6, 10, 20, .22) !important; background-image: none !important; backdrop-filter: none !important; }
+      .game-page { border: 8px solid rgba(6, 10, 20, .28) !important; background-clip: padding-box !important; outline: 2px solid #2c4a73; outline-offset: -10px; }
+      @media (min-width: 640px) and (min-height: 560px) {
+        .game-overlay { padding: 6vh 6vw !important; }
+        .game-overlay > .overflow-hidden { max-height: 86vh !important; }
+        .game-page { border-width: 28px !important; outline-offset: -30px; }
+      }
+    </style>
   <script type="importmap">
 {
   "imports": {
@@ -323,8 +334,8 @@
   }
 }
 </script>
-  <script type="module" crossorigin src="./assets/index-DqBFQz_B.js"></script>
-</head>
+    <script type="module" crossorigin src="./assets/index-PPbB-cqY.js"></script>
+  </head>
   <body>
     <div id="root"></div>
   </body>
