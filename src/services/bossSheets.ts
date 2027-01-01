@@ -5,7 +5,7 @@
  * - mythic_motion/<id>_b.webp : 0~3 등장 · (스킬이 5개 미만이면) 4~7 각성 · 이어서 스킬(4칸씩)
  */
 import { monsterFrameOf } from './monsterSheets';
-import type { AttackMotion } from './unitMotion';
+import { ATTACK_MS, HURT_MS, type AttackMotion } from './unitMotion';
 import { BOSS_SHEET_IDS, MYTHIC_SHEET_IDS } from './bossSheetList';
 import { BOSS_FORM_ART, BOSS_FORM_SHEETS } from './bossFormList';
 import { getStageArt } from '../utils/stageCanvasKit';
@@ -116,12 +116,20 @@ export interface BossPose {
     dying: number;
 }
 
-/** 지금 그릴 띠와 칸. 아직 그림을 못 받았으면 null */
-export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean } | null => {
-    const main = stripOf(sheet.a, p.drawn);
-    if (!main) return null;
+/** 스킬 4칸이 넘어가는 시점. 예비 동작은 길게 잡고 타격은 빠르게 넘긴다 */
+const CAST_CUTS = [0.26, 0.5, 0.68];
+
+type Strip = NonNullable<ReturnType<typeof stripOf>>;
+export interface BossDraw {
+    art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean;
+    /** 방금 지나간 칸. 먼저 옅게 깔면 칸이 툭 바뀌지 않는다 (신화 보스만) */
+    ghost?: { frame: number; alpha: number };
+}
+
+/** 그 시각의 띠와 칸 */
+const selectFrame = (sheet: BossSheet, main: Strip, p: BossPose): BossDraw => {
     const step = (t: number) => Math.min(3, Math.max(0, Math.floor(t * 4)));
-    const pick = (strip: NonNullable<ReturnType<typeof stripOf>>, frame: number, flip = p.faceLeft) =>
+    const pick = (strip: Strip, frame: number, flip = p.faceLeft): BossDraw =>
         ({ ...strip, frame: Math.min(strip.frames - 1, frame), flip });
 
     if (p.dying >= 0) return pick(main, sheet.mythic ? 20 + step(p.dying * 1.4) : 8 + step(p.dying));
@@ -132,13 +140,14 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
     if (!hurting && castT >= 0 && castT < 1) {
         const c = Math.cos(p.cast!.angle);
         const flip = Math.abs(c) < 0.15 ? p.faceLeft : c < 0;
+        const cell = sheet.mythic ? CAST_CUTS.filter(cut => castT >= cut).length : step(castT);
         if (sheet.mythic) {
             const b = sheet.b ? stripOf(sheet.b, p.drawn) : null;
             const row = (p.cast!.count >= 5 ? 1 : 2) + p.cast!.index;
-            if (b && row * 4 < b.frames) return pick(b, row * 4 + step(castT), flip);
+            if (b && row * 4 < b.frames) return pick(b, row * 4 + cell, flip);
         } else {
             const row = 3 + p.cast!.index;
-            if (row * 4 < main.frames) return pick(main, row * 4 + step(castT), flip);
+            if (row * 4 < main.frames) return pick(main, row * 4 + cell, flip);
         }
     }
     if (move) {
@@ -153,4 +162,86 @@ export const bossFrame = (sheet: BossSheet, p: BossPose): { art: HTMLImageElemen
         return pick(main, Math.floor(p.now / 260) % 4);
     }
     return pick(main, 0);
+};
+
+/** 지금 그릴 띠와 칸. 아직 그림을 못 받았으면 null */
+export const bossFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
+    const main = stripOf(sheet.a, p.drawn);
+    if (!main) return null;
+    const now = selectFrame(sheet, main, p);
+    if (!sheet.mythic) return now;
+    // 조금 전의 칸이 지금과 다르면 막 바뀐 것이다
+    for (const [ago, alpha] of [[40, 0.5], [80, 0.25]]) {
+        const before = selectFrame(sheet, main, { ...p, now: p.now - ago, dying: p.dying >= 0 ? Math.max(0, p.dying - ago / 1000) : p.dying });
+        if (before.art === now.art && before.flip === now.flip && before.frame !== now.frame) return { ...now, ghost: { frame: before.frame, alpha } };
+    }
+    return now;
+};
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** from~to 구간에서 0→1 */
+const span = (t: number, from: number, to: number) => smooth(Math.min(1, Math.max(0, (t - from) / (to - from))));
+
+/**
+ * 신화 보스의 4칸 사이를 메우는 몸 전체 움직임. 거리는 덩치에 비례한다. (x, foot)은 발밑.
+ * 호출한 쪽에서 save/restore 한다.
+ */
+export const applyBossMotion = (ctx: CanvasRenderingContext2D, x: number, foot: number, p: BossPose) => {
+    if (p.dying >= 0) return;
+    const size = p.drawn;
+    let dx = 0, dy = 0, sx = 1, sy = 1, rot = 0;
+    const attackT = p.attack ? (p.now - p.attack.start) / (p.attack.ms || ATTACK_MS) : -1;
+    const hurtT = p.hurt ? (p.now - p.hurt.start) / HURT_MS : -1;
+    const castT = p.cast ? (p.now - p.cast.start) / BOSS_CAST_MS : -1;
+    const introT = p.bornAt != null ? (p.now - p.bornAt) / BOSS_INTRO_MS : 1;
+    const busy = (t: number) => t >= 0 && t < 1;
+
+    if (busy(castT)) {
+        // 웅크렸다가 솟구치고, 타격 칸에서 앞으로 내려찍은 뒤 돌아온다
+        const c = Math.cos(p.cast!.angle);
+        const crouch = span(castT, 0, 0.22) * (1 - span(castT, 0.22, 0.4));
+        const rise = span(castT, 0.22, 0.48) * (1 - span(castT, 0.48, 0.58));
+        const strike = span(castT, 0.48, 0.58) * (1 - span(castT, 0.72, 1));
+        dx = c * size * (0.13 * strike - 0.04 * crouch);
+        dy = -size * 0.07 * rise;
+        sx = 1 + 0.05 * crouch - 0.03 * rise + 0.04 * strike;
+        sy = 1 - 0.06 * crouch + 0.05 * rise - 0.03 * strike;
+        rot = c * 0.05 * strike;
+    } else if (busy(attackT)) {
+        // 뒤로 뺐다가(예비) 덤벼들고(타격) 제자리로. 쏘는 공격은 반동으로 밀린다
+        const c = Math.cos(p.attack!.angle), s = Math.sin(p.attack!.angle);
+        const back = span(attackT, 0, 0.3) * (1 - span(attackT, 0.3, 0.44));
+        const hit = span(attackT, 0.3, 0.44) * (1 - span(attackT, 0.62, 1));
+        const reach = p.attack!.ranged ? -0.06 : 0.16;
+        dx = c * size * (reach * hit - 0.07 * back);
+        dy = s * size * (reach * hit - 0.07 * back) * 0.4;
+        sx = 1 + 0.05 * back - 0.02 * hit;
+        sy = 1 - 0.05 * back + 0.03 * hit;
+        rot = c * (0.06 * hit - 0.04 * back);
+    } else if (p.walk) {
+        const lift = Math.abs(Math.sin(p.now * Math.PI / 240));
+        dy = -size * 0.022 * lift;
+        sy = 1 + 0.012 * (lift - 0.5);
+        rot = Math.sin(p.now * Math.PI / 480) * 0.018;
+    } else if (introT < 1) {
+        // 위에서 내려앉으며 한 번 눌린다
+        dy = -size * 0.22 * (1 - span(introT, 0, 0.35));
+        const land = span(introT, 0.33, 0.4) * (1 - span(introT, 0.4, 0.6));
+        sx = 1 + 0.08 * land; sy = 1 - 0.09 * land;
+    } else {
+        const breath = Math.sin(p.now / 520) * 0.014;
+        sx = 1 - breath * 0.5; sy = 1 + breath;
+    }
+    if (busy(hurtT)) {
+        // 때린 쪽 반대로 밀렸다가 돌아온다 (하던 동작 위에 더한다)
+        const c = Math.cos(p.hurt!.angle);
+        const push = Math.sin(Math.min(1, hurtT * 1.7) * Math.PI) * (1 - hurtT * 0.4);
+        dx += c * size * 0.06 * push + Math.sin(hurtT * 40) * size * 0.008 * (1 - hurtT);
+        sx *= 1 + 0.04 * push; sy *= 1 - 0.05 * push;
+        rot += c * 0.04 * push;
+    }
+    ctx.translate(x + dx, foot + dy);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    ctx.translate(-x, -foot);
 };

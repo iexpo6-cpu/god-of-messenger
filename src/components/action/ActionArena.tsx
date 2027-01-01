@@ -7,7 +7,7 @@ import { UnifiedCanvasDpad } from '../UnifiedCanvasDpad';
 import { effectsOf, phaseTitle, surfaceColor, type Effect } from '../../services/actionRules';
 import { cleared, costOf, GROUND, PLATFORMS, ROOM_WIDTH, step, surfaceBelow, tag, type Fighter, type SkillId, type Sound, type World } from '../../services/actionCombat';
 import { getMonsterArt, monsterFrameOf, monsterSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
-import { bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
+import { applyBossMotion, bossFormSheetOf, bossFrame, bossSheetOf, preloadBossSheet } from '../../services/bossSheets';
 import { poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getCachedRpgSpriteImage, loadRpgSpriteImage } from '../../services/rpgSpriteManifest';
 import { BOND_IDS, BOND_START } from '../../services/actionExtras';
@@ -108,10 +108,18 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
         const faceLeft = f.face < 0;
         const walk = f.walking ? { dx: f.face } : undefined;
         const sheet = f.role === 'boss' ? bossFormSheetOf(f.visualUrl, f.phase) || bossSheetOf(f.visualUrl) : undefined;
-        const boss = sheet ? bossFrame(sheet, { now, faceLeft, walk, attack, hurt, drawn: size, dying: dead ? 1 - fade : -1 }) : null;
+        const bossState = { now, faceLeft, walk, attack, hurt, drawn: size, dying: dead ? 1 - fade : -1 };
+        const boss = sheet ? bossFrame(sheet, bossState) : null;
         if (boss) {
             const fw = boss.art.width / boss.frames;
+            if (sheet!.mythic) applyBossMotion(ctx, 0, 0, bossState);
             if (boss.flip) ctx.scale(-1, 1);
+            if (boss.ghost) {
+                const alpha = ctx.globalAlpha;
+                ctx.globalAlpha = alpha * boss.ghost.alpha;
+                ctx.drawImage(boss.art, boss.ghost.frame * fw, 0, fw, boss.art.height, -size / 2, -size * 0.95, size, size);
+                ctx.globalAlpha = alpha;
+            }
             ctx.drawImage(boss.art, boss.frame * fw, 0, fw, boss.art.height, -size / 2, -size * 0.95, size, size);
         } else {
             const url = monsterSheetUrl(f.visualUrl);

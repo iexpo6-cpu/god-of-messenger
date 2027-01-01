@@ -87,7 +87,7 @@ import { getStageArt } from '../../utils/stageCanvasKit';
 import { getLpcActionPose, lpcAttackHasWeapon, lpcHasWeapon } from '../../services/lpcCompositeService';
 import { bossBaseSize } from '../../services/bossSizes';
 import { getMonsterArt, monsterSheetUrl, monsterFrameOf, monsterScale, monsterLookSheetUrl, MONSTER_SHEET_FRAMES } from '../../services/monsterSheets';
-import { bossSheetOf, bossFormSheetOf, bossFormArtOf, bossFrame, preloadBossSheet } from '../../services/bossSheets';
+import { bossSheetOf, bossFormSheetOf, bossFormArtOf, bossFrame, applyBossMotion, preloadBossSheet } from '../../services/bossSheets';
 import { drawBossAura, drawAttackFx, drawHitFx } from '../../services/monsterFx';
 import { handOf } from '../../services/handAnchor';
 import { drawStatusIcon, statusIconIndex } from '../../services/statusIconService';
@@ -5188,15 +5188,18 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 const monMove = monArt ? monsterFrameOf(now, attackRef.current[u.id], hurtRef.current[u.id], walking, faceLeft) : null;
                 // 입장 동영상이 가리는 동안에는 등장 동작을 아껴 둔다
                 if (bossSheet && (videoOnRef.current || bossBornRef.current[u.id] == null)) bossBornRef.current[u.id] = now;
-                const bossPose = bossSheet && (!isDissolving || bossSheet.mythic) ? bossFrame(bossSheet, {
+                const bossState = {
                     now, faceLeft, walk: walking, attack: attackRef.current[u.id], hurt: hurtRef.current[u.id],
                     cast: bossCastRef.current[u.id], bornAt: bossBornRef.current[u.id], dying: dissolveP, drawn: artSize
-                }) : null;
+                };
+                const bossPose = bossSheet && (!isDissolving || bossSheet.mythic) ? bossFrame(bossSheet, bossState) : null;
+                const mythicMove = !!bossPose && !!bossSheet?.mythic;
                 // 몬스터 동작 띠에는 코드 움직임(웅크림·돌진·흔들림)을 더해 4칸의 빈틈을 메운다
-                if (!isDissolving && monArt) applyUnitMotion(ctx, ux, drawY + 14, now, attackRef.current[u.id], hurtRef.current[u.id], Math.min(4, Math.max(1.3, bodySize / 80)), bossSize ? 0.35 : 0.7);
+                if (!isDissolving && mythicMove) applyBossMotion(ctx, ux, drawY + 14, bossState);
+                else if (!isDissolving && monArt) applyUnitMotion(ctx, ux, drawY + 14, now, attackRef.current[u.id], hurtRef.current[u.id], Math.min(4, Math.max(1.3, bodySize / 80)), bossSize ? 0.35 : 0.7);
                 else if (!isDissolving && !poseArt && !monMove) applyUnitMotion(ctx, ux, drawY + 10, now, attackRef.current[u.id], hurtRef.current[u.id]);
                 // 서 있는 동안 발끝을 고정하고 살짝 숨쉰다
-                if (!isDissolving && !pose && !monMove?.frame && !attackRef.current[u.id] && u.hp > 0) {
+                if (!isDissolving && !mythicMove && !pose && !monMove?.frame && !attackRef.current[u.id] && u.hp > 0) {
                     const breath = Math.sin(now / 420 + u.x * 0.05) * 0.018;
                     ctx.translate(ux, drawY + 14);
                     ctx.scale(1 - breath * 0.5, 1 + breath);
@@ -5260,6 +5263,12 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.save();
                         ctx.translate(ux, 0);
                         if (bossPose.flip) ctx.scale(-1, 1);
+                        if (bossPose.ghost) {
+                            ctx.save();
+                            ctx.globalAlpha *= bossPose.ghost.alpha;
+                            ctx.drawImage(tint(bossPose.art), bossPose.ghost.frame * fw, 0, fw, bossPose.art.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
+                            ctx.restore();
+                        }
                         ctx.drawImage(tint(bossPose.art), bossPose.frame * fw, 0, fw, bossPose.art.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
                         ctx.restore();
                     } else if (monArt) {
