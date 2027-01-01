@@ -1,5 +1,11 @@
 /** 무기를 넣어 그린 인물과 무기. 그림은 묶음 시트(armed/<인물>_a|b.webp)에 있다. scripts/armed_pack.py 가 만든다 */
 export const ARMED_SPRITES: Record<string, string[]> = {
+    'job_alchemist_female': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
+    'job_alchemist_male': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
+    'job_archer_female': ['bow', 'crossbow', 'energy', 'firearm', 'heavy', 'thrown'],
+    'npc_adventurer_female': ['bow', 'crossbow', 'energy', 'firearm', 'heavy', 'thrown'],
+    'npc_adventurer_male': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
+    'npc_butler_male': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_0pbwdhqw': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_0pg4kxvs': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'pt_0r4b94gf': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
