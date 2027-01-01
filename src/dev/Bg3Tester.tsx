@@ -9,7 +9,7 @@ import Bg3ArenaCanvas from '../components/bg3/Bg3ArenaCanvas';
 import { INITIAL_CHARACTER } from '../constants';
 import { SEASONAL_BOSSES } from '../mythicbossmonsters';
 import { generateProceduralEnemy } from '../utils/enemyGeneration';
-import { ClassTier, SkillType } from '../types';
+import { ClassTier, CombatStyle, SkillType } from '../types';
 import type { Character, Enemy, Skill } from '../types';
 import { FX_PRESETS, buildPresetAnimation } from '../services/skillFxPresets';
 
@@ -20,6 +20,9 @@ const makeEnemies = (count: number, level: number): Enemy[] =>
         // ?tester=bg3&monster=겨울 여신 페르히타,광산 코볼트 → 그 이름의 몬스터를 차례로 내보낸다
         const named = (bossQuery.get('monster') || '').split(',').filter(Boolean);
         const e: any = { ...generateProceduralEnemy(level, named[i % named.length]), id: `tester_enemy_${Date.now()}_${i}` };
+        // ?tester=bg3&foe=pt_euro_m124,pt_asia_m104 → 적이 그 인물 모습으로 나온다 (첫째는 검, 둘째부터는 창잡이 계열)
+        const foe = (bossQuery.get('foe') || '').split(',').filter(Boolean)[i];
+        if (foe) Object.assign(e, { name: foe, npcLook: { id: e.id, name: foe, gender: 'male', rpgSpriteKey: foe }, ...(i === 0 ? { equipment: { weapon: { id: 'foe_weapon', name: '장검', type: 'Weapon' } } } : { combatStyle: CombatStyle.SPEARMAN }) });
         const boss = bossQuery.get('boss');
         if (i > 0 || !boss) return e as Enemy;
         const hp = Number(bossQuery.get('bosshp')) || 600;

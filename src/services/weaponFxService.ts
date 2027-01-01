@@ -4,7 +4,8 @@
  * 주무기 종류로만 정하고 보조무기는 영향을 주지 않는다.
  */
 import { getStageArt } from '../utils/stageCanvasKit';
-import { COMBAT_STYLE_CONFIG } from '../constants';
+import { COMBAT_STYLE_CONFIG, COMBAT_STYLE_SPECIALTIES } from '../constants';
+import { getWeaponTypeFromItem } from '../utils/weaponRequirements';
 import type { CombatStyle } from '../types';
 import type { WeaponArt } from './weaponArtImport';
 import { drawFxCell, type FxArt } from './customFx';
@@ -72,13 +73,23 @@ const heldUrl = (kind: WeaponFxKind, grade = 1) => `/assets/visuals/weapon_${kin
 const BY_TYPE: Record<string, WeaponFxKind> = {
     Sword: 'sword', Spear: 'spear', Axe: 'axe', Blunt: 'blunt', Knuckle: 'knuckle',
     Bow: 'bow', Crossbow: 'crossbow', Thrown: 'thrown', Firearm: 'firearm', Heavy: 'heavy',
-    Staff: 'staff', Energy: 'energy', Grimoire: 'grimoire'
+    Staff: 'staff', Energy: 'energy', Grimoire: 'grimoire', SubSword: 'sword', Orb: 'grimoire'
 };
 
 /** 주무기가 없으면 맨주먹. 방패처럼 공격에 안 쓰는 종류는 null */
 export const weaponFxKind = (entity: any): WeaponFxKind | null => {
-    const type = entity?.equipment?.weapon?.weaponType;
-    return type ? BY_TYPE[type] || null : 'knuckle';
+    const item = entity?.equipment?.weapon;
+    if (!item) return 'knuckle';
+    // 종류가 안 적힌 무기는 이름으로 알아낸다. 그래도 모르면 검으로 친다 (무기를 들고 주먹질하지 않게)
+    const type = getWeaponTypeFromItem(item);
+    return (type && BY_TYPE[type]) || 'sword';
+};
+
+/** 적은 장착 무기가 없는 경우가 많아, 그때는 전투 계열이 주로 쓰는 무기를 든다 */
+export const enemyWeaponFxKind = (entity: any): WeaponFxKind | null => {
+    if (entity?.equipment?.weapon) return weaponFxKind(entity);
+    const type = COMBAT_STYLE_SPECIALTIES[entity?.combatStyle as CombatStyle]?.find(t => t !== 'Shield');
+    return (type && BY_TYPE[type]) || null;
 };
 
 export const isRangedWeaponFx = (kind: WeaponFxKind) => SPECS[kind].ranged;

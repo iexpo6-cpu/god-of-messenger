@@ -80,7 +80,7 @@ import { drawCustomHitFx, type CustomHitFx } from '../../services/customFx';
 import { battlePixelRatio, textWidth, cachedLayer, drawGlow, drawGlowImage, drawLabel, filteredImage } from './canvasCache';
 import { isLowSpec, perfStart } from '../../services/perfMode';
 import { getStageArt as getFxImage } from '../../utils/stageCanvasKit';
-import { isUploadedSprite, drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, castMotionMs, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing } from '../../services/weaponFxService';
+import { isUploadedSprite, drawRestWeapon, restHandOf, drawHandWeapon, attachMeleeFx, drawHeldWeapon, heldMotionOf, ARMED_ATTACK_MS, castMotionMs, drawWeaponFx, facingOf, isRangedWeaponFx, isWeaponFxOff,loadWeaponFx, weaponFxKind, weaponGradeOf, type WeaponFx, type WeaponSwing, enemyWeaponFxKind } from '../../services/weaponFxService';
 import { armedArtOf, drawArmed } from '../../services/armedSprites';
 import { applyUnitMotion, poseFrameOf, type AttackMotion } from '../../services/unitMotion';
 import { getStageArt } from '../../utils/stageCanvasKit';
@@ -5271,6 +5271,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         if (monMove ? monMove.flip : faceLeft) ctx.scale(-1, 1);
                         ctx.drawImage(tint(monArt), (monMove?.frame ?? 0) * fw, 0, fw, monArt.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
                         ctx.restore();
+                    } else if (enemySheet && !pose?.custom && armedArtOf(enemySheetUrl, enemyWeaponFxKind(u.sourceEntity))) {
+                        // 적도 무기를 그려 둔 인물이면 아군과 같은 그림을 쓴다
+                        const foeArmed = armedArtOf(enemySheetUrl, enemyWeaponFxKind(u.sourceEntity))!;
+                        const charSz = u.isBoss ? 72 : 56;
+                        const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
+                            : walkFrame !== 1 ? { kind: 'walk' as const, step: Math.floor(now / 120) }
+                                : { kind: 'idle' as const };
+                        drawWithDash(ctx, ux, drawY + 14, () => drawArmed(ctx, tint(foeArmed), state, ux, drawY - charSz * 0.78, charSz, pose ? pose.flip : face.left), dashUnitRef.current === u.id);
+                        delete swingMapRef.current[u.id];
                     } else if (enemySheet && pose && poseArt) {
                         drawPose(u.isBoss ? 72 : 56);
                     } else if (enemySheet) {
