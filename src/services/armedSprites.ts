@@ -28,8 +28,12 @@ const cellOf = (pose: ArmedPose) => {
     return a < 0.1 ? 1 : a < 0.33 ? 2 : a < 0.7 ? 3 : 4;
 };
 
-/** 이 인물·무기의 띠. 없거나 아직 받는 중이면 null */
-export const armedArtOf = (spriteUrl: string | undefined, weapon: WeaponFxKind | null | undefined) => {
+/**
+ * 이 인물·무기의 띠. 없거나 아직 받는 중이면 null.
+ * userWeaponArt(개조실에서 올린 무기 그림)가 있으면 null: 띠에는 무기가 그려져 있어, 빈손 그림에 올린 무기를 쥐여야 한다.
+ */
+export const armedArtOf = (spriteUrl: string | undefined, weapon: WeaponFxKind | null | undefined, userWeaponArt?: unknown) => {
+    if (userWeaponArt) return null;
     // 색을 바꾼 그림은 같은 색으로 칠해 쓴다. 파츠를 조합한 그림(#)은 모양이 달라 쓰지 않는다
     const recolor = spriteUrl ? parseRecolorUrl(spriteUrl) : null;
     const plain = recolor ? recolor.baseUrl : spriteUrl;

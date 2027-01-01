@@ -91,7 +91,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
             const pose = poseFrameOf(url, now, attack, hurt, custom);
             const poseArt = pose ? getStageArt(pose.url) : null;
             const walkFrame = motion === 'walk' ? [0, 1, 2, 1][Math.floor(now / 180) % 4] : 1;
-            const armed = armedArtOf(url, kind);
+            const armed = armedArtOf(url, kind, kind ? shown.customWeaponArt?.[kind] : undefined);
 
             if (armed && !pose?.custom) {
                 const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }

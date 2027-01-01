@@ -242,7 +242,7 @@ export interface WeaponSwing {
     inHand?: boolean;
 }
 
-/** 인물 그림에 무기를 그려 넣었으므로 무기 그림은 덧대지 않는다 (효과가 나갈 자리 계산은 그대로) */
+/** 인물 그림에 무기를 그려 넣었으므로 기본 무기 그림은 덧대지 않는다. 유저가 올린 그림(art)만 그린다 (효과가 나갈 자리 계산은 그대로) */
 const SHOW_WEAPON_IMAGE: boolean = false;
 
 /** (x, y)는 인물의 몸 가운데. 다 끝났으면 false */
@@ -281,7 +281,7 @@ export const drawHeldWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const frame = Math.floor((now - swing.start) / FRAME_MS) % frames;
     // 넓적한 그림을 올려도 화면을 덮지 않게
     const w = Math.min(length * 1.6, length * fw / image.height);
-    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE) ctx.drawImage(image, frame * fw, 0, fw, image.height, dx, dy, w, length); };
+    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE || swing.art) ctx.drawImage(image, frame * fw, 0, fw, image.height, dx, dy, w, length); };
     const punch = Math.sin(moved * Math.PI);
 
     ctx.save();
@@ -430,7 +430,7 @@ export const drawHandWeapon = (ctx: CanvasRenderingContext2D, swing: WeaponSwing
     const w = Math.min(length * 1.6, length * fw / image.height);
     // 올린 그림은 직접 고른 손잡이, 없으면 그림에서 찾은 손잡이를 쥔다
     const grip = swing.art ? swing.art.grip || autoGrip(image, frames, swing.kind) : { x: 0.5, y: 1 - GRIP[swing.kind] };
-    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE) ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length); };
+    const put = (dx: number, dy: number) => { if (SHOW_WEAPON_IMAGE || swing.art) ctx.drawImage(image, cell * fw, 0, fw, image.height, dx, dy, w, length); };
     // 상대가 위나 아래에 있으면 그쪽으로 기울인다
     const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(swing.angle), Math.abs(Math.cos(swing.angle)))));
 
@@ -517,7 +517,7 @@ export const drawRestWeapon = (
     ctx: CanvasRenderingContext2D, kind: WeaponFxKind, grade: number, art: WeaponArt | undefined,
     hand: { x: number; y: number }, size: number, faceLeft: boolean, now: number
 ) => {
-    if (kind === 'knuckle' || !SHOW_WEAPON_IMAGE) return;
+    if (kind === 'knuckle' || !(SHOW_WEAPON_IMAGE || art)) return;
     const image = getStageArt(art?.url || heldUrl(kind, grade));
     if (!image) return;
     // 걷기 그림이 작으면 무기도 함께 줄인다

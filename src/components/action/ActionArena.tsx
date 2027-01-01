@@ -128,7 +128,7 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
         const sheet = f.spriteUrl ? getCachedRpgSpriteImage(f.spriteUrl) : null;
         const pose = dead ? null : poseFrameOf(f.spriteUrl, now, attack, hurt ? { start: hurt.start, angle: f.face > 0 ? Math.PI : 0 } : undefined, getLpcActionPose(f.spriteUrl));
         const art = pose ? getStageArt(pose.url) : null;
-        const armed = dead ? null : armedArtOf(f.spriteUrl, f.weapon);
+        const armed = dead ? null : armedArtOf(f.spriteUrl, f.weapon, f.weaponArt);
         if (armed) {
             // 무기까지 그려 둔 인물: 덧그리지 않는다. 띠는 발이 원점 기준
             const a = attack ? (now - attack.start) / (attack.ms || 420) : -1;

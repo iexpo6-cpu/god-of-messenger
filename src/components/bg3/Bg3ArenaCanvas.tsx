@@ -5226,7 +5226,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                     else if (u.team === 'ally' && !monArt && !u.isSummon) {
                         const sz = u.isPlayer ? 62 : 54;
                         const sheet = getCachedRpgSpriteImage(u.spriteUrl);
-                        const held = sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity)) : null;
+                        const held = sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity), (u.sourceEntity as any)?.customWeaponArt?.[weaponFxKind(u.sourceEntity) || '']) : null;
                         if (held) cast(() => drawArmed(ctx, silhouette(held, color), pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack', progress: pose.progress }
                             : walkFrame !== 1 ? { kind: 'walk', step: Math.floor(now / 120) } : { kind: 'idle' }, ux, drawY - sz * 0.78, sz, pose ? pose.flip : face.left));
                         else if (sheet && !pose) cast(() => {
@@ -5355,7 +5355,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                 } else {
                     const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                     const sz = u.isPlayer ? 62 : 54;
-                    const armed = u.team === 'ally' && !u.isSummon && !monArt && sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity)) : null;
+                    const armed = u.team === 'ally' && !u.isSummon && !monArt && sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity), (u.sourceEntity as any)?.customWeaponArt?.[weaponFxKind(u.sourceEntity) || '']) : null;
                     if (monArt) {
                         const size = sz * 1.3;
                         const fw = monArt.width / MONSTER_SHEET_FRAMES;
