@@ -5227,7 +5227,7 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         const sz = u.isPlayer ? 62 : 54;
                         const sheet = getCachedRpgSpriteImage(u.spriteUrl);
                         const held = sheet ? armedArtOf(u.spriteUrl, weaponFxKind(u.sourceEntity)) : null;
-                        if (held) cast(() => drawArmed(ctx, silhouette(held as HTMLImageElement, color), pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack', progress: pose.progress }
+                        if (held) cast(() => drawArmed(ctx, silhouette(held, color), pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack', progress: pose.progress }
                             : walkFrame !== 1 ? { kind: 'walk', step: Math.floor(now / 120) } : { kind: 'idle' }, ux, drawY - sz * 0.78, sz, pose ? pose.flip : face.left));
                         else if (sheet && !pose) cast(() => {
                             const dark = silhouette(sheet, color), fw = dark.width / 3, fh = dark.height / 4;

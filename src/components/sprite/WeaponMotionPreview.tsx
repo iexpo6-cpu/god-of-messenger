@@ -96,7 +96,7 @@ const WeaponMotionPreview: React.FC<Props> = ({ entity, region, nation, customPo
             if (armed && !pose?.custom) {
                 const state = pose?.step !== undefined && pose.progress !== undefined ? { kind: 'attack' as const, progress: pose.progress }
                     : motion === 'walk' ? { kind: 'walk' as const, step: Math.floor(now / 120) } : { kind: 'idle' as const };
-                drawArmed(ctx, armed as HTMLImageElement, state, x, top, SIZE, pose ? pose.flip : false);
+                drawArmed(ctx, armed, state, x, top, SIZE, pose ? pose.flip : false);
                 return;
             }
             if (pose && poseArt) {

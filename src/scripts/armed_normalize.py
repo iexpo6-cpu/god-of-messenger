@@ -12,6 +12,8 @@ from PIL import Image
 
 CW, CH, BASE_UP = 384, 288, 96
 SET_A = ['sword', 'spear', 'axe', 'blunt', 'staff', 'grimoire']
+# 묶음 시트(<인물>_a|b.webp)는 건드리지 않고 무기별 띠만 다룬다
+KINDS = SET_A + ['bow', 'crossbow', 'thrown', 'firearm', 'heavy', 'energy']
 # 곧게 선 칸: 동작 시트는 서기·복귀, 걷기 시트는 4칸 모두
 UPRIGHT = {'act': (0, 4), 'walk': (5, 6, 7, 8)}
 HALF_HEAD = 30
@@ -32,7 +34,7 @@ def walk_ref(vis, name):
 
 def person(vis, out, name, dry):
     folder = os.path.join(vis, 'armed')
-    strips = {os.path.basename(p)[len(name) + 1:-5]: Image.open(p).convert('RGBA') for p in glob.glob(os.path.join(folder, f'{name}_*.webp'))}
+    strips = {os.path.basename(p)[len(name) + 1:-5]: Image.open(p).convert('RGBA') for p in glob.glob(os.path.join(folder, f'{name}_*.webp')) if os.path.basename(p)[len(name) + 1:-5] in KINDS}
     ref_h, ref_bottom, head_off = walk_ref(vis, name)
     floor = int(BASE_UP + ref_bottom)
     center = int(CW / 2 + head_off)
@@ -88,5 +90,5 @@ if __name__ == '__main__':
         out = args[i + 1]
         del args[i:i + 2]
         os.makedirs(out, exist_ok=True)
-    for name in args or sorted({os.path.basename(p)[:-5].rsplit('_', 1)[0] for p in glob.glob(os.path.join(vis, 'armed', '*.webp'))}):
+    for name in args or sorted({os.path.basename(p)[:-5].rsplit('_', 1)[0] for p in glob.glob(os.path.join(vis, 'armed', '*.webp')) if os.path.basename(p)[:-5].rsplit('_', 1)[1] in KINDS}):
         print(json.dumps(person(vis, out, name, dry)), flush=True)
