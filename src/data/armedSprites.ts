@@ -67,7 +67,7 @@ export const ARMED_SPRITES: Record<string, string[]> = {
     'middle_east_female_1': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'middle_east_male_1': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'middle_east_male_fantasy': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
-    'north_america_female': ['axe', 'blunt', 'grimoire', 'spear', 'staff', 'sword'],
+    'north_america_female': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'north_america_female_3': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'north_america_male': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
     'north_america_male_3': ['axe', 'blunt', 'bow', 'crossbow', 'energy', 'firearm', 'grimoire', 'heavy', 'spear', 'staff', 'sword', 'thrown'],
