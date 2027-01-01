@@ -276,6 +276,15 @@ export const pickRoleMatchedNpcSpriteKey = (
         return entry && entry.regionKey === regionKey && entry.gender === gender;
     });
 
+    // 역할 전용 NPC 그림과 초상화 스프라이트를 섞어 둘 다 나오게 한다
+    const portraits = regionalRoleCandidates.length
+        ? RPG_SPRITE_CATALOG.filter(i => i.key.startsWith('pt_') && i.regionKey === regionKey && i.gender === gender && !usedKeys?.has(i.key))
+        : [];
+    if (portraits.length && Math.abs(seedIndex) % 2 === 1) {
+        const picked = portraits[Math.abs(seedIndex) % portraits.length].key;
+        usedKeys?.add(picked);
+        return picked;
+    }
     const unused = usedKeys ? regionalRoleCandidates.filter(k => !usedKeys.has(k)) : regionalRoleCandidates;
     if (unused.length > 0) {
         const picked = unused[Math.abs(seedIndex) % unused.length];
