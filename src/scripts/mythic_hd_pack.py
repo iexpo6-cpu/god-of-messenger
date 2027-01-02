@@ -4,6 +4,7 @@
 가운데 400x400 이 기존 4칸 띠의 한 칸과 같은 자리라서 화면에 같은 크기로 보이고, 좌우와 위 100px 는 날개·무기·이펙트 여유다.
 칸 경계로 자르지 않고 그림 덩어리를 통째로 따내므로 검·이펙트가 잘리지 않는다.
 인자: src 폴더, 작업 폴더(<보스 코드>/raw_<동작>.png). 보스 폴더에 replace.json {"동작": {"칸": 대신할 칸}} (0부터) 이 있으면 잘못 그려진 칸을 다른 칸으로 바꾼다.
+grid.json {"동작": [가로, 세로]} 는 4x3 이 아닌 원본의 배열이다.
 """
 import json
 import os
@@ -54,7 +55,7 @@ def body(alpha):
     return p[:, 0].min() * 4, (p[:, 0].max() + 1) * 4, float(np.median(p[:, 1])) * 4
 
 
-def cut(path):
+def cut(path, COLS=COLS, ROWS=ROWS, central=False):
     rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
     bg = np.median(np.concatenate([rgb[:8].reshape(-1, 3), rgb[-8:].reshape(-1, 3)]), axis=0)
     high = tuple(bool(v > 150) for v in bg)
@@ -84,10 +85,20 @@ def cut(path):
     mask = np.asarray(small) > 0
     cell_of = lambda p: min(ROWS - 1, int(p[:, 0].mean() / sh * ROWS)) * COLS + min(COLS - 1, int(p[:, 1].mean() / sw * COLS)) + 1
     seeds = {}
-    for p in components(np.asarray(small.filter(ImageFilter.MinFilter(5))) > 0):
-        i = cell_of(p)
-        if i not in seeds or len(p) > len(seeds[i]):
-            seeds[i] = p
+    core = np.asarray(small.filter(ImageFilter.MinFilter(5))) > 0
+    if central:  # 옆 칸과 붙어 심지가 하나로 합쳐진 원본: 칸 가운데 부분에서만 출발점을 찾는다
+        for r in range(ROWS):
+            for c in range(COLS):
+                x0, x1 = int((c + 0.2) * sw / COLS), int((c + 0.8) * sw / COLS)
+                y0, y1 = int((r + 0.2) * sh / ROWS), int((r + 0.8) * sh / ROWS)
+                parts = components(core[y0:y1, x0:x1])
+                if parts:
+                    seeds[r * COLS + c + 1] = max(parts, key=len) + (y0, x0)
+    else:
+        for p in components(core):
+            i = cell_of(p)
+            if i not in seeds or len(p) > len(seeds[i]):
+                seeds[i] = p
     label = np.zeros((sh, sw), np.int32)
     queue = deque()
     for i, p in seeds.items():
@@ -140,8 +151,15 @@ def pack(code, work):
 def one(code, work, key, sheet, row, raw):
     old = Image.open(os.path.join(VIS, f'{code}_{sheet}.webp')).convert('RGBA').crop((row * 1600, 0, row * 1600 + 400, 400))
     o_top, o_bottom, o_cx = body(np.asarray(old)[..., 3])
-    frames = cut(raw)
-    # 생성기의 ✦ 표시가 마지막 칸에 얹히므로 바로 앞 칸으로 대신한다 (모든 동작이 처음 자세로 돌아오며 끝난다)
+    grid = os.path.join(work, 'grid.json')  # {"동작": [가로, 세로]} : AI가 다른 배열로 그린 원본
+    cols, rows = json.load(open(grid)).get(key, (COLS, ROWS)) if os.path.exists(grid) else (COLS, ROWS)
+    try:
+        frames = cut(raw, cols, rows)
+    except ValueError as e:
+        if not str(e).startswith('empty cell'):
+            raise
+        frames = cut(raw, cols, rows, central=True)
+        print(f'{code} {key}: cells touched, split from cell centres')    # 생성기의 ✦ 표시가 마지막 칸에 얹히므로 바로 앞 칸으로 대신한다 (모든 동작이 처음 자세로 돌아오며 끝난다)
     frames[-1] = frames[-2]
     swap = os.path.join(work, 'replace.json')
     if os.path.exists(swap):
@@ -149,7 +167,7 @@ def one(code, work, key, sheet, row, raw):
             frames[int(bad)] = frames[good]
     first = frames[0]
     scale = (o_bottom - o_top) / (first['bottom'] - first['top'])
-    base = {r: float(np.median([f['bottom'] for f in frames if f['row'] == r])) for r in range(ROWS)}
+    base = {r: float(np.median([f['bottom'] for f in frames if f['row'] == r])) for r in {f['row'] for f in frames}}
     shift = (o_cx - 200) - (first['cx'] - first['cell_x']) * scale
     strip = Image.new('RGBA', (CW * len(frames), CH))
     clipped = 0
