@@ -295,3 +295,25 @@ export const MYTHIC_SHEET_IDS: readonly string[] = [
     'z1WLvr5',
     'zT1mwBgJ',
 ];
+
+/** 동작당 12칸 그림(mythic_motion/hd/<id>_<동작>.webp)이 있는 신화 보스. 없는 동작은 4칸 띠를 쓴다 */
+export const MYTHIC_HD: Readonly<Record<string, readonly string[]>> = {
+    '35N5hLxg': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    '39yK16BR': ['idle'],
+    '5XP4JBp9': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    '7JzfS4xJ': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'BHdsZwDr': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'DP11ZYBk': ['attack', 'hit', 'idle', 'walk'],
+    'KCxNzVh': ['cast0', 'hit', 'idle', 'walk'],
+    'KxJyM661': ['attack', 'hit', 'idle', 'walk'],
+    'ccV9Md00': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'fW2y023': ['attack', 'cast0', 'cast1', 'cast2', 'cast3', 'cast4', 'hit', 'idle', 'walk'],
+    'fYdPnFSQ': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'gbQL0xPr': ['attack', 'cast0', 'cast1', 'cast2', 'hit', 'idle', 'walk'],
+    'q3pMsZ8X': ['cast0', 'hit', 'idle', 'walk'],
+    'r2tjt6CQ': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'wZ8ggrkw': ['attack', 'cast0', 'cast1', 'hit', 'idle', 'walk'],
+    'xtZQc1xy': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'z1WLvr5': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'zT1mwBgJ': ['attack', 'cast0', 'cast1', 'hit', 'idle', 'walk'],
+};

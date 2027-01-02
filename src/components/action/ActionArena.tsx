@@ -112,7 +112,8 @@ const drawFighter = (ctx: CanvasRenderingContext2D, f: Fighter, now: number, eff
         if (boss) {
             const fw = boss.art.width / boss.frames;
             if (boss.flip) ctx.scale(-1, 1);
-            ctx.drawImage(boss.art, boss.frame * fw, 0, fw, boss.art.height, -size / 2, -size * 0.95, size, size);
+            const wide = size * (boss.wide || 1), high = size * (boss.tall || 1);
+            ctx.drawImage(boss.art, boss.frame * fw, 0, fw, boss.art.height, -wide / 2, -size * 0.95 - (high - size), wide, high);
         } else {
             const url = monsterSheetUrl(f.visualUrl);
             const art = url ? getMonsterArt(url, size) : null;

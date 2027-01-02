@@ -5213,15 +5213,15 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
 
                 // 해·달빛에 눕는 그림자
                 const paintBody = (cast: (draw: () => void) => void, color?: string) => {
-                    const strip = (img: HTMLImageElement | HTMLCanvasElement, frame: number, frames: number, flip: boolean, size: number, top: number) => cast(() => {
+                    const strip = (img: HTMLImageElement | HTMLCanvasElement, frame: number, frames: number, flip: boolean, size: number, top: number, wide = 1, tall = 1) => cast(() => {
                         const dark = silhouette(img, color), fw = dark.width / frames;
                         ctx.translate(ux, 0);
                         if (flip) ctx.scale(-1, 1);
-                        ctx.drawImage(dark, frame * fw, 0, fw, dark.height, -size / 2, top, size, size);
+                        ctx.drawImage(dark, frame * fw, 0, fw, dark.height, -size * wide / 2, top - size * (tall - 1), size * wide, size * tall);
                     });
                     const foeSize = bossSize || Math.min(230, (u.isBoss ? 112 : 76) * 1.15 * monsterScale(u));
                     const foeTop = drawY + (u.isBoss ? 112 : 76) * 0.18 - foeSize * 0.97;
-                    if (u.team === 'enemy' && bossPose) strip(bossPose.art, bossPose.frame, bossPose.frames, bossPose.flip, foeSize, foeTop);
+                    if (u.team === 'enemy' && bossPose) strip(bossPose.art, bossPose.frame, bossPose.frames, bossPose.flip, foeSize, foeTop, bossPose.wide, bossPose.tall);
                     else if (u.team === 'enemy' && monArt) strip(monArt, monMove?.frame ?? 0, MONSTER_SHEET_FRAMES, monMove ? monMove.flip : faceLeft, foeSize, foeTop);
                     else if (u.team === 'ally' && !monArt && !u.isSummon) {
                         const sz = u.isPlayer ? 62 : 54;
@@ -5260,7 +5260,8 @@ export const Bg3ArenaCanvas: React.FC<Bg3ArenaCanvasProps> = ({
                         ctx.save();
                         ctx.translate(ux, 0);
                         if (bossPose.flip) ctx.scale(-1, 1);
-                        ctx.drawImage(tint(bossPose.art), bossPose.frame * fw, 0, fw, bossPose.art.height, -size / 2, drawY + sz * 0.18 - size * 0.97, size, size);
+                        const wide = size * (bossPose.wide || 1), high = size * (bossPose.tall || 1);
+                        ctx.drawImage(tint(bossPose.art), bossPose.frame * fw, 0, fw, bossPose.art.height, -wide / 2, drawY + sz * 0.18 - size * 0.97 - (high - size), wide, high);
                         ctx.restore();
                     } else if (monArt) {
                         // 초대형 보스가 전장을 덮지 않게 상한을 둔다
