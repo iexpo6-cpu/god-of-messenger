@@ -298,5 +298,9 @@ export const MYTHIC_SHEET_IDS: readonly string[] = [
 
 /** 동작당 12칸 그림(mythic_motion/hd/<id>_<동작>.webp)이 있는 신화 보스. 없는 동작은 4칸 띠를 쓴다 */
 export const MYTHIC_HD: Readonly<Record<string, readonly string[]>> = {
-    fW2y023: ['idle', 'walk', 'attack', 'hit', 'cast1'],
+    'fW2y023': ['attack', 'cast0', 'cast1', 'cast2', 'cast3', 'cast4', 'hit', 'idle', 'walk'],
+    'gbQL0xPr': ['attack', 'cast0', 'hit', 'idle', 'walk'],
+    'r2tjt6CQ': ['idle'],
+    'wZ8ggrkw': ['attack', 'idle', 'walk'],
+    'zT1mwBgJ': ['attack', 'idle', 'walk'],
 };

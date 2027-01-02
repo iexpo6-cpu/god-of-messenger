@@ -1,9 +1,9 @@
 """신화 보스의 12칸 동작 원본(초록 배경, 가로 4 x 세로 3)을 게임용 띠로 바꾼다.
 
-출력: public/assets/visuals/mythic_motion/hd/<코드>_<동작>.webp (600x400 칸 12개).
-가운데 400x400 이 기존 4칸 띠의 한 칸과 같은 자리라서 화면에 같은 크기로 보이고, 좌우 100px 는 이펙트 여유다.
+출력: public/assets/visuals/mythic_motion/hd/<코드>_<동작>.webp (600x500 칸 12개).
+가운데 400x400 이 기존 4칸 띠의 한 칸과 같은 자리라서 화면에 같은 크기로 보이고, 좌우와 위 100px 는 날개·무기·이펙트 여유다.
 칸 경계로 자르지 않고 그림 덩어리를 통째로 따내므로 검·이펙트가 잘리지 않는다.
-인자: src 폴더, 원본 폴더(raw_<동작>.png), 보스 코드 폴더에 replace.json {"동작": {"칸": 대신할 칸}} (0부터) 이 있으면 잘못 그려진 칸을 다른 칸으로 바꾼다.
+인자: src 폴더, 작업 폴더(<보스 코드>/raw_<동작>.png). 보스 폴더에 replace.json {"동작": {"칸": 대신할 칸}} (0부터) 이 있으면 잘못 그려진 칸을 다른 칸으로 바꾼다.
 """
 import json
 import os
@@ -13,15 +13,13 @@ from collections import deque
 import numpy as np
 from PIL import Image, ImageFilter
 
-src, work, code = sys.argv[1:4]
+src, root = sys.argv[1:3]
 VIS = os.path.join(src, 'public', 'assets', 'visuals', 'mythic_motion')
 OUT = os.path.join(VIS, 'hd')
-CW, CH, PAD = 600, 400, 100
+CW, CH, TOP = 600, 500, 100
 COLS, ROWS = 4, 3
-# 동작 -> (기존 띠, 줄)
-ACTIONS = {'idle': ('a', 0), 'walk': ('a', 1), 'attack': ('a', 2), 'hit': ('a', 4), 'cast0': ('b', 1), 'cast1': ('b', 2),
-           'cast2': ('b', 3), 'cast3': ('b', 4), 'cast4': ('b', 5)}
-
+# 동작 -> (기존 띠, 줄). 스킬 줄은 b 띠에서 등장(0) 다음인데, 스킬이 5개 미만이면 각성 줄이 하나 끼어 있다
+FIXED = {'idle': ('a', 0), 'walk': ('a', 1), 'attack': ('a', 2), 'hit': ('a', 4)}
 
 def components(mask):
     h, w = mask.shape
@@ -59,13 +57,24 @@ def body(alpha):
 def cut(path):
     rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
     bg = np.median(np.concatenate([rgb[:8].reshape(-1, 3), rgb[-8:].reshape(-1, 3)]), axis=0)
-    if bg[1] < 180 or bg[0] > 100 or bg[2] > 100:
-        raise ValueError(f'background is not green: {bg}')
+    high = tuple(bool(v > 150) for v in bg)
+    if high not in ((False, True, False), (True, False, True), (False, False, True)):
+        raise ValueError(f'background is not green/magenta/blue: {bg}')
     dist = np.sqrt(((rgb - bg) ** 2).sum(axis=2))
     alpha = np.clip((dist - 70) / 60, 0, 1) * 255
-    # 남은 초록 물: 초록이 빨강·파랑보다 튀지 않게 누르고, 가장자리 한 겹을 깎는다 (초록색 몸의 보스는 다른 배경색이 필요하다)
-    rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]) + 6)
     alpha = np.asarray(Image.fromarray(alpha.astype(np.uint8)).filter(ImageFilter.MinFilter(3))).astype(np.float32)
+    # 남은 배경 물 빼기. 초록은 몸에 초록이 없을 때만 고르므로 전체를, 마젠타·파랑은 가장자리만 누른다
+    r, g, b = rgb[..., 0].copy(), rgb[..., 1].copy(), rgb[..., 2].copy()
+    if high == (False, True, False):
+        rgb[..., 1] = np.minimum(g, np.maximum(r, b) + 6)
+    else:
+        solid = Image.fromarray(((alpha > 200) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9))
+        edge = (alpha > 0) & (np.asarray(solid) == 0)
+        if high == (True, False, True):
+            over = np.maximum(0, np.minimum(r, b) - g - 6) * edge
+            rgb[..., 0], rgb[..., 2] = r - over, b - over
+        else:
+            rgb[..., 2] = np.where(edge, np.minimum(b, np.maximum(r, g) + 6), b)
     rgba = np.dstack([rgb, alpha]).clip(0, 255).astype(np.uint8)
     H, W = alpha.shape
     f = max(1, round(W / 700))
@@ -111,45 +120,78 @@ def cut(path):
     return frames
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
+def pack(code, work):
+    rows_b = Image.open(os.path.join(VIS, f'{code}_b.webp')).width // 1600
+    first_skill = 1 if rows_b >= 6 else 2  # 스킬 5개(임페리얼)만 6줄, 나머지는 3개 이하
+    actions = dict(FIXED, **{f'cast{i}': ('b', first_skill + i) for i in range(rows_b - first_skill)})
     made = []
-    for key, (sheet, row) in ACTIONS.items():
+    for key, (sheet, row) in actions.items():
         raw = os.path.join(work, f'raw_{key}.png')
         if not os.path.exists(raw):
             continue
-        old = Image.open(os.path.join(VIS, f'{code}_{sheet}.webp')).convert('RGBA').crop((row * 1600, 0, row * 1600 + 400, 400))
-        o_top, o_bottom, o_cx = body(np.asarray(old)[..., 3])
-        frames = cut(raw)
-        # 생성기의 ✦ 표시가 마지막 칸에 얹히므로 바로 앞 칸으로 대신한다 (모든 동작이 처음 자세로 돌아오며 끝난다)
-        frames[-1] = frames[-2]
-        swap = os.path.join(work, 'replace.json')
-        if os.path.exists(swap):
-            for bad, good in json.load(open(swap)).get(key, {}).items():
-                frames[int(bad)] = frames[good]
-        first = frames[0]
-        scale = (o_bottom - o_top) / (first['bottom'] - first['top'])
-        base = {r: float(np.median([f['bottom'] for f in frames if f['row'] == r])) for r in range(ROWS)}
-        shift = (o_cx - 200) - (first['cx'] - first['cell_x']) * scale
-        strip = Image.new('RGBA', (CW * len(frames), CH))
-        clipped = 0
-        # 검 끝 등이 발 아래로 넘치면 그 동작 전체를 같은 만큼 올린다
-        over = max(o_bottom + (f['y'] - base[f['row']] + f['img'].height) * scale for f in frames) - CH
-        lift = max(0, over)
-        for i, f in enumerate(frames):
-            im = f['img']
-            w, h = max(1, round(im.width * scale)), max(1, round(im.height * scale))
-            x = round(CW / 2 + shift + (f['x'] - f['cell_x']) * scale)
-            y = round(o_bottom - lift + (f['y'] - base[f['row']]) * scale)
-            if x < 0 or y < 0 or x + w > CW or y + h > CH:
-                clipped += 1
-            tile = Image.new('RGBA', (CW, CH))
-            tile.paste(im.resize((w, h), Image.LANCZOS), (x, y))
-            strip.paste(tile, (i * CW, 0))
-        strip.save(os.path.join(OUT, f'{code}_{key}.webp'), quality=88, method=4)
-        made.append(key)
-        print(f'{key}: scale {scale:.2f}, frames past the cell {clipped}')
-    print('made', made)
+        try:
+            one(code, work, key, sheet, row, raw)
+            made.append(key)
+        except ValueError as e:
+            print(f'FAIL {code} {key}: {e}')
+    print(code, 'made', made)
+
+
+def one(code, work, key, sheet, row, raw):
+    old = Image.open(os.path.join(VIS, f'{code}_{sheet}.webp')).convert('RGBA').crop((row * 1600, 0, row * 1600 + 400, 400))
+    o_top, o_bottom, o_cx = body(np.asarray(old)[..., 3])
+    frames = cut(raw)
+    # 생성기의 ✦ 표시가 마지막 칸에 얹히므로 바로 앞 칸으로 대신한다 (모든 동작이 처음 자세로 돌아오며 끝난다)
+    frames[-1] = frames[-2]
+    swap = os.path.join(work, 'replace.json')
+    if os.path.exists(swap):
+        for bad, good in json.load(open(swap)).get(key, {}).items():
+            frames[int(bad)] = frames[good]
+    first = frames[0]
+    scale = (o_bottom - o_top) / (first['bottom'] - first['top'])
+    base = {r: float(np.median([f['bottom'] for f in frames if f['row'] == r])) for r in range(ROWS)}
+    shift = (o_cx - 200) - (first['cx'] - first['cell_x']) * scale
+    strip = Image.new('RGBA', (CW * len(frames), CH))
+    clipped = 0
+    # 검 끝 등이 발 아래로 넘치면 그 동작 전체를 같은 만큼 올린다
+    over = max(o_bottom + (f['y'] - base[f['row']] + f['img'].height) * scale for f in frames) - (CH - TOP)
+    lift = max(0, over)
+    for i, f in enumerate(frames):
+        im = f['img']
+        w, h = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+        x = round(CW / 2 + shift + (f['x'] - f['cell_x']) * scale)
+        y = round(TOP + o_bottom - lift + (f['y'] - base[f['row']]) * scale)
+        if x < 0 or y < 0 or x + w > CW or y + h > CH:
+            clipped += 1
+        tile = Image.new('RGBA', (CW, CH))
+        tile.paste(im.resize((w, h), Image.LANCZOS), (x, y))
+        strip.paste(tile, (i * CW, 0))
+    strip.save(os.path.join(OUT, f'{code}_{key}.webp'), quality=88, method=4)
+    print(f'{code} {key}: scale {scale:.2f}, frames past the cell {clipped}')
+
+
+def write_list():
+    have = {}
+    for name in sorted(os.listdir(OUT)):
+        code, key = name[:-5].rsplit('_', 1)
+        have.setdefault(code, []).append(key)
+    path = os.path.join(src, 'services', 'bossSheetList.ts')
+    with open(path, encoding='utf-8', newline='') as fp:
+        text = fp.read()
+    nl = '\r\n' if '\r\n' in text else '\n'
+    start = text.index('export const MYTHIC_HD')
+    end = text.index('};', start) + 2
+    body_ = ''.join(f"    '{c}': [{', '.join(repr(k) for k in ks)}],{nl}" for c, ks in have.items())
+    text = text[:start] + 'export const MYTHIC_HD: Readonly<Record<string, readonly string[]>> = {' + nl + body_ + '};' + text[end:]
+    with open(path, 'w', encoding='utf-8', newline='') as fp:
+        fp.write(text)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for code in sys.argv[3:] or sorted(os.listdir(root)):
+        pack(code, os.path.join(root, code))
+    write_list()
 
 
 if __name__ == '__main__':

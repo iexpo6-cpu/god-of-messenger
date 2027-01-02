@@ -117,7 +117,7 @@ export interface BossPose {
     dying: number;
 }
 
-/** 12칸 띠가 있는 동작이면 그 칸. 칸은 600x400 이라 가로를 1.5배로 그린다 */
+/** 12칸 띠가 있는 동작이면 그 칸. 칸은 600x500 이라 가로 1.5배, 위로 1.25배 크게 그린다 */
 const hdFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
     if (!sheet.hd || p.dying >= 0) return null;
     const within = (start: number | undefined, ms: number) => {
@@ -141,10 +141,10 @@ const hdFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
     const url = sheet.hd[key];
     const img = url ? getStageArt(url) : null;
     if (!img) return null;
-    return { art: harmonizeMonsterStrip(img, 12, p.drawn), frames: 12, frame: Math.min(11, Math.floor(t * 12)), flip, wide: 1.5 };
+    return { art: harmonizeMonsterStrip(img, 12, p.drawn), frames: 12, frame: Math.min(11, Math.floor(t * 12)), flip, wide: 1.5, tall: 1.25 };
 };
 
-export interface BossDraw { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean; /** 칸의 가로/세로 (기본 1) */ wide?: number; }
+export interface BossDraw { art: HTMLImageElement | HTMLCanvasElement; frames: number; frame: number; flip: boolean; /** 기존 400x400 칸에 대한 가로·세로 배수 (기본 1). 세로는 발을 맞추고 위로 늘어난다 */ wide?: number; tall?: number; }
 
 /** 지금 그릴 띠와 칸. 아직 그림을 못 받았으면 null */
 export const bossFrame = (sheet: BossSheet, p: BossPose): BossDraw | null => {
